@@ -54,12 +54,12 @@
         /// <summary>
         /// The main orchestrator for cave generation using a layered step approach.
         /// </summary>
-        public static int[,] GenerateCaves(int[,] map, int startingDepth, float seed)
+        public static int[,] GenerateCaves(int[,] map, int startingDepth, int seed)
         {
             int width = map.GetLength(0);
             int height = map.GetLength(1);
             var MapSize = ((width * height)/1000)/2;
-            Random mainRand = new Random(seed.GetHashCode());
+            Random mainRand = new Random(seed);
 
             // --- STEP 1: Initialization ---
             // Fill the cave area entirely with walls (1) to start fresh.
@@ -99,9 +99,9 @@
 
         #region Feature Generators
 
-        static int[,] GenerateOvalChambers(int[,] map, int startingDepth, float seed, int chamberCount, int minRadius, int maxRadius)
+        static int[,] GenerateOvalChambers(int[,] map, int startingDepth, int seed, int chamberCount, int minRadius, int maxRadius)
         {
-            System.Random rand = new System.Random(seed.GetHashCode());
+            System.Random rand = new System.Random(seed);
             int width = map.GetLength(0);
             int height = map.GetLength(1);
 
@@ -138,9 +138,9 @@
             return map;
         }
 
-        static int[,] GenerateLinearFeature(int[,] map, int startingDepth, float seed, int count, int minLength, int maxLength, int avgThickness, bool vertical)
+        static int[,] GenerateLinearFeature(int[,] map, int startingDepth, int seed, int count, int minLength, int maxLength, int avgThickness, bool vertical)
         {
-            System.Random rand = new System.Random(seed.GetHashCode());
+            System.Random rand = new System.Random(seed);
             int width = map.GetLength(0);
             int height = map.GetLength(1);
 
@@ -186,9 +186,9 @@
             return map;
         }
     
-        static int[,] GeneratePerlinWorm(int[,] map, int startingDepth, float seed, int wormCount, int wormLength, int minRadius, int maxRadius)
+        static int[,] GeneratePerlinWorm(int[,] map, int startingDepth, int seed, int wormCount, int wormLength, int minRadius, int maxRadius)
         {
-            System.Random rand = new System.Random(seed.GetHashCode());
+            System.Random rand = new System.Random(seed);
             int width = map.GetLength(0);
             int height = map.GetLength(1);
 
@@ -232,9 +232,9 @@
             return map;
         }
 
-        static int[,] ApplySwissCheeseErosion(int[,] map, int startingDepth, float seed, int pocketProbability)
+        static int[,] ApplySwissCheeseErosion(int[,] map, int startingDepth, int seed, int pocketProbability)
         {
-            System.Random rand = new System.Random(seed.GetHashCode());
+            System.Random rand = new System.Random(seed);
             int width = map.GetLength(0);
             int height = map.GetLength(1);
 
@@ -301,7 +301,9 @@
 
         #region Noise Generation
 
-        public static float PerlinNoise1D(float x, float seed, int octaves, float persistence = 0.5f, float lacunarity = 2.0f)
+        /// <param name="seed">Shifts the noise by whole steps. An integer on purpose: a large seed added to a float
+        /// position would round away its fraction and turn smooth noise into steps.</param>
+        public static float PerlinNoise1D(float x, int seed, int octaves, float persistence = 0.5f, float lacunarity = 2.0f)
         {
             float total = 0;
             float frequency = 1;
@@ -310,7 +312,7 @@
 
             for (int i = 0; i < octaves; i++)
             {
-                total += InterpolatedNoise(x * frequency + seed) * amplitude;
+                total += InterpolatedNoise(x * frequency, seed) * amplitude;
                 
                 maxValue += amplitude;
                 
@@ -321,13 +323,13 @@
             return total / maxValue;
         }
 
-        private static float InterpolatedNoise(float x)
+        private static float InterpolatedNoise(float x, int seed)
         {
-            int intX = (int)x;
+            int intX = (int)Math.Floor(x);
             float fracX = x - intX;
 
-            float v1 = SmoothNoise(intX);
-            float v2 = SmoothNoise(intX + 1);
+            float v1 = SmoothNoise(intX + seed);
+            float v2 = SmoothNoise(intX + seed + 1);
 
             return Interpolate(v1, v2, fracX);
         }

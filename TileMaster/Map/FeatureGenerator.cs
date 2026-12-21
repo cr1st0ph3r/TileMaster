@@ -1,4 +1,5 @@
 ﻿using System;
+using Microsoft.Xna.Framework;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 
@@ -6,179 +7,117 @@ namespace TileMaster.Map
 {
     public static class FeatureGenerator
     {
+        /// <summary>How far to the right of the given tile a tree is planted, so it does not grow on the player.</summary>
+        private const int PlantingOffset = 3;
 
+        /// <summary>How far up and down to look for the ground.</summary>
+        private const int GroundSearchRange = 12;
 
+        /// <summary>How many tiles a trunk can extend down to reach uneven ground.</summary>
+        private const int MaxFoundationDepth = 4;
+
+        /// <summary>Random shapes tried before giving up on a spot with little headroom.</summary>
+        private const int MaxAttempts = 12;
 
         /// <summary>
-        /// Creates a random tree with trunk variation, branches and a layered canopy.
-        /// Replaces the previous flat rectangular canopy with:
-        /// - Slightly leaning trunk
-        /// - Several randomized branches
-        /// - Layered canopy with jitter and holes for depth
-        /// The routine only writes to chunks/tiles that are currently loaded (safe against chunk boundaries).
+        /// Grows a random tree near a tile, on the closest dirt or grass surface (see <see cref="TreeBlueprint"/>).
+        /// Only air and tall grass are replaced, and only in chunks that are loaded.
         /// </summary>
-        /// <param name="chunkId"></param>
-        /// <param name="globalId"></param>
-        public static void GrowTree(Map map, int chunkId, int globalId)
+        /// <param name="chunkId">1-based chunk ID</param>
+        /// <param name="globalId">Global tile ID</param>
+        /// <returns>True if a tree was planted; false if there is no soil or not enough room.</returns>
+        public static bool GrowTree(Map map, int chunkId, int globalId, Random random = null)
         {
-            try
-            {
-                var chunk = map.GetChunk(chunkId);
-                if (chunk == null) return;
+            if (map.GetChunk(chunkId) == null) return false;
 
-                // Find the tile with globalId = blockId + 3 using direct math-based retrieval
-                CollisionTile baseTile = map.GetTileByGlobalId(globalId + 3);
-                if (baseTile == null) return;
-
-                var treeBase = baseTile.GlobalId;
-
-                // convert to (x,y)
-                var mapWidth = Global.MapWidth;
-                var mapHeight = Global.MapHeight;
-                var chunksPerRow = Global.MapWidth / Global.ChunkSize;
-
-                var baseX = treeBase % mapWidth;
-                var baseY = treeBase / mapWidth;
-
-                // local helper: safely attempt to set a tile if the target chunk & tile exist
-                bool TrySet(int x, int y, int tileType)
-                {
-                    if (x < 0 || y < 0 || x >= mapWidth || y >= mapHeight) return false;
-                    var globalId = y * mapWidth + x;
-                    var chunkX = x / Global.ChunkSize;
-                    var chunkY = y / Global.ChunkSize;
-                    var targetChunkIndex = chunkY * chunksPerRow + chunkX;
-                    if (map.Chunks == null || targetChunkIndex < 0 || targetChunkIndex >= map.Chunks.Length) return false;
-                    var targetChunk = map.Chunks[targetChunkIndex];
-                    if (targetChunk == null) return false;
-
-                    // Find tile by globalId
-                    bool found = false;
-                    for (int i = 0; i < targetChunk.Tiles.Length; i++)
-                    {
-                        if (targetChunk.Tiles[i] != null && targetChunk.Tiles[i].GlobalId == globalId)
-                        {
-                            found = true;
-                            break;
-                        }
-                    }
-                    if (!found) return false;
-                    map.SetTile(targetChunkIndex + 1, globalId, tileType); // +1 for 1-based chunkId
-                    return true;
-                }
-
-                var rnd = Game.rnd;
-
-                // trunk parameters
-                var trunkHeight = rnd.Next(6, 12);
-                var lean = rnd.Next(-1, 2); // -1, 0 or 1 (slight lean)
-                var trunkX = baseX;
-                var trunkY = baseY;
-
-                // Build trunk with subtle lean and occasional thicker segments
-                for (var i = 0; i < trunkHeight; i++)
-                {
-                    trunkY -= 1;
-                    // occasional lateral step to create a natural lean
-                    if (i > 1 && rnd.NextDouble() < 0.25)
-                    {
-                        trunkX = Math.Max(0, Math.Min(mapWidth - 1, trunkX + lean));
-                    }
-                    TrySet(trunkX, trunkY, (int)TileType.TreeTrunk);
-
-                    // Occasionally add a thicker trunk pixel (simulate 2x trunk)
-                    if (rnd.NextDouble() < 0.15)
-                    {
-                        TrySet(Math.Max(0, trunkX - 1), trunkY, (int)TileType.TreeTrunk);
-                        TrySet(Math.Min(mapWidth - 1, trunkX + 1), trunkY, (int)TileType.TreeTrunk);
-                    }
-                }
-
-                // Branch generation: a few branches sprouting from mid/upper trunk
-                var branches = rnd.Next(1, 4);
-                for (var b = 0; b < branches; b++)
-                {
-                    // choose a trunk level to start branch (near top)
-                    var startLevel = trunkY + rnd.Next(0, Math.Max(1, trunkHeight / 2));
-                    var branchLength = rnd.Next(3, 7);
-                    var direction = rnd.Next(0, 2) == 0 ? -1 : 1; // left or right
-                    var bx = trunkX;
-                    var by = startLevel;
-
-                    for (var s = 0; s < branchLength; s++)
-                    {
-                        // step outwards and a bit upwards
-                        bx = Math.Max(0, Math.Min(mapWidth - 1, bx + direction * (rnd.Next(1, 2))));
-                        by = Math.Max(0, by - rnd.Next(0, 2));
-                        TrySet(bx, by, (int)TileType.TreeTrunk);
-
-                        // small leaf cluster at branch tip or intermittently
-                        if (s == branchLength - 1 || rnd.NextDouble() < 0.25)
-                        {
-                            var clusterRadius = rnd.Next(2, 4);
-                            for (var cx = -clusterRadius; cx <= clusterRadius; cx++)
-                            {
-                                for (var cy = -clusterRadius; cy <= clusterRadius; cy++)
-                                {
-                                    // circular-ish cluster with jitter and occasional holes
-                                    if (Math.Sqrt(cx * cx + cy * cy) <= clusterRadius + rnd.NextDouble() * 0.5)
-                                    {
-                                        if (rnd.NextDouble() < 0.2) continue; // hole for depth
-                                        TrySet(bx + cx, by + cy, (int)TileType.TreeLeaf);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Canopy: layered circular layers decreasing radius to form a rounded top
-                var canopyLayers = rnd.Next(3, 5);
-                var canopyBaseRadius = rnd.Next(3, 6);
-
-                for (var layer = 0; layer < canopyLayers; layer++)
-                {
-                    var layerY = trunkY - layer;
-                    // radius shrinks with layer index and gets a little random jitter
-                    var layerRadius = canopyBaseRadius * (1.0 - (double)layer / canopyLayers) + rnd.NextDouble();
-                    var r = (int)Math.Ceiling(layerRadius);
-
-                    for (var dx = -r; dx <= r; dx++)
-                    {
-                        for (var dy = -r; dy <= r; dy++)
-                        {
-                            var dist = Math.Sqrt(dx * dx + dy * dy);
-                            // add some randomness to keep canopy organic and avoid perfect circles
-                            var jitter = rnd.NextDouble() * 0.6 - 0.3;
-                            if (dist <= layerRadius + jitter)
-                            {
-                                // occasionally skip tiles to create holes and depth
-                                if (rnd.NextDouble() < 0.12) continue;
-
-                                var lx = trunkX + dx + rnd.Next(-1, 2); // small horizontal jitter
-                                var ly = layerY + dy;
-                                TrySet(lx, ly, (int)TileType.TreeLeaf);
-                            }
-                        }
-                    }
-                }
-
-                // Additional scattered leaves under canopy for depth
-                var scatter = rnd.Next(6, 12);
-                for (var s = 0; s < scatter; s++)
-                {
-                    var sx = trunkX + rnd.Next(-canopyBaseRadius - 2, canopyBaseRadius + 3);
-                    var sy = trunkY + rnd.Next(-2, canopyLayers + 1);
-                    if (rnd.NextDouble() < 0.5) TrySet(sx, sy, (int)TileType.TreeLeaf);
-                }
-            }
-            catch
-            {
-                // Safe-fail: if chunk boundaries or missing chunks cause writes to fail, don't crash the generator.
-            }
+            int x = globalId % Global.MapWidth + PlantingOffset;
+            int y = globalId / Global.MapWidth;
+            return FindGround(map, x, ref y) && PlantTree(map, x, y, random ?? Game.rnd);
         }
 
+        /// <summary>
+        /// Plants a random tree whose trunk starts at (<paramref name="x"/>, <paramref name="y"/>), the free tile above the soil.
+        /// </summary>
+        public static bool PlantTree(Map map, int x, int y, Random random)
+        {
+            for (int attempt = 0; attempt < MaxAttempts; attempt++)
+            {
+                if (TryPlant(map, x, y, TreeBlueprint.Create(random))) return true;
+            }
+            return false;
+        }
 
+        /// <summary>
+        /// Plants a given tree if its trunk stands on soil, away from other trunks and with enough headroom.
+        /// </summary>
+        public static bool TryPlant(Map map, int x, int y, TreeBlueprint tree)
+        {
+            for (int column = 0; column < tree.TrunkWidth; column++)
+            {
+                if (!HasGroundBelow(map, x + column, y)) return false;
+                for (int row = 0; row < tree.Height; row++)
+                {
+                    var tile = map.GetTileAt(x + column, y - row);
+                    // the crowns of neighbouring trees may overlap
+                    if (!IsFree(tile) && tile?.TileId != (int)TileType.TreeLeaf) return false;
+                }
+            }
+            if (map.GetTileAt(x - 1, y)?.TileId == (int)TileType.TreeTrunk ||
+                map.GetTileAt(x + tree.TrunkWidth, y)?.TileId == (int)TileType.TreeTrunk)
+            {
+                return false;
+            }
 
+            foreach (var p in tree.Wood) Place(map, x + p.X, y + p.Y, TileType.TreeTrunk);
+            for (int column = 0; column < tree.TrunkWidth; column++)
+            {
+                for (int below = y + 1; IsFree(map.GetTileAt(x + column, below)); below++)
+                    Place(map, x + column, below, TileType.TreeTrunk);
+            }
+            foreach (var p in tree.Leaves) Place(map, x + p.X, y + p.Y, TileType.TreeLeaf);
+            return true;
+        }
+
+        /// <summary>Moves <paramref name="y"/> to the free tile right above the closest soil in the column.</summary>
+        private static bool FindGround(Map map, int x, ref int y)
+        {
+            for (int distance = 0; distance <= GroundSearchRange; distance++)
+            {
+                foreach (int candidate in new[] { y + distance, y - distance })
+                {
+                    if (IsFree(map.GetTileAt(x, candidate)) && IsSoil(map.GetTileAt(x, candidate + 1)))
+                    {
+                        y = candidate;
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private static bool HasGroundBelow(Map map, int x, int y)
+        {
+            for (int depth = 1; depth <= MaxFoundationDepth; depth++)
+            {
+                var tile = map.GetTileAt(x, y + depth);
+                if (IsSoil(tile)) return true;
+                if (!IsFree(tile)) return false;
+            }
+            return false;
+        }
+
+        private static void Place(Map map, int x, int y, TileType type)
+        {
+            var tile = map.GetTileAt(x, y);
+            bool trunkThroughLeaves = type == TileType.TreeTrunk && tile?.TileId == (int)TileType.TreeLeaf;
+            if (IsFree(tile) || trunkThroughLeaves) map.SetTile(tile.ChunkId, tile.GlobalId, (int)type);
+        }
+
+        private static bool IsFree(Tile tile) =>
+            tile != null && tile.PlacedItem == null && tile.MultiTileOffset == Point.Zero &&
+            (tile.TileId == (int)TileType.Air || tile.TileId == (int)TileType.TallGrass);
+
+        private static bool IsSoil(Tile tile) =>
+            tile != null && (tile.TileId == (int)TileType.Dirt || tile.TileId == (int)TileType.DirtWithGrass);
     }
 }

@@ -1,0 +1,330 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.Xna.Framework;
+
+namespace TileMaster.Map
+{
+    public enum TreeShape
+    {
+        /// <summary>One main crown with a couple of smaller ones on side branches.</summary>
+        Oak,
+        /// <summary>The trunk splits into two or three limbs, each with its own crown.</summary>
+        Forked,
+        /// <summary>Two tiles wide trunk with many branches and crowns.</summary>
+        Grand,
+        /// <summary>Bent trunk with flat pads of leaves at different heights.</summary>
+        Umbrella,
+        /// <summary>Conifer with stacked, tapering tiers.</summary>
+        Pine,
+        /// <summary>Tall and narrow, with leaves along the upper trunk.</summary>
+        Slender
+    }
+
+    /// <summary>
+    /// The shape of one tree, independent of the map it is planted on.
+    /// </summary>
+    /// <remarks>
+    /// Coordinates are relative to the first free tile above the ground: x grows to the right and y grows down,
+    /// so the tree occupies y &lt;= 0. The skeleton (trunk and limbs) is laid out first and crowns are attached to the
+    /// ends of the limbs, so leaves always belong to a branch.
+    /// </remarks>
+    public class TreeBlueprint
+    {
+        /// <summary>Rows above the ground kept free of leaves, so the trunk and a player (3 tiles tall) next to it stay visible.</summary>
+        public const int Clearance = 4;
+
+        private readonly Random random;
+        private readonly HashSet<Point> wood = new HashSet<Point>();
+        private readonly HashSet<Point> leaves = new HashSet<Point>();
+
+        public TreeShape Shape { get; }
+        /// <summary>Width of the trunk at the ground; it covers x = 0 .. TrunkWidth - 1.</summary>
+        public int TrunkWidth { get; private set; } = 1;
+        public IReadOnlyCollection<Point> Wood => wood;
+        public IReadOnlyCollection<Point> Leaves => leaves;
+        /// <summary>Rows the tree needs above the ground.</summary>
+        public int Height => 1 - wood.Concat(leaves).Min(p => p.Y);
+
+        private TreeBlueprint(TreeShape shape, Random random)
+        {
+            Shape = shape;
+            this.random = random;
+        }
+
+        public static TreeBlueprint Create(Random random) => Create(PickShape(random), random);
+
+        public static TreeBlueprint Create(TreeShape shape, Random random)
+        {
+            var tree = new TreeBlueprint(shape, random);
+            switch (shape)
+            {
+                case TreeShape.Forked: tree.BuildForked(); break;
+                case TreeShape.Grand: tree.BuildGrand(); break;
+                case TreeShape.Umbrella: tree.BuildUmbrella(); break;
+                case TreeShape.Pine: tree.BuildPine(); break;
+                case TreeShape.Slender: tree.BuildSlender(); break;
+                default: tree.BuildOak(); break;
+            }
+            tree.TidyLeaves();
+            return tree;
+        }
+
+        private static TreeShape PickShape(Random random)
+        {
+            int roll = random.Next(100);
+            if (roll < 28) return TreeShape.Oak;
+            if (roll < 54) return TreeShape.Forked;
+            if (roll < 67) return TreeShape.Grand;
+            if (roll < 79) return TreeShape.Umbrella;
+            if (roll < 90) return TreeShape.Pine;
+            return TreeShape.Slender;
+        }
+
+        #region Shapes
+        private void BuildOak()
+        {
+            int side = RandomSide();
+            int height = random.Next(9, 14);
+            var top = Limb(new Point(0, 0), 0, height - 3);
+            top = Limb(top, side * random.Next(0, 3), 3);
+            Crown(top, Range(4.2, 5.6), Range(3.2, 4.2));
+
+            // side branches at different heights, alternating sides
+            int branches = random.Next(1, 4);
+            for (int i = 0; i < branches; i++)
+            {
+                side = -side;
+                Branch(Clearance + i * 2, side, random.Next(4, 7), random.Next(1, 3), Range(2.4, 3.2), Range(1.8, 2.4));
+            }
+        }
+
+        private void BuildForked()
+        {
+            int side = RandomSide();
+            var fork = Limb(new Point(0, 0), 0, random.Next(4, 7));
+
+            // a tall limb on one side and a shorter one on the other
+            int rise = random.Next(6, 9);
+            var tall = Limb(fork, side * random.Next(2, 4), rise);
+            var low = Limb(fork, -side * random.Next(4, 7), random.Next(3, 5));
+
+            // sometimes a third one, leaving the straight part of the tall limb
+            if (random.NextDouble() < 0.5)
+            {
+                Branch(-tall.Y - 3, side, random.Next(3, 6), 1, Range(2.2, 3.0), Range(1.7, 2.2));
+            }
+            Crown(low, Range(3.0, 4.0), Range(2.2, 2.9));
+            Crown(tall, Range(3.6, 4.8), Range(2.8, 3.6));
+        }
+
+        private void BuildGrand()
+        {
+            TrunkWidth = 2;
+            int height = random.Next(9, 13);
+            int thick = height - random.Next(2, 4); // the second column stops a bit below the top
+            for (int y = 0; y > -height; y--) wood.Add(new Point(0, y));
+            for (int y = 0; y > -thick; y--) wood.Add(new Point(1, y));
+
+            // the top splits in two
+            var left = Limb(new Point(0, 1 - height), -random.Next(2, 4), random.Next(3, 5));
+            var right = Limb(new Point(1, 1 - thick), random.Next(3, 6), random.Next(4, 7));
+
+            // long lower limbs on both sides
+            Branch(Clearance + random.Next(0, 2), -1, random.Next(5, 9), random.Next(1, 4), Range(3.0, 3.9), Range(2.1, 2.7));
+            Branch(Clearance + random.Next(0, 2), 1, random.Next(6, 10), random.Next(1, 3), Range(3.0, 3.9), Range(2.1, 2.7));
+
+            Crown(right, Range(4.0, 5.2), Range(3.0, 3.8));
+            Crown(left, Range(4.2, 5.4), Range(3.2, 4.0));
+        }
+
+        private void BuildUmbrella()
+        {
+            int side = RandomSide();
+            var bend = Limb(new Point(0, 0), 0, random.Next(4, 7));
+            var top = Limb(bend, side * random.Next(2, 5), random.Next(6, 9));
+            var low = Limb(bend, -side * random.Next(4, 7), random.Next(2, 5));
+            Pad(low, random.Next(3, 5));
+            Pad(top, random.Next(5, 8));
+        }
+
+        private void BuildPine()
+        {
+            // Tiers from top to bottom: each one widens row by row and the next one starts narrower again.
+            int tiers = random.Next(3, 6);
+            var widths = new List<int>();
+            for (int tier = 0; tier < tiers; tier++)
+            {
+                int rows = tier == 0 || random.NextDouble() < 0.75 ? 3 : 2;
+                for (int i = 0; i < rows; i++) widths.Add(tier + i);
+            }
+
+            int bottom = -Clearance - random.Next(0, 2);
+            int top = bottom - widths.Count + 1;
+            Limb(new Point(0, 0), 0, -bottom);
+            for (int i = 0; i < widths.Count; i++)
+            {
+                for (int x = -widths[i]; x <= widths[i]; x++) leaves.Add(new Point(x, top + i));
+            }
+            wood.ExceptWith(leaves); // the trunk stays hidden behind the tiers
+        }
+
+        private void BuildSlender()
+        {
+            int crown = random.Next(7, 11);
+            int trunk = random.Next(6, 9);
+            var top = Limb(new Point(0, 0), 0, trunk);
+            Branch(Clearance, RandomSide(), random.Next(3, 5), 1, Range(1.6, 2.0), Range(1.3, 1.6));
+            Crown(new Point(top.X, top.Y - crown / 4), Range(2.0, 2.8), crown / 2.0);
+        }
+        #endregion
+
+        #region Building blocks
+        /// <summary>
+        /// Adds a limb that starts at an existing tile and moves <paramref name="dx"/> tiles sideways and
+        /// <paramref name="up"/> tiles up.
+        /// </summary>
+        /// <returns>The tip of the limb.</returns>
+        private Point Limb(Point start, int dx, int up)
+        {
+            var path = LimbPath(start, dx, up, 0);
+            wood.UnionWith(path);
+            return path[path.Count - 1];
+        }
+
+        /// <summary>
+        /// Adds a side branch with a crown to the trunk, at the given height or the closest one above where it does not
+        /// touch other wood. Adds nothing if there is no such place.
+        /// </summary>
+        private void Branch(int height, int side, int length, int up, double crownRadiusX, double crownRadiusY)
+        {
+            for (int y = -height; y >= -height - 3; y--)
+            {
+                var row = wood.Where(p => p.Y == y).ToList();
+                if (row.Count == 0) return;
+                var start = new Point(side < 0 ? row.Min(p => p.X) : row.Max(p => p.X), y);
+
+                // leave the trunk horizontally, so the branch does not grow stuck to it
+                var path = LimbPath(start, side * length, up, 2);
+                bool free = path.Skip(1).All(p => !wood.Contains(p)) &&
+                            path.Skip(1).All(p => !Sides(p).Any(n => n != start && wood.Contains(n)));
+                // only leave upright wood, not the end of another limb
+                if (!free || !wood.Contains(new Point(start.X, start.Y + 1))) continue;
+
+                wood.UnionWith(path);
+                Crown(path[path.Count - 1], crownRadiusX, crownRadiusY);
+                return;
+            }
+        }
+
+        /// <summary>
+        /// Tiles of a limb, each sharing a side with the previous one. Limbs curve upwards: flat ones run sideways and
+        /// then climb diagonally, steep ones climb diagonally and then go straight up. The diagonals are staircases,
+        /// which <see cref="TreeAutotile"/> draws as straight slanted wood.
+        /// </summary>
+        private static List<Point> LimbPath(Point start, int dx, int up, int minFlat)
+        {
+            int side = Math.Sign(dx), across = Math.Abs(dx);
+            int flat = Math.Min(across, Math.Max(minFlat, across - up));
+            var path = new List<Point> { start };
+            var current = start;
+            void Step(int x, int y)
+            {
+                current = new Point(current.X + x, current.Y + y);
+                path.Add(current);
+            }
+
+            for (int i = 0; i < flat; i++) Step(side, 0);
+            int climbed = 0;
+            for (int i = flat; i < across; i++)
+            {
+                // after a flat part the staircase continues with a step up
+                if (flat > 0 && climbed < up) { Step(0, -1); climbed++; }
+                Step(side, 0);
+                if (flat == 0 && climbed < up) { Step(0, -1); climbed++; }
+            }
+            for (; climbed < up; climbed++) Step(0, -1);
+            return path;
+        }
+
+        /// <summary>
+        /// Adds a crown around the tip of a limb: a wide ellipse with a flatter bottom and a few smaller ones bulging out
+        /// of its upper half, like a cloud. The limb ends in its lower half.
+        /// </summary>
+        private void Crown(Point tip, double radiusX, double radiusY)
+        {
+            double centerY = tip.Y - radiusY / 3;
+            Lobe(tip.X, centerY, radiusX, radiusY);
+
+            int lobes = random.Next(2, 4);
+            double angle = Range(0.15, 0.35) * Math.PI;
+            for (int i = 0; i < lobes; i++)
+            {
+                double x = tip.X + Math.Cos(angle) * radiusX * 0.5;
+                double y = centerY - Math.Sin(angle) * radiusY * 0.6;
+                Lobe(x, y, radiusX * Range(0.4, 0.6), Math.Max(1.2, radiusY * Range(0.5, 0.65)));
+                angle += Range(0.25, 0.4) * Math.PI;
+            }
+        }
+
+        /// <summary>Adds a flat pad of leaves, three rows high and tapered at both ends, on the tip of a limb.</summary>
+        private void Pad(Point tip, int radius)
+        {
+            var insets = new[] { random.Next(2, 4), 0, random.Next(1, 3) };
+            for (int i = 0; i < insets.Length; i++)
+            {
+                int left = radius - insets[i] - random.Next(0, 2), right = radius - insets[i] - random.Next(0, 2);
+                for (int x = -left; x <= right; x++)
+                {
+                    var p = new Point(tip.X + x, tip.Y - 2 + i);
+                    if (p.Y <= -Clearance && !wood.Contains(p)) leaves.Add(p);
+                }
+            }
+        }
+
+        private void Lobe(double centerX, double centerY, double radiusX, double radiusY)
+        {
+            for (int y = (int)Math.Floor(centerY - radiusY); y <= Math.Ceiling(centerY + radiusY); y++)
+            {
+                if (y > -Clearance) break;
+                double ny = (y - centerY) / (y > centerY ? radiusY * 0.8 : radiusY);
+                for (int x = (int)Math.Floor(centerX - radiusX); x <= Math.Ceiling(centerX + radiusX); x++)
+                {
+                    double nx = (x - centerX) / radiusX;
+                    if (nx * nx + ny * ny > 1) continue;
+
+                    var p = new Point(x, y);
+                    if (!wood.Contains(p)) leaves.Add(p); // limbs stay visible in front of the crown
+                }
+            }
+        }
+
+        /// <summary>Fills one-tile holes and removes leaves that stick out alone, so crowns have clean outlines.</summary>
+        private void TidyLeaves()
+        {
+            leaves.ExceptWith(wood);
+            if (Shape == TreeShape.Pine) return; // its notches and single-tile top are on purpose
+
+            int Neighbours(Point p) => Sides(p).Count(n => leaves.Contains(n) || wood.Contains(n));
+
+            var holes = leaves.SelectMany(Sides).Distinct()
+                .Where(p => p.Y <= -Clearance && !leaves.Contains(p) && !wood.Contains(p) && Neighbours(p) >= 3).ToList();
+            leaves.UnionWith(holes);
+
+            foreach (var lonely in leaves.Where(p => Neighbours(p) <= 1).ToList()) leaves.Remove(lonely);
+        }
+
+        internal static IEnumerable<Point> Sides(Point p)
+        {
+            yield return new Point(p.X, p.Y - 1);
+            yield return new Point(p.X + 1, p.Y);
+            yield return new Point(p.X, p.Y + 1);
+            yield return new Point(p.X - 1, p.Y);
+        }
+
+        private int RandomSide() => random.Next(2) == 0 ? -1 : 1;
+
+        private double Range(double min, double max) => min + random.NextDouble() * (max - min);
+        #endregion
+    }
+}

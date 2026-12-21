@@ -78,6 +78,10 @@ namespace TileMaster.Entity.Tiles
         /// </summary>
         public Rectangle? SourceRectangle { get; set; }
         /// <summary>
+        /// Optional source rectangle drawn darker behind the tile (leaves behind a branch). Derived from the neighbours, not saved.
+        /// </summary>
+        public Rectangle? UnderlaySourceRectangle { get; set; }
+        /// <summary>
         /// Whether the tile is collectable if mined.
         /// </summary>
         public bool Collectable { get; set; }

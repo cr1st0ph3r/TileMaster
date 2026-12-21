@@ -794,6 +794,7 @@ namespace TileMaster.Map
             {
                 // a changed tile can change the grass edges of itself and its 8 neighbours
                 RefreshGrassVisuals(tile.X - 1, tile.Y - 1, tile.X + 1, tile.Y + 1);
+                RefreshTreeVisuals(tile.X, tile.Y, tile.X, tile.Y);
             }
             ModifiedTiles.Clear();
         }
@@ -817,15 +818,35 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Recomputes the grass textures of a chunk and of the border tiles of the chunks around it.
+        /// Recomputes the textures of the trunks and leaves affected by changes in a rectangle of global tile coordinates (inclusive).
+        /// </summary>
+        public void RefreshTreeVisuals(int minX, int minY, int maxX, int maxY)
+        {
+            int radius = TreeAutotile.RefreshRadius;
+            minX = Math.Max(minX - radius, 0);
+            minY = Math.Max(minY - radius, 0);
+            maxX = Math.Min(maxX + radius, Global.MapWidth - 1);
+            maxY = Math.Min(maxY + radius, Global.MapHeight - 1);
+            for (int y = minY; y <= maxY; y++)
+            {
+                for (int x = minX; x <= maxX; x++)
+                {
+                    TreeAutotile.Apply(this, GetTileAt(x, y));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Recomputes the grass and tree textures of a chunk and of the border tiles of the chunks around it.
         /// </summary>
         /// <param name="chunkIndex">0-based chunk index</param>
-        public void RefreshChunkGrassVisuals(int chunkIndex)
+        public void RefreshChunkVisuals(int chunkIndex)
         {
             int cx = chunkIndex % ChunksPerRow;
             int cy = chunkIndex / ChunksPerRow;
             int size = Global.ChunkSize;
             RefreshGrassVisuals(cx * size - 1, cy * size - 1, (cx + 1) * size, (cy + 1) * size);
+            RefreshTreeVisuals(cx * size, cy * size, (cx + 1) * size - 1, (cy + 1) * size - 1);
         }
     }
 }

@@ -74,8 +74,8 @@
     "Name": "TreeLeaf",
     "TextureName": "TreeLeaf",
     "TileId": 6,
-    "IsOccupied": true,
-    "IsSolid": true,
+    "IsOccupied": false,
+    "IsSolid": false,
     "Color": "White",
     "Hardness": 10
   },

@@ -183,8 +183,8 @@ namespace TileMaster.Manager
                 }
             }
 
-            // 1.2. Background holes pass (surface only): missing background walls let sky light through
-            if (currentLayer == Layer.Surface)
+            // 1.2. Background holes pass (surface and above, like mountain tops): missing background walls let sky light through
+            if (currentLayer == Layer.Surface || currentLayer == Layer.Sky)
             {
                 for (int lx = 0; lx < w; lx++)
                 {

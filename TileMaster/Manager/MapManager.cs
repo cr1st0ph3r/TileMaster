@@ -137,8 +137,8 @@ namespace TileMaster.Manager
                 if (map.Chunks != null && result.index >= 0 && result.index < map.Chunks.Length)
                 {
                     map.Chunks[result.index] = result.chunk;
-                    // Grass edges depend on neighbours, including tiles of chunks loaded before this one
-                    map.RefreshChunkGrassVisuals(result.index);
+                    // Grass edges and trees depend on neighbours, including tiles of chunks loaded before this one
+                    map.RefreshChunkVisuals(result.index);
                     // Newly loaded tiles need lighting
                     map.tileShadeMgr.MarkDirty();
                 }
@@ -286,6 +286,11 @@ namespace TileMaster.Manager
 
             gameInstance._mainPanel.InitializeLoadProgress("Generating chunks");
             ToChunks();
+
+            gameInstance._mainPanel.InitializeLoadProgress("Planting trees");
+            WorldDecorator.PlantTrees(map, new System.Random(seed));
+            // these chunks are only saved; textures are chosen when they are loaded again
+            map.ModifiedTiles.Clear();
 
             // Initialize worldData properly for saving
             worldData = new WorldData

@@ -24,6 +24,9 @@ namespace TileMaster.Entity.Tiles
         /// </summary>
         private static Dictionary<string, Color> _colorTable = new Dictionary<string, Color>(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>Brightness of <see cref="BaseTile.UnderlaySourceRectangle"/> relative to the tile.</summary>
+        public const float UnderlayBrightness = 0.7f;
+
         public void Draw(SpriteBatch spriteBatch)
         {
             if (GlobalId == 8621)
@@ -31,6 +34,12 @@ namespace TileMaster.Entity.Tiles
 
             }
             var drawTexture = Global.Atlas;
+            if (UnderlaySourceRectangle.HasValue)
+            {
+                var light = getColor();
+                spriteBatch.Draw(drawTexture, Rectangle, UnderlaySourceRectangle,
+                    new Color((int)(light.R * UnderlayBrightness), (int)(light.G * UnderlayBrightness), (int)(light.B * UnderlayBrightness), light.A));
+            }
             if (Rotation == 0)
             {
                 spriteBatch.Draw(drawTexture, Rectangle, SourceRectangle, getColor());

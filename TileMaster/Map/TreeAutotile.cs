@@ -1,0 +1,437 @@
+using System;
+using System.Linq;
+using Microsoft.Xna.Framework;
+using TileMaster.Entity.Enums;
+using TileMaster.Entity.Tiles;
+
+namespace TileMaster.Map
+{
+    /// <summary>
+    /// Picks the texture of trunk and leaf tiles from their neighbours, so a tree is drawn as one shape
+    /// instead of a pile of square blocks. The tiles are drawn at startup and appended to the atlas,
+    /// like the ones of <see cref="GrassAutotile"/>.
+    /// </summary>
+    /// <remarks>
+    /// Wood is drawn as strokes that join the sides connected to other wood: straight, bent, forked or ending in a tip.
+    /// Leaves are split into quadrants; the sides without foliage get a ragged edge and the corners are rounded.
+    /// Wood that touches leaves also gets a darker leaf tile behind it (<see cref="Tile.UnderlaySourceRectangle"/>),
+    /// which makes branches look like they go into the crown.
+    /// Everything derives from the tile types, so nothing extra has to be saved.
+    /// </remarks>
+    public static class TreeAutotile
+    {
+        /// <summary>A tile's look depends on tiles up to this distance.</summary>
+        public const int RefreshRadius = LeafShades - 1;
+
+        public const string WoodTextureName = "TreeTrunkAuto1";
+        public const string LeafTextureName = "TreeLeafAuto1";
+
+        // Wood key: bits 0-3 joined sides (up, right, down, left), bits 4-7 the quadrant between two sides is all wood
+        // (up-right, down-right, down-left, up-left), bit 8 standing on the ground. The last four keys are branches
+        // that disappear into the leaves above, right, below and left.
+        private const int Ground = 256;
+        private const int FirstTipKey = 512;
+        public const int WoodKeyCount = FirstTipKey + 4;
+        // Leaf key: bits 0-3 open sides (same order), bits 4-7 open diagonals.
+        public const int LeafKeyCount = 256;
+        public const int LeafVariants = 2;
+        /// <summary>Leaves get darker with the amount of foliage above them, up to this many steps.</summary>
+        public const int LeafShades = 3;
+        private const int TileCount = WoodKeyCount + LeafKeyCount * LeafVariants * LeafShades;
+
+        private const int Up = 1, Right = 2, Down = 4, Left = 8;
+
+        private static readonly Point[] Sides = { new Point(0, -1), new Point(1, 0), new Point(0, 1), new Point(-1, 0) };
+        private static readonly Point[] Diagonals = { new Point(1, -1), new Point(1, 1), new Point(-1, 1), new Point(-1, -1) };
+
+        private static int atlasOriginY;
+        private static int tilesPerRow = 25;
+
+        public static Rectangle GetWoodRectangle(int key) => GetRectangle(key);
+
+        public static Rectangle GetLeafRectangle(int key, int variant, int shade) =>
+            GetRectangle(WoodKeyCount + (shade * LeafVariants + variant) * LeafKeyCount + key);
+
+        private static Rectangle GetRectangle(int index)
+        {
+            int size = Global.TileSize;
+            return new Rectangle(index % tilesPerRow * size, atlasOriginY + index / tilesPerRow * size, size, size);
+        }
+
+        #region Choosing the tile
+        /// <summary>Updates the texture of a trunk or leaf tile; clears the leaves behind any other tile.</summary>
+        public static void Apply(Map map, Tile tile)
+        {
+            if (tile == null) return;
+            tile.UnderlaySourceRectangle = null;
+
+            if (tile.TileId == (int)TileType.TreeTrunk)
+            {
+                tile.TextureName = WoodTextureName;
+                tile.SourceRectangle = GetWoodRectangle(ComputeWoodKey(map, tile.X, tile.Y));
+                if (IsFoliage(map, tile.X, tile.Y)) tile.UnderlaySourceRectangle = LeafRectangleAt(map, tile);
+            }
+            else if (tile.TileId == (int)TileType.TreeLeaf)
+            {
+                tile.TextureName = LeafTextureName;
+                tile.SourceRectangle = LeafRectangleAt(map, tile);
+            }
+        }
+
+        private static Rectangle LeafRectangleAt(Map map, Tile tile)
+        {
+            // stable per position, so a crown does not change its look when it is refreshed
+            uint hash = unchecked((uint)(tile.X * 73856093) ^ (uint)(tile.Y * 19349663));
+            hash ^= hash >> 13;
+            int shade = 0;
+            while (shade < LeafShades - 1 && IsFoliage(map, tile.X, tile.Y - shade - 1)) shade++;
+            return GetLeafRectangle(ComputeLeafKey(map, tile.X, tile.Y), (int)(hash % LeafVariants), shade);
+        }
+
+        public static int ComputeWoodKey(Map map, int x, int y)
+        {
+            int joined = 0, leafSides = 0, count = 0;
+            bool onGround = false;
+            for (int i = 0; i < 4; i++)
+            {
+                var neighbour = map.GetTileAt(x + Sides[i].X, y + Sides[i].Y);
+                if (neighbour == null) continue;
+                bool ground = Sides[i].Y > 0 && neighbour.IsSolid;
+                if (neighbour.TileId == (int)TileType.TreeTrunk || ground)
+                {
+                    joined |= 1 << i;
+                    count++;
+                    onGround |= ground;
+                }
+                else if (neighbour.TileId == (int)TileType.TreeLeaf)
+                {
+                    leafSides |= 1 << i;
+                }
+            }
+
+            if (count == 0) return Up | Down; // a single block looks like a piece of trunk
+            if (count == 1)
+            {
+                // the end of a branch runs into the leaves on its other side
+                for (int i = 0; i < 4; i++)
+                {
+                    int opposite = (i + 2) % 4;
+                    if (joined == 1 << opposite && (leafSides & 1 << i) != 0) return FirstTipKey + i;
+                }
+            }
+
+            int key = joined | (onGround ? Ground : 0);
+            for (int i = 0; i < 4; i++)
+            {
+                int next = (i + 1) % 4;
+                bool bothSides = (joined & 1 << i) != 0 && (joined & 1 << next) != 0;
+                if (bothSides && IsWood(map, x + Sides[i].X, y + Sides[i].Y) &&
+                    IsWood(map, x + Sides[next].X, y + Sides[next].Y) &&
+                    IsWood(map, x + Diagonals[i].X, y + Diagonals[i].Y))
+                {
+                    key |= 16 << i;
+                }
+                // two trunk tiles side by side on the ground
+                else if (bothSides && (i == 1 || i == 2) && IsWood(map, x + (i == 1 ? 1 : -1), y) &&
+                         IsWood(map, x, y - 1) && IsWood(map, x + (i == 1 ? 1 : -1), y - 1))
+                {
+                    key |= 16 << i;
+                }
+            }
+            return key;
+        }
+
+        public static int ComputeLeafKey(Map map, int x, int y)
+        {
+            int key = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                if (IsOpen(map, x + Sides[i].X, y + Sides[i].Y)) key |= 1 << i;
+                if (IsOpen(map, x + Diagonals[i].X, y + Diagonals[i].Y)) key |= 16 << i;
+            }
+            return key;
+        }
+
+        private static bool IsWood(Map map, int x, int y) => map.GetTileAt(x, y)?.TileId == (int)TileType.TreeTrunk;
+
+        private static bool IsLeaf(Map map, int x, int y) => map.GetTileAt(x, y)?.TileId == (int)TileType.TreeLeaf;
+
+        /// <summary>Whether leaves are drawn at a position: a leaf tile, or wood touching one.</summary>
+        private static bool IsFoliage(Map map, int x, int y) =>
+            IsLeaf(map, x, y) || (IsWood(map, x, y) && Sides.Any(s => IsLeaf(map, x + s.X, y + s.Y)));
+
+        /// <summary>Whether a crown ends towards this position. Blocks and chunks that are not loaded count as covered.</summary>
+        private static bool IsOpen(Map map, int x, int y)
+        {
+            var tile = map.GetTileAt(x, y);
+            return tile != null && !tile.IsSolid && !IsFoliage(map, x, y);
+        }
+        #endregion
+
+        #region Drawing the tiles
+        /// <summary>
+        /// Appends every wood and leaf tile below an atlas. Colors come from the TreeTrunk1 and TreeLeaf1 tiles.
+        /// </summary>
+        public static Color[] ComposeAtlas(Color[] source, int width, int sourceHeight, out int height)
+        {
+            int size = Global.TileSize;
+            tilesPerRow = width / size;
+            atlasOriginY = sourceHeight;
+            height = sourceHeight + (TileCount + tilesPerRow - 1) / tilesPerRow * size;
+
+            var result = new Color[width * height];
+            Array.Copy(source, result, width * sourceHeight);
+
+            void Write(Rectangle target, Color[] pixels)
+            {
+                for (int y = 0; y < size; y++)
+                    Array.Copy(pixels, y * size, result, (target.Y + y) * width + target.X, size);
+            }
+
+            var bark = ReadTile(source, width, "TreeTrunk1");
+            for (int key = 0; key < WoodKeyCount; key++) Write(GetWoodRectangle(key), DrawWood(key, bark));
+
+            var palette = LeafPalette(ReadTile(source, width, "TreeLeaf1"));
+            for (int shade = 0; shade < LeafShades; shade++)
+            {
+                for (int variant = 0; variant < LeafVariants; variant++)
+                {
+                    var texture = DrawLeafTexture(variant, shade);
+                    for (int key = 0; key < LeafKeyCount; key++)
+                        Write(GetLeafRectangle(key, variant, shade), DrawLeaves(key, variant, texture, palette));
+                }
+            }
+            return result;
+        }
+
+        private static Color[] ReadTile(Color[] atlas, int width, string name)
+        {
+            int size = Global.TileSize;
+            var r = Global.AtlasMap[name].Rectangle;
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++) Array.Copy(atlas, (r.Y + y) * width + r.X, pixels, y * size, size);
+            return pixels;
+        }
+
+        private static Color[] DrawWood(int key, Color[] bark)
+        {
+            int size = Global.TileSize;
+            var baseColor = Average(bark);
+
+            int tip = key - FirstTipKey;
+            int shape = tip < 0 ? key : 1 << tip | 1 << (tip + 2) % 4;
+            int sides = shape & 15;
+
+            // signed distance to the edge of the wood in pixels, positive inside
+            var depth = new float[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    depth[y * size + x] = WoodDepth(shape, x + 0.5f, y + 0.5f);
+
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float d = depth[y * size + x];
+                    if (d <= 0) continue;
+
+                    // ragged end below the leaves that cover the tip
+                    int fromTip = tip switch { 0 => y, 1 => size - 1 - x, 2 => size - 1 - y, 3 => x, _ => size };
+                    if (fromTip < 2 + EdgeProfiles[0][tip % 2 == 0 ? x : y]) continue;
+
+                    // light comes from the top left
+                    float towardsLight = depth[Math.Max(y - 1, 0) * size + Math.Max(x - 1, 0)];
+                    float shade = 1f;
+                    if (d <= 1f) shade = 0.48f;
+                    else if (d < 3.2f) shade = towardsLight < d - 0.3f ? 1.25f : towardsLight > d + 0.3f ? 0.74f : 1f;
+
+                    // grain along the wood: short streaks, horizontal on horizontal branches
+                    bool horizontal = sides == (Left | Right);
+                    int alongGrain = horizontal ? x : y, acrossGrain = horizontal ? y : x;
+                    int streak = (alongGrain + acrossGrain * 7 % 16) % 16 / 5;
+                    float grain = (Hash(acrossGrain, streak) % 5) switch { 0 => 0.8f, 1 => 0.9f, 2 => 1.08f, _ => 1f };
+                    pixels[y * size + x] = Scale(baseColor, shade * (d <= 1f ? 1f : grain));
+                }
+            }
+            return pixels;
+        }
+
+        private static float WoodDepth(int key, float x, float y)
+        {
+            const float Center = 8f;
+            const float ThickRadius = 6f;    // vertical wood
+            const float ThinRadius = 4f;     // horizontal wood
+            const float DiagonalRadius = 4.4f;
+            int sides = key & 15;
+
+            // a quadrant surrounded by wood is solid
+            if ((key & 16) != 0 && x >= Center && y <= Center) return 8f;
+            if ((key & 32) != 0 && x >= Center && y >= Center) return 8f;
+            if ((key & 64) != 0 && x <= Center && y >= Center) return 8f;
+            if ((key & 128) != 0 && x <= Center && y <= Center) return 8f;
+
+            // Two perpendicular sides: a straight line between the middles of both.
+            // In a staircase these lines join into one slanted branch.
+            if (sides == (Up | Right) || sides == (Right | Down) || sides == (Down | Left) || sides == (Left | Up))
+            {
+                float dx = (sides & Right) != 0 ? 16f - x : x;
+                float dy = (sides & Down) != 0 ? 16f - y : y;
+                return DiagonalRadius - MathF.Abs(dx + dy - Center) / MathF.Sqrt(2f);
+            }
+
+            float best = float.MinValue;
+            for (int i = 0; i < 4; i++)
+            {
+                if ((sides & 1 << i) == 0) continue;
+                float along = (x - Center) * Sides[i].X + (y - Center) * Sides[i].Y;
+                float across = Sides[i].X == 0 ? MathF.Abs(x - Center) : MathF.Abs(y - Center);
+                float radius = Sides[i].X == 0 ? ThickRadius : ThinRadius;
+                // the foot of a trunk widens towards the ground
+                if (i == 2 && (key & Ground) != 0 && y > 9f) radius += (y - 9f) * (y - 9f) * 0.07f;
+                float distance = along < 0 ? MathF.Sqrt(along * along + across * across) : across;
+                float inside = radius - distance;
+                // a trunk ending in side branches stops flush with them
+                if (along < 0 && Sides[i].X == 0 && (sides & (Left | Right)) != 0)
+                    inside = Math.Min(radius - across, ThinRadius + along);
+                best = Math.Max(best, inside);
+            }
+            return best;
+        }
+
+        // How far the edge of a crown is set back, per pixel along the side. Starts and ends equal so any two tiles match.
+        private static readonly int[][] EdgeProfiles =
+        {
+            new[] { 3, 2, 1, 0, 0, 0, 1, 2, 4, 5, 3, 1, 1, 0, 1, 3 },
+            new[] { 3, 1, 1, 0, 1, 3, 4, 2, 1, 0, 0, 0, 1, 1, 2, 3 },
+            new[] { 3, 4, 2, 1, 0, 0, 1, 1, 3, 2, 1, 0, 0, 1, 2, 3 }
+        };
+
+        private static Color[] DrawLeaves(int key, int variant, int[] texture, Color[] palette)
+        {
+            int size = Global.TileSize;
+            var covered = new bool[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    covered[y * size + x] = IsLeafPixel(key, variant, x, y);
+
+            // whether the crown continues at a pixel; outside the tile it continues where the closest pixel does,
+            // except across an open side
+            bool Continues(int x, int y)
+            {
+                if (y < 0 && (key & Up) != 0) return false;
+                if (x >= size && (key & Right) != 0) return false;
+                if (y >= size && (key & Down) != 0) return false;
+                if (x < 0 && (key & Left) != 0) return false;
+                return covered[Math.Clamp(y, 0, size - 1) * size + Math.Clamp(x, 0, size - 1)];
+            }
+
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    if (!covered[y * size + x]) continue;
+                    int tone = texture[y * size + x];
+                    if (!Continues(x, y - 1) || !Continues(x, y - 2)) tone += 2;                    // lit from above
+                    else if (!Continues(x, y - 4)) tone += 1;
+                    if (!Continues(x, y + 1) || !Continues(x, y + 2)) tone -= 2;                    // shaded below
+                    else if (!Continues(x, y + 5)) tone -= 1;
+                    if (!Continues(x + 1, y)) tone -= 1;
+                    pixels[y * size + x] = palette[Math.Clamp(tone, 0, palette.Length - 1)];
+                }
+            }
+            return pixels;
+        }
+
+        private static bool IsLeafPixel(int key, int variant, int x, int y)
+        {
+            const float CornerRadius = 8f;
+            int size = Global.TileSize;
+            bool right = x >= size / 2, bottom = y >= size / 2;
+            bool openX = (key & (right ? Right : Left)) != 0;
+            bool openY = (key & (bottom ? Down : Up)) != 0;
+            int diagonal = right ? (bottom ? 32 : 16) : (bottom ? 64 : 128);
+
+            // pixels from the closest vertical and horizontal side
+            int fromX = right ? size - 1 - x : x;
+            int fromY = bottom ? size - 1 - y : y;
+            int insetX = EdgeProfiles[(variant + (right ? 1 : 0)) % EdgeProfiles.Length][y];
+            int insetY = EdgeProfiles[(variant + (bottom ? 2 : 0)) % EdgeProfiles.Length][x];
+
+            if (openX && openY)
+            {
+                float dx = CornerRadius - fromX - 0.5f, dy = CornerRadius - fromY - 0.5f;
+                float reach = CornerRadius - 0.6f * Math.Min(insetX, insetY);
+                return dx * dx + dy * dy <= reach * reach;
+            }
+            if (openX) return fromX >= insetX;
+            if (openY) return fromY >= insetY;
+            if ((key & diagonal) != 0) return fromX + fromY >= 3; // inner corner
+            return true;
+        }
+
+        /// <summary>Overlapping little leaves as palette indices; the texture wraps around the tile.</summary>
+        private static int[] DrawLeafTexture(int variant, int shade)
+        {
+            int size = Global.TileSize;
+            var random = new Random(4021 + variant);
+            var tones = new int[size * size];
+            Array.Fill(tones, 2 - shade / 2);
+
+            // one leaf: light top, darker underside
+            string[] leaf = { ".45.", "4554", "3443", ".22." };
+            for (int i = 0; i < 36; i++)
+            {
+                // a jittered grid: spread evenly without visible rows
+                int px = (i % 6 * 3 + random.Next(5)) % size;
+                int py = (i / 6 * 3 + random.Next(6)) % size;
+                // the shade changes gradually from this tile to the one below
+                double darkness = Math.Min(shade + py / (double)size, LeafShades - 1) * 1.1;
+                int darker = (int)Math.Round(darkness + random.NextDouble() - 0.5);
+                for (int y = 0; y < leaf.Length; y++)
+                {
+                    for (int x = 0; x < leaf[y].Length; x++)
+                    {
+                        if (leaf[y][x] == '.') continue;
+                        tones[(py + y) % size * size + (px + x) % size] = Math.Max(0, leaf[y][x] - '0' - darker);
+                    }
+                }
+            }
+            return tones;
+        }
+
+        /// <summary>
+        /// Seven tones around the average color of the leaf tile: bluish shadows and yellowish highlights.
+        /// </summary>
+        private static Color[] LeafPalette(Color[] leaf)
+        {
+            var middle = Average(leaf);
+            var shadow = new Color(12, 38, 36);
+            var highlight = new Color(150, 196, 62);
+            return new[]
+            {
+                Color.Lerp(middle, shadow, 0.75f), Color.Lerp(middle, shadow, 0.5f), Color.Lerp(middle, shadow, 0.25f),
+                Color.Lerp(middle, highlight, 0.05f), Color.Lerp(middle, highlight, 0.25f),
+                Color.Lerp(middle, highlight, 0.5f), Color.Lerp(middle, highlight, 0.8f)
+            };
+        }
+
+        private static Color Average(Color[] pixels) => new Color(
+            (int)pixels.Average(c => c.R), (int)pixels.Average(c => c.G), (int)pixels.Average(c => c.B));
+
+        private static int Hash(int a, int b)
+        {
+            uint h = unchecked((uint)(a * 374761393 + b * 668265263));
+            h = unchecked((h ^ h >> 13) * 1274126177);
+            return (int)((h ^ h >> 16) & 0x7fffffff);
+        }
+
+        private static Color Scale(Color color, float factor) => new Color(
+            Math.Min(255, (int)(color.R * factor)),
+            Math.Min(255, (int)(color.G * factor)),
+            Math.Min(255, (int)(color.B * factor)),
+            255);
+        #endregion
+    }
+}

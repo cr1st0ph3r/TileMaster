@@ -71,6 +71,18 @@ namespace TileMaster.Util
             // Let's just return the map with surface cuts.
             return matrice;
         }
+
+        /// <summary>Tiles on each side of the middle of the map without mountains or valleys.</summary>
+        private const int SpawnFlatRadius = 40;
+        /// <summary>Tiles after that over which they grow to their full size.</summary>
+        private const int SpawnFadeDistance = 80;
+
+        private static float SmoothStep(float t)
+        {
+            t = Math.Clamp(t, 0f, 1f);
+            return t * t * (3 - 2 * t);
+        }
+
         private static int[,] GenerateSurfaceTopography(int[,] map, int seed, int groundLevel)
         {
             int width = map.GetLength(0);
@@ -81,13 +93,17 @@ namespace TileMaster.Util
             float baseFreq = 0.02f;
             float baseAmp = 10.0f;
 
-            // Mountain Parameters
-            float mtnFreq = 0.005f; 
-            float mtnAmp = 60.0f; // High peaks
+            // Mountains and valleys start where their noise rises above the threshold and reach full
+            // height (or depth) at FeaturePeak, which the noise only gets to now and then.
+            float mtnFreq = 0.0075f;
+            float mtnAmp = 75.0f;
+            float mtnThreshold = 0.0f;
 
-            // Valley Parameters
             float valleyFreq = 0.008f;
-            float valleyAmp = 30.0f;
+            float valleyAmp = 40.0f;
+            float valleyThreshold = 0.1f;
+
+            const float FeaturePeak = 0.6f; // the noise goes from -1 to 1, but rarely passes +-0.6
 
             // Generate noise maps
             // We use different seeds (offsets) for each feature to make them independent
@@ -98,23 +114,17 @@ namespace TileMaster.Util
                 float noiseVal = Noise.Noise.PerlinNoise1D(x * baseFreq, seed, 4); 
                 float elevation = (noiseVal - 0.5f) * baseAmp; // +/- baseAmp/2 blocks
 
-                // 2. Mountains (large positive features)
-                float mtnVal = Noise.Noise.PerlinNoise1D(x * mtnFreq + 100, seed, 4);
-                // Sharp peaks: only apply if above threshold
-                if (mtnVal > 0.6f) 
-                {
-                    float mtnHeight = (mtnVal - 0.6f) * 2.5f; // Normalized 0..1 above threshold
-                    elevation -= mtnHeight * mtnAmp; // Subtracting Y raises the terrain (Y=0 is top)
-                }
+                // players appear in the middle of the map, so mountains and valleys fade out towards it
+                float awayFromSpawn = SmoothStep((Math.Abs(x - width / 2) - SpawnFlatRadius) / (float)SpawnFadeDistance);
 
-                // 3. Valleys (dips)
+                // 2. Mountains (subtracting Y raises the terrain, Y=0 is top)
+                float mtnVal = Noise.Noise.PerlinNoise1D(x * mtnFreq + 100, seed, 4);
+                elevation -= Math.Max(0, (mtnVal - mtnThreshold) / (FeaturePeak - mtnThreshold)) * mtnAmp * awayFromSpawn;
+
+                // 3. Valleys (adding Y lowers the terrain)
                 float valleyVal = Noise.Noise.PerlinNoise1D(x * valleyFreq + 200, seed, 4);
-                 if (valleyVal > 0.6f)
-                {
-                    float valleyDepth = (valleyVal - 0.6f) * 2.5f;
-                    elevation += valleyDepth * valleyAmp; // Adding Y lowers the terrain
-                }
-                
+                elevation += Math.Max(0, (valleyVal - valleyThreshold) / (FeaturePeak - valleyThreshold)) * valleyAmp * awayFromSpawn;
+
                 // 4. Local Roughness
                  float rough = Noise.Noise.PerlinNoise1D(x * 0.1f, seed, 2);
                  elevation += (rough - 0.5f) * 3;
@@ -159,22 +169,18 @@ namespace TileMaster.Util
 
         private static int[,] plantGrass(int[,] matrice)
         {
-            int grassRange = 25;
+            // the surface is the first block from the top, however high or low the terrain is
             for (int x = 0; x < matrice.GetLength(0); x++)
             {
-                for (int y = Global.GroundLevel - grassRange; y < Global.GroundLevel + grassRange; y++)
+                for (int y = 0; y < matrice.GetLength(1); y++)
                 {
+                    if (matrice[x, y] == (int)TileType.Air) continue;
 
-                    //check if the block is dirt
                     if (matrice[x, y] == (int)TileType.Dirt)
                     {
-                        //check if the tile has air above it
-                        if (matrice[x, y - 1] == (int)TileType.Air)
-                        {
-                            matrice[x, y] = (int)TileType.DirtWithGrass;
-                        }
-
+                        matrice[x, y] = (int)TileType.DirtWithGrass;
                     }
+                    break;
                 }
             }
 

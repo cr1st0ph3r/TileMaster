@@ -13,6 +13,7 @@ using TileMaster.Data;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Manager;
+using TileMaster.Map;
 using TileMaster.UI;
 using ButtonState = Microsoft.Xna.Framework.Input.ButtonState;
 
@@ -181,7 +182,7 @@ namespace TileMaster
             Global.ReferenceMobs = DataLoader.LoadMobs(Content);
             //load atlas map
             Global.AtlasMap = DataLoader.LoadTileMap();
-            // the atlas plus every composed grass tile (see GrassAutotile)
+            // the atlas plus every composed grass and tree tile (see GrassAutotile and TreeAutotile)
             Global.Atlas = Map.GrassAutotile.BuildAtlas(GraphicsDevice, Content.Load<Texture2D>("Atlas"));
 
             DamageNumberManager = new DamageNumberManager();
@@ -794,8 +795,11 @@ namespace TileMaster
         public void GenericAction()
         {
             //map.GrowGrass(player.onChunk);
-            //FeatureGenerator.GrowTree(map, player.OnChunk, player.OnBlock);
-            map.SetTile(cursorOnChunk, mouseIsOverBlock, 9);
+            if (!FeatureGenerator.GrowTree(map, player.OnChunk, player.OnBlock))
+            {
+                LogMessage("No room or soil for a tree here", Color.Orange);
+            }
+            //map.SetTile(cursorOnChunk, mouseIsOverBlock, 9);
         }
         private void OnScrollWheelChanged(int delta)
         {

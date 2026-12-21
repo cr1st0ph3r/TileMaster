@@ -82,6 +82,66 @@ namespace TileMaster.Map
             }
         }
 
+        /// <summary>Tiles kept free of trees on each side of the middle of the map, where new players appear.</summary>
+        private const int SpawnClearing = 20;
+
+        /// <summary>The ground next to a trunk may not be higher or lower than this many tiles.</summary>
+        private const int MaxTreeSlope = 3;
+
+        /// <summary>
+        /// Plants trees on the grass of the surface, alternating woods with open stretches that have few trees.
+        /// Must be called when the map has all its chunks and before it is saved.
+        /// </summary>
+        /// <returns>The number of trees planted.</returns>
+        public static int PlantTrees(Map map, Random random)
+        {
+            int planted = 0;
+            bool woods = random.Next(2) == 0;
+            int stretchEnd = random.Next(40, 120);
+            int x = random.Next(5, 15);
+            while (x < Global.MapWidth)
+            {
+                if (x >= stretchEnd)
+                {
+                    woods = !woods;
+                    stretchEnd = x + (woods ? random.Next(60, 160) : random.Next(40, 100));
+                }
+
+                if (CanPlantTree(map, x, out int groundY) && FeatureGenerator.PlantTree(map, x, groundY - 1, random))
+                {
+                    planted++;
+                    x += woods ? random.Next(9, 18) : random.Next(25, 50);
+                }
+                else
+                {
+                    x++;
+                }
+            }
+            return planted;
+        }
+
+        private static bool CanPlantTree(Map map, int x, out int groundY)
+        {
+            groundY = FindSurface(map, x);
+            if (Math.Abs(x - Global.MapWidth / 2) < SpawnClearing) return false;
+            if (map.GetTileAt(x, groundY)?.TileId != (int)TileType.DirtWithGrass) return false;
+
+            // not on cliffs or inside narrow pits
+            return Math.Abs(FindSurface(map, x - 3) - groundY) <= MaxTreeSlope &&
+                   Math.Abs(FindSurface(map, x + 3) - groundY) <= MaxTreeSlope;
+        }
+
+        /// <summary>Row of the first solid block from the top; trees and plants are not solid.</summary>
+        private static int FindSurface(Map map, int x)
+        {
+            for (int y = 0; y < Global.MapHeight; y++)
+            {
+                var tile = map.GetTileAt(x, y);
+                if (tile != null && tile.IsSolid) return y;
+            }
+            return Global.MapHeight;
+        }
+
         private static bool IsSolidBlock(Dictionary<int, CollisionTile> map, int globalId)
         {
             if (map.TryGetValue(globalId, out var tile))
