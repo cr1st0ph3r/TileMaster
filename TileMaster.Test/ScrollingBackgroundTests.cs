@@ -8,6 +8,20 @@ namespace TileMaster.Test
     {
         private static Color[] Transparent(int width, int height) => new Color[width * height];
 
+        [Theory]
+        [InlineData(0.05f)]
+        [InlineData(0.15f)]
+        public void GetAnchoredScreenY_SitsAtAnchorOnGroundLevel_AndMovesAgainstTheCamera(float parallax)
+        {
+            const int screen = 1000;
+            const float ground = 3680f;
+            float atGround = ScrollingBackground.GetAnchoredScreenY(0.4f, parallax, ground - screen / 2f, screen, ground);
+            float higher = ScrollingBackground.GetAnchoredScreenY(0.4f, parallax, ground - screen / 2f - 800f, screen, ground);
+
+            Assert.Equal(400f, atGround, 2);
+            Assert.Equal(400f + 800f * parallax, higher, 2);
+        }
+
         [Fact]
         public void FindVisibleRegions_FullyOpaque_ReturnsWholeImage()
         {

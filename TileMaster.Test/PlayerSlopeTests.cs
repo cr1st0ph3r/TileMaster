@@ -1,0 +1,171 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+using TileMaster.Entity;
+using TileMaster.Entity.Enums;
+using TileMaster.Helper;
+using TileMaster.Manager;
+using TileMaster.Model;
+using Xunit;
+
+namespace TileMaster.Test
+{
+    public class PlayerSlopeTests
+    {
+        private const int SpriteWidth = 32;
+        private const int PlayerWidth = 18; // hitbox, narrower than the sprite
+        private const int PlayerHeight = 48;
+        private const int GroundRow = 12;
+
+        // Physics only needs the texture size, so skip the constructor that requires a graphics device
+        private static Texture2D FakeTexture(int width, int height)
+        {
+            var texture = (Texture2D)RuntimeHelpers.GetUninitializedObject(typeof(Texture2D));
+            GC.SuppressFinalize(texture);
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(Texture2D).GetField("width", flags).SetValue(texture, width);
+            typeof(Texture2D).GetField("height", flags).SetValue(texture, height);
+            return texture;
+        }
+
+        private class TestPlayer : Player
+        {
+            public TestPlayer(Vector2 start)
+            {
+                Texture = FakeTexture(SpriteWidth, PlayerHeight);
+                var animations = new Dictionary<string, Animation>();
+                foreach (var name in new[] { "Idle", "Walk", "Jump", "Fall" })
+                    animations.Add(name, new Animation(Texture, 1));
+                typeof(Player).GetField("_animations", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(this, animations);
+                _animationManager = new AnimationManager(animations["Idle"]);
+                SetPosition(start);
+            }
+        }
+
+        private static void SetGround(Map.Map map, int x, int y, int slopeRotation = -1)
+        {
+            var tile = map.GetTileAt(x, y);
+            tile.TileId = (int)TileType.Dirt;
+            tile.IsOccupied = true;
+            tile.IsSolid = true;
+            tile.IsSlope = slopeRotation >= 0;
+            tile.SlopeRotation = Math.Max(slopeRotation, 0);
+        }
+
+        // Flat ground with a two-tile-high hill: / at columns 10-11, flat top at 12, \ at 13-14
+        private static Map.Map CreateHill()
+        {
+            var map = TestHelper.CreateTestMap(2, 2);
+            for (int x = 0; x < Global.MapWidth; x++)
+                for (int y = GroundRow; y < GroundRow + 3; y++)
+                    SetGround(map, x, y);
+            SetGround(map, 10, GroundRow - 1, 0);
+            for (int x = 11; x <= 13; x++) SetGround(map, x, GroundRow - 1);
+            SetGround(map, 14, GroundRow - 1, 1);
+            SetGround(map, 11, GroundRow - 2, 0);
+            SetGround(map, 12, GroundRow - 2);
+            SetGround(map, 13, GroundRow - 2, 1);
+            return map;
+        }
+
+        [Theory]
+        [InlineData(0)] // /
+        [InlineData(1)] // \
+        public void PlayerStandingOnSlope_StaysStill(int slopeRotation)
+        {
+            var map = CreateHill();
+            var failures = new List<string>();
+
+            // Foot touching the slope, from its bottom to its top, including fractional positions
+            for (float offset = 0.3f; offset < 32f; offset += 0.7f)
+            {
+                float x = slopeRotation == 0
+                    ? 10 * Global.TileSize + offset - PlayerWidth
+                    : 15 * Global.TileSize - offset;
+                foreach (float fps in new[] { 60f, 240f, 1000f })
+                {
+                    var player = new TestPlayer(new Vector2(x, (GroundRow - 7) * Global.TileSize));
+                    var time = new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1 / fps));
+                    for (int i = 0; i < fps * 2; i++) player.Update(time, map);
+
+                    float min = float.MaxValue, max = float.MinValue;
+                    int airborne = 0;
+                    for (int i = 0; i < 200; i++)
+                    {
+                        player.Update(time, map);
+                        min = Math.Min(min, player.GetPosition().Y);
+                        max = Math.Max(max, player.GetPosition().Y);
+                        if (!player.IsOnSolidBlock) airborne++;
+                    }
+
+                    // Within 4px: near a tile top the player snaps up to it (snapTolerance in Player.Update)
+                    float expected = GroundRow * Global.TileSize - offset - PlayerHeight;
+                    if (max - min > 0.01f || airborne > 0 || Math.Abs(max - expected) > 4f)
+                        failures.Add($"offset {offset:0.0} fps {fps}: shake {max - min:0.00}px, airborne {airborne}/200, Y {max:0.00} expected {expected:0.00}");
+                }
+            }
+
+            Assert.True(failures.Count == 0, $"{failures.Count} unstable positions:\n{string.Join("\n", failures)}");
+        }
+
+        // Presses a movement key for the given time, the way Player.Input does
+        private static void Walk(TestPlayer player, Map.Map map, Keys key, float seconds, float fps)
+        {
+            var keys = new KeyboardState(key);
+            var time = new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1 / fps));
+            for (int i = 0; i < fps * seconds; i++)
+            {
+                if (InputHelper.HandleMovingRight(player, map, keys)) player.velocity.X = player.MoveSpeed;
+                else if (InputHelper.HandleMovingLeft(player, map, keys)) player.velocity.X = -player.MoveSpeed;
+                player.Update(time, map);
+            }
+        }
+
+        [Theory]
+        [InlineData(Keys.D, 60f)]
+        [InlineData(Keys.D, 240f)]
+        [InlineData(Keys.D, 1000f)]
+        [InlineData(Keys.A, 60f)]
+        [InlineData(Keys.A, 240f)]
+        [InlineData(Keys.A, 1000f)]
+        public void PlayerWalking_CrossesHill(Keys key, float fps)
+        {
+            var map = CreateHill();
+            float startX = (key == Keys.D ? 6 : 19) * Global.TileSize;
+            var player = new TestPlayer(new Vector2(startX, GroundRow * Global.TileSize - PlayerHeight));
+
+            Walk(player, map, key, 0.75f, fps); // 225px, the hill is 80px wide
+
+            float x = player.GetPosition().X;
+            if (key == Keys.D) Assert.True(x > 15 * Global.TileSize, $"Stuck at X {x}");
+            else Assert.True(x + PlayerWidth < 10 * Global.TileSize, $"Stuck at X {x}");
+        }
+
+        [Theory]
+        [InlineData(Keys.D, 60f)]
+        [InlineData(Keys.D, 1000f)]
+        [InlineData(Keys.A, 60f)]
+        [InlineData(Keys.A, 1000f)]
+        public void PlayerWalkingIntoWall_StopsTouchingIt(Keys key, float fps)
+        {
+            var map = TestHelper.CreateTestMap(2, 2);
+            for (int x = 0; x < Global.MapWidth; x++) SetGround(map, x, GroundRow);
+            for (int y = GroundRow - 5; y < GroundRow; y++)
+            {
+                SetGround(map, 5, y);
+                SetGround(map, 15, y);
+            }
+            var player = new TestPlayer(new Vector2(10 * Global.TileSize, GroundRow * Global.TileSize - PlayerHeight));
+
+            Walk(player, map, key, 1f, fps);
+
+            float expected = key == Keys.D ? 15 * Global.TileSize - PlayerWidth : 6 * Global.TileSize;
+            Assert.Equal(expected, player.GetPosition().X, 0.01f);
+            Assert.Equal(0f, player.velocity.X);
+        }
+    }
+}

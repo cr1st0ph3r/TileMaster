@@ -30,6 +30,13 @@ namespace TileMaster.Entity
 
         protected override bool IsFacingLeft => _facingLeft;
 
+        // The character is narrower than its 32x48 sprite frame. The hitbox spans the feet of the idle pose (pixels 7-24)
+        // and is centered in the frame, so it also fits when the sprite is flipped. Position is the hitbox's top-left corner.
+        private const int SpriteFrameWidth = 32;
+        private const int PlayerHitboxWidth = 18;
+        private const float SpriteOffsetX = (SpriteFrameWidth - PlayerHitboxWidth) / 2f;
+        protected override int HitboxWidth => PlayerHitboxWidth;
+
         public Dictionary<int, InventoryItem> Inventory { get; set; } = new Dictionary<int, InventoryItem>(40);
         public Dictionary<int, InventoryItem> ActionBar { get; set; } = new Dictionary<int, InventoryItem>(10);
         public event Action<int, bool> OnInventoryChanged;
@@ -234,8 +241,8 @@ namespace TileMaster.Entity
         private bool CheckIfInWater(Map.Map map)
         {
             // Check tile at center of player
-            int centerX = (int)(position.X + Texture.Width / 2) / Global.TileSize;
-            int centerY = (int)(position.Y + Texture.Height / 2) / Global.TileSize;
+            int centerX = (int)(position.X + HitboxWidth / 2) / Global.TileSize;
+            int centerY = (int)(position.Y + HitboxHeight / 2) / Global.TileSize;
             var tile = map.GetTileAt(centerX, centerY);
             return tile != null && tile.TileId == (int)TileType.Water;
         }
@@ -272,6 +279,9 @@ namespace TileMaster.Entity
                 else
                 {
                     // Truly stationary and supported. Skip physics and just update animation/layers.
+                    // Friction can leave a tiny speed below the isMoving threshold. Nothing would clear it
+                    // while physics is skipped, and the walk animation would keep playing.
+                    velocity = Vector2.Zero;
                     UpdateStationaryState(gameTime);
                     return;
                 }
@@ -284,6 +294,11 @@ namespace TileMaster.Entity
             if (!InterruptInput)
             {
                 Input(gameTime, this, map, keyboardState);
+            }
+            else
+            {
+                // Input() normally applies friction; without it the player would keep sliding while typing a command
+                ApplyFriction(dt);
             }
 
 
@@ -324,7 +339,7 @@ namespace TileMaster.Entity
             // per-axis integration with collision resolution to avoid tunneling
             // Horizontal movement
             float newX = position.X + velocity.X * dt;
-            Rectangle testRectX = new Rectangle((int)newX, (int)position.Y, Texture.Width, Texture.Height);
+            Rectangle testRectX = new Rectangle((int)newX, (int)position.Y, HitboxWidth, HitboxHeight);
 
             bool ignoreCollisionX = false;
             if (IsRectCollidingWithMap(testRectX, map, out int hitTileX, out int hitTileY, findRightmost: velocity.X < 0))
@@ -333,7 +348,7 @@ namespace TileMaster.Entity
                 var hitTile = map.GetTileAt(hitTileX, hitTileY);
                 if (hitTile != null && hitTile.IsSlope)
                 {
-                    int feetTileY = (int)((position.Y + Texture.Height - 1) / Global.TileSize);
+                    int feetTileY = (int)((position.Y + HitboxHeight - 1) / Global.TileSize);
                     if (hitTileY == feetTileY)
                     {
                         // Allow movement through all slopes at feet level (climbing and descending)
@@ -344,7 +359,7 @@ namespace TileMaster.Entity
                 if (!ignoreCollisionX)
                 {
                     if (velocity.X > 0)
-                        position.X = hitTileX * Global.TileSize - Texture.Width;
+                        position.X = hitTileX * Global.TileSize - HitboxWidth;
                     else if (velocity.X < 0)
                         position.X = (hitTileX + 1) * Global.TileSize;
 
@@ -353,18 +368,19 @@ namespace TileMaster.Entity
                 else
                 {
                     position.X = newX;
-                    // Ensure the player climbs OR descends the slope as they move horizontally
-                    float slopeRestY = SlopeCollisionHelper.GetSlopeRestPosition(hitTile, position.Y + Texture.Height, position.X, position.X + Texture.Width);
+                    // Ensure the player climbs OR descends the slope as they move horizontally.
+                    // Use the same whole-pixel edges as the vertical step below, or the two steps disagree and the player shakes
+                    float slopeRestY = SlopeCollisionHelper.GetSlopeRestPosition(hitTile, testRectX.Bottom, testRectX.Left, testRectX.Right);
 
                     // Always push the player UP to prevent penetration
-                    if (slopeRestY < position.Y + Texture.Height)
+                    if (slopeRestY < position.Y + HitboxHeight)
                     {
-                        position.Y = slopeRestY - Texture.Height;
+                        position.Y = slopeRestY - HitboxHeight;
                     }
                     // Snap the player DOWN if they were already grounded to keep them stuck to the slope
                     else if (IsOnSolidBlock)
                     {
-                        position.Y = slopeRestY - Texture.Height;
+                        position.Y = slopeRestY - HitboxHeight;
                     }
                 }
             }
@@ -375,7 +391,7 @@ namespace TileMaster.Entity
 
             // Vertical movement
             float newY = position.Y + velocity.Y * dt;
-            Rectangle testRectY = new Rectangle((int)position.X, (int)newY, Texture.Width, Texture.Height);
+            Rectangle testRectY = new Rectangle((int)position.X, (int)newY, HitboxWidth, HitboxHeight);
 
             if (IsRectCollidingWithMap(testRectY, map, out hitTileX, out hitTileY, findBottommost: velocity.Y < 0))
             {
@@ -390,7 +406,7 @@ namespace TileMaster.Entity
                     {
                         // For slopes, adjust position to rest on the slope surface
                         float slopeRestY = SlopeCollisionHelper.GetSlopeRestPosition(hitTile, testRectY.Bottom, testRectY.Left, testRectY.Right);
-                        position.Y = slopeRestY - Texture.Height;
+                        position.Y = slopeRestY - HitboxHeight;
 
                         // Adjust velocity for slope influence
                         var adjustedVelocity = SlopeCollisionHelper.AdjustVelocityForSlope(hitTile, velocity.X, true);
@@ -399,7 +415,7 @@ namespace TileMaster.Entity
                     else
                     {
                         // Regular tile: place player's bottom on top of the tile
-                        position.Y = hitTileY * Global.TileSize - Texture.Height;
+                        position.Y = hitTileY * Global.TileSize - HitboxHeight;
                         velocity.Y = 0f;
                     }
 
@@ -411,7 +427,7 @@ namespace TileMaster.Entity
                     // rising: check if we hit a slope at feet level (climbing) or head level (ceiling)
                     if (hitTile != null && hitTile.IsSlope)
                     {
-                        int feetTileY = (int)((position.Y + Texture.Height - 1) / Global.TileSize);
+                        int feetTileY = (int)((position.Y + HitboxHeight - 1) / Global.TileSize);
                         if (hitTileY == feetTileY)
                         {
                             // If it's a slope at feet level, ignore it when moving up (we are climbing)
@@ -444,8 +460,8 @@ namespace TileMaster.Entity
             }
 
             // update rectangle after applying resolved position
-            // Use the animation frame width/height for collision, not the entire texture sheet
-            rectangle = new Rectangle((int)position.X, (int)position.Y, _animationManager.CurrentAnimation.FrameWidth, _animationManager.CurrentAnimation.FrameHeight);
+            // Use the hitbox size for collision, not the sprite frame
+            rectangle = new Rectangle((int)position.X, (int)position.Y, HitboxWidth, HitboxHeight);
 
             // small conditional snap to ground to avoid tiny floating above tiles (keeps previous behavior)
             if (IsOnSolidBlock)
@@ -470,7 +486,7 @@ namespace TileMaster.Entity
                         position.Y = tileTop - rectangle.Height;
                         velocity.Y = 0f;
                         hasJumped = false;
-                        rectangle = new Rectangle((int)position.X, (int)position.Y, Texture.Width, Texture.Height);
+                        rectangle = new Rectangle((int)position.X, (int)position.Y, HitboxWidth, HitboxHeight);
                     }
                 }
             }
@@ -489,7 +505,7 @@ namespace TileMaster.Entity
         {
             UpdateLayer();
             UpdateAnimation(gameTime);
-            _animationManager.Position = position;
+            _animationManager.Position = position - new Vector2(SpriteOffsetX, 0);
         }
 
         private void UpdateLayer()
@@ -539,7 +555,23 @@ namespace TileMaster.Entity
                 _animationManager.Play(_animations["Idle"]);
 
             _animationManager.Update(gameTime);
-            _animationManager.Position = position;
+            _animationManager.Position = position - new Vector2(SpriteOffsetX, 0);
+        }
+
+        // linear momentum left/right (friction)
+        private void ApplyFriction(float dt)
+        {
+            if (velocity.X > 0.4F)
+            {
+                velocity.X -= Friction * dt;
+                if (velocity.X < 0f) velocity.X = 0f;
+            }
+            else if (velocity.X < -0.4F)
+            {
+                velocity.X += Friction * dt;
+                if (velocity.X > 0f) velocity.X = 0f;
+            }
+            else { velocity.X = 0; }
         }
 
         public void Input(GameTime gameTime, Player player, Map.Map map, KeyboardState keyboardState)
@@ -558,18 +590,7 @@ namespace TileMaster.Entity
                 velocity.X = -MoveSpeed;
             }
 
-            // linear momentum left/right (friction)
-            if (velocity.X > 0.4F)
-            {
-                velocity.X -= Friction * dt;
-                if (velocity.X < 0f) velocity.X = 0f;
-            }
-            else if (velocity.X < -0.4F)
-            {
-                velocity.X += Friction * dt;
-                if (velocity.X > 0f) velocity.X = 0f;
-            }
-            else { velocity.X = 0; }
+            ApplyFriction(dt);
 
             // handle player jump (jump impulse is in px/s)
             // only allow a jump when we believe we are on solid ground OR IN WATER (Swimming)

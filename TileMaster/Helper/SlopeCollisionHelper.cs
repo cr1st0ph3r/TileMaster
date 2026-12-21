@@ -103,9 +103,9 @@ namespace TileMaster.Helper
             if (rect.Right <= tile.Rectangle.Left || rect.Left >= tile.Rectangle.Right)
                 return false;
 
-            // Get the slope height at the rectangle's bottom edge
-            float slopeHeight = GetSlopeHeightAt(tile, rect.Left - tile.Rectangle.Left);
-            float slopeTop = tile.Rectangle.Top + (Global.TileSize - slopeHeight);
+            // Use the same surface height the rectangle rests at. The touching edge depends on the slope
+            // direction: the right edge on / and the left edge on \
+            float slopeTop = GetSlopeRestPosition(tile, rect.Bottom, rect.Left, rect.Right);
 
             // Check if the rectangle is within tolerance of the slope surface
             return Math.Abs(rect.Bottom - slopeTop) <= tolerance;

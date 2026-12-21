@@ -166,87 +166,100 @@ namespace TileMaster.Misc
         }
 
 
+        /// <summary>
+        /// How many screen pixels each texture pixel takes. Low-res art uses a value above 1.
+        /// </summary>
+        public int Scale { get; init; } = 1;
+
+        /// <summary>
+        /// When set, the top of the texture sits at this fraction of the screen height while the camera
+        /// is centered on the ground level, instead of at the default position.
+        /// </summary>
+        public float? GroundAnchor { get; init; }
+
+        /// <summary>
+        /// Vertical parallax used with <see cref="GroundAnchor"/>. Kept apart from the horizontal one so
+        /// layers stay in view from the highest mountain to the deepest valley.
+        /// </summary>
+        public float VerticalParallax { get; init; }
+
+        /// <summary>
+        /// Stretches the last row of the texture down to the bottom of the screen, so its lower edge never shows.
+        /// </summary>
+        public bool ExtendDown { get; init; }
+
+        /// <summary>
+        /// Distance in pixels from the top of the screen to the top of a layer placed with <see cref="GroundAnchor"/>.
+        /// </summary>
+        public static float GetAnchoredScreenY(float anchor, float verticalParallax, float cameraY, int screenHeight, float groundY)
+        {
+            float cameraCenterY = cameraY + screenHeight / 2f;
+            return anchor * screenHeight + (groundY - cameraCenterY) * verticalParallax;
+        }
+
         public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
         {
             Vector2 cameraPosition = Game.camera.Position;
-            int screenWidth = Global.WindowWidth; 
-            int screenHeight = Global.WindowHeight;
-
-            // We will use the first texture for now. If list has multiple, we could randomize or alternate.
-            // For simple parallax, we assume one repeatable texture.
-            Texture2D texture = _textures[0];
-            
-            // Calculate parallax position
-            
-            // Horizontal Parallax
-            float worldX = cameraPosition.X * (1 - _parallaxFactor);
-            float parallaxShift = cameraPosition.X * _parallaxFactor; 
-            if (_constantMove) parallaxShift -= _autoScrollOffset;
-            float offset = -(parallaxShift % texture.Width);
-            if (offset > 0) offset -= texture.Width;
-            
-            // Vertical Parallax
-            // Formula: drawY = BaseY * P + CameraY * (1 - P)
-            // If P=0 (Sky), drawY = CameraY (Follows camera)
-            // If P=1 (Ground), drawY = BaseY (Fixed in world)
-            // Note: We might want to adjust BaseY for P=0 cases to center it? 
-            // For now, let's keep it simple as it ensures Sky is visible.
-            float drawY = _baseY * _parallaxFactor + cameraPosition.Y * (1 - _parallaxFactor);
-
-            float x = offset;
-            // Ensure we cover the screen width. 
-            // Since 'x' is in "screen space" relative to the camera (due to logic above?), 
-            // Wait. 'offset' is relative to... 
-            // Loop draws at 'x'. SpriteBatch has Camera Transform!
-            // So we are drawing in WORLD SPACE.
-            
-            // If we are drawing in World Space:
-            // The camera is at cameraPosition.
-            // The left edge of the screen in World Space is cameraPosition.X.
-            // We want to draw tiles starting from cameraPosition.X + offset.
-            
-            float startX = cameraPosition.X + offset;
-            
-            // However, 'offset' was calculated as -(parallaxShift % width).
-            // parallaxShift = camX * P.
-            // visualX = (worldX - camX) -> No.
-            
-            // Let's deduce correct World X to draw at.
-            // ScreenX = WorldX - CameraX.
-            // We want ScreenX to shift by -parallaxShift?
-            // Actually, let's look at the result we want.
-            // We want the texture pattern to appear shifted by 'parallaxShift'.
-            
-            // Effectively, we want to tile textures such that at CameraX, the texture phase is determined by parallaxShift.
-            
-            // WorldX of tile = CameraX + offset + i * width?
-            // Yes.
-            
-            x = startX;
-            // The layer is off screen vertically
             Rectangle view = Game.camera.VisibleArea;
-            if (drawY >= view.Bottom || drawY + texture.Height <= view.Top)
+            Texture2D texture = _textures[0];
+            int width = texture.Width * Scale;
+            int height = texture.Height * Scale;
+
+            // The sprite batch has the camera transform, so everything is drawn in world space:
+            // the position on screen plus the position of the camera.
+            float parallaxShift = cameraPosition.X * _parallaxFactor;
+            if (_constantMove) parallaxShift -= _autoScrollOffset;
+            float offset = -(parallaxShift % width);
+            if (offset > 0) offset -= width;
+
+            float screenY;
+            if (GroundAnchor.HasValue)
+            {
+                screenY = GetAnchoredScreenY(GroundAnchor.Value, VerticalParallax, cameraPosition.Y, Global.WindowHeight, Global.GroundLevel * Global.TileSize);
+            }
+            else
+            {
+                // 0 follows the camera, 1 is fixed in the world
+                screenY = (_baseY - cameraPosition.Y) * _parallaxFactor;
+            }
+
+            if (Scale > 1)
+            {
+                // Whole pixels only, so the enlarged pixels keep an even size and leave no gaps
+                offset = (float)System.Math.Floor(offset);
+                screenY = (float)System.Math.Floor(screenY);
+            }
+
+            float drawY = cameraPosition.Y + screenY;
+            float bottom = drawY + height;
+
+            // The layer is off screen vertically
+            if (drawY >= view.Bottom || (bottom <= view.Top && !ExtendDown))
             {
                 return;
             }
 
-            // Draw enough tiles to cover screen, only the parts with visible pixels that are on screen
-            while (x < cameraPosition.X + screenWidth + texture.Width && x < view.Right)
+            // Draw enough tiles to cover the screen, only the parts with visible pixels that are on screen
+            for (float x = cameraPosition.X + offset; x < view.Right; x += width)
             {
-                if (x + texture.Width > view.Left)
+                if (x + width <= view.Left) continue;
+
+                foreach (var region in _regions)
                 {
-                    foreach (var region in _regions)
+                    float rx = x + region.X * Scale;
+                    float ry = drawY + region.Y * Scale;
+                    if (rx >= view.Right || rx + region.Width * Scale <= view.Left || ry >= view.Bottom || ry + region.Height * Scale <= view.Top)
                     {
-                        float rx = x + region.X;
-                        float ry = drawY + region.Y;
-                        if (rx >= view.Right || rx + region.Width <= view.Left || ry >= view.Bottom || ry + region.Height <= view.Top)
-                        {
-                            continue;
-                        }
-                        spriteBatch.Draw(texture, new Vector2(rx, ry), region, Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, _layer);
+                        continue;
                     }
+                    spriteBatch.Draw(texture, new Vector2(rx, ry), region, Color.White, 0f, Vector2.Zero, Scale, SpriteEffects.None, _layer);
                 }
-                x += texture.Width;
+
+                if (ExtendDown && bottom < view.Bottom)
+                {
+                    var lastRow = new Rectangle(0, texture.Height - 1, texture.Width, 1);
+                    spriteBatch.Draw(texture, new Vector2(x, bottom), lastRow, Color.White, 0f, Vector2.Zero, new Vector2(Scale, view.Bottom - bottom), SpriteEffects.None, _layer);
+                }
             }
         }
     }

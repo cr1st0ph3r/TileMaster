@@ -267,17 +267,6 @@
 /processorParam:TextureFormat=Color
 /build:Layers/Surface/Clouds_Slow.png
 
-#begin Layers/Surface/Floor.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Layers/Surface/Floor.png
 
 #begin Layers/Surface/Hills_Back.png
 /importer:TextureImporter
@@ -315,17 +304,6 @@
 /processorParam:TextureFormat=Color
 /build:Layers/Surface/Hills_Middle.png
 
-#begin Layers/Surface/Trees.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Layers/Surface/Trees.png
 
 #begin Layers/Underground/Background.png
 /importer:TextureImporter

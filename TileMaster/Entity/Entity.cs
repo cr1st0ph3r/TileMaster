@@ -36,6 +36,10 @@ public int Health { get; protected set; }
         public int AttackPower { get; protected set; }
         protected AnimationManager _animationManager;
 
+        // Size of the collision area. Defaults to the whole texture
+        protected virtual int HitboxWidth => Texture.Width;
+        protected virtual int HitboxHeight => Texture.Height;
+
         public Rectangle GetRectangle()
         {
             return rectangle;
@@ -50,7 +54,7 @@ public int Health { get; protected set; }
         {
             position = newPos;
             if (Texture != null)
-                rectangle = new Rectangle((int)position.X, (int)position.Y, Texture.Width, Texture.Height);
+                rectangle = new Rectangle((int)position.X, (int)position.Y, HitboxWidth, HitboxHeight);
         }
 
         public virtual void Update(GameTime gameTime, Map.Map map)

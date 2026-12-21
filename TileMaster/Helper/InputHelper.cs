@@ -10,7 +10,8 @@ namespace TileMaster.Helper
         {
             if (keyboardState.IsKeyDown(Keys.D))
             {
-                var tileAt = map.GetTileByGlobalId(player.OnBlock + 1);
+                // tile touching the right edge of the player, at feet level
+                var tileAt = map.GetTileAt(player.GetRectangle().Right / Global.TileSize, player.GridY);
                 if (tileAt != null && (tileAt.IsOccupied == false || tileAt.IsSlope))
                 {
                     return true;//proceed with the moving
@@ -25,7 +26,8 @@ namespace TileMaster.Helper
 
             if (keyboardState.IsKeyDown(Keys.A))
             {
-                var tileAt = map.GetTileByGlobalId(player.OnBlock - 1);
+                // tile touching the left edge of the player, at feet level
+                var tileAt = map.GetTileAt((player.GetRectangle().Left - 1) / Global.TileSize, player.GridY);
                 if (tileAt != null && (tileAt.IsOccupied == false || tileAt.IsSlope))
                     return true;//proceed with the moving
             }

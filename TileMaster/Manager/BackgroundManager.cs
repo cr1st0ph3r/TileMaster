@@ -14,6 +14,9 @@ namespace TileMaster.Manager
         private Player _player;
         private Layer _currentLayer;
 
+        /// <summary>Screen pixels per texture pixel of the surface art.</summary>
+        private const int SurfaceScale = 2;
+
         public void Load(ContentManager Content, Player player)
         {
             _player = player;
@@ -27,50 +30,38 @@ namespace TileMaster.Manager
             };
 
             // 2. Surface Layer (Detailed)
+            // Low-res pixel art made by Tools/GenerateSurfaceBackgrounds.ps1, from the farthest to the closest
             Backgrounds[Layer.Surface] = new List<ScrollingBackground>()
             {
-                // Far background (Sky) - Fixed
+                // Sky - fixed to the camera
                 new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Background"), player, 0.0f)
                 {
-                    Layer = 0.1f,
+                    Layer = 0.1f, Scale = SurfaceScale, GroundAnchor = 0f, ExtendDown = true,
                 },
-                // Clouds Slow - Auto move, slight parallax
-                new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Clouds_Slow"), player, 0.1f, true, 10f)
+                // Clouds - move on their own
+                new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Clouds_Slow"), player, 0.03f, true, 6f)
                 {
-                    Layer = 0.2f,
+                    Layer = 0.2f, Scale = SurfaceScale, GroundAnchor = 0.03f, VerticalParallax = 0.02f,
                 },
-                // Hills Back - Far away, moves slowly with camera
-                new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Hills_Back"), player, 0.2f)
+                new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Clouds_Fast"), player, 0.06f, true, 14f)
                 {
-                    Layer = 0.3f,
+                    Layer = 0.3f, Scale = SurfaceScale, GroundAnchor = 0.08f, VerticalParallax = 0.04f,
                 },
-                // Clouds Fast - Auto move, closer
-                 new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Clouds_Fast"), player, 0.3f, true, 25f)
+                // Mountains
+                new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Hills_Back"), player, 0.1f)
                 {
-                    Layer = 0.4f,
+                    Layer = 0.4f, Scale = SurfaceScale, GroundAnchor = 0.17f, VerticalParallax = 0.05f, ExtendDown = true,
                 },
-                // Hills Middle
-                 new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Hills_Middle"), player, 0.5f)
+                // Green hills
+                new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Hills_Middle"), player, 0.25f)
                 {
-                    Layer = 0.5f,
-                }, 
-                // Hills Front - Closer
-                new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Hills_Front"), player, 0.8f)
-                {
-                    Layer = 0.6f,
+                    Layer = 0.5f, Scale = SurfaceScale, GroundAnchor = 0.28f, VerticalParallax = 0.09f, ExtendDown = true,
                 },
-                // Floor/Ground - Should track world closely (1.0) or be near it
-                // Usually the graphical "floor" behind tiles is parallax 1.0 but drawn behind.
-                // If it's a distant floor, maybe 0.9.
-                new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Floor"), player, 0.9f)
+                // Forest edge
+                new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Hills_Front"), player, 0.45f)
                 {
-                    Layer = 0.7f,
+                    Layer = 0.6f, Scale = SurfaceScale, GroundAnchor = 0.38f, VerticalParallax = 0.15f, ExtendDown = true,
                 },
-                // Trees - Foreground elements? Or far trees?
-                new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Trees"), player, 0.95f)
-                {
-                    Layer = 0.8f,
-                }
             };
 
             // 3. Caverns
