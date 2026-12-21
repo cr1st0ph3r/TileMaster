@@ -137,6 +137,8 @@ namespace TileMaster.Manager
                 if (map.Chunks != null && result.index >= 0 && result.index < map.Chunks.Length)
                 {
                     map.Chunks[result.index] = result.chunk;
+                    // Grass edges depend on neighbours, including tiles of chunks loaded before this one
+                    map.RefreshChunkGrassVisuals(result.index);
                     // Newly loaded tiles need lighting
                     map.tileShadeMgr.MarkDirty();
                 }
@@ -284,15 +286,6 @@ namespace TileMaster.Manager
 
             gameInstance._mainPanel.InitializeLoadProgress("Generating chunks");
             ToChunks();
-
-            //fix grass textures before saving the map
-            for (int i = 0; i < map.Chunks.Length; i++)
-            {
-                if (map.Chunks[i].Tiles.Any(x => x.TileId == (int)TileType.DirtWithGrass))
-                {
-                    map.grass.GrowGrass(i);
-                }
-            }
 
             // Initialize worldData properly for saving
             worldData = new WorldData

@@ -45,8 +45,9 @@ namespace TileMaster.Test
         {
             // Arrange
             var map = TestHelper.CreateTestMap();
+            map.grass.SpreadChance = 1.0; // spreading is random; make it certain for the test
             int chunkId = 1;
-            
+
             // Create a dirt slope tile
             int slopeX = 8;
             int slopeY = 8;

@@ -40,7 +40,6 @@ namespace TileMaster
         private KeyboardState _lastKeyboardState;
         private int cursorOnChunk = 0;
         private int lastPlayerChunk = 0;
-        private List<int> ChunksToUpdate;
         public List<Mob> Mobs => mobs;
         private List<Mob> mobs;
         private Mob hoveredMob;
@@ -155,7 +154,6 @@ namespace TileMaster
             camera = new Camera(GraphicsDevice.Viewport);
             _debugFont = Content.Load<SpriteFont>("Fonts/FineFont");
             Messages = new List<Misc.Message>();
-            ChunksToUpdate = new List<int>();
 
             backgroundManager = new BackgroundManager();
 
@@ -183,7 +181,8 @@ namespace TileMaster
             Global.ReferenceMobs = DataLoader.LoadMobs(Content);
             //load atlas map
             Global.AtlasMap = DataLoader.LoadTileMap();
-            Global.Atlas = Content.Load<Texture2D>("Atlas");
+            // the atlas plus every composed grass tile (see GrassAutotile)
+            Global.Atlas = Map.GrassAutotile.BuildAtlas(GraphicsDevice, Content.Load<Texture2D>("Atlas"));
 
             DamageNumberManager = new DamageNumberManager();
             PickupManager = new PickupManager(this);
@@ -347,19 +346,6 @@ namespace TileMaster
         }
         void UpdateEvery5000ms(GameTime gameTime)
         {
-            if (ChunksToUpdate.Any() == false)
-            {
-                for (int i = 0; i < map.Chunks.Length; i++)
-                {
-                    var chunk = map.Chunks[i];
-                    if (chunk != null && chunk.HasGrass && chunk.NeedUpdate)
-                    {
-                        ChunksToUpdate.Add(i + 1); // 1-based chunkId
-                    }
-                }
-
-                LogMessage("checking tiles for grass grow", Color.Red);
-            }
         }
         void UpdateInputHandling(GameTime gameTime)
         {
@@ -891,29 +877,25 @@ namespace TileMaster
         {
             spriteBatch.DrawString(_debugFont, text, position, Color.White);
         }
+        /// <summary>
+        /// Runs a grass tick (spread, die back, tall grass) on the loaded chunks.
+        /// Texture and lighting updates follow through the map's modified-tile tracker.
+        /// </summary>
         private void CheckChunkForUpdates()
         {
+            if (map.Chunks == null) return;
             if (Global.updatePlayerChunkOnly)
             {
-                // Run on main thread to avoid race conditions and crashes
                 map.grass.GrowGrass(player.OnChunk);
-                // Lighting is handled via dirty flag, but grass growth may affect light.
-                // Mark lighting dirty to update on next cycle.
-                map.tileShadeMgr.MarkDirty();
-                ChunksToUpdate.Remove(player.OnChunk);
-                LogMessage("Checking Chunk " + player.OnChunk + " for grass growth", Color.Green, 180);
+                return;
             }
-            else if (ChunksToUpdate.Any())
+            for (int i = 0; i < map.Chunks.Length; i++)
             {
-                int chunkId = ChunksToUpdate.FirstOrDefault();
-                // Run on main thread
-                // map.grass.GrowGrass(chunkId);
-                ChunksToUpdate.Remove(chunkId);
-                LogMessage("Checking Chunk " + chunkId + " for grass growth", Color.Green, 180);
+                if (map.Chunks[i] != null)
+                {
+                    map.grass.GrowGrass(i + 1); // 1-based chunkId
+                }
             }
-
-            //test remove
-            map.grass.GrowGrass(player.OnChunk);
         }
         #endregion
 

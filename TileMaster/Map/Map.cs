@@ -567,8 +567,12 @@ namespace TileMaster.Map
             targetTile.Hardness = referenceTile.Hardness;
             targetTile.MiningProgress = 0;
             targetTile.IsSlope = false;
-            Chunks[targetTile.ChunkId].NeedUpdate = true;
-            Chunks[targetTile.ChunkId].HasBeenModified = true;
+            var chunk = GetChunk(targetTile.ChunkId);
+            if (chunk != null)
+            {
+                chunk.NeedUpdate = true;
+                chunk.HasBeenModified = true;
+            }
             AddTileToModificationTracker(targetTile);
         }
  
@@ -788,9 +792,40 @@ namespace TileMaster.Map
             }
             foreach (var tile in ModifiedTiles)
             {
-                //do whatever needs to be done and move on
+                // a changed tile can change the grass edges of itself and its 8 neighbours
+                RefreshGrassVisuals(tile.X - 1, tile.Y - 1, tile.X + 1, tile.Y + 1);
             }
             ModifiedTiles.Clear();
+        }
+
+        /// <summary>
+        /// Recomputes the grass texture of the dirt and grass tiles in a rectangle of global tile coordinates (inclusive).
+        /// </summary>
+        public void RefreshGrassVisuals(int minX, int minY, int maxX, int maxY)
+        {
+            minX = Math.Max(minX, 0);
+            minY = Math.Max(minY, 0);
+            maxX = Math.Min(maxX, Global.MapWidth - 1);
+            maxY = Math.Min(maxY, Global.MapHeight - 1);
+            for (int y = minY; y <= maxY; y++)
+            {
+                for (int x = minX; x <= maxX; x++)
+                {
+                    GrassAutotile.Apply(this, GetTileAt(x, y));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Recomputes the grass textures of a chunk and of the border tiles of the chunks around it.
+        /// </summary>
+        /// <param name="chunkIndex">0-based chunk index</param>
+        public void RefreshChunkGrassVisuals(int chunkIndex)
+        {
+            int cx = chunkIndex % ChunksPerRow;
+            int cy = chunkIndex / ChunksPerRow;
+            int size = Global.ChunkSize;
+            RefreshGrassVisuals(cx * size - 1, cy * size - 1, (cx + 1) * size, (cy + 1) * size);
         }
     }
 }

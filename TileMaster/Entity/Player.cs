@@ -21,6 +21,15 @@ namespace TileMaster.Entity
         public int InventoryTier { get; set; }
 
         private Dictionary<string, Animation> _animations;
+
+        // Remembered so the player keeps facing the same way after stopping
+        private bool _facingLeft;
+
+        // Vertical speed (px/s) needed to show the jump/fall pose. Slopes also add small vertical speeds, so keep it above those.
+        private const float AirPoseSpeed = 100f;
+
+        protected override bool IsFacingLeft => _facingLeft;
+
         public Dictionary<int, InventoryItem> Inventory { get; set; } = new Dictionary<int, InventoryItem>(40);
         public Dictionary<int, InventoryItem> ActionBar { get; set; } = new Dictionary<int, InventoryItem>(10);
         public event Action<int, bool> OnInventoryChanged;
@@ -210,7 +219,9 @@ namespace TileMaster.Entity
 
             _animations = new Dictionary<string, Animation>();
             _animations.Add("Idle", new Animation(idleTexture, 1)); // Assuming 1 frame for now
-            _animations.Add("Walk", new Animation(content.Load<Texture2D>("Entities/Player/Walk"), 4));
+            _animations.Add("Walk", new Animation(content.Load<Texture2D>("Entities/Player/Walk"), 8, 0.07f));
+            _animations.Add("Jump", new Animation(content.Load<Texture2D>("Entities/Player/Jump"), 1));
+            _animations.Add("Fall", new Animation(content.Load<Texture2D>("Entities/Player/Fall"), 1));
 
             _animationManager = new AnimationManager(_animations["Idle"]);
 
@@ -512,7 +523,18 @@ namespace TileMaster.Entity
         private void UpdateAnimation(GameTime gameTime)
         {
             if (velocity.X != 0)
-                _animationManager.Play(_animations.ContainsKey("Walk") ? _animations["Walk"] : _animations["Idle"]);
+                _facingLeft = velocity.X < 0;
+
+            if (!IsOnSolidBlock && velocity.Y < -AirPoseSpeed)
+                _animationManager.Play(_animations["Jump"]);
+            else if (!IsOnSolidBlock && velocity.Y > AirPoseSpeed)
+                _animationManager.Play(_animations["Fall"]);
+            else if (!IsOnSolidBlock && _animationManager.CurrentAnimation == _animations["Jump"])
+            {
+                // Top of the jump: hold the pose until the player starts falling or lands
+            }
+            else if (velocity.X != 0)
+                _animationManager.Play(_animations["Walk"]);
             else
                 _animationManager.Play(_animations["Idle"]);
 

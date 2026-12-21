@@ -2,6 +2,9 @@ using TileMaster.Data;
 using TileMaster.Entity.Tiles;
 using TileMaster.Map;
 
+// Tests share static state (Global.MapWidth, Global.MapHeight, reference data), so they must not run in parallel.
+[assembly: Xunit.CollectionBehavior(DisableTestParallelization = true)]
+
 namespace TileMaster.Test
 {
     public static class TestHelper

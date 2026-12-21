@@ -1,0 +1,269 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using TileMaster.Entity.Enums;
+using TileMaster.Entity.Tiles;
+
+namespace TileMaster.Map
+{
+    /// <summary>
+    /// Picks the grass texture of dirt and grass tiles from their neighbours (quadrant autotiling).
+    /// </summary>
+    /// <remarks>
+    /// Each tile is split into four 8x8 quadrants: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left.
+    /// A quadrant looks at its two orthogonal neighbours and the diagonal between them and becomes one of
+    /// five pieces (<see cref="QuadrantState"/>). The four states form a key (0..624) that points to a tile
+    /// composed at startup by <see cref="BuildAtlas"/>, so every combination is covered with one draw call.
+    /// Bottom edges never get grass, so the undersides of overhangs stay dirt.
+    /// </remarks>
+    public static class GrassAutotile
+    {
+        /// <summary>Texture name given to tiles that use a composed grass texture.</summary>
+        public const string TextureName = "GrassAuto";
+
+        public const int StateCount = 5;
+        public const int KeyCount = StateCount * StateCount * StateCount * StateCount;
+        private const int KeysPerRow = 25;
+
+        /// <summary>Y offset of the composed tiles in <see cref="Global.Atlas"/>: right below the original atlas.</summary>
+        public static int AtlasOriginY { get; private set; } = 96;
+
+        public enum QuadrantState
+        {
+            None = 0,
+            /// <summary>Grass along the quadrant's first orthogonal side (top for quadrant 0, rotating clockwise).</summary>
+            EdgeA = 1,
+            /// <summary>Grass along the quadrant's second orthogonal side (left for quadrant 0, rotating clockwise).</summary>
+            EdgeB = 2,
+            OuterCorner = 3,
+            InnerCorner = 4
+        }
+
+        // Neighbour offsets per quadrant, clockwise from top-left: side A, side B, diagonal.
+        private static readonly Point[] SideA = { new Point(0, -1), new Point(1, 0), new Point(0, 1), new Point(-1, 0) };
+        private static readonly Point[] SideB = { new Point(-1, 0), new Point(0, -1), new Point(1, 0), new Point(0, 1) };
+        private static readonly Point[] Diagonal = { new Point(-1, -1), new Point(1, -1), new Point(1, 1), new Point(-1, 1) };
+
+        /// <summary>
+        /// Whether the tile's look is handled by the autotiler: plain dirt and grass blocks, not slopes.
+        /// </summary>
+        public static bool Handles(Tile tile)
+        {
+            return tile != null && !tile.IsSlope &&
+                   (tile.TileId == (int)TileType.Dirt || tile.TileId == (int)TileType.DirtWithGrass);
+        }
+
+        public static int EncodeKey(QuadrantState q0, QuadrantState q1, QuadrantState q2, QuadrantState q3)
+        {
+            return (int)q0 + StateCount * ((int)q1 + StateCount * ((int)q2 + StateCount * (int)q3));
+        }
+
+        public static QuadrantState DecodeQuadrant(int key, int quadrant)
+        {
+            for (int i = 0; i < quadrant; i++) key /= StateCount;
+            return (QuadrantState)(key % StateCount);
+        }
+
+        public static Rectangle GetSourceRectangle(int key)
+        {
+            int size = Global.TileSize;
+            return new Rectangle((key % KeysPerRow) * size, AtlasOriginY + (key / KeysPerRow) * size, size, size);
+        }
+
+        /// <summary>
+        /// Computes the autotile key of a dirt or grass tile from the current map state.
+        /// </summary>
+        public static int ComputeKey(Map map, Tile tile)
+        {
+            bool isGrass = tile.TileId == (int)TileType.DirtWithGrass;
+            int key = 0;
+            int multiplier = 1;
+            for (int q = 0; q < 4; q++)
+            {
+                var state = ComputeQuadrant(map, tile, q, isGrass);
+                key += (int)state * multiplier;
+                multiplier *= StateCount;
+            }
+            return key;
+        }
+
+        private static QuadrantState ComputeQuadrant(Map map, Tile tile, int q, bool isGrass)
+        {
+            var aPos = new Point(tile.X + SideA[q].X, tile.Y + SideA[q].Y);
+            var bPos = new Point(tile.X + SideB[q].X, tile.Y + SideB[q].Y);
+
+            bool aOpen = isGrass && IsEdgeSide(SideA[q]) && IsOpen(map, aPos.X, aPos.Y);
+            bool bOpen = isGrass && IsEdgeSide(SideB[q]) && IsOpen(map, bPos.X, bPos.Y);
+
+            if (aOpen && bOpen) return QuadrantState.OuterCorner;
+            if (aOpen) return QuadrantState.EdgeA;
+            if (bOpen) return QuadrantState.EdgeB;
+
+            // Inner corner: both sides covered, diagonal open, and grass on one of the sides whose edge
+            // has to be finished. Only the top corners: grass never wraps around the bottom of a block.
+            if (Diagonal[q].Y < 0)
+            {
+                var a = GetTile(map, aPos.X, aPos.Y);
+                var b = GetTile(map, bPos.X, bPos.Y);
+                bool aSolid = a == null || a.IsSolid;
+                bool bSolid = b == null || b.IsSolid;
+                if (aSolid && bSolid && IsOpen(map, tile.X + Diagonal[q].X, tile.Y + Diagonal[q].Y) &&
+                    (IsGrassBlock(a) || IsGrassBlock(b)))
+                {
+                    return QuadrantState.InnerCorner;
+                }
+            }
+            return QuadrantState.None;
+        }
+
+        // Grass is drawn on the top and the sides of a block, never on its bottom.
+        private static bool IsEdgeSide(Point offset) => offset.Y <= 0;
+
+        private static bool IsGrassBlock(Tile tile) =>
+            tile != null && tile.TileId == (int)TileType.DirtWithGrass && !tile.IsSlope;
+
+        /// <summary>
+        /// Whether grass can be seen on the side of a block facing this position.
+        /// Above the map counts as open; the map's other borders and chunks that are not loaded count as covered.
+        /// </summary>
+        private static bool IsOpen(Map map, int x, int y)
+        {
+            if (y < 0) return true;
+            var tile = GetTile(map, x, y);
+            return tile != null && !tile.IsSolid;
+        }
+
+        private static Tile GetTile(Map map, int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= Global.MapWidth || y >= Global.MapHeight) return null;
+            return map.GetTileAt(x, y);
+        }
+
+        /// <summary>
+        /// Updates the texture of a dirt or grass tile. Plain dirt keeps its random dirt variant.
+        /// </summary>
+        /// <returns>True when the tile's texture changed.</returns>
+        public static bool Apply(Map map, Tile tile)
+        {
+            if (!Handles(tile)) return false;
+
+            int key = ComputeKey(map, tile);
+            if (key == 0 && tile.TileId == (int)TileType.Dirt)
+            {
+                if (tile.TextureName != TextureName && !tile.TextureName.StartsWith("DirtWithGrass") && tile.Rotation == 0f)
+                {
+                    return false; // already plain dirt
+                }
+                var dirt = Global.AtlasMap["Dirt1"];
+                tile.TextureName = "Dirt1";
+                tile.SourceRectangle = dirt.HaveAlternativeData
+                    ? dirt.AlternativeRectangles[System.Random.Shared.Next(dirt.AlternativeRectangles.Count)]
+                    : dirt.Rectangle;
+                tile.Rotation = 0f;
+                return true;
+            }
+
+            var rect = GetSourceRectangle(key);
+            if (tile.TextureName == TextureName && tile.SourceRectangle == rect && tile.Rotation == 0f)
+            {
+                return false;
+            }
+            tile.TextureName = TextureName;
+            tile.SourceRectangle = rect;
+            tile.Rotation = 0f;
+            return true;
+        }
+
+        #region Atlas generation
+        /// <summary>
+        /// Returns a copy of the atlas with every composed grass tile appended below it.
+        /// </summary>
+        /// <remarks>
+        /// Pieces are cut from existing atlas tiles, drawn for the top-left quadrant and rotated clockwise for the others:
+        /// plain dirt (Dirt1), top edge (DirtWithGrass1), outer corner (DirtWithGrass5) and inner corner (DirtWithGrass6).
+        /// </remarks>
+        public static Texture2D BuildAtlas(GraphicsDevice device, Texture2D atlas)
+        {
+            var source = new Color[atlas.Width * atlas.Height];
+            atlas.GetData(source);
+            var result = ComposeAtlas(source, atlas.Width, atlas.Height, out int width, out int height);
+
+            var texture = new Texture2D(device, width, height, false, SurfaceFormat.Color);
+            texture.SetData(result);
+            return texture;
+        }
+
+        /// <summary>
+        /// Pixel work of <see cref="BuildAtlas"/>: the source atlas with every composed grass tile appended below it.
+        /// </summary>
+        public static Color[] ComposeAtlas(Color[] source, int sourceWidth, int sourceHeight, out int width, out int height)
+        {
+            int size = Global.TileSize;
+            int half = size / 2;
+            int rows = (KeyCount + KeysPerRow - 1) / KeysPerRow;
+            width = System.Math.Max(sourceWidth, KeysPerRow * size);
+            height = sourceHeight + rows * size;
+
+            var result = new Color[width * height];
+            for (int y = 0; y < sourceHeight; y++)
+                System.Array.Copy(source, y * sourceWidth, result, y * width, sourceWidth);
+
+            Color[] Piece(string name)
+            {
+                var r = Global.AtlasMap[name].Rectangle;
+                var pixels = new Color[size * size];
+                for (int y = 0; y < size; y++)
+                    for (int x = 0; x < size; x++)
+                        pixels[y * size + x] = source[(r.Y + y) * sourceWidth + r.X + x];
+                return pixels;
+            }
+
+            var dirt = Piece("Dirt1");
+            var edge = Piece("DirtWithGrass1");
+            var outer = Piece("DirtWithGrass5");
+            var inner = Piece("DirtWithGrass6");
+
+            // Source tile and clockwise quarter turns that put each piece in the top-left quadrant.
+            (Color[] Pixels, int Turns) Canonical(QuadrantState state) => state switch
+            {
+                QuadrantState.EdgeA => (edge, 0),       // grass on top
+                QuadrantState.EdgeB => (edge, 3),       // top rotated to the left
+                QuadrantState.OuterCorner => (outer, 0),
+                QuadrantState.InnerCorner => (inner, 0),
+                _ => (dirt, 0)
+            };
+
+            AtlasOriginY = sourceHeight;
+            for (int key = 0; key < KeyCount; key++)
+            {
+                int ox = (key % KeysPerRow) * size;
+                int oy = AtlasOriginY + (key / KeysPerRow) * size;
+                for (int q = 0; q < 4; q++)
+                {
+                    var (pixels, turns) = Canonical(DecodeQuadrant(key, q));
+                    turns = (turns + q) % 4;
+                    int qx = (q == 1 || q == 2) ? half : 0;
+                    int qy = (q >= 2) ? half : 0;
+                    for (int y = qy; y < qy + half; y++)
+                        for (int x = qx; x < qx + half; x++)
+                            result[(oy + y) * width + ox + x] = SampleRotated(pixels, size, x, y, turns);
+                }
+            }
+            return result;
+        }
+
+        /// <summary>Pixel (x, y) of the tile after rotating it clockwise by the given quarter turns.</summary>
+        private static Color SampleRotated(Color[] pixels, int size, int x, int y, int turns)
+        {
+            for (int i = 0; i < turns; i++)
+            {
+                // one clockwise turn: rotated(x, y) = original(y, size - 1 - x)
+                int nx = y;
+                int ny = size - 1 - x;
+                x = nx;
+                y = ny;
+            }
+            return pixels[y * size + x];
+        }
+        #endregion
+    }
+}

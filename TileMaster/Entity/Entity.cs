@@ -139,10 +139,12 @@ public int Health { get; protected set; }
         public float Rotation { get; set; }
         public Vector2 Origin { get; set; }
 
+        protected virtual bool IsFacingLeft => velocity.X < 0;
+
         public void Draw(SpriteBatch spriteBatch)
         {
             //spriteBatch.Draw(texture, rectangle, Color.White);
-            var flip = ((CanFlip && velocity.X < 0) ? SpriteEffects.FlipHorizontally : SpriteEffects.None);
+            var flip = ((CanFlip && IsFacingLeft) ? SpriteEffects.FlipHorizontally : SpriteEffects.None);
             if (_animationManager != null)
             {
                 _animationManager.Rotation = Rotation;
