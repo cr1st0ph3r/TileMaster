@@ -33,11 +33,6 @@ namespace TileMaster.Map
         public TileManager TileMgr { get; set; }
 
         /// <summary>
-        /// The focus point of the map
-        /// </summary>
-        public Point? FocusPoint { get; set; } = null;
-
-        /// <summary>
         /// The width of the map
         /// </summary>
         public int Width { get; set; }
@@ -46,8 +41,6 @@ namespace TileMaster.Map
         /// The height of the map
         /// </summary>
         public int Height { get; set; }
-
-        private List<int> _chunksToDraw = new List<int>(9);
 
         public Map()
         {
@@ -541,6 +534,11 @@ namespace TileMaster.Map
 
         Rectangle GetSourceRectangle(string name)
         {
+            // Air has no texture in the atlas
+            if (name == "Air")
+            {
+                return Rectangle.Empty;
+            }
             //TODO fix this
             if (!char.IsDigit(name[name.Length - 1]))
             {
@@ -611,6 +609,7 @@ namespace TileMaster.Map
                 chunk.HasBeenModified = true;
             }
             // AddTileToModificationTracker(targetTile); // TODO: Add tracker for background tiles if needed
+            tileShadeMgr.MarkDirty();
 
             UpdateBackgroundTile(targetTile);
         }
@@ -672,45 +671,37 @@ namespace TileMaster.Map
             return tile != null && tile.ChunkId == chunkId;
         }
 
-        private void UpdateChunksToDraw(int referenceChunk)
+        /// <summary>
+        /// Draws the background and foreground tiles inside <paramref name="visibleTiles"/> (tile coordinates).
+        /// </summary>
+        public void Draw(SpriteBatch spriteBatch, Rectangle visibleTiles)
         {
-            // Simple approach: draw 3x3 grid of chunks around reference
-            _chunksToDraw.Clear();
-            var rowMultiplier = Global.MapWidth / Global.ChunkSize;
+            if (Chunks == null || visibleTiles.Width <= 0 || visibleTiles.Height <= 0) return;
 
-            for (int y = -1; y <= 1; y++)
-            {
-                for (int x = -2; x <= 2; x++)
-                {
-                    int chunkId = referenceChunk + (y * rowMultiplier) + x;
-                    if (IsChunkPresent(chunkId))
-                    {
-                        _chunksToDraw.Add(chunkId);
-                    }
-                }
-            }
-        }
-
-
-
-        public void Draw(SpriteBatch spriteBatch, int chunkId)
-        {
-            UpdateChunksToDraw(chunkId);
+            int cs = Global.ChunkSize;
+            int firstChunkX = visibleTiles.Left / cs;
+            int lastChunkX = (visibleTiles.Right - 1) / cs;
+            int firstChunkY = visibleTiles.Top / cs;
+            int lastChunkY = (visibleTiles.Bottom - 1) / cs;
 
             // Draw background tiles first to ensure they are behind foreground
-            foreach (int cId in _chunksToDraw)
+            for (int cy = firstChunkY; cy <= lastChunkY; cy++)
             {
-                var chunk = GetChunk(cId);
-                if (chunk == null) continue;
-
-                if (chunk.BackgroundTiles != null)
+                for (int cx = firstChunkX; cx <= lastChunkX; cx++)
                 {
-                    for (int i = 0; i < chunk.BackgroundTiles.Length; i++)
+                    var chunk = GetChunkAt(cx, cy);
+                    if (chunk?.BackgroundTiles == null) continue;
+                    GetLocalRange(cx, cy, visibleTiles, out int lx0, out int lx1, out int ly0, out int ly1);
+
+                    for (int ly = ly0; ly < ly1; ly++)
                     {
-                        var bgTile = chunk.BackgroundTiles[i];
-                        if (bgTile != null && bgTile.TileId != (int)TileType.Air)
+                        for (int lx = lx0; lx < lx1; lx++)
                         {
-                            // Optimization: Skip drawing background tile if obscured by a solid opaque foreground tile
+                            int i = ly * cs + lx;
+                            var bgTile = chunk.BackgroundTiles[i];
+                            if (bgTile == null || bgTile.TileId == (int)TileType.Air) continue;
+
+                            // Skip drawing background tile if obscured by a solid opaque foreground tile
                             var fgTile = chunk.Tiles[i];
                             if (fgTile != null && fgTile.IsSolid && !fgTile.IsSlope && fgTile.PlacedItem == null)
                             {
@@ -729,23 +720,57 @@ namespace TileMaster.Map
             }
 
             // Draw foreground tiles
-            foreach (int cId in _chunksToDraw)
+            for (int cy = firstChunkY; cy <= lastChunkY; cy++)
             {
-                var chunk = GetChunk(cId);
-
-                for (int i = 0; i < chunk.Tiles.Length; i++)
+                for (int cx = firstChunkX; cx <= lastChunkX; cx++)
                 {
-                    var tile = chunk.Tiles[i];
-                    if (tile.TileId != (int)TileType.Air || tile.PlacedItem is not null)
+                    var chunk = GetChunkAt(cx, cy);
+                    if (chunk?.Tiles == null) continue;
+                    GetLocalRange(cx, cy, visibleTiles, out int lx0, out int lx1, out int ly0, out int ly1);
+
+                    for (int ly = ly0; ly < ly1; ly++)
                     {
-                        if (Global.MarkTilesOnTheEdge && tile.IsEdgeTile)
+                        for (int lx = lx0; lx < lx1; lx++)
                         {
-                            tile.Color = "Gray";
+                            var tile = chunk.Tiles[ly * cs + lx];
+                            if (tile == null) continue;
+                            if (tile.TileId != (int)TileType.Air || tile.PlacedItem is not null)
+                            {
+                                if (Global.MarkTilesOnTheEdge && tile.IsEdgeTile)
+                                {
+                                    tile.Color = "Gray";
+                                }
+                                tile.Draw(spriteBatch);
+                            }
                         }
-                        tile.Draw(spriteBatch);
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Gets a loaded chunk by its chunk grid coordinates, or null.
+        /// </summary>
+        private Chunk GetChunkAt(int chunkX, int chunkY)
+        {
+            int index = chunkY * ChunksPerRow + chunkX;
+            if (chunkX < 0 || chunkX >= ChunksPerRow || index < 0 || index >= Chunks.Length) return null;
+            return Chunks[index];
+        }
+
+        /// <summary>
+        /// Clips <paramref name="tiles"/> to the chunk at (<paramref name="chunkX"/>, <paramref name="chunkY"/>),
+        /// returning local tile ranges (start inclusive, end exclusive).
+        /// </summary>
+        private static void GetLocalRange(int chunkX, int chunkY, Rectangle tiles, out int lx0, out int lx1, out int ly0, out int ly1)
+        {
+            int cs = Global.ChunkSize;
+            int originX = chunkX * cs;
+            int originY = chunkY * cs;
+            lx0 = Math.Max(tiles.Left - originX, 0);
+            lx1 = Math.Min(tiles.Right - originX, cs);
+            ly0 = Math.Max(tiles.Top - originY, 0);
+            ly1 = Math.Min(tiles.Bottom - originY, cs);
         }
 
         /// <summary>
@@ -756,6 +781,11 @@ namespace TileMaster.Map
         /// operations that require the tile state to be up to date.</remarks>
         public void UpdateModifiedTiles()
         {
+            if (ModifiedTiles.Count > 0)
+            {
+                // Tiles changed, so lighting needs to be recomputed
+                tileShadeMgr.MarkDirty();
+            }
             foreach (var tile in ModifiedTiles)
             {
                 //do whatever needs to be done and move on

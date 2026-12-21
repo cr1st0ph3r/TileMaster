@@ -180,9 +180,14 @@ namespace TileMaster.Test
             int chunkId = 1;
 
             // Set a slope tile manually for testing
-            map.SetTile(chunkId, globalId, (int)TileType.Stone);
+            // Dirt has a slope texture in the atlas (Stone does not)
+            map.SetTile(chunkId, globalId, (int)TileType.Dirt);
             var tile = map.GetTileAt(x, y);
+            var slopeTexture = Global.AtlasMap["DirtSlope"];
             tile.IsSlope = true;
+            tile.TextureName = "DirtSlope";
+            tile.TextureId = slopeTexture.TextureId;
+            tile.SourceRectangle = slopeTexture.Rectangle;
             tile.SlopeRotation = 2;
             tile.Rotation = System.MathF.PI;
 

@@ -21,7 +21,8 @@ namespace TileMaster.Test
             // initialize global state
             Global.ReferenceTiles = DataLoader.LoadTilesTypes(null);
             Global.ReferenceItems = DataLoader.LoadItems(null);
-            
+            Global.AtlasMap = DataLoader.LoadTileMap();
+
             _initialized = true;
         }
 

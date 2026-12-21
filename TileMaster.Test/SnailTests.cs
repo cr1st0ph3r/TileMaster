@@ -194,7 +194,9 @@ namespace TileMaster.Test
             //     F
             
             int yFloor = 1;
-            for(int x=0; x<5; x++) 
+            // Floor must be long enough that the snail (5px/frame over 60 frames = 300px) never reaches
+            // the end; otherwise it crawls around the end of the floor and comes back underneath it.
+            for(int x=0; x<25; x++)
             {
                 if (x != 2) map.SetTile(1, x + Global.MapWidth * yFloor, (int)TileType.Dirt);
             }
@@ -241,9 +243,10 @@ namespace TileMaster.Test
                 // Force sync rect because test mob
                 ((TestMob)mob).SetRect(new Rectangle((int)mob.GetPosition().X, (int)mob.GetPosition().Y, 16, 16));
             }
-            
-            // Assert we are past the pit (X > 48)
+
+            // Assert we are past the pit (X > 48) and still walking on top of the floor
             Assert.True(mob.GetPosition().X > 48, $"Snail stuck at {mob.GetPosition()}.");
+            Assert.Equal(0f, mob.GetPosition().Y, 0.5f);
         }
     }
 }

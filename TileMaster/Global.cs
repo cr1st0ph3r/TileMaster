@@ -106,7 +106,11 @@ namespace TileMaster
         /// </summary>
         public static readonly float LightDecayTiles = 0.25f;
 
-        public static readonly int MobDispawnDistance = 1000;
+        /// <summary>
+        /// Mobs are despawned once they leave the persistence area: the visible area expanded on each side
+        /// by this fraction of its width (left/right) and height (top/bottom). 0.5 = twice the screen size.
+        /// </summary>
+        public static readonly float MobPersistenceMarginFraction = 0.5f;
 
         public static List<ReferenceTile> ReferenceTiles { get; set; } = new List<ReferenceTile>();
         public static List<Item> ReferenceItems { get; set; } = new List<Item>();

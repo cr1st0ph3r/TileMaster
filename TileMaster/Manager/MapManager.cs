@@ -137,6 +137,8 @@ namespace TileMaster.Manager
                 if (map.Chunks != null && result.index >= 0 && result.index < map.Chunks.Length)
                 {
                     map.Chunks[result.index] = result.chunk;
+                    // Newly loaded tiles need lighting
+                    map.tileShadeMgr.MarkDirty();
                 }
 
                 // Remove from loading set based on chunk ID (1-based)

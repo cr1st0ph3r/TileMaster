@@ -105,14 +105,35 @@ namespace TileMaster.Manager
             }
         }
 
-        public void Draw(GameTime gameTime, SpriteBatch spriteBatch)
+        /// <summary>
+        /// Draws the backgrounds of the current layer in their own sprite batches.
+        /// Leading fully opaque layers (the sky) are drawn without blending, which is cheaper on weak GPUs;
+        /// the rest are alpha blended.
+        /// </summary>
+        public void Draw(GameTime gameTime, SpriteBatch spriteBatch, Matrix transform)
         {
-            if (Backgrounds.ContainsKey(_currentLayer))
+            if (!Backgrounds.TryGetValue(_currentLayer, out var layers)) return;
+
+            int i = 0;
+            if (i < layers.Count && layers[i].IsOpaque)
             {
-                foreach (var bg in Backgrounds[_currentLayer])
+                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp, null, null, null, transform);
+                while (i < layers.Count && layers[i].IsOpaque)
                 {
-                     bg.Draw(gameTime, spriteBatch);
+                    layers[i].Draw(gameTime, spriteBatch);
+                    i++;
                 }
+                spriteBatch.End();
+            }
+
+            if (i < layers.Count)
+            {
+                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, transform);
+                for (; i < layers.Count; i++)
+                {
+                    layers[i].Draw(gameTime, spriteBatch);
+                }
+                spriteBatch.End();
             }
         }
     }

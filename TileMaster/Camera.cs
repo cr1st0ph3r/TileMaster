@@ -24,6 +24,52 @@ namespace TileMaster
             get { return transform; }
         }
 
+        /// <summary>
+        /// The area of the world currently visible on screen, in world pixels.
+        /// </summary>
+        public Rectangle VisibleArea => new Rectangle(
+            (int)System.Math.Floor(center.X - (viewPort.Width / 2)),
+            (int)System.Math.Floor(center.Y - (viewPort.Height / 2)),
+            viewPort.Width + 1,
+            viewPort.Height + 1);
+
+        /// <summary>
+        /// The area around the screen in which mobs are kept alive, in world pixels: the visible area
+        /// expanded on each side by <paramref name="marginFraction"/> of its width (left/right) and height (top/bottom).
+        /// Not clamped to the map, so anything outside the map beyond the margin is outside this area too.
+        /// </summary>
+        public Rectangle GetPersistenceArea(float marginFraction)
+        {
+            Rectangle visible = VisibleArea;
+            int marginX = (int)System.Math.Ceiling(visible.Width * marginFraction);
+            int marginY = (int)System.Math.Ceiling(visible.Height * marginFraction);
+            visible.Inflate(marginX, marginY);
+            return visible;
+        }
+
+        /// <summary>
+        /// Returns the tiles currently visible on screen (in tile coordinates, clamped to the map),
+        /// expanded by <paramref name="marginTiles"/> on every side.
+        /// </summary>
+        public Rectangle GetVisibleTileBounds(int marginTiles = 0)
+        {
+            // The transform translates by (-center + viewport/2), so the world-space top-left of the screen is center - viewport/2
+            float left = center.X - (viewPort.Width / 2);
+            float top = center.Y - (viewPort.Height / 2);
+
+            int startX = (int)System.Math.Floor(left / Global.TileSize) - marginTiles;
+            int startY = (int)System.Math.Floor(top / Global.TileSize) - marginTiles;
+            int endX = (int)System.Math.Ceiling((left + viewPort.Width) / Global.TileSize) + marginTiles;
+            int endY = (int)System.Math.Ceiling((top + viewPort.Height) / Global.TileSize) + marginTiles;
+
+            startX = MathHelper.Clamp(startX, 0, Global.MapWidth);
+            startY = MathHelper.Clamp(startY, 0, Global.MapHeight);
+            endX = MathHelper.Clamp(endX, 0, Global.MapWidth);
+            endY = MathHelper.Clamp(endY, 0, Global.MapHeight);
+
+            return new Rectangle(startX, startY, endX - startX, endY - startY);
+        }
+
         public void Update(Vector2 playerPosition/*to follow*/, int xOffset, int yOffset) 
         {
             //debug

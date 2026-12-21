@@ -100,8 +100,14 @@ namespace TileMaster.Entity.Tiles
 
             if (IsSlope)
             {            
-                SourceRectangle = Global.AtlasMap.FirstOrDefault(x=>x.Value.TextureId==TextureId).Value.Rectangle;
-                return;
+                var slopeTexture = Global.AtlasMap.FirstOrDefault(x=>x.Value.TextureId==TextureId).Value;
+                if (slopeTexture != null)
+                {
+                    SourceRectangle = slopeTexture.Rectangle;
+                    return;
+                }
+                // No slope texture for this tile, fall back to the regular texture
+                System.Diagnostics.Debug.WriteLine($"No slope texture found for tile {Name} (TextureId {TextureId})");
             }
             if (TextureName == "Air")
             {

@@ -36,6 +36,22 @@ namespace TileMaster.Misc
 
         private float _baseY;
 
+        /// <summary>
+        /// Size in pixels of the cells used to find the non-transparent parts of the texture.
+        /// </summary>
+        public const int RegionCellSize = 32;
+
+        /// <summary>
+        /// The parts of the texture that contain visible pixels. Only these are drawn, so fully
+        /// transparent areas cost no fill rate.
+        /// </summary>
+        private readonly List<Rectangle> _regions;
+
+        /// <summary>
+        /// True when every pixel of the texture is fully opaque, so it can be drawn without blending.
+        /// </summary>
+        public bool IsOpaque { get; }
+
         public ScrollingBackground(List<Texture2D> textures, Player player, float parallaxFactor, bool constantMove = false, float autoMoveSpeed = 0f)
         {
             _player = player;
@@ -47,6 +63,89 @@ namespace TileMaster.Misc
             // Initialize BaseY based on the original logic
             Texture2D texture = textures[0];
             _baseY = Global.WindowHeight - texture.Height + 800;
+
+            var pixels = new Color[texture.Width * texture.Height];
+            texture.GetData(pixels);
+            _regions = FindVisibleRegions(pixels, texture.Width, texture.Height, RegionCellSize, out bool isOpaque);
+            IsOpaque = isOpaque;
+        }
+
+        /// <summary>
+        /// Splits an image into rectangles that cover every pixel with alpha above zero, skipping
+        /// <paramref name="cellSize"/>-sized cells that are fully transparent.
+        /// </summary>
+        /// <param name="isOpaque">Set to true when every pixel is fully opaque.</param>
+        public static List<Rectangle> FindVisibleRegions(Color[] pixels, int width, int height, int cellSize, out bool isOpaque)
+        {
+            isOpaque = true;
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                if (pixels[i].A != 255) { isOpaque = false; break; }
+            }
+            if (isOpaque)
+            {
+                return new List<Rectangle> { new Rectangle(0, 0, width, height) };
+            }
+
+            var regions = new List<Rectangle>();
+            int cellsX = (width + cellSize - 1) / cellSize;
+            var cellVisible = new bool[cellsX];
+            // Rectangles from the previous band, so identical runs stacked vertically are merged
+            var previousBand = new List<int>();
+            var currentBand = new List<int>();
+
+            for (int y0 = 0; y0 < height; y0 += cellSize)
+            {
+                int bandHeight = System.Math.Min(cellSize, height - y0);
+
+                // Which cells in this band contain a visible pixel?
+                for (int cx = 0; cx < cellsX; cx++)
+                {
+                    cellVisible[cx] = false;
+                    int x0 = cx * cellSize;
+                    int x1 = System.Math.Min(x0 + cellSize, width);
+                    for (int y = y0; y < y0 + bandHeight && !cellVisible[cx]; y++)
+                    {
+                        int row = y * width;
+                        for (int x = x0; x < x1; x++)
+                        {
+                            if (pixels[row + x].A != 0) { cellVisible[cx] = true; break; }
+                        }
+                    }
+                }
+
+                // Turn runs of visible cells into rectangles
+                currentBand.Clear();
+                int cxRun = 0;
+                while (cxRun < cellsX)
+                {
+                    if (!cellVisible[cxRun]) { cxRun++; continue; }
+                    int start = cxRun;
+                    while (cxRun < cellsX && cellVisible[cxRun]) cxRun++;
+
+                    int runX = start * cellSize;
+                    int runWidth = System.Math.Min(cxRun * cellSize, width) - runX;
+
+                    // Extend a rectangle from the band above when it has exactly the same columns
+                    int merged = previousBand.FindIndex(idx => regions[idx].X == runX && regions[idx].Width == runWidth);
+                    if (merged >= 0)
+                    {
+                        int idx = previousBand[merged];
+                        var r = regions[idx];
+                        regions[idx] = new Rectangle(r.X, r.Y, r.Width, r.Height + bandHeight);
+                        currentBand.Add(idx);
+                    }
+                    else
+                    {
+                        regions.Add(new Rectangle(runX, y0, runWidth, bandHeight));
+                        currentBand.Add(regions.Count - 1);
+                    }
+                }
+
+                (previousBand, currentBand) = (currentBand, previousBand);
+            }
+
+            return regions;
         }
 
         // New Update method that takes the camera position
@@ -124,11 +223,30 @@ namespace TileMaster.Misc
             // Yes.
             
             x = startX;
-            // Draw enough tiles to cover screen
-            while (x < cameraPosition.X + screenWidth + texture.Width)
+            // The layer is off screen vertically
+            Rectangle view = Game.camera.VisibleArea;
+            if (drawY >= view.Bottom || drawY + texture.Height <= view.Top)
             {
-               spriteBatch.Draw(texture, new Vector2(x, drawY), null, Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, _layer);
-               x += texture.Width;
+                return;
+            }
+
+            // Draw enough tiles to cover screen, only the parts with visible pixels that are on screen
+            while (x < cameraPosition.X + screenWidth + texture.Width && x < view.Right)
+            {
+                if (x + texture.Width > view.Left)
+                {
+                    foreach (var region in _regions)
+                    {
+                        float rx = x + region.X;
+                        float ry = drawY + region.Y;
+                        if (rx >= view.Right || rx + region.Width <= view.Left || ry >= view.Bottom || ry + region.Height <= view.Top)
+                        {
+                            continue;
+                        }
+                        spriteBatch.Draw(texture, new Vector2(rx, ry), region, Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, _layer);
+                    }
+                }
+                x += texture.Width;
             }
         }
     }

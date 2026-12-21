@@ -13,7 +13,6 @@ using TileMaster.Data;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Manager;
-using TileMaster.Map;
 using TileMaster.UI;
 using ButtonState = Microsoft.Xna.Framework.Input.ButtonState;
 
@@ -62,8 +61,9 @@ namespace TileMaster
         float timer2s = 1500;
         const float TIMER2S = 2500;
         float timer100ms = 0;
-        const float TIMER_LIGHTING = 100; // 100ms periodic lighting update
-        bool lightingDirty = false; // Set to true when tiles are modified
+        const float TIMER_100MS = 100;
+        // Extra tiles drawn around the screen so multi-tile items whose master tile is just off-screen still show
+        const int DrawMarginTiles = 4;
 
         public CraftingManager CraftingManager { get; private set; }
 
@@ -109,8 +109,8 @@ namespace TileMaster
             {
                 color = Color.White;
             }
-            var instance = GetInstance();
-            instance.LogMessage(message, color.Value, timeout);
+            // No Game instance exists when running headless (e.g. unit tests)
+            GetInstance()?.LogMessage(message, color.Value, timeout);
         }
         public static Game GetInstance()
         {
@@ -224,9 +224,6 @@ namespace TileMaster
         }
         void updateRunningState(GameTime gameTime)
         {
-            // Update focus point for lighting optimization
-            map.FocusPoint = new Point((int)player.GetPosition().X / Global.TileSize, (int)player.GetPosition().Y / Global.TileSize);
-            
             // Process pending chunk loads/unloads
             map.mapManager.ProcessPendingChunks();
             
@@ -244,6 +241,7 @@ namespace TileMaster
             }
 
             //update mobs
+            Rectangle persistenceArea = camera.GetPersistenceArea(Global.MobPersistenceMarginFraction);
             for (int i = mobs.Count - 1; i >= 0; i--)
             {
                 var mob = mobs[i];
@@ -253,17 +251,15 @@ namespace TileMaster
                     LogMessage("Mob defeated", Color.OrangeRed, 100);
                     continue;
                 }
+                // Despawn any mob that wandered too far from the screen (also catches mobs that left the map)
+                if (MobManager.IsOutsidePersistenceArea(mob, persistenceArea))
+                {
+                    mobs.RemoveAt(i);
+                    LogMessage($"{mob.MobType} despawned", Color.Yellow, 100);
+                    continue;
+                }
                 if (mob.MobType == MobType.Critter)
                 {
-                    // Despawn logic
-                    float distance = Vector2.Distance(mob.GetPosition(), player.GetPosition());
-                    if (distance > Global.MobDispawnDistance) // Approx 2 chunks width
-                    {
-                        mobs.RemoveAt(i);
-                        LogMessage("Critter despawned", Color.Yellow, 100);
-                        continue;
-                    }
-
                     // Movement logic: Move to opposite side
                     if (mob.Target == null && mob.MobType != MobType.Critter)
                     {
@@ -323,34 +319,21 @@ namespace TileMaster
                 timer2s = TIMER2S;
             }
 
-            // Lighting update logic: 
-            // - Immediate update when a block is placed/removed (lightingDirty)
-            // - Periodic background update every 100ms to catch edge cases
-
             if (timer100ms < 0)
             {
                 UpdateEvery100ms(gameTime);
-                timer100ms = TIMER_LIGHTING;
-            }
-            // Immediate lighting update if dirty
-            if (lightingDirty)
-            {
-                UpdateLighting(gameTime);
+                timer100ms = TIMER_100MS;
             }
 
             map.UpdateModifiedTiles();
+            // Lighting runs on a worker thread, only when tiles changed, the view moved or torches flicker
+            map.tileShadeMgr.Update(gameTime, player.Layer, camera.GetVisibleTileBounds());
             map.water.Update(gameTime);
             DamageNumberManager.Update(gameTime);
             PickupManager.Update(gameTime);
         }
         void UpdateEvery100ms(GameTime gameTime)
         {
-            //lighting
-            if (!map.tileShadeMgr.IsUpdating)
-            {
-                map.tileShadeMgr.UpdateLightingAsync(gameTime, player.Layer, map.FocusPoint);
-                lightingDirty = false;
-            }
             //Frame rate figure
             Global.FrameRate = (Math.Round(1 / gameTime.ElapsedGameTime.TotalSeconds)).ToString();
             _mainPanel.UpdateFPS((int)(Math.Round(1 / gameTime.ElapsedGameTime.TotalSeconds)));
@@ -376,14 +359,6 @@ namespace TileMaster
                 }
 
                 LogMessage("checking tiles for grass grow", Color.Red);
-            }
-        }
-        void UpdateLighting(GameTime gameTime)
-        {
-            if (!map.tileShadeMgr.IsUpdating)
-            {
-                map.tileShadeMgr.UpdateLightingAsync(gameTime, player.Layer, map.FocusPoint);
-                lightingDirty = false;
             }
         }
         void UpdateInputHandling(GameTime gameTime)
@@ -449,13 +424,13 @@ namespace TileMaster
             }
             else
             {
-                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, camera.Transform);
+                backgroundManager.Draw(gameTime, spriteBatch, camera.Transform);
 
-                backgroundManager.Draw(gameTime, spriteBatch);
+                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, camera.Transform);
 
                 if (_state == GameState.Running && Global.IsMapLoaded)
                 {
-                    map.Draw(spriteBatch, player.OnChunk);
+                    map.Draw(spriteBatch, camera.GetVisibleTileBounds(DrawMarginTiles));
 
                     player.Draw(spriteBatch);
                 }
@@ -698,7 +673,7 @@ namespace TileMaster
             if (map.SetTile(cursorOnChunk, mouseIsOverBlock, item.TileId))
             {
                 player.RemoveItemFromSlot(actionBarIndex, 1);
-                lightingDirty = true;
+                map.tileShadeMgr.MarkDirty();
                 player.UseCooldown = item.UseTime;
             }
         }
@@ -707,7 +682,7 @@ namespace TileMaster
         {
             map.PlaceItem(cursorOnChunk, mouseIsOverBlock, item);
             player.RemoveItemFromSlot(actionBarIndex, 1);
-            lightingDirty = true;
+            map.tileShadeMgr.MarkDirty();
             player.UseCooldown = item.UseTime;
         }
 
@@ -924,7 +899,7 @@ namespace TileMaster
                 map.grass.GrowGrass(player.OnChunk);
                 // Lighting is handled via dirty flag, but grass growth may affect light.
                 // Mark lighting dirty to update on next cycle.
-                lightingDirty = true;
+                map.tileShadeMgr.MarkDirty();
                 ChunksToUpdate.Remove(player.OnChunk);
                 LogMessage("Checking Chunk " + player.OnChunk + " for grass growth", Color.Green, 180);
             }
@@ -1072,4 +1047,4 @@ namespace TileMaster
         }
     }
     #endregion
-}
+}
