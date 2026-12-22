@@ -350,6 +350,53 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void OneInTwentyZombies_CarriesATorch()
+        {
+            var mobs = new MobManager(CreateMap(Night), null, null, new Random(1));
+            for (int i = 0; i < 10000; i++) SpawnZombie(mobs, 70, GroundRow - 1);
+
+            var carriers = mobs.Mobs.Where(mob => mob.HeldItem != null).ToList();
+            Assert.InRange(carriers.Count, 400, 600);
+            Assert.All(carriers, mob => Assert.Equal("Torch", mob.HeldItem.Name));
+            Assert.Equal(carriers.Count, mobs.GetLights().Count);
+        }
+
+        [Fact]
+        public void CarriedTorch_LightsTheWay_AndLeavesTheDarkBehind()
+        {
+            var map = CreateMap(Color.Black);
+            var mobs = new MobManager(map, null, null);
+            var zombie = mobs.Spawn(Zombie, new Vector2(60 * Tile, GroundRow * Tile - ZombieHeight), holdsItem: true);
+            zombie.Target = PlayerAt(110, GroundRow - 1);
+            int LightAt(int column) => map.GetTileAt(column, GroundRow - 2).GetLight().R;
+            void ComputeLight() => map.tileShadeMgr.ComputeLighting(
+                new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Caverns, 0, Color.Black, mobs.GetLights());
+
+            ComputeLight();
+            Assert.True(LightAt(60) > 200, "lit where it starts");
+            Assert.Equal(0, LightAt(100));
+
+            for (int i = 0; i < 60 * 15 && zombie.GetPosition().X < 100 * Tile; i++) zombie.Update(Frame(1 / 60f), map);
+            ComputeLight();
+            Assert.True(LightAt(100) > 200, "lit where it went");
+            Assert.Equal(0, LightAt(60));
+        }
+
+        [Fact]
+        public void CarriedTorch_DoesNotShineThroughTheWallItIsPressedAgainst()
+        {
+            var map = CreateMap(Color.Black);
+            for (int y = 0; y < GroundRow; y++) SetGround(map, 70, y);
+            var mobs = new MobManager(map, null, null);
+            var zombie = mobs.Spawn(Zombie, new Vector2(70 * Tile - Zombie.HitboxWidth, GroundRow * Tile - ZombieHeight), holdsItem: true);
+
+            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Caverns, 0, Color.Black, mobs.GetLights());
+
+            Assert.True(map.GetTileAt(69, GroundRow - 2).GetLight().R > 200);
+            Assert.Equal(0, map.GetTileAt(71, GroundRow - 2).GetLight().R);
+        }
+
+        [Fact]
         public void DeadMobs_AreRemoved()
         {
             var mobs = new MobManager(CreateMap(Color.White), PlayerAt(96, GroundRow - 1), null);

@@ -1,5 +1,4 @@
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using System;
 using TileMaster.Entity.Tiles;
 using TileMaster.Manager;
@@ -18,7 +17,7 @@ namespace TileMaster.Map
         /// Water on slopes goes behind the blocks, or it would cover their solid half. The rest goes over
         /// everything in the world, so what is under water is tinted.
         /// </param>
-        public static void Draw(SpriteBatch spriteBatch, Map map, Rectangle visibleTiles, bool slopes)
+        public static void Draw(TileBatch batch, Map map, Rectangle visibleTiles, CornerLight cornerLight, bool slopes)
         {
             if (map.Chunks == null || !Global.AtlasMap.TryGetValue("Water1", out var texture)) return;
 
@@ -32,14 +31,14 @@ namespace TileMaster.Map
                     var above = map.GetTileAt(x, y - 1);
                     int depth = GetDepth(tile, above);
                     var area = new Rectangle(x * Global.TileSize, (y + 1) * Global.TileSize - depth, Global.TileSize, depth);
-                    var light = GetWaterLight(tile.GetLight());
-                    spriteBatch.Draw(Global.Atlas, area, texture.Rectangle, light * Opacity);
+                    var light = cornerLight.Get(x, y).Select(GetWaterLight);
+                    batch.Draw(Global.Atlas, area, texture.Rectangle, light.Select(color => color * Opacity));
 
                     bool touchesAir = above != null && above.Water == 0 && (depth < Global.TileSize || WaterManager.CanHoldWater(above));
                     if (touchesAir)
                     {
                         area.Height = Math.Min(SurfaceHeight, depth);
-                        spriteBatch.Draw(Global.Atlas, area, texture.Rectangle, light * SurfaceOpacity);
+                        batch.Draw(Global.Atlas, area, texture.Rectangle, light.Select(color => color * SurfaceOpacity));
                     }
                 }
             }

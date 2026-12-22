@@ -173,6 +173,19 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void TallGrass_EveryVariantCanAppear()
+        {
+            TestHelper.Initialize();
+            var variants = Global.AtlasMap
+                .Where(x => x.Key.StartsWith("TallGrass") && char.IsDigit(x.Key[^1]))
+                .Select(x => x.Value.Rectangle)
+                .ToList();
+
+            Assert.Equal(9, variants.Distinct().Count());
+            Assert.Equal(variants.ToHashSet(), Global.AtlasMap["TallGrass1"].AlternativeRectangles.ToHashSet());
+        }
+
+        [Fact]
         public void RemoveGrass_TallGrassAbove_RemovesTallGrass()
         {
             var map = CreateMap();

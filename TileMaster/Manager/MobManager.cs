@@ -65,10 +65,15 @@ namespace TileMaster.Manager
         }
 
         /// <summary>Adds a mob with its top-left corner at a position in world pixels.</summary>
-        public Mob Spawn(ReferenceMob reference, Vector2 position)
+        /// <param name="holdsItem">Whether it carries its <see cref="ReferenceMob.HeldItem"/>, or null to leave it to chance.</param>
+        public Mob Spawn(ReferenceMob reference, Vector2 position, bool? holdsItem = null)
         {
             var mob = new Mob();
             mob.Load(content, position, reference);
+            if (reference.HeldItem != null && (holdsItem ?? random.NextDouble() < reference.HeldItem.Chance))
+            {
+                mob.HeldItem = Global.ReferenceItems[reference.HeldItem.ItemId];
+            }
             mobs.Add(mob);
             return mob;
         }
@@ -132,6 +137,17 @@ namespace TileMaster.Manager
                 spawnTimer = SpawnInterval;
                 SpawnEnemies(visibleArea, persistenceArea);
             }
+        }
+
+        /// <summary>The lights carried by mobs, for <see cref="TileShadeManager.Update"/>. A new list each time.</summary>
+        public List<LightSource> GetLights()
+        {
+            var lights = new List<LightSource>();
+            foreach (var mob in mobs)
+            {
+                if (mob.GetLight() is LightSource light) lights.Add(light);
+            }
+            return lights;
         }
 
         public void Draw(SpriteBatch spriteBatch, Func<Entity.Entity, Color> getLight)

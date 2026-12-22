@@ -23,5 +23,7 @@ namespace TileMaster.Model
         public bool RetreatsAtDawn { get; set; }
         /// <summary>When it appears on its own, or null when it never does. Needs the hitbox size.</summary>
         public MobSpawnRule Spawn { get; set; }
+        /// <summary>What some of them carry, or null when they never carry anything.</summary>
+        public MobHeldItem HeldItem { get; set; }
     }
 }

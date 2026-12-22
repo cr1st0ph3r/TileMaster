@@ -194,6 +194,49 @@ namespace TileMaster.Test
             Assert.True(failures.Count == 0, $"{failures.Count} unstable positions:\n{string.Join("\n", failures)}");
         }
 
+        /// <summary>On the bottom of a lake the player must rest on the ground like on land, not sink and snap back.</summary>
+        [Theory]
+        [InlineData(30f)]
+        [InlineData(60f)]
+        [InlineData(144f)]
+        [InlineData(1000f)]
+        public void PlayerStandingUnderwater_StaysStill(float fps)
+        {
+            var map = CreateHill();
+            for (int x = 0; x < Global.MapWidth; x++)
+            {
+                for (int y = 0; y < GroundRow; y++)
+                {
+                    var tile = map.GetTileAt(x, y);
+                    if (!tile.IsSolid || tile.IsSlope) tile.Water = WaterManager.Full;
+                }
+            }
+
+            var failures = new List<string>();
+            var time = new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1 / fps));
+            // Flat ground, both slopes and the top of the hill
+            for (float x = 5 * Global.TileSize; x < 18 * Global.TileSize; x += 2.7f)
+            {
+                var player = new TestPlayer(new Vector2(x, (GroundRow - 7) * Global.TileSize)) { InterruptInput = true };
+                for (int i = 0; i < fps * 4; i++) player.Update(time, map);
+                Assert.True(player.IsInWater);
+
+                float min = float.MaxValue, max = float.MinValue;
+                int airborne = 0;
+                for (int i = 0; i < 200; i++)
+                {
+                    player.Update(time, map);
+                    min = Math.Min(min, player.GetPosition().Y);
+                    max = Math.Max(max, player.GetPosition().Y);
+                    if (!player.IsOnSolidBlock) airborne++;
+                }
+                if (max - min > 0.01f || airborne > 0)
+                    failures.Add($"X {x:0.0}: shake {max - min:0.00}px, airborne {airborne}/200, Y {max:0.00}");
+            }
+
+            Assert.True(failures.Count == 0, $"{failures.Count} unstable positions:\n{string.Join("\n", failures)}");
+        }
+
         // Presses a movement key for the given time, the way Player.Input does
         private static void Walk(TestPlayer player, Map.Map map, Keys key, float seconds, float fps)
         {

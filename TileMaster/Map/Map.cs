@@ -20,6 +20,10 @@ namespace TileMaster.Map
         public readonly DayNightCycle dayNight = new DayNightCycle();
         public MapManager mapManager;
 
+        // Light at the corners of the tiles on screen, for drawing
+        private readonly CornerLight cornerLight = new CornerLight();
+        private readonly CornerLight backgroundCornerLight = new CornerLight();
+
         // The chunk array used for chunk storage (0-indexed, row-major order)
         public Chunk[] Chunks { get; set; }
 
@@ -643,7 +647,7 @@ namespace TileMaster.Map
             }
             var referenceTile = Global.ReferenceTiles[referenceTileId];
             targetTile.Name = ((TileType)referenceTileId).ToString();
-            targetTile.SourceRectangle = GetSourceRectangle(referenceTile.TextureName);
+            targetTile.SourceRectangle = GetSourceRectangle(referenceTile.TextureName, targetTile.X, targetTile.Y);
             targetTile.TextureName = referenceTile.TextureName;
             targetTile.TileId = referenceTileId;
             targetTile.IsOccupied = referenceTile.IsOccupied;
@@ -663,7 +667,7 @@ namespace TileMaster.Map
             AddTileToModificationTracker(targetTile);
         }
 
-        Rectangle GetSourceRectangle(string name)
+        Rectangle GetSourceRectangle(string name, int x, int y)
         {
             // Air has no texture in the atlas
             if (name == "Air")
@@ -675,12 +679,7 @@ namespace TileMaster.Map
             {
                 name += "1";
             }
-            var rectangleData = Global.AtlasMap[name];
-            if (rectangleData.HaveAlternativeData)
-            {
-                return rectangleData.AlternativeRectangles[new Random().Next(0, rectangleData.AlternativeRectangles.Count)];
-            }
-            return rectangleData.Rectangle;
+            return Global.AtlasMap[name].GetVariant(x, y);
         }
         /// <summary>
         /// Set a tile as air (empty)
@@ -810,9 +809,12 @@ namespace TileMaster.Map
         /// <summary>
         /// Draws the background and foreground tiles inside <paramref name="visibleTiles"/> (tile coordinates).
         /// </summary>
-        public void Draw(SpriteBatch spriteBatch, Rectangle visibleTiles)
+        public void Draw(TileBatch batch, Rectangle visibleTiles)
         {
             if (Chunks == null || visibleTiles.Width <= 0 || visibleTiles.Height <= 0) return;
+
+            cornerLight.Update(visibleTiles, GetTileAt);
+            backgroundCornerLight.Update(visibleTiles, GetBackgroundTileAt);
 
             int cs = Global.ChunkSize;
             int firstChunkX = visibleTiles.Left / cs;
@@ -849,13 +851,13 @@ namespace TileMaster.Map
                             {
                                 bgTile.ColorFilter = Color.Gray;
                             }
-                            bgTile.Draw(spriteBatch);
+                            bgTile.Draw(batch, backgroundCornerLight.Get(cx * cs + lx, cy * cs + ly));
                         }
                     }
                 }
             }
 
-            WaterRenderer.Draw(spriteBatch, this, visibleTiles, slopes: true);
+            WaterRenderer.Draw(batch, this, visibleTiles, cornerLight, slopes: true);
 
             // Draw foreground tiles
             for (int cy = firstChunkY; cy <= lastChunkY; cy++)
@@ -878,7 +880,7 @@ namespace TileMaster.Map
                                 {
                                     tile.Color = "Gray";
                                 }
-                                tile.Draw(spriteBatch);
+                                tile.Draw(batch, cornerLight.Get(cx * cs + lx, cy * cs + ly));
                             }
                         }
                     }
@@ -887,11 +889,12 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Draws the water inside <paramref name="visibleTiles"/> (tile coordinates). Goes after everything that can be under it.
+        /// Draws the water inside <paramref name="visibleTiles"/> (tile coordinates). Goes after everything that can be under it,
+        /// with the light and the area of the last <see cref="Draw"/>.
         /// </summary>
-        public void DrawWater(SpriteBatch spriteBatch, Rectangle visibleTiles)
+        public void DrawWater(TileBatch batch, Rectangle visibleTiles)
         {
-            WaterRenderer.Draw(spriteBatch, this, visibleTiles, slopes: false);
+            WaterRenderer.Draw(batch, this, visibleTiles, cornerLight, slopes: false);
         }
 
         /// <summary>Whether a position in world pixels is below the surface of any water.</summary>

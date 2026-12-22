@@ -1,4 +1,3 @@
-using AssetManagementBase;
 using Myra;
 using Myra.Graphics2D;
 using Myra.Graphics2D.Brushes;
@@ -85,7 +84,7 @@ namespace TileMaster.UI
                         label.HorizontalAlignment = HorizontalAlignment.Center;
                         label.Id = "Label";
                         panel.Widgets.Add(label);
-                        image.Renderable = MyraEnvironment.DefaultAssetManager.LoadTextureRegion($"{Global.UIIconsLocation}{items[index].Item.UIIcon}.png");
+                        image.Renderable = ItemIcons.Get(items[index].Item);
                     }
                     else
                     {

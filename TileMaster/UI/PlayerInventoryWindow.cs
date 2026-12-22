@@ -1,4 +1,3 @@
-using AssetManagementBase;
 using Myra;
 using Myra.Graphics2D;
 using Myra.Graphics2D.Brushes;
@@ -80,7 +79,7 @@ namespace TileMaster.UI
                     {
                         var invItem = player.Inventory[index];
                         label.Text = invItem.Quantity.ToString();
-                        image.Renderable = MyraEnvironment.DefaultAssetManager.LoadTextureRegion($"{Global.UIIconsLocation}{invItem.Item.UIIcon}.png");
+                        image.Renderable = ItemIcons.Get(invItem.Item);
                     }
                     else
                     {

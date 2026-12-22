@@ -1,14 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
 using TileMaster.Entity.Enums;
+using TileMaster.Entity;
 using TileMaster.Entity.Tiles;
+using TileMaster.Model;
 
 namespace TileMaster.Manager
 {
     /// <summary>
-    /// Computes tile lighting (sunlight, sky holes and placed light sources) for the area around the camera.
+    /// Computes tile lighting (sunlight, sky holes, placed and carried light sources) for the area around the camera.
     /// </summary>
     /// <remarks>
     /// Lighting is only computed for the visible tiles plus <see cref="LightMarginTiles"/> on every side.
@@ -16,8 +19,8 @@ namespace TileMaster.Manager
     /// screen lies inside that margin and the visible tiles are lit exactly; the remaining slack covers
     /// camera movement between passes.
     /// A pass runs only when something changed: tiles were modified (<see cref="MarkDirty"/>), the camera
-    /// moved to a new tile, the player changed layer, the sunlight changed colour (dawn and dusk), or
-    /// flickering lights are in range.
+    /// moved to a new tile, the player changed layer, the sunlight changed colour (dawn and dusk),
+    /// a carried light moved to a new tile, or flickering lights are in range.
     /// Sunlight is spread as plain brightness, apart from the placed lights, and gets its colour at the end.
     /// That way it reaches as far at night as during the day, and torches keep their own colour.
     /// </remarks>
@@ -38,6 +41,7 @@ namespace TileMaster.Manager
         private Rectangle lastRegion;
         private Layer lastLayer;
         private Color lastSunlight;
+        private IReadOnlyList<LightSource> lastMovingLights = Array.Empty<LightSource>();
         private double lastRunTime = double.NegativeInfinity;
 
         // Buffers reused between passes, indexed [localY * regionWidth + localX]
@@ -51,7 +55,7 @@ namespace TileMaster.Manager
         private readonly Queue<int> backgroundLightQueue = new Queue<int>();
         private readonly Queue<int> sunQueue = new Queue<int>();
         private readonly Queue<int> backgroundSunQueue = new Queue<int>();
-        private readonly List<CollisionTile> lightSources = new List<CollisionTile>();
+        private readonly List<LightSource> lightSources = new List<LightSource>();
 
         public TileShadeManager(Map.Map map)
         {
@@ -72,13 +76,16 @@ namespace TileMaster.Manager
         /// </summary>
         /// <param name="visibleTiles">The tiles visible on screen, in tile coordinates.</param>
         /// <param name="sunlight">Colour of the light coming from the sky.</param>
-        public void Update(GameTime gameTime, Layer currentLayer, Rectangle visibleTiles, Color sunlight)
+        /// <param name="movingLights">Lights that are not placed on tiles. Read by the worker thread, so it must not be modified afterwards.</param>
+        public void Update(GameTime gameTime, Layer currentLayer, Rectangle visibleTiles, Color sunlight, IReadOnlyList<LightSource> movingLights = null)
         {
             if (isUpdating) return;
 
+            movingLights ??= Array.Empty<LightSource>();
             double now = gameTime.TotalGameTime.TotalSeconds;
             Rectangle region = ExpandToMap(visibleTiles, LightMarginTiles);
-            bool viewChanged = region != lastRegion || currentLayer != lastLayer || sunlight != lastSunlight;
+            bool viewChanged = region != lastRegion || currentLayer != lastLayer || sunlight != lastSunlight
+                || !movingLights.SequenceEqual(lastMovingLights);
             bool due = now - lastRunTime >= MinIntervalSeconds;
 
             if (!dirty && !(due && (viewChanged || lastPassHadFlicker)))
@@ -91,6 +98,7 @@ namespace TileMaster.Manager
             lastRegion = region;
             lastLayer = currentLayer;
             lastSunlight = sunlight;
+            lastMovingLights = movingLights;
             lastRunTime = now;
             isUpdating = true;
 
@@ -98,7 +106,7 @@ namespace TileMaster.Manager
             {
                 try
                 {
-                    ComputeLighting(region, currentLayer, now, sunlight);
+                    ComputeLighting(region, currentLayer, now, sunlight, movingLights);
                 }
                 finally
                 {
@@ -111,7 +119,7 @@ namespace TileMaster.Manager
         /// Computes and applies lighting for every tile inside <paramref name="region"/> (tile coordinates).
         /// Runs synchronously.
         /// </summary>
-        public void ComputeLighting(Rectangle region, Layer currentLayer, double totalSeconds, Color sunlight)
+        public void ComputeLighting(Rectangle region, Layer currentLayer, double totalSeconds, Color sunlight, IReadOnlyList<LightSource> movingLights = null)
         {
             int rx = region.X;
             int ry = region.Y;
@@ -156,10 +164,14 @@ namespace TileMaster.Manager
 
                     if (tile?.PlacedItem != null && tile.PlacedItem.IsLightSource)
                     {
-                        lightSources.Add(tile);
-                        hasFlicker |= tile.PlacedItem.IsFlickeringLight;
+                        lightSources.Add(new LightSource(tile.X, tile.Y, tile.PlacedItem));
                     }
                 }
+            }
+
+            foreach (var source in movingLights ?? Array.Empty<LightSource>())
+            {
+                if (region.Contains(source.X, source.Y)) lightSources.Add(source);
             }
 
             // 1. Sunlight pass (vertical rays from the top of the map)
@@ -223,15 +235,16 @@ namespace TileMaster.Manager
                 }
             }
 
-            // 1.5. Placed light sources
-            foreach (var tile in lightSources)
+            // 1.5. Placed and carried light sources
+            foreach (var source in lightSources)
             {
-                int i = (tile.Y - ry) * w + (tile.X - rx);
-                Vector3 color = tile.PlacedItem.LightColor?.ToVector3() ?? Vector3.One;
-                float lightIntensity = tile.PlacedItem.LightIntensity;
-                if (tile.PlacedItem.IsFlickeringLight)
+                int i = (source.Y - ry) * w + (source.X - rx);
+                Vector3 color = source.Item.LightColor?.ToVector3() ?? Vector3.One;
+                float lightIntensity = source.Item.LightIntensity;
+                if (source.Item.IsFlickeringLight)
                 {
-                    lightIntensity *= GetFlickerFactor(tile.X, tile.Y, totalSeconds);
+                    hasFlicker = true;
+                    lightIntensity *= GetFlickerFactor(source.X, source.Y, totalSeconds);
                 }
                 Vector3 intensity = color * lightIntensity;
 

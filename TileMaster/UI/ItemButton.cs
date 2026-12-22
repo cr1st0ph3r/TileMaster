@@ -1,5 +1,4 @@
-﻿using AssetManagementBase;
-using Myra.Graphics2D.UI;
+﻿using Myra.Graphics2D.UI;
 using System.Linq;
 using TileMaster.Entity.Tiles;
 
@@ -30,7 +29,7 @@ namespace TileMaster.UI
                 {
                     if (image != null)
                     {
-                        image.Renderable = Myra.MyraEnvironment.DefaultAssetManager.LoadTextureRegion($"{Global.UIIconsLocation}{invItem.Item.UIIcon}.png");
+                        image.Renderable = ItemIcons.Get(invItem.Item);
                         image.Visible = true;
                     }
                     if (label != null)

@@ -30,6 +30,10 @@ namespace TileMaster.Manager
             var advancedRecipe = new Recipe("Advanced Block", 2, 5, "Crafting");
             advancedRecipe.Ingredients.Add(new Ingredient(1, 5));
             Recipes.Add(advancedRecipe);
+
+            var swordRecipe = new Recipe("Sword", 9, 1, "Crafting"); // 9 is Sword
+            swordRecipe.Ingredients.Add(new Ingredient(2, 15)); // 2 is Stone
+            Recipes.Add(swordRecipe);
         }
 
         public List<Recipe> GetAvailableRecipes(Player player, string nearbyStation = null)

@@ -1,4 +1,3 @@
-using AssetManagementBase;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -26,13 +25,15 @@ namespace TileMaster
         public static GameState _state;
         public static Camera camera;
         public int mouseIsOverBlock;
-        public static readonly Random rnd = new(DateTime.Now.GetHashCode());
+        // Random.Shared is safe to use from any thread; a seeded Random breaks and only returns 0 when threads share it
+        public static readonly Random rnd = Random.Shared;
         public event Action<int> ScrollWheelChanged;
 
         private static Game _game;
         private readonly GraphicsDeviceManager graphics;
         private bool _graphicsChanged;
         private SpriteBatch spriteBatch;
+        private Map.TileBatch tileBatch;
         private Map.Map map;
         public Player player;
         private SpriteFont _debugFont;
@@ -170,6 +171,7 @@ namespace TileMaster
             MyraEnvironment.Game = this;
             // Create a new SpriteBatch, which can be used to draw textures.
             spriteBatch = new SpriteBatch(GraphicsDevice);
+            tileBatch = new Map.TileBatch(GraphicsDevice);
             camera = new Camera(GraphicsDevice.Viewport);
             _debugFont = Content.Load<SpriteFont>("Fonts/FineFont");
             Messages = new List<Misc.Message>();
@@ -256,6 +258,7 @@ namespace TileMaster
             UpdateInputHandling(gameTime);
             //updates player           
             player.Update(gameTime, map);
+            player.HitMobs(mobManager.Mobs, map);
                  
             // Check if player changed chunk to update loaded areas
             if (player.OnChunk != lastPlayerChunk)
@@ -316,8 +319,8 @@ namespace TileMaster
                 // Torches whose block was removed fly to the player, like mined items
                 PickupManager.Spawn(new Vector2((tile.X + 0.5f) * Global.TileSize, (tile.Y + 0.5f) * Global.TileSize), item, 1, player);
             }
-            // Lighting runs on a worker thread, only when tiles or the sunlight changed, the view moved or torches flicker
-            map.tileShadeMgr.Update(gameTime, player.Layer, camera.GetVisibleTileBounds(), map.dayNight.Sunlight);
+            // Lighting runs on a worker thread, only when tiles or the sunlight changed, the view moved, or torches flicker or are carried around
+            map.tileShadeMgr.Update(gameTime, player.Layer, camera.GetVisibleTileBounds(), map.dayNight.Sunlight, mobManager.GetLights());
             map.water.Update(gameTime);
             DamageNumberManager.Update(gameTime);
             PickupManager.Update(gameTime);
@@ -410,12 +413,19 @@ namespace TileMaster
             {
                 backgroundManager.Draw(gameTime, spriteBatch, camera.Transform);
 
+                bool drawMap = _state == GameState.Running && Global.IsMapLoaded;
+                Rectangle visibleTiles = camera.GetVisibleTileBounds(DrawMarginTiles);
+                if (drawMap)
+                {
+                    tileBatch.Begin(camera.Transform);
+                    map.Draw(tileBatch, visibleTiles);
+                    tileBatch.End();
+                }
+
                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, camera.Transform);
 
-                if (_state == GameState.Running && Global.IsMapLoaded)
+                if (drawMap)
                 {
-                    map.Draw(spriteBatch, camera.GetVisibleTileBounds(DrawMarginTiles));
-
                     player.Draw(spriteBatch, GetLight(player));
                 }
                 mobManager.Draw(spriteBatch, GetLight);
@@ -430,9 +440,14 @@ namespace TileMaster
                     projectile.Draw(spriteBatch, GetLight(projectile));
                 }
 
-                if (_state == GameState.Running && Global.IsMapLoaded)
+                if (drawMap)
                 {
-                    map.DrawWater(spriteBatch, camera.GetVisibleTileBounds(DrawMarginTiles));
+                    // Over what was drawn so far, which only reaches the screen when its batch ends
+                    spriteBatch.End();
+                    tileBatch.Begin(camera.Transform);
+                    map.DrawWater(tileBatch, visibleTiles);
+                    tileBatch.End();
+                    spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, camera.Transform);
                 }
 
                 DamageNumberManager.Draw(spriteBatch, _debugFont);
@@ -474,7 +489,7 @@ namespace TileMaster
                 if (_cachedHeldItemIcon != heldItem.Item.UIIcon)
                 {
                     _cachedHeldItemIcon = heldItem.Item.UIIcon;
-                    _cachedHeldItemTexture = MyraEnvironment.DefaultAssetManager.LoadTextureRegion($"{Global.UIIconsLocation}{heldItem.Item.UIIcon}.png");
+                    _cachedHeldItemTexture = ItemIcons.Get(heldItem.Item);
                 }
 
                 // Draw icon
@@ -698,8 +713,16 @@ namespace TileMaster
                     player.UseCooldown = item.UseTime;
                 }
             }
+            else if (item.ToolAction == ToolAction.MeleeWeapon)
+            {
+                // The damage is dealt during the swing, see Player.HitMobs
+                player.Swing(item, Vector2.Transform(current_mouse.Position.ToVector2(), Matrix.Invert(camera.Transform)));
+                player.UseCooldown = item.UseTime;
+            }
             else
             {
+                player.Swing(item, new Vector2((cursorGridX + 0.5f) * Global.TileSize, (cursorGridY + 0.5f) * Global.TileSize));
+
                 var dropped = map.PerformActionOnTile(cursorOnChunk, mouseIsOverBlock, item.ToolAction, item);
                 foreach (var drop in dropped)
                 {
@@ -1027,7 +1050,9 @@ namespace TileMaster
             var coordinates = GetCoordinatesFromString(commandParts[1]);
             Vector2 position = new Vector2(coordinates.Item1 * Global.TileSize, coordinates.Item2 * Global.TileSize);
             int mobId = Convert.ToInt32(commandParts[0]);
-            mobManager.Spawn(Global.ReferenceMobs[mobId], position);
+            // "add mob 2 cur item": always with the item it can carry
+            bool? holdsItem = commandParts.Length > 2 && commandParts[2] == "item" ? true : null;
+            mobManager.Spawn(Global.ReferenceMobs[mobId], position, holdsItem);
         }
 
 

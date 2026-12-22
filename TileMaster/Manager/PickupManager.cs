@@ -3,8 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using TileMaster.Entity;
 using Myra.Graphics2D.TextureAtlases;
-using Myra;
-using AssetManagementBase;
+using TileMaster.UI;
 
 namespace TileMaster.Manager
 {
@@ -60,7 +59,7 @@ namespace TileMaster.Manager
 
         public void Spawn(Vector2 startPos, Item item, int quantity, Entity.Entity target)
         {
-            var region = MyraEnvironment.DefaultAssetManager.LoadTextureRegion($"{Global.UIIconsLocation}{item.UIIcon}.png");
+            var region = ItemIcons.Get(item);
             
             _pickups.Add(new PickupEntity
             {

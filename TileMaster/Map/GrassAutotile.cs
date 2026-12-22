@@ -139,7 +139,7 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Updates the texture of a dirt or grass tile. Plain dirt keeps its random dirt variant.
+        /// Updates the texture of a dirt or grass tile. Plain dirt keeps its dirt variant.
         /// </summary>
         /// <returns>True when the tile's texture changed.</returns>
         public static bool Apply(Map map, Tile tile)
@@ -153,11 +153,8 @@ namespace TileMaster.Map
                 {
                     return false; // already plain dirt
                 }
-                var dirt = Global.AtlasMap["Dirt1"];
                 tile.TextureName = "Dirt1";
-                tile.SourceRectangle = dirt.HaveAlternativeData
-                    ? dirt.AlternativeRectangles[System.Random.Shared.Next(dirt.AlternativeRectangles.Count)]
-                    : dirt.Rectangle;
+                tile.SourceRectangle = Global.AtlasMap["Dirt1"].GetVariant(tile.X, tile.Y);
                 tile.Rotation = 0f;
                 return true;
             }
