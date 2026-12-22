@@ -72,6 +72,11 @@ namespace TileMaster.Entity
         /// </summary>
         public int UseTime { get; set; } = 200;
         /// <summary>
+        /// The time (in milliseconds) the swing animation takes, for tools and melee weapons. 0 means the item is not swung.
+        /// Only visual: how often the item can be used depends on UseTime.
+        /// </summary>
+        public int SwingTime { get; set; }
+        /// <summary>
         /// The power level of the tool.
         /// </summary>
         public int ToolPower { get; set; } = 100;

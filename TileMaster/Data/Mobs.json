@@ -38,6 +38,12 @@
     "Spawn": {
       "Chance": 0.15,
       "MaxLight": 0.5
+    },
+    "HeldItem": {
+      "ItemId": 0,
+      "Chance": 0.05,
+      "HandX": 28,
+      "HandY": 20
     }
   }
 ]

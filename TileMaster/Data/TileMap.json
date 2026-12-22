@@ -142,7 +142,7 @@
     "Name": "TallGrass1",
     "X": 4,
     "Y": 3,
-    "Alt": [ 24, 25, 26 ]
+    "Alt": [ 23, 24, 25, 26, 31, 32, 33, 34, 35 ]
   },
   {
     "Id": 24,
@@ -188,5 +188,35 @@
     "Name": "Stalagmite1",
     "X": 5,
     "Y": 4
+  },
+  {
+    "Id": 31,
+    "Name": "TallGrass5",
+    "X": 1,
+    "Y": 5
+  },
+  {
+    "Id": 32,
+    "Name": "TallGrass6",
+    "X": 2,
+    "Y": 5
+  },
+  {
+    "Id": 33,
+    "Name": "TallGrass7",
+    "X": 3,
+    "Y": 5
+  },
+  {
+    "Id": 34,
+    "Name": "TallGrass8",
+    "X": 4,
+    "Y": 5
+  },
+  {
+    "Id": 35,
+    "Name": "TallGrass9",
+    "X": 5,
+    "Y": 5
   }
 ]

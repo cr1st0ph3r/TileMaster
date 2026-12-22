@@ -10,5 +10,6 @@
         Pebble = 6,
         Anvil = 7,
         Chest = 8,
+        Sword = 9,
     }
 }

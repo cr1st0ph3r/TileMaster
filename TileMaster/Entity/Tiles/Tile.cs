@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TileMaster.Entity.Enums;
+using TileMaster.Map;
 
 namespace TileMaster.Entity.Tiles
 {
@@ -28,7 +29,8 @@ namespace TileMaster.Entity.Tiles
         /// <summary>Brightness of <see cref="BaseTile.UnderlaySourceRectangle"/> relative to the tile.</summary>
         public const float UnderlayBrightness = 0.7f;
 
-        public void Draw(SpriteBatch spriteBatch)
+        /// <param name="light">The light at the corners of the tile, see <see cref="CornerLight"/>.</param>
+        public void Draw(TileBatch batch, in QuadLight light)
         {
             if (GlobalId == 8621)
             {
@@ -40,37 +42,10 @@ namespace TileMaster.Entity.Tiles
                 var drawTexture = Global.Atlas;
                 if (UnderlaySourceRectangle.HasValue)
                 {
-                    var light = getColor();
-                    spriteBatch.Draw(drawTexture, Rectangle, UnderlaySourceRectangle,
-                        new Color((int)(light.R * UnderlayBrightness), (int)(light.G * UnderlayBrightness), (int)(light.B * UnderlayBrightness), light.A));
+                    batch.Draw(drawTexture, Rectangle, UnderlaySourceRectangle, light.Select(Darken));
                 }
-                if (Rotation == 0)
-                {
-                    spriteBatch.Draw(drawTexture, Rectangle, SourceRectangle, getColor());
-                }
-                else
-                {
-                    // draw using the position+scale overload so rotation origin is positioned correctly
-                    var origin = SourceRectangle.HasValue
-                        ? new Vector2(SourceRectangle.Value.Width * 0.5f, SourceRectangle.Value.Height * 0.5f)
-                        : new Vector2(drawTexture.Width * 0.5f, drawTexture.Height * 0.5f);
-
-                    var texWidth = SourceRectangle.HasValue ? SourceRectangle.Value.Width : drawTexture.Width;
-                    var texHeight = SourceRectangle.HasValue ? SourceRectangle.Value.Height : drawTexture.Height;
-
-                    var scale = new Vector2(Rectangle.Width / (float)texWidth, Rectangle.Height / (float)texHeight);
-                    var position = new Vector2(Rectangle.X + Rectangle.Width * 0.5f, Rectangle.Y + Rectangle.Height * 0.5f);
-
-                    spriteBatch.Draw(drawTexture,
-                                     position,        // center position in screen pixels
-                                     SourceRectangle, // source rectangle (part of atlas or whole texture)
-                                     getColor(),
-                                     Rotation,
-                                     origin,          // origin in texture pixels (center)
-                                     scale,           // scale to fit the destination rectangle
-                                     SpriteEffects.None,
-                                     0f);
-                }
+                int quarterTurns = Rotation == 0 ? 0 : (int)Math.Round(Rotation / MathHelper.PiOver2);
+                batch.Draw(drawTexture, Rectangle, SourceRectangle, light, quarterTurns);
             }
 
             if (PlacedItem != null)
@@ -102,13 +77,16 @@ namespace TileMaster.Entity.Tiles
                     Rectangle.Y + targetHeight / 2f
                 );
 
-                var itemOrigin = new Vector2(itemTexture.Width / 2f, itemTexture.Height / 2f);
+                var itemHalfSize = new Vector2(itemTexture.Width, itemTexture.Height) * itemScale / 2f;
 
                 // Lights glow on their own, everything else is lit like the tile it is on
                 var itemColor = PlacedItem.IsLightSource ? Microsoft.Xna.Framework.Color.White : getColor();
-                spriteBatch.Draw(itemTexture, itemPosition, null, itemColor, 0f, itemOrigin, itemScale, SpriteEffects.None, 0f);
+                batch.Draw(itemTexture, itemPosition - itemHalfSize, itemPosition + itemHalfSize, null, new QuadLight(itemColor));
             }
         }
+
+        private static Color Darken(Color light) =>
+            new Color((int)(light.R * UnderlayBrightness), (int)(light.G * UnderlayBrightness), (int)(light.B * UnderlayBrightness), light.A);
 
         public void InitializeTexture()
         {
@@ -137,15 +115,7 @@ namespace TileMaster.Entity.Tiles
                 TextureName += "1";
             }
 
-            var texture =  Global.AtlasMap[TextureName];
-            if (texture.HaveAlternativeData)
-            {
-                SourceRectangle = texture.AlternativeRectangles[Game.rnd.Next(0, texture.AlternativeRectangles.Count)];
-            }
-            else
-            {
-                SourceRectangle = Global.AtlasMap[TextureName].Rectangle;
-            }                  
+            SourceRectangle = Global.AtlasMap[TextureName].GetVariant(X, Y);
         }
         
         #region Private Methods

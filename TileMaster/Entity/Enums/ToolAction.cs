@@ -17,5 +17,9 @@
         /// Hammer action to change block slope
         /// </summary>
         RangedWeapon = 2,
+        /// <summary>
+        /// Hurts the mobs touched by the item while it is swung. Needs a SwingTime
+        /// </summary>
+        MeleeWeapon = 3,
     }
 }

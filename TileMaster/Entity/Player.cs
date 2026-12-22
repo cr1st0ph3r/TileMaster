@@ -30,6 +30,11 @@ namespace TileMaster.Entity
 
         protected override bool IsFacingLeft => _facingLeft;
 
+        // Shoulder in the sprite frame, when facing right
+        private static readonly Vector2 Shoulder = new Vector2(12f, 21f);
+        private readonly ToolSwing _swing = new ToolSwing();
+        private Texture2D _armTexture;
+
         /// <summary>Seconds after a hit in which nothing else can hurt the player, so touching a mob doesn't drain all the health at once.</summary>
         public const float HurtImmunityDuration = 0.7f;
         private const float BlinkInterval = 0.1f;
@@ -103,6 +108,7 @@ namespace TileMaster.Entity
             velocity = Vector2.Zero;
             hasJumped = false;
             _immunityTimer = 0f;
+            _swing.Cancel();
             SetPosition(SpawnPoint);
         }
 
@@ -110,7 +116,43 @@ namespace TileMaster.Entity
         {
             // Blinks after a hit, for as long as nothing else can hurt the player
             bool faded = IsImmune && (int)(_immunityTimer / BlinkInterval) % 2 == 0;
-            base.Draw(spriteBatch, faded ? light * 0.35f : light);
+            if (faded) light *= 0.35f;
+            base.Draw(spriteBatch, light);
+
+            if (_swing.IsActive)
+            {
+                _swing.Draw(spriteBatch, _armTexture, GetShoulderPosition(), light);
+            }
+        }
+
+        /// <summary>The shoulder of the swinging arm, in world pixels.</summary>
+        private Vector2 GetShoulderPosition()
+        {
+            var shoulder = Shoulder;
+            if (_swing.FacingLeft) shoulder.X = SpriteFrameWidth - shoulder.X;
+            return position - new Vector2(SpriteOffsetX, 0) + shoulder;
+        }
+
+        /// <summary>Plays the swing animation of the item, if it has one, towards a point in world pixels.</summary>
+        public void Swing(Item item, Vector2 target)
+        {
+            _swing.Use(item, target.X < position.X + HitboxWidth / 2f);
+        }
+
+        /// <summary>While a melee weapon is swung, hurts the mobs it touches. Each swing hits a mob only once.</summary>
+        public void HitMobs(IEnumerable<Mob> mobs, Map.Map map)
+        {
+            if (!_swing.IsActive || _swing.Item.ToolAction != ToolAction.MeleeWeapon) return;
+
+            var weapon = _swing.Item;
+            foreach (var mob in mobs)
+            {
+                if (mob.Health <= 0 || !_swing.TryHit(mob, GetShoulderPosition(), map)) continue;
+
+                // Away from the player with a slight upward pop, like projectiles
+                var knockback = Vector2.Normalize(new Vector2(_swing.FacingLeft ? -1f : 1f, -0.4f));
+                mob.TakeDamage(weapon.WeaponDamage, knockback * weapon.WeaponKnockback * 150f);
+            }
         }
 
         public bool HasAmmo(AmmoType type, out InventoryItem ammoItem)
@@ -297,6 +339,8 @@ namespace TileMaster.Entity
 
             _animationManager = new AnimationManager(_animations["Idle"]);
 
+            _armTexture = content.Load<Texture2D>("Entities/Player/Arm");
+
             // Keep reference for base entity logic if needed, though AnimationManager handles drawing now
             Texture = idleTexture;
         }
@@ -379,8 +423,13 @@ namespace TileMaster.Entity
             // Water Physics: Buoyancy and Drag
             if (IsInWater)
             {
+                if (IsOnSolidBlock && velocity.Y == 0f)
+                {
+                    // Resting on the bottom. Gravity would sink the player by less than a pixel each frame until
+                    // the ground pushes back, which makes the sprite shake
+                }
                 // Falling slower in water (Drag/Buoyancy)
-                if (velocity.Y < 300f) // Max fall speed in water
+                else if (velocity.Y < 300f) // Max fall speed in water
                 {
                     velocity.Y += (Gravity * 0.3f) * dt; // Reduced gravity
                 }
@@ -616,6 +665,11 @@ namespace TileMaster.Entity
         {
             if (velocity.X != 0)
                 _facingLeft = velocity.X < 0;
+
+            // While swinging, the player faces the target even when walking away from it
+            _swing.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
+            if (_swing.IsActive)
+                _facingLeft = _swing.FacingLeft;
 
             if (!IsOnSolidBlock && velocity.Y < -AirPoseSpeed)
                 _animationManager.Play(_animations["Jump"]);

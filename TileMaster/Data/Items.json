@@ -43,6 +43,7 @@
     "IsTool": true,
     "ToolAction": 0,
     "UseTime": 100,
+    "SwingTime": 250,
     "ToolPower": 100
   },
   {
@@ -103,5 +104,20 @@
     "InteractionType": 1,
     "Width": 2,
     "Height": 2
+  },
+  {
+    "Id": 9,
+    "Name": "Sword",
+    "TextureName": "Sword",
+    "StackSize": 1,
+    "UIIcon": "UISword",
+    "Description": "Hits everything in front of you with each swing.",
+    "IsTool": true,
+    "IsWeapon": true,
+    "ToolAction": 3,
+    "WeaponDamage": 12,
+    "WeaponKnockback": 2,
+    "UseTime": 400,
+    "SwingTime": 300
   }
 ]
