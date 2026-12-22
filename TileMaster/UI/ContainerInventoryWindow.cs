@@ -3,9 +3,8 @@ using Myra.Graphics2D;
 using Myra.Graphics2D.Brushes;
 using Myra.Graphics2D.UI;
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using TileMaster.Entity.Tiles;
+using TileMaster.Manager;
 
 namespace TileMaster.UI
 {
@@ -13,6 +12,7 @@ namespace TileMaster.UI
     {
         public Panel ItemInfoPanel;
         public Panel InventoryPanel;
+        private Entity.Container _container;
 
         public ContainerInventoryWindow()
         {
@@ -51,8 +51,16 @@ namespace TileMaster.UI
             ItemInfoPanel.Visible = false;
         }
 
-        public void BuildInventory(Dictionary<int, InventoryItem> items, string title)
+        /// <summary>Call every frame. Closes the window once its container is gone, or items put in it would be lost.</summary>
+        public void Update()
         {
+            if (Visible && _container != null && ContainerManager.GetContainer(_container.Id) != _container) Close();
+        }
+
+        public void BuildInventory(Entity.Container container, string title)
+        {
+            _container = container;
+            var items = container.Items;
             InventoryPanel = new Panel();
             // Default chest size is 40 (4 rows of 10)
             int rows = 4;

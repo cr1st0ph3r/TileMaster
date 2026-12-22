@@ -12,6 +12,7 @@
         TallGrass = 7,
         Water = 8,
         Stalactite = 9,
-        Stalagmite = 10
+        Stalagmite = 10,
+        StoneBrick = 11
     }
 }

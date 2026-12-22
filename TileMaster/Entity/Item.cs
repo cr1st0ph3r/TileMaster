@@ -97,6 +97,20 @@ namespace TileMaster.Entity
         public Texture2D Texture;
 
         /// <summary>
+        /// Drawn over the placed item, at full brightness, while it works (e.g., the fire of a furnace).
+        /// It has <see cref="ActiveFrames"/> frames side by side, each the size of <see cref="Texture"/>.
+        /// </summary>
+        public string ActiveTextureName { get; set; }
+        public int ActiveFrames { get; set; } = 1;
+        /// <summary>
+        /// The time (in milliseconds) each frame of the active texture is shown.
+        /// </summary>
+        public int ActiveFrameTime { get; set; } = 120;
+
+        [NonSerialized]
+        public Texture2D ActiveTexture;
+
+        /// <summary>
         /// Whether the item can be placed in the game world as a block (Ex. Anvil).
         /// </summary>
         public bool IsPlaceable { get; set; }
@@ -117,6 +131,10 @@ namespace TileMaster.Entity
 
         // Lighting properties
         public bool IsLightSource { get; set; }
+        /// <summary>
+        /// Whether the light is only on while the placed item works (e.g., Furnace). It comes from its bottom row.
+        /// </summary>
+        public bool LightsOnlyWhenActive { get; set; }
         public bool IsFlickeringLight { get; set; }
         public Color? LightColor { get; set; } = Color.White;
         public float LightIntensity { get; set; } = 0f;

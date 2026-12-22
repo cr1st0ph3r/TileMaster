@@ -110,6 +110,13 @@ namespace TileMaster.Manager
                     var containerBytes = JsonSerializer.SerializeToUtf8Bytes(ContainerManager.Containers, options);
                     entryStream.Write(containerBytes, 0, containerBytes.Length);
                 }
+
+                // 4. Save Stations
+                archive.GetEntry("stations.json")?.Delete();
+                using (var entryStream = archive.CreateEntry("stations.json", CompressionLevel.Optimal).Open())
+                {
+                    StationManager.Save(entryStream);
+                }
             }
         }
 
@@ -241,6 +248,17 @@ namespace TileMaster.Manager
                         {
                             ContainerManager.Containers = containers;
                         }
+                    }
+                }
+
+                // Saves from before stations were added don't have this entry
+                StationManager.Clear();
+                var stationEntry = archive.GetEntry("stations.json");
+                if (stationEntry != null)
+                {
+                    using (var stream = stationEntry.Open())
+                    {
+                        StationManager.Load(stream);
                     }
                 }
 

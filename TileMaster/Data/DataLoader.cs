@@ -83,6 +83,10 @@ namespace TileMaster.Data
                     else
                     {
                         item.Texture = content.Load<Texture2D>($"{tilePath}/{item.Name}/{item.TextureName}");
+                        if (!string.IsNullOrEmpty(item.ActiveTextureName))
+                        {
+                            item.ActiveTexture = content.Load<Texture2D>($"{tilePath}/{item.Name}/{item.ActiveTextureName}");
+                        }
                     }
                 }
                 catch (Exception)

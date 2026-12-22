@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using Myra;
 using Myra.Graphics2D;
 using Myra.Graphics2D.Brushes;
@@ -20,6 +21,7 @@ namespace TileMaster.UI
         PlayerInventoryWindow inventoryWindow;
         private CraftingWindow _craftingWindow;
         private ContainerInventoryWindow _containerInventoryWindow;
+        private readonly StationWindow _stationWindow = new StationWindow();
         private readonly Panel ItemInfoPanel;
         public Panel ActionBarPanel;
         public static CommonComponents CommonComponents = new CommonComponents();
@@ -126,11 +128,11 @@ namespace TileMaster.UI
         {
             inventoryWindow.BuildInventory(player);
         }
-        public void BuildAndDisplayContainerInventory(Dictionary<int, InventoryItem> items, string title)
+        public void BuildAndDisplayContainerInventory(Entity.Container container, string title)
         {
             if (_containerInventoryWindow.Visible) return;
 
-            _containerInventoryWindow.BuildInventory(items, title);
+            _containerInventoryWindow.BuildInventory(container, title);
             _containerInventoryWindow.Show(Desktop, new Point(Global.WindowWidth / 2 + 200, Global.WindowHeight / 2));
         }
         public void BuildAndDisplayCraftingWindow(Player player, CraftingManager cm, string name)
@@ -139,6 +141,21 @@ namespace TileMaster.UI
 
             _craftingWindow.Build(player, cm, name);
             _craftingWindow.Show(Desktop, new Point(Global.WindowWidth / 2 + 200, Global.WindowHeight / 2));
+        }
+
+        public void ShowStation(ProcessingStation station, string title)
+        {
+            if (_stationWindow.IsShowing(station)) return;
+
+            if (_stationWindow.Visible) _stationWindow.Close();
+            _stationWindow.Build(station, title);
+            _stationWindow.Show(Desktop, new Point(Global.WindowWidth / 2 + 200, Global.WindowHeight / 2));
+        }
+        /// <summary>Updates the windows of placed items. Call every frame.</summary>
+        public void UpdateItemWindows(MouseState mouse, MouseState previousMouse)
+        {
+            _stationWindow.Update(mouse, previousMouse);
+            _containerInventoryWindow.Update();
         }
 
         public void UpdateState(GameState state)

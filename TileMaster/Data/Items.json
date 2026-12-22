@@ -119,5 +119,34 @@
     "WeaponKnockback": 2,
     "UseTime": 400,
     "SwingTime": 300
+  },
+  {
+    "Id": 10,
+    "Name": "Furnace",
+    "TextureName": "Furnace",
+    "ActiveTextureName": "FurnaceFire",
+    "ActiveFrames": 4,
+    "UIIcon": "UIFurnace",
+    "Description": "Turns items into others over time.",
+    "IsPlaceable": true,
+    "IsInteractive": true,
+    "InteractionType": 2,
+    "Width": 2,
+    "Height": 3,
+    "IsLightSource": true,
+    "LightsOnlyWhenActive": true,
+    "IsFlickeringLight": true,
+    "LightColorName": "Orange",
+    "LightIntensity": 0.9
+  },
+  {
+    "Id": 11,
+    "Name": "Stone Brick",
+    "TextureName": "UIStoneBrick",
+    "UIIcon": "UIStoneBrick",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 11,
+    "UseTime": 200
   }
 ]

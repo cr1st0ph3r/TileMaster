@@ -9,13 +9,18 @@ namespace TileMaster.Model
         public int OutputItemId { get; set; }
         public int OutputQuantity { get; set; }
         public string RequiredStation { get; set; }
+        /// <summary>
+        /// The time (in seconds) each craft takes in a <see cref="Entity.ProcessingStation"/>. Not used by recipes that are crafted by hand.
+        /// </summary>
+        public double ProcessingTime { get; set; }
 
-        public Recipe(string name, int outputItemId, int outputQuantity, string requiredStation = null)
+        public Recipe(string name, int outputItemId, int outputQuantity, string requiredStation = null, double processingTime = 0)
         {
             Name = name;
             OutputItemId = outputItemId;
             OutputQuantity = outputQuantity;
             RequiredStation = requiredStation;
+            ProcessingTime = processingTime;
             Ingredients = new List<Ingredient>();
         }
     }

@@ -164,7 +164,7 @@ namespace TileMaster.Manager
 
                     if (tile?.PlacedItem != null && tile.PlacedItem.IsLightSource)
                     {
-                        lightSources.Add(new LightSource(tile.X, tile.Y, tile.PlacedItem));
+                        AddPlacedLight(tile, region);
                     }
                 }
             }
@@ -312,6 +312,24 @@ namespace TileMaster.Manager
             }
 
             lastPassHadFlicker = hasFlicker;
+        }
+
+        private void AddPlacedLight(CollisionTile tile, Rectangle region)
+        {
+            var item = tile.PlacedItem;
+            if (!item.LightsOnlyWhenActive)
+            {
+                lightSources.Add(new LightSource(tile.X, tile.Y, item));
+                return;
+            }
+            if (!tile.IsPlacedItemActive) return;
+
+            // From every tile of its bottom row, or one side would be brighter
+            int y = tile.Y + item.Height - 1;
+            for (int x = tile.X; x < tile.X + item.Width; x++)
+            {
+                if (region.Contains(x, y)) lightSources.Add(new LightSource(x, y, item));
+            }
         }
 
         /// <summary>

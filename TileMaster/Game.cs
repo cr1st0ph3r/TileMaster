@@ -314,6 +314,13 @@ namespace TileMaster
                 timer100ms = TIMER_100MS;
             }
 
+            if (StationManager.Update(gameTime.ElapsedGameTime.TotalSeconds, CraftingManager.Recipes))
+            {
+                // A fire was lit or went out
+                map.tileShadeMgr.MarkDirty();
+            }
+            _mainPanel.UpdateItemWindows(current_mouse, previous_mouse);
+
             foreach (var (item, tile) in map.UpdateModifiedTiles())
             {
                 // Torches whose block was removed fly to the player, like mined items
@@ -617,7 +624,7 @@ namespace TileMaster
                                 float distance = Vector2.Distance(player.GetPosition(), new Vector2(targetTile.X * Global.TileSize, targetTile.Y * Global.TileSize));
                                 if (distance <= 5 * Global.TileSize) // 5 tiles range
                                 {
-                                    HandleInteraction(targetTile.PlacedItem);
+                                    HandleInteraction(targetTile.PlacedItem, targetTile);
                                     return;
                                 }
                                 else
@@ -671,7 +678,7 @@ namespace TileMaster
 
         private void PlaceTile(Item item, int actionBarIndex)
         {
-            if (map.SetTile(cursorOnChunk, mouseIsOverBlock, item.TileId))
+            if (map.PlaceTile(cursorOnChunk, mouseIsOverBlock, item.TileId))
             {
                 player.RemoveItemFromSlot(actionBarIndex, 1);
                 map.tileShadeMgr.MarkDirty();
@@ -723,7 +730,12 @@ namespace TileMaster
             {
                 player.Swing(item, new Vector2((cursorGridX + 0.5f) * Global.TileSize, (cursorGridY + 0.5f) * Global.TileSize));
 
-                var dropped = map.PerformActionOnTile(cursorOnChunk, mouseIsOverBlock, item.ToolAction, item);
+                var spilled = new List<Entity.Tiles.InventoryItem>();
+                var dropped = map.PerformActionOnTile(cursorOnChunk, mouseIsOverBlock, item.ToolAction, item, spilled);
+                foreach (var stack in spilled)
+                {
+                    PickupManager.Spawn(new Vector2((cursorGridX + 0.5f) * Global.TileSize, (cursorGridY + 0.5f) * Global.TileSize), stack.Item, stack.Quantity, player);
+                }
                 foreach (var drop in dropped)
                 {
                     // Calculate start position for the pickup (center of the block)
@@ -746,7 +758,8 @@ namespace TileMaster
             }
         }
      
-        private void HandleInteraction(Item item)
+        /// <param name="tile">The tile that has the item, also when another tile it covers was clicked.</param>
+        private void HandleInteraction(Item item, Entity.Tiles.Tile tile)
         {
             if (item.InteractionType == InteractionType.Crafting)
             {
@@ -792,10 +805,15 @@ namespace TileMaster
                             //    _desktop.Widgets.Add(_containerInventoryWindow);
                             //}
                             //_containerInventoryWindow.Show(_desktop);
-                            _mainPanel.BuildAndDisplayContainerInventory(container.Items, item.Name);
+                            _mainPanel.BuildAndDisplayContainerInventory(container, item.Name);
                         }
                     }
                 }
+            }
+            else if (item.InteractionType == InteractionType.Processing)
+            {
+                var station = StationManager.Get(tile.ContainerId);
+                if (station != null) _mainPanel.ShowStation(station, item.Name);
             }
             else
             {

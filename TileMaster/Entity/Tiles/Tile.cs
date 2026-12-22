@@ -15,6 +15,9 @@ namespace TileMaster.Entity.Tiles
         public Rectangle Rectangle { get; set; }
         public Item PlacedItem { get; set; }
 
+        /// <summary>Whether the item placed here is working, like a furnace that is making something.</summary>
+        public bool IsPlacedItemActive => PlacedItem?.InteractionType == InteractionType.Processing && Manager.StationManager.IsWorking(ContainerId);
+
         /// <summary>
         /// Runtime color filter using actual RGB(A) values. Not serialized.
         /// When present, this takes precedence over the string-based Color name.
@@ -80,8 +83,17 @@ namespace TileMaster.Entity.Tiles
                 var itemHalfSize = new Vector2(itemTexture.Width, itemTexture.Height) * itemScale / 2f;
 
                 // Lights glow on their own, everything else is lit like the tile it is on
-                var itemColor = PlacedItem.IsLightSource ? Microsoft.Xna.Framework.Color.White : getColor();
+                var itemColor = PlacedItem.IsLightSource && !PlacedItem.LightsOnlyWhenActive ? Microsoft.Xna.Framework.Color.White : getColor();
                 batch.Draw(itemTexture, itemPosition - itemHalfSize, itemPosition + itemHalfSize, null, new QuadLight(itemColor));
+
+                if (PlacedItem.ActiveTexture != null && IsPlacedItemActive)
+                {
+                    int frameWidth = PlacedItem.ActiveTexture.Width / PlacedItem.ActiveFrames;
+                    // Starts at a different frame depending on the position, so several of them don't move in unison
+                    int frame = (int)((Environment.TickCount64 / PlacedItem.ActiveFrameTime + X + Y) % PlacedItem.ActiveFrames);
+                    var source = new Rectangle(frame * frameWidth, 0, frameWidth, PlacedItem.ActiveTexture.Height);
+                    batch.Draw(PlacedItem.ActiveTexture, itemPosition - itemHalfSize, itemPosition + itemHalfSize, source, new QuadLight(Microsoft.Xna.Framework.Color.White));
+                }
             }
         }
 

@@ -118,5 +118,16 @@
     "IsSolid": false,
     "Color": "White",
     "Hardness": 5
+  },
+  {
+    "Id": 11,
+    "Name": "StoneBrick",
+    "TextureName": "StoneBrick",
+    "TileId": 11,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 60
   }
 ]

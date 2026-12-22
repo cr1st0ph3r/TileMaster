@@ -17,6 +17,7 @@ namespace TileMaster.Helper
             [TileType.Air] = Color.White,
             [TileType.Dirt] = Color.Brown,
             [TileType.Stone] = Color.Gray,
+            [TileType.StoneBrick] = Color.DimGray,
             [TileType.DirtWithGrass] = Color.Green,
             [TileType.Granite] = Color.DarkRed,
             [TileType.TreeTrunk] = Color.SaddleBrown,

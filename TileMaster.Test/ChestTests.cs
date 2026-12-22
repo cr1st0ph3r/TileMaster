@@ -1,0 +1,40 @@
+using TileMaster.Entity.Enums;
+using TileMaster.Entity.Tiles;
+using TileMaster.Manager;
+using Xunit;
+
+namespace TileMaster.Test
+{
+    public class ChestTests
+    {
+        private const int X = 10;
+        private const int Y = 10;
+
+        private static int Id(int x, int y) => y * Global.MapWidth + x;
+
+        [Theory]
+        [InlineData(0, 0)]
+        [InlineData(1, 0)]
+        [InlineData(0, 1)]
+        [InlineData(1, 1)]
+        public void Chest_CanOnlyBeMinedWhenEmpty(int dx, int dy)
+        {
+            var map = TestHelper.CreateTestMap();
+            map.SetTile(1, Id(X, Y + 2), (int)TileType.Stone);
+            Assert.True(map.PlaceItem(1, Id(X, Y), Global.ReferenceItems[(int)Items.Chest]));
+            var tile = map.GetTileAt(X, Y);
+            var container = ContainerManager.GetContainer(tile.ContainerId!.Value);
+            container.Items[39] = new InventoryItem(Global.ReferenceItems[(int)Items.Stone], 1);
+
+            for (int i = 0; i < 5; i++) Assert.Empty(map.PerformActionOnTile(1, Id(X + dx, Y + dy), ToolAction.MineBlock));
+            Assert.Equal("Chest", tile.PlacedItem.Name);
+            Assert.Equal(0, tile.MiningProgress);
+            Assert.Equal(1, ContainerManager.GetContainer(container.Id).Items[39].Quantity);
+
+            container.Items[39] = null;
+            Assert.Equal("Chest", Assert.Single(map.PerformActionOnTile(1, Id(X + dx, Y + dy), ToolAction.MineBlock)).Name);
+            Assert.Null(tile.PlacedItem);
+            Assert.Null(ContainerManager.GetContainer(container.Id));
+        }
+    }
+}

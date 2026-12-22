@@ -207,6 +207,30 @@
 /processorParam:TextureFormat=Color
 /build:Items/Chest/Chest.png
 
+#begin Items/Furnace/Furnace.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Furnace/Furnace.png
+
+#begin Items/Furnace/FurnaceFire.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Furnace/FurnaceFire.png
+
 #begin Items/Hammer/Hammer.png
 /importer:TextureImporter
 /processor:TextureProcessor

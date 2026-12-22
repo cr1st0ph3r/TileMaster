@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using TileMaster.Entity;
+using TileMaster.Entity.Enums;
 using TileMaster.Model;
 
 namespace TileMaster.Manager
@@ -34,6 +35,15 @@ namespace TileMaster.Manager
             var swordRecipe = new Recipe("Sword", 9, 1, "Crafting"); // 9 is Sword
             swordRecipe.Ingredients.Add(new Ingredient(2, 15)); // 2 is Stone
             Recipes.Add(swordRecipe);
+
+            var furnaceRecipe = new Recipe("Furnace", (int)Items.Furnace, 1);
+            furnaceRecipe.Ingredients.Add(new Ingredient((int)Items.Stone, 20));
+            Recipes.Add(furnaceRecipe);
+
+            // Recipes made over time in a furnace
+            var stoneBrickRecipe = new Recipe("Stone Brick", (int)Items.StoneBrick, 1, "Furnace", processingTime: 0.5);
+            stoneBrickRecipe.Ingredients.Add(new Ingredient((int)Items.Stone, 1));
+            Recipes.Add(stoneBrickRecipe);
         }
 
         public List<Recipe> GetAvailableRecipes(Player player, string nearbyStation = null)

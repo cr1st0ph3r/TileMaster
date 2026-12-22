@@ -198,6 +198,21 @@ namespace TileMaster.Map
 
         #region Modify Tiles
         /// <summary>
+        /// Places a block for the player. Unlike <see cref="SetTile(int, int, int)"/>, it never replaces another block.
+        /// </summary>
+        /// <returns>True if the block was placed.</returns>
+        public bool PlaceTile(int chunkId, int globalId, int referenceTileId)
+        {
+            var targetTile = GetTileByGlobalId(globalId);
+            if (targetTile == null || !IsOpenForBlock(targetTile)) return false;
+            return SetTile(chunkId, globalId, referenceTileId);
+        }
+
+        /// <summary>Whether a block can be placed at a tile. Tall grass and water don't get in the way.</summary>
+        private static bool IsOpenForBlock(Tile tile) =>
+            tile.TileId == (int)TileType.Air || tile.TileId == (int)TileType.TallGrass || tile.TileId == (int)TileType.Water;
+
+        /// <summary>
         /// Sets a tile at a given global ID
         /// </summary>
         public bool SetTile(int chunkId, int globalId, int referenceTileId)
@@ -341,6 +356,10 @@ namespace TileMaster.Map
                 var container = ContainerManager.CreateContainer();
                 containerId = container.Id;
             }
+            else if (item.InteractionType == InteractionType.Processing)
+            {
+                containerId = StationManager.Create(item.Name).Id;
+            }
 
             for (int ix = 0; ix < item.Width; ix++)
             {
@@ -465,7 +484,8 @@ namespace TileMaster.Map
         /// <summary>
         /// Performs an action on a tile at a given global ID and action
         /// </summary>
-        public List<Item> PerformActionOnTile(int chunkId, int globalId, ToolAction action, Item tool = null)
+        /// <param name="spilled">Receives what was inside a removed station, like a furnace.</param>
+        public List<Item> PerformActionOnTile(int chunkId, int globalId, ToolAction action, Item tool = null, List<InventoryItem> spilled = null)
         {
             var droppedItems = new List<Item>();
             var targetTile = GetTileByGlobalId(globalId);
@@ -478,6 +498,13 @@ namespace TileMaster.Map
                 if (targetTile.MultiTileOffset != Point.Zero)
                 {
                     masterTile = GetTileAt(targetTile.X + targetTile.MultiTileOffset.X, targetTile.Y + targetTile.MultiTileOffset.Y);
+                }
+
+                // Mining a chest would destroy what is inside
+                if (masterTile?.PlacedItem != null && ContainerManager.HasItems(masterTile.ContainerId))
+                {
+                    Game.LogMessage($"Empty the {masterTile.PlacedItem.Name.ToLower()} first!", Color.Yellow, 1.7f);
+                    return droppedItems;
                 }
 
                 // Special Case: DirtWithGrass transforms to Dirt on first action
@@ -523,6 +550,8 @@ namespace TileMaster.Map
                                     if (part.ContainerId.HasValue)
                                     {
                                         ContainerManager.RemoveContainer(part.ContainerId.Value);
+                                        var station = StationManager.Remove(part.ContainerId);
+                                        if (station != null) spilled?.AddRange(station.GetContents());
                                     }
                                     part.PlacedItem = null;
                                     part.ContainerId = null;

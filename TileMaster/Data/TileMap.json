@@ -218,5 +218,11 @@
     "Name": "TallGrass9",
     "X": 5,
     "Y": 5
+  },
+  {
+    "Id": 36,
+    "Name": "StoneBrick1",
+    "X": 0,
+    "Y": 6
   }
 ]

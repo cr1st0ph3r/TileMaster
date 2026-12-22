@@ -22,6 +22,12 @@ namespace TileMaster.Manager
             return null;
         }
 
+        public static bool HasItems(Guid? id)
+        {
+            return id.HasValue && Containers.TryGetValue(id.Value, out var container)
+                && container.Items.Values.Any(slot => slot != null && slot.Quantity > 0);
+        }
+
         public static Container CreateContainer()
         {
             var container = new Container();
