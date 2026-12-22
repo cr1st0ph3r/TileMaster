@@ -72,7 +72,8 @@ TileMaster 2/
 │   ├── UI/               # User interface components
 │   ├── Entity/           # Game entities and AI
 │   ├── Manager/          # Game systems managers
-│   └── Map/              # World generation and map logic
+│   ├── Map/              # Map logic, trees and decorations
+│   └── WorldGeneration/  # World generation passes and rules
 ├── TileMaster.Util/       # Utility library
 ├── TileMaster.Test/       # Unit tests
 └── TileMaster.sln        # Solution file
@@ -95,6 +96,25 @@ Game data is configured through JSON files in the `Data/` directory:
 - **Items.json**: Configure items, their properties, and UI icons
 - **Recipes.json**: Set up crafting recipes and requirements
 - **Mobs.json**: Define entity types and their characteristics
+
+## World Generation
+
+A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, dirt and rock patches, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, cave lakes, ores and grass. The same seed always gives the same blocks, caves and lakes.
+
+- **New block or ore**: add it to `TileType` and `Data/Tiles.json`, then add a rule to `WorldGenRules` saying which blocks it replaces, in which layers, how often and how large. A color in `ImageHelper.MapColors` makes it show in the debug image `GeneratedMap.png`.
+- **New kind of feature**: implement `IWorldGenPass` and add it to `WorldGenerator.CreateDefaultPasses`. Passes that open caves draw with `WorldGenContext.Carve` and go before the smoothing pass.
+
+## Water
+
+Water is not a block. Each tile holds an amount of it (`CollisionTile.Water`), so it can share a tile with slopes, plants or placed items. `WaterManager` lets it fall and level out, and only looks at tiles that are awake: water at rest costs nothing until something changes next to it. There is no pressure, so water never rises. Change amounts with `WaterManager.SetWater`; the command `set tile 8 (x,y)` fills a tile (`cur` instead of the coordinates means the one under the cursor).
+
+## Mobs
+
+Mobs are defined in `Data/Mobs.json` and owned by `MobManager`, which spawns, updates and removes them. A mob with a `Spawn` rule appears on its own: each second it has `Chance` of being placed just off-screen, on the ground, where the light is at most `MaxLight`. The zombie uses 0.5, which allows the surface at night and dark caves at any time, but not places lit by torches. At most `MobManager.MaxEnemies` are alive at once, and those that stay off-screen for too long are removed.
+
+- **New enemy**: add it to `Mobs.json` with its hitbox size and a `Spawn` rule, and its sprites to `Content/Entities/<Name>`. Enemies with `AttackPower` hurt the player on contact.
+- **Leaving at dawn**: mobs with `RetreatsAtDawn` that are on the surface layer at sunrise walk off the screen, and are removed as soon as they are out of sight.
+- **Testing**: the command `add mob 2 cur` places a zombie at the cursor, and `set time night` brings the night.
 
 ## Development
 
