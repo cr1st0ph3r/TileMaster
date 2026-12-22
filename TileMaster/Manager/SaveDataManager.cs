@@ -123,6 +123,42 @@ namespace TileMaster.Manager
 
             // Background
             WriteTileArray(writer, (BaseTile[])chunk.BackgroundTiles, false);
+
+            WriteWater(writer, chunk);
+        }
+
+        /// <summary>The water goes last because saves from before it was added end here.</summary>
+        private static void WriteWater(BinaryWriter writer, Chunk chunk)
+        {
+            chunk.HasWater = System.Array.Exists(chunk.Tiles, tile => tile != null && tile.Water > 0);
+            writer.Write(chunk.HasWater);
+            if (!chunk.HasWater) return;
+            foreach (var tile in chunk.Tiles) writer.Write(tile?.Water ?? (ushort)0);
+        }
+
+        private static void ReadWater(BinaryReader reader, Chunk chunk)
+        {
+            var hasWater = new byte[1];
+            if (reader.Read(hasWater, 0, 1) == 0 || hasWater[0] == 0) return;
+
+            chunk.HasWater = true;
+            foreach (var tile in chunk.Tiles)
+            {
+                ushort water = reader.ReadUInt16();
+                if (tile != null) tile.Water = water;
+            }
+        }
+
+        /// <summary>Water used to be a block of its own.</summary>
+        private static void ConvertWaterBlock(CollisionTile tile)
+        {
+            var air = Global.ReferenceTiles[(int)TileType.Air];
+            tile.TileId = air.TileId;
+            tile.TextureId = air.TextureId;
+            tile.Name = air.Name;
+            tile.TextureName = air.TextureName;
+            tile.Hardness = air.Hardness;
+            tile.Water = WaterManager.Full;
         }
 
         private static void WriteTileArray(BinaryWriter writer, BaseTile[] tiles, bool isForeground)
@@ -331,6 +367,7 @@ namespace TileMaster.Manager
                     chunk.Tiles[i] = (CollisionTile)fgTiles[i];
                     if (chunk.Tiles[i].TileId == (int)TileType.Water)
                     {
+                        ConvertWaterBlock(chunk.Tiles[i]);
                         chunk.HasWater = true;
                     }
                 }
@@ -345,6 +382,8 @@ namespace TileMaster.Manager
                     chunk.BackgroundTiles[i] = (BackgroundTile)bgTiles[i];
                 }
             }
+
+            ReadWater(reader, chunk);
 
             chunk.SetRectangles();
             chunk.InitializeTextures();

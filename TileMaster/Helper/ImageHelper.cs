@@ -11,6 +11,23 @@ namespace TileMaster.Helper
 {
     public static class ImageHelper
     {
+        /// <summary>Colors of the blocks in the debug images of the map.</summary>
+        private static readonly Dictionary<TileType, Color> MapColors = new Dictionary<TileType, Color>
+        {
+            [TileType.Air] = Color.White,
+            [TileType.Dirt] = Color.Brown,
+            [TileType.Stone] = Color.Gray,
+            [TileType.DirtWithGrass] = Color.Green,
+            [TileType.Granite] = Color.DarkRed,
+            [TileType.TreeTrunk] = Color.SaddleBrown,
+            [TileType.TreeLeaf] = Color.ForestGreen,
+            [TileType.Water] = Color.RoyalBlue
+        };
+
+        private static Color GetMapColor(CollisionTile tile) => GetMapColor(tile.Water > 0 ? (int)TileType.Water : tile.TileId);
+
+        private static Color GetMapColor(int id) => MapColors.GetValueOrDefault((TileType)id, Color.LightGray);
+
         /// <summary>
         /// Save the current MapDictionary into a PNG image file.
         /// Each tile maps to a single pixel (x = column, y = row). The routine will:
@@ -39,35 +56,7 @@ namespace TileMaster.Helper
 
                             if (MapDictionary.TryGetValue(globalId, out var tile) && tile != null)
                             {
-                                // Fallback mapping by TileId
-                                switch ((TileType)tile.TileId)
-                                {
-                                    case TileType.Air:
-                                        pixelColor = Color.White;
-                                        break;
-                                    case TileType.Dirt:
-                                        pixelColor = Color.Brown;
-                                        break;
-                                    case TileType.Stone:
-                                        pixelColor = Color.Gray;
-                                        break;
-                                    case TileType.DirtWithGrass:
-                                        pixelColor = Color.Green;
-                                        break;
-                                    case TileType.Granite:
-                                        pixelColor = Color.DarkRed;
-                                        break;
-                                    case TileType.TreeTrunk:
-                                        pixelColor = Color.SaddleBrown;
-                                        break;
-                                    case TileType.TreeLeaf:
-                                        pixelColor = Color.FromArgb(255, 34, 139, 34); // forest green
-                                        break;
-                                    default:
-                                        pixelColor = Color.LightGray;
-                                        break;
-                                }
-
+                                pixelColor = GetMapColor(tile);
                             }
 
                             bitmap.SetPixel(x, y, pixelColor);
@@ -136,34 +125,7 @@ namespace TileMaster.Helper
 
                             if (mapLookup.TryGetValue(globalId, out var tile) && tile != null)
                             {
-                                // Fallback mapping by TileId (mirrors MapManager.SaveMapDictionaryAsImage)
-                                switch ((TileType)tile.TileId)
-                                {
-                                    case TileType.Air:
-                                        pixelColor = System.Drawing.Color.White;
-                                        break;
-                                    case TileType.Dirt:
-                                        pixelColor = System.Drawing.Color.Brown;
-                                        break;
-                                    case TileType.Stone:
-                                        pixelColor = System.Drawing.Color.Gray;
-                                        break;
-                                    case TileType.DirtWithGrass:
-                                        pixelColor = System.Drawing.Color.Green;
-                                        break;
-                                    case TileType.Granite:
-                                        pixelColor = System.Drawing.Color.DarkRed;
-                                        break;
-                                    case TileType.TreeTrunk:
-                                        pixelColor = System.Drawing.Color.SaddleBrown;
-                                        break;
-                                    case TileType.TreeLeaf:
-                                        pixelColor = System.Drawing.Color.LightGreen;
-                                        break;
-                                    default:
-                                        pixelColor = System.Drawing.Color.LightGray;
-                                        break;
-                                }
+                                pixelColor = GetMapColor(tile);
                             }
 
                             bitmap.SetPixel(x, y, pixelColor);
@@ -207,27 +169,7 @@ namespace TileMaster.Helper
                 {
                     for (int y = 0; y < height; y++)
                     {
-                        System.Drawing.Color pixelColor = System.Drawing.Color.White;
-
-                        if (matrix[x, y] == (int)TileType.Dirt)
-                        {
-                            pixelColor = System.Drawing.Color.Brown;
-                        }
-                        else if (matrix[x, y] == (int)TileType.Stone)
-                        {
-                            pixelColor = System.Drawing.Color.Gray;
-                        }
-                        else if (matrix[x, y] == (int)TileType.DirtWithGrass)
-                        {
-                            pixelColor = System.Drawing.Color.Green;
-                        }
-                        else if (matrix[x, y] == (int)TileType.Granite)
-                        {
-                            pixelColor = System.Drawing.Color.DarkRed;
-                        }
-
-
-                        bitmap.SetPixel(x, y, pixelColor);
+                        bitmap.SetPixel(x, y, GetMapColor(matrix[x, y]));
                     }
                 }
 

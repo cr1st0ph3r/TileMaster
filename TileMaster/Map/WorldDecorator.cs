@@ -34,7 +34,7 @@ namespace TileMaster.Map
                     continue;
 
                 // We only decorate Air tiles (putting things INTO the air, attached to blocks)
-                if (currentTile.TileId != (int)TileType.Air)
+                if (currentTile.TileId != (int)TileType.Air || currentTile.Water > 0)
                     continue;
 
                 // Check depth - only decorate below RockLevel
@@ -172,9 +172,13 @@ namespace TileMaster.Map
 
             if (!Map.SetSlope(tile, rotation)) return false;
 
-            // The wall behind would fill the open half of the slope
+            // On a shore, the water reaches into the half that is now open
+            tile.Water = map.GetTileAt(lowSide, y).Water;
+
+            // The wall behind would fill the open half of the slope. Inside cave entrances there is
+            // also wall above, and removing a single tile of it would leave a hole.
             var wall = map.GetBackgroundTileAt(x, y);
-            if (wall != null) map.SetBackgroundTile(wall, (int)TileType.Air);
+            if (wall != null && map.GetBackgroundTileAt(x, y - 1)?.TileId == (int)TileType.Air) map.SetBackgroundTile(wall, (int)TileType.Air);
             return true;
         }
 
@@ -183,6 +187,9 @@ namespace TileMaster.Map
             groundY = FindSurface(map, x);
             if (Math.Abs(x - Global.MapWidth / 2) < SpawnClearing) return false;
             if (map.GetTileAt(x, groundY)?.TileId != (int)TileType.DirtWithGrass) return false;
+
+            // not in lakes
+            if (map.GetTileAt(x, groundY - 1)?.Water > 0) return false;
 
             // not on cliffs or inside narrow pits
             return Math.Abs(FindSurface(map, x - 3) - groundY) <= MaxTreeSlope &&

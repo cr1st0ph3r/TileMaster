@@ -1,150 +1,196 @@
 using Microsoft.Xna.Framework;
-using TileMaster.Entity.Enums;
+using System;
+using System.Collections.Generic;
 using TileMaster.Entity.Tiles;
 
 namespace TileMaster.Manager
 {
+    /// <summary>
+    /// Moves the water of the loaded chunks. Water is not a block: every tile holds an amount
+    /// (<see cref="CollisionTile.Water"/>), so it can share a tile with slopes, plants or placed items.
+    /// </summary>
+    /// <remarks>
+    /// Each step a tile first gives what it can to the tile below, then evens out with the ones at its sides.
+    /// Only tiles that are awake are looked at. Water falls asleep when it has nowhere to go, and
+    /// <see cref="Wake"/> is called for the tiles around anything that changes, so lakes at rest cost nothing.
+    /// There is no pressure: water never rises, not even at the other end of a U-shaped tunnel.
+    /// </remarks>
     public class WaterManager
     {
-        private Map.Map map;
-        private float updateTimer = 0f;
-        private const float UpdateInterval = 0.1f; // 100ms update rate
+        /// <summary>The amount in a full tile. Much finer than a pixel, so still water looks level even in wide lakes.</summary>
+        public const ushort Full = 4096;
+
+        /// <summary>One pixel. Less than this dries up once it stops, instead of leaving a film everywhere.</summary>
+        public const ushort MinDepth = 256;
+
+        private const float StepSeconds = 1f / 30f;
+        /// <summary>After a slow frame, water falls behind instead of making the next frame slow as well.</summary>
+        private const int MaxStepsPerUpdate = 3;
+
+        private readonly Map.Map map;
+        private float pendingTime;
+        private bool leftFirst;
+
+        // Global ids. Tiles woken during a step wait for the next one.
+        private HashSet<int> awake = new HashSet<int>();
+        private readonly List<int> current = new List<int>();
 
         public WaterManager(Map.Map map)
         {
             this.map = map;
         }
 
+        /// <summary>Number of tiles that will be looked at in the next step; 0 when all water is at rest.</summary>
+        public int AwakeCount => awake.Count;
+
         public void Update(GameTime gameTime)
         {
-            updateTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (updateTimer >= UpdateInterval)
+            pendingTime = Math.Min(pendingTime + (float)gameTime.ElapsedGameTime.TotalSeconds, StepSeconds * MaxStepsPerUpdate);
+            while (pendingTime >= StepSeconds)
             {
-                updateTimer = 0f;
-                UpdateWaterFlow();
+                pendingTime -= StepSeconds;
+                Step();
             }
         }
 
-        private void UpdateWaterFlow()
+        /// <summary>Moves all awake water once.</summary>
+        public void Step()
         {
-            // We need to iterate over chunks that are currently loaded/active.
-            // Ideally we should only update chunks near the player or active chunks.
-            if (map.Chunks == null) return;
+            if (awake.Count == 0) return;
 
-            // To avoid race conditions where water moves multiple times in one frame or propagates instantly,
-            // we'll collect changes and apply them. Or strictly iterate carefully.
-            // A simple reliable way for cellular automata is to iterate and track 'moved' status to prevent double moves.
-            // But complex fluid sim is expensive. Let's do a simple pass.
-            
-            // We Iterate chunks.
-            // Note: Iterating all chunks might be slow if the map is huge.
-            // Optimized approach: Only iterate chunks that *have* water or are near player?
-            // For now, let's iterate all loaded chunks.
-            
-            // Randomize update order? Or Top-down?
-            // Top-down is usually better for falling liquids to prevent "teleporting" to bottom in one frame
-            // blocked by processing order. Bottom-up is better to let liquid fall into empty space created below it?
-            // Actually, if we process bottom-up, a block at Y+1 moves down, creating space at Y+1. 
-            // Then block at Y moves to Y+1. This allows a whole column to fall 1 step. Correct.
+            current.Clear();
+            current.AddRange(awake);
+            awake.Clear();
 
-            // However, chunks are stored in an array. We can just iterate them.
-            // Within a chunk we should probably iterate bottom-up.
-
-            foreach (var chunk in map.Chunks)
+            // From the bottom up, so a falling column moves as one. The horizontal direction alternates to not favor a side.
+            leftFirst = !leftFirst;
+            int width = Global.MapWidth;
+            bool ascending = leftFirst;
+            current.Sort((a, b) =>
             {
-                if (chunk == null || chunk.Tiles == null || !chunk.HasWater) continue;
-                
-                bool foundWater = false;
-                
-                // Iterating backwards (bottom-up)
-                for (int i = chunk.Tiles.Length - 1; i >= 0; i--)
+                int rows = (b / width).CompareTo(a / width);
+                return rows != 0 ? rows : ascending ? a.CompareTo(b) : b.CompareTo(a);
+            });
+
+            foreach (int id in current) Flow(map.GetTileByGlobalId(id));
+        }
+
+        private void Flow(CollisionTile tile)
+        {
+            if (tile == null || tile.Water == 0) return;
+
+            bool moved = false;
+            var below = map.GetTileAt(tile.X, tile.Y + 1);
+            if (AreConnected(tile, below, Side.Bottom))
+            {
+                int amount = Math.Min(tile.Water, Full - below.Water);
+                if (amount > 0)
                 {
-                    var tile = chunk.Tiles[i];
-                    if (tile != null && tile.TileId == (int)TileType.Water)
-                    {
-                        foundWater = true;
-                        SimulateWaterTile(tile);
-                    }
+                    Move(tile, below, amount);
+                    moved = true;
                 }
-                
-                // If we finished iterating and found no water, we can disable the flag.
-                // Note: If water flowed INTO this chunk during this frame, it might be set to true by SetTile.
-                // We should be careful not to overwrite it if we didn't check those new tiles.
-                // However, since we iterate *chunk* tiles, we see current state.
-                // If SetTile updated a tile to water, it's in the array.
-                // But we iterate backwards. If we process index 10, and it moves to index 20 (processed earlier?), wait.
-                // If we move water FROM 10 to 20. 20 is > 10.
-                // Bottom-up iteration (Length-1 to 0).
-                // We process 20 first. If 20 is empty, nothing.
-                // Then we process 10. Water at 10 moves to 20. 
-                // SetTile(20, Water) sets chunk.HasWater = true.
-                // SetTile(10, Air).
-                // Loop continues.
-                // At end, foundWater was true (we saw tile at 10).
-                // So we set HasWater = true. Correct.
-                
-                // What if water at 10 moves to different chunk?
-                // SetTile(otherChunk, Water) -> otherChunk.HasWater = true.
-                // SetTile(10, Air).
-                // If 10 was the ONLY water, foundWater = true (because we saw it).
-                // Next frame, we see 10 is Air. foundWater = false. HasWater = false. Correct.
-                
-                chunk.HasWater = foundWater;
             }
+
+            moved |= LevelWith(tile, leftFirst ? Side.Left : Side.Right);
+            moved |= LevelWith(tile, leftFirst ? Side.Right : Side.Left);
+
+            if (!moved && tile.Water < MinDepth && tile.Water > 0) SetWater(tile, 0);
         }
 
-        private void SimulateWaterTile(Tile tile)
+        /// <summary>Gives half of the difference to the tile at one side, if that one has less.</summary>
+        private bool LevelWith(CollisionTile tile, Side side)
         {
-            // 1. Try to move down
-            var tileBelow = map.GetTileAt(tile.X, tile.Y + 1);
-            if (tileBelow != null)
-            {
-                if (tileBelow.TileId == (int)TileType.Air)
-                {
-                    // Move water down
-                    MoveWater(tile, tileBelow);
-                    return;
-                }
-                // If tile below is water, we don't need to do anything (it's full).
-                // Unless we implement pressure/levels. For now, binary water (Full/Empty).
-            }
+            var other = map.GetTileAt(tile.X + (side == Side.Left ? -1 : 1), tile.Y);
+            if (!AreConnected(tile, other, side)) return false;
 
-            // 2. If blocked below, try to move sideways (spill)
-            // Check Left and Right.
-            // Randomize order to avoid bias?
-            bool tryLeftFirst = Game.rnd.Next(2) == 0;
-            
-            if (tryLeftFirst)
-            {
-                if (TryFlowSide(tile, -1)) return;
-                if (TryFlowSide(tile, 1)) return;
-            }
-            else
-            {
-                if (TryFlowSide(tile, 1)) return;
-                if (TryFlowSide(tile, -1)) return;
-            }
+            int amount = (tile.Water - other.Water) / 2;
+            if (amount <= 0) return false;
+
+            // Don't spread over dry ground thinner than what dries up
+            if (other.Water == 0 && amount < MinDepth && !(map.GetTileAt(other.X, other.Y + 1)?.Water > 0)) return false;
+
+            Move(tile, other, amount);
+            return true;
         }
 
-        private bool TryFlowSide(Tile sourceTile, int dirX)
+        private void Move(CollisionTile from, CollisionTile to, int amount)
         {
-            var targetTile = map.GetTileAt(sourceTile.X + dirX, sourceTile.Y);
-            if (targetTile != null && targetTile.TileId == (int)TileType.Air)
-            {
-                //for now we just move water sideways if possible
-                //This will need some serious polishing in the future
-                MoveWater(sourceTile, targetTile);
-                return true;
-            }
-            return false;
+            SetWater(from, from.Water - amount);
+            SetWater(to, to.Water + amount);
         }
 
-        private void MoveWater(Tile source, Tile target)
+        /// <summary>Changes the amount of water in a tile and wakes the water around it.</summary>
+        public void SetWater(CollisionTile tile, int amount)
         {
-            // Set target to Water
-            map.SetTile(target, (int)TileType.Water);
-            // Set source to Air
-            map.SetTile(source, (int)TileType.Air);
+            ushort water = CanHoldWater(tile) ? (ushort)Math.Clamp(amount, 0, Full) : (ushort)0;
+            if (water == tile.Water) return;
+
+            tile.Water = water;
+            var chunk = map.GetChunk(tile.ChunkId);
+            if (chunk != null)
+            {
+                chunk.HasBeenModified = true;
+                if (water > 0) chunk.HasWater = true;
+            }
+            Wake(tile.X, tile.Y);
         }
+
+        /// <summary>Must be called when the block of a tile changes: it may push its water away or open a way for the one around it.</summary>
+        public void OnTileChanged(CollisionTile tile)
+        {
+            if (!CanHoldWater(tile)) SetWater(tile, 0);
+            Wake(tile.X, tile.Y);
+        }
+
+        /// <summary>Makes the water in a tile and at its four sides look for a way to flow again.</summary>
+        public void Wake(int x, int y)
+        {
+            WakeTile(x, y);
+            WakeTile(x, y - 1);
+            WakeTile(x, y + 1);
+            WakeTile(x - 1, y);
+            WakeTile(x + 1, y);
+        }
+
+        /// <summary>
+        /// Wakes the water of a chunk that was just loaded and the one next to it, which could not flow into it until now.
+        /// </summary>
+        /// <param name="chunkIndex">0-based chunk index</param>
+        public void WakeChunk(int chunkIndex)
+        {
+            int size = Global.ChunkSize;
+            int left = chunkIndex % map.ChunksPerRow * size;
+            int top = chunkIndex / map.ChunksPerRow * size;
+            for (int y = top - 1; y <= top + size; y++)
+            {
+                for (int x = left - 1; x <= left + size; x++) WakeTile(x, y);
+            }
+        }
+
+        /// <summary>Forgets which tiles are awake, for maps whose water is known to be at rest.</summary>
+        public void Sleep() => awake.Clear();
+
+        private void WakeTile(int x, int y)
+        {
+            if (map.GetTileAt(x, y)?.Water > 0) awake.Add(y * Global.MapWidth + x);
+        }
+
+        #region Shape of the tiles
+        private enum Side { Top, Right, Bottom, Left }
+
+        public static bool CanHoldWater(Tile tile) => !tile.IsSolid || tile.IsSlope;
+
+        /// <summary>Whether water can go from a tile to the one at the given side. Tiles that aren't loaded hold it back.</summary>
+        private static bool AreConnected(CollisionTile tile, CollisionTile other, Side side) =>
+            other != null && IsOpen(tile, side) && IsOpen(other, (Side)(((int)side + 2) % 4));
+
+        /// <summary>Slopes are closed on the two sides they fill: right and bottom at first (/), and turning clockwise from there.</summary>
+        private static bool IsOpen(Tile tile, Side side)
+        {
+            if (!tile.IsSolid) return true;
+            if (!tile.IsSlope) return false;
+            return side != (Side)(((int)Side.Right + tile.SlopeRotation) % 4) && side != (Side)(((int)Side.Bottom + tile.SlopeRotation) % 4);
+        }
+        #endregion
     }
 }

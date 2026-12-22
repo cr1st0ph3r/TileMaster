@@ -1,0 +1,64 @@
+using System;
+using System.Collections.Generic;
+using TileMaster.WorldGeneration.Passes;
+
+namespace TileMaster.WorldGeneration
+{
+    /// <summary>
+    /// Builds a world by running a list of passes. New blocks usually only need a rule in <see cref="WorldGenRules"/>;
+    /// new kinds of features need a pass in <see cref="CreateDefaultPasses"/>.
+    /// </summary>
+    public static class WorldGenerator
+    {
+        public static List<IWorldGenPass> CreateDefaultPasses() => new List<IWorldGenPass>
+        {
+            // shape and materials
+            new TerrainPass(),
+            new RockLayerPass(),
+            new DepositPass("Mixing dirt and rocks", WorldGenRules.Patches),
+
+            // caves, drawn on WorldGenContext.Caves
+            new CavernPass(),
+            new TunnelPass(),
+            new FissurePass(),
+            new ShallowCavePass(),
+            new EntrancePass(),
+            new CaveSmoothingPass(),
+            new CaveCarvingPass(),
+
+            // water, which needs finished caves to know where it would run to
+            new SurfaceLakePass(),
+            new CaveLakePass(),
+
+            // things that belong on the walls of finished caves and on the finished surface
+            new DepositPass("Placing ores", WorldGenRules.Ores),
+            new GrassPass()
+        };
+
+        public static WorldGenContext Generate(int seed, Action<string> reportProgress = null) =>
+            Generate(new WorldGenContext(seed, Global.MapWidth, Global.MapHeight, Global.GroundLevel, Global.RockLevel),
+                CreateDefaultPasses(), reportProgress);
+
+        public static WorldGenContext Generate(WorldGenContext context, IEnumerable<IWorldGenPass> passes, Action<string> reportProgress = null)
+        {
+            foreach (var pass in passes)
+            {
+                reportProgress?.Invoke(pass.Name);
+                // Seeded by name, so adding or tuning a pass leaves the random numbers of the others alone
+                pass.Apply(context, new Random(GetPassSeed(context.Seed, pass.Name)));
+            }
+            return context;
+        }
+
+        /// <summary>string.GetHashCode changes every time the game starts, so it can't be used here.</summary>
+        private static int GetPassSeed(int seed, string name)
+        {
+            unchecked
+            {
+                uint hash = 2166136261u ^ (uint)seed;
+                foreach (char c in name) hash = (hash ^ c) * 16777619u;
+                return (int)(hash & 0x7fffffff);
+            }
+        }
+    }
+}

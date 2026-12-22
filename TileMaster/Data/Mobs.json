@@ -19,5 +19,25 @@
     "MobType": 1,
     "Health": 10,
     "Defense": 2
+  },
+  {
+    "Id": 2,
+    "Name": "Zombie",
+    "Movement": "Walk",
+    "MoveSpeed": 90,
+    "WalkFrames": 8,
+    "WalkFrameSpeed": 0.1,
+    "DamageFrames": 1,
+    "HitboxWidth": 18,
+    "HitboxHeight": 48,
+    "MobType": 0,
+    "Health": 30,
+    "AttackPower": 14,
+    "Defense": 0,
+    "RetreatsAtDawn": true,
+    "Spawn": {
+      "Chance": 0.15,
+      "MaxLight": 0.5
+    }
   }
 ]

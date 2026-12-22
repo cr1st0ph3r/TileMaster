@@ -56,6 +56,88 @@ namespace TileMaster.Test
             tile.SlopeRotation = Math.Max(slopeRotation, 0);
         }
 
+        /// <summary>From treading water with the head out, a jump has to reach a shore one tile above the surface.</summary>
+        [Theory]
+        [InlineData(30)]
+        [InlineData(60)]
+        [InlineData(144)]
+        public void JumpingAtTheSurface_GetsThePlayerOutOfTheWater(int framesPerSecond)
+        {
+            const int Surface = 20;
+            var map = TestHelper.CreateTestMap(2, 2);
+            for (int x = 0; x < Global.MapWidth; x++)
+                for (int y = Surface; y < 30; y++) map.GetTileAt(x, y).Water = WaterManager.Full;
+
+            var player = new TestPlayer(new Vector2(200, Surface * Global.TileSize - 5)) { InterruptInput = true };
+            player.velocity.Y = -player.JumpVelocity;
+            float highestFeet = float.MaxValue;
+            for (int frame = 0; frame < framesPerSecond; frame++)
+            {
+                player.Update(new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1.0 / framesPerSecond)), map);
+                highestFeet = Math.Min(highestFeet, player.GetPosition().Y + PlayerHeight);
+            }
+
+            Assert.True(highestFeet < (Surface - 1) * Global.TileSize, $"feet only got to {highestFeet}");
+            Assert.True(player.IsInWater, "should have fallen back in");
+        }
+
+        /// <summary>The snap to the ground must not cancel a hit that throws the player up, however short the frames are.</summary>
+        [Theory]
+        [InlineData(30)]
+        [InlineData(60)]
+        [InlineData(240)]
+        public void Hit_ThrowsThePlayerOffTheGround(int framesPerSecond)
+        {
+            var map = TestHelper.CreateTestMap(2, 2);
+            for (int x = 0; x < Global.MapWidth; x++) SetGround(map, x, GroundRow);
+            float standingY = GroundRow * Global.TileSize - PlayerHeight;
+            var player = new TestPlayer(new Vector2(200, standingY)) { InterruptInput = true };
+            var frame = new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1.0 / framesPerSecond));
+            for (int i = 0; i < 5; i++) player.Update(frame, map);
+
+            player.TakeDamage(10, new Vector2(250f, -200f));
+            float highest = standingY;
+            for (int i = 0; i < framesPerSecond; i++)
+            {
+                player.Update(frame, map);
+                highest = Math.Min(highest, player.GetPosition().Y);
+            }
+
+            Assert.True(standingY - highest > 10f, $"rose only {standingY - highest} px");
+            Assert.True(player.GetPosition().X > 220f, "should be pushed away");
+            Assert.Equal(standingY, player.GetPosition().Y, 1f);
+        }
+
+        [Theory]
+        [InlineData(30)]
+        [InlineData(240)]
+        public void Health_ComesBack_OnlyAfterAWhileWithoutHits(int framesPerSecond)
+        {
+            var map = TestHelper.CreateTestMap(2, 2);
+            for (int x = 0; x < Global.MapWidth; x++) SetGround(map, x, GroundRow);
+            var player = new TestPlayer(new Vector2(200, GroundRow * Global.TileSize - PlayerHeight)) { InterruptInput = true };
+            void Run(float seconds)
+            {
+                var frame = new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1.0 / framesPerSecond));
+                for (int i = 0; i < seconds * framesPerSecond; i++) player.Update(frame, map);
+            }
+
+            player.TakeDamage(20, Vector2.Zero);
+            Run(Player.RegenerationDelay - 1f);
+            Assert.Equal(80, player.Health);
+
+            // Another hit starts the wait again
+            player.TakeDamage(20, Vector2.Zero);
+            Run(Player.RegenerationDelay - 1f);
+            Assert.Equal(60, player.Health);
+
+            Run(1f + 5f);
+            Assert.InRange(player.Health, 60 + 5 * Player.RegenerationRate - 1, 60 + 5 * Player.RegenerationRate + 1);
+
+            Run(40f);
+            Assert.Equal(player.MaxHealth, player.Health);
+        }
+
         // Flat ground with a two-tile-high hill: / at columns 10-11, flat top at 12, \ at 13-14
         private static Map.Map CreateHill()
         {

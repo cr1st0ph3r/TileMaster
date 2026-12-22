@@ -70,7 +70,20 @@ namespace TileMaster.Test
         }
 
         [Fact]
-        public void SaveAndLoad_WaterTile_PreservesWater()
+        public void SaveAndLoad_WaterTile_PreservesWater() => SaveAndLoadWater(tile => { }, expectedWater: WaterManager.Full);
+
+        [Fact]
+        public void SaveAndLoad_PartlyFilledTile_PreservesAmount() => SaveAndLoadWater(tile => tile.Water = 1234, expectedWater: 1234);
+
+        /// <summary>Saves made when water was still a block.</summary>
+        [Fact]
+        public void Load_OldWaterBlock_BecomesWater() => SaveAndLoadWater(tile =>
+        {
+            tile.TileId = (int)TileType.Water;
+            tile.Water = 0;
+        }, expectedWater: WaterManager.Full);
+
+        private static void SaveAndLoadWater(System.Action<Entity.Tiles.CollisionTile> change, int expectedWater)
         {
             // Arrange
             var map = TestHelper.CreateTestMap();
@@ -82,6 +95,7 @@ namespace TileMaster.Test
             map.SetTile(chunkId, globalId, (int)TileType.Water);
             var chunk = map.GetChunk(chunkId);
             Assert.True(chunk.HasWater);
+            change(map.GetTileAt(x, y));
 
             // Act - Mock save/load by manually calling Write/Read methods or simulating the process
             // Since SaveDataManager works with archives, it's easier to verify the logic via Read/Write methods if they were accessible,
@@ -105,8 +119,9 @@ namespace TileMaster.Test
             Assert.NotNull(loadedChunk);
             Assert.True(loadedChunk.HasWater, "Loaded chunk should have HasWater flag set.");
             var loadedTile = loadedChunk.Tiles[TileMaster.Map.Map.GlobalToLocalIndex(x, y)];
-            Assert.Equal((int)TileType.Water, loadedTile.TileId);
-            Assert.False(loadedTile.IsOccupied, "Water tile should NOT be occupied per Tiles.json.");
+            Assert.Equal((int)TileType.Air, loadedTile.TileId);
+            Assert.Equal(expectedWater, loadedTile.Water);
+            Assert.False(loadedTile.IsSolid);
         }
 
         //[Fact]

@@ -11,6 +11,7 @@ namespace TileMaster.Map
         public int FirstBlock;
         public int LastBlock;
         public bool HasGrass;
+        /// <summary>False only if no tile has water. Set again on every save.</summary>
         public bool HasWater;
         public bool NeedUpdate;
         /// <summary>

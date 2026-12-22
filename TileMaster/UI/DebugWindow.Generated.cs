@@ -77,6 +77,13 @@ namespace TileMaster.UI
                 }
             };
 
+            // VSync
+            var vsync = new CheckButton
+            { Content = new Label { Text = "VSync" }, IsChecked = Game.GetInstance().VSync };
+            Grid.SetColumn(vsync, 3);
+            Grid.SetRow(vsync, 2);
+            vsync.IsCheckedChanged += (s, a) => Game.GetInstance().VSync = vsync.IsChecked;
+
             //button to perform action
             var rndActBtn = new Button();
             rndActBtn.Content = new Label { Text = "Perform Action" };
@@ -108,9 +115,10 @@ namespace TileMaster.UI
             grid1.Widgets.Add(spinButton2);
             grid1.Widgets.Add(showChunkBoundaries);
 
-            // Row 2: Player Y
+            // Row 2: Player Y & VSync
             grid1.Widgets.Add(label4);
             grid1.Widgets.Add(spinButton3);
+            grid1.Widgets.Add(vsync);
 
             // Adding new debug labels
             int row = 3;

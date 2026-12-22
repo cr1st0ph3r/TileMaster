@@ -100,7 +100,7 @@ namespace TileMaster.UI
             {
                 if (_craftingManager.Craft(_player, recipe))
                 {
-                    Game.LogMessage($"Crafted {recipe.Name}!", Color.Green, 100);
+                    Game.LogMessage($"Crafted {recipe.Name}!", Color.Green, 1.7f);
                     RefreshRecipes(); // Refresh to update button states (Enabled/Disabled)
                 }
             };

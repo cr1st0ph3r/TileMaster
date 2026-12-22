@@ -31,6 +31,7 @@ namespace TileMaster
 
         private static Game _game;
         private readonly GraphicsDeviceManager graphics;
+        private bool _graphicsChanged;
         private SpriteBatch spriteBatch;
         private Map.Map map;
         public Player player;
@@ -41,8 +42,8 @@ namespace TileMaster
         private KeyboardState _lastKeyboardState;
         private int cursorOnChunk = 0;
         private int lastPlayerChunk = 0;
-        public List<Mob> Mobs => mobs;
-        private List<Mob> mobs;
+        public IReadOnlyList<Mob> Mobs => mobManager?.Mobs;
+        private MobManager mobManager;
         private Mob hoveredMob;
         private Texture2D mainMenuBackground;
         private float _mainMenuScrollOffset = 0f;
@@ -95,26 +96,43 @@ namespace TileMaster
             graphics.PreferredBackBufferWidth = Global.WindowWidth;
             graphics.PreferredBackBufferHeight = Global.WindowHeight;
             _game = this;
-            //Limits the framerate to 60 fps
+            // No fixed step: the framerate is only limited by VSync, to the refresh rate of the display
             IsFixedTimeStep = false;
+            // After a hitch (e.g. loading chunks) the game slows down instead of catching up in one long step,
+            // in which things would fall through the ground
+            MaxElapsedTime = TimeSpan.FromMilliseconds(40);
             //show or hide title bar
             Window.IsBorderless = true;
             Window.Position = new Point(50, 50);
-            mobs = new List<Mob>();
             projectiles = new List<Projectile>();
         }
-        public static void LogMessage(string message, Color? color, int timeout = 300)
+        public static void LogMessage(string message, Color? color, float seconds = 5f)
         {
             if (color == null)
             {
                 color = Color.White;
             }
             // No Game instance exists when running headless (e.g. unit tests)
-            GetInstance()?.LogMessage(message, color.Value, timeout);
+            GetInstance()?.LogMessage(message, color.Value, seconds);
         }
         public static Game GetInstance()
         {
             return _game;
+        }
+
+        /// <summary>
+        /// Whether frames wait for the display, which limits the framerate to its refresh rate (about 30 Hz over Remote Desktop).
+        /// </summary>
+        public bool VSync
+        {
+            get => graphics.SynchronizeWithVerticalRetrace;
+            set
+            {
+                if (value == graphics.SynchronizeWithVerticalRetrace) return;
+                graphics.SynchronizeWithVerticalRetrace = value;
+                // Applied on the next update: the UI handles its input while drawing, when the device can't be reset
+                _graphicsChanged = true;
+            }
         }
 
         public void LoadMap()
@@ -134,7 +152,7 @@ namespace TileMaster
         public void SaveMap()
         {
             map.mapManager.SaveMap(player);
-            LogMessage("Map saved successfully", Color.Green, 300);
+            LogMessage("Map saved successfully", Color.Green);
         }
 
         #region Game Overrides
@@ -187,6 +205,7 @@ namespace TileMaster
 
             DamageNumberManager = new DamageNumberManager();
             PickupManager = new PickupManager(this);
+            mobManager = new MobManager(map, player, Content);
         }
 
         protected override void UnloadContent()
@@ -202,6 +221,12 @@ namespace TileMaster
         /// <param name="gameTime">Provides a snapshot of timing values.</param>
         protected override void Update(GameTime gameTime)
         {
+            if (_graphicsChanged)
+            {
+                _graphicsChanged = false;
+                graphics.ApplyChanges();
+            }
+
             if (_state == GameState.Menu)
             {
                 updateMenuState(gameTime);
@@ -237,56 +262,16 @@ namespace TileMaster
             {
                 map.mapManager.UpdateChunks(player.GetPosition());
                 lastPlayerChunk = player.OnChunk;
-                LogMessage($"Updated chunks around chunk {player.OnChunk}", Color.LightGreen, 300);
+                LogMessage($"Updated chunks around chunk {player.OnChunk}", Color.LightGreen);
             }
 
             //update mobs
-            Rectangle persistenceArea = camera.GetPersistenceArea(Global.MobPersistenceMarginFraction);
-            for (int i = mobs.Count - 1; i >= 0; i--)
+            mobManager.Update(gameTime, camera.VisibleArea, camera.GetPersistenceArea(Global.MobPersistenceMarginFraction));
+            if (player.Health <= 0)
             {
-                var mob = mobs[i];
-                if (mob.Health < 1)
-                {
-                    mobs.RemoveAt(i);
-                    LogMessage("Mob defeated", Color.OrangeRed, 100);
-                    continue;
-                }
-                // Despawn any mob that wandered too far from the screen (also catches mobs that left the map)
-                if (MobManager.IsOutsidePersistenceArea(mob, persistenceArea))
-                {
-                    mobs.RemoveAt(i);
-                    LogMessage($"{mob.MobType} despawned", Color.Yellow, 100);
-                    continue;
-                }
-                if (mob.MobType == MobType.Critter)
-                {
-                    // Movement logic: Move to opposite side
-                    if (mob.Target == null && mob.MobType != MobType.Critter)
-                    {
-                        Entity.Entity target = new Entity.Entity();
-                        Vector2 targetPos;
-
-                        // If on left side, go right. If on right side, go left.
-                        if (mob.GetPosition().X < (map.Width * Global.TileSize) / 2)
-                        {
-                            targetPos = new Vector2(map.Width * Global.TileSize, mob.GetPosition().Y);
-                        }
-                        else
-                        {
-                            targetPos = new Vector2(0, mob.GetPosition().Y);
-                        }
-
-                        target.SetPosition(targetPos);
-                        mob.Target = target;
-                    }
-                }
-                else
-                {
-                    mob.Target = player; // Simple AI test: chase player
-                }
-
-                mob.Update(gameTime, map);
+                RespawnPlayer();
             }
+            _mainPanel.HealthBar.SetHealth(player.Health, player.MaxHealth);
             //update projectiles
             for (int i = projectiles.Count - 1; i >= 0; i--)
             {
@@ -337,6 +322,13 @@ namespace TileMaster
             DamageNumberManager.Update(gameTime);
             PickupManager.Update(gameTime);
         }
+        private void RespawnPlayer()
+        {
+            LogMessage("You were slain!", Color.Red, 10f);
+            player.Respawn();
+            mobManager.Clear();
+            map.mapManager.UpdateChunks(player.GetPosition());
+        }
         void UpdateEvery100ms(GameTime gameTime)
         {
             //Frame rate figure
@@ -385,7 +377,7 @@ namespace TileMaster
 
             // Check for mob hover detection
             hoveredMob = null;
-            foreach (var mob in mobs)
+            foreach (var mob in mobManager.Mobs)
             {
                 Rectangle mobBounds = mob.GetRectangle();
                 Vector2 mobScreenPos = Vector2.Transform(mob.GetPosition(), camera.Transform);
@@ -426,10 +418,7 @@ namespace TileMaster
 
                     player.Draw(spriteBatch, GetLight(player));
                 }
-                foreach (var mob in mobs)
-                {
-                    mob.Draw(spriteBatch, GetLight(mob));
-                }
+                mobManager.Draw(spriteBatch, GetLight);
 
                 if (hoveredMob != null && _state == GameState.Running)
                 {
@@ -439,6 +428,11 @@ namespace TileMaster
                 foreach (var projectile in projectiles)
                 {
                     projectile.Draw(spriteBatch, GetLight(projectile));
+                }
+
+                if (_state == GameState.Running && Global.IsMapLoaded)
+                {
+                    map.DrawWater(spriteBatch, camera.GetVisibleTileBounds(DrawMarginTiles));
                 }
 
                 DamageNumberManager.Draw(spriteBatch, _debugFont);
@@ -457,10 +451,10 @@ namespace TileMaster
                 for (int i = Messages.Count - 1; i >= 0; i--)
                 {
                     var mess = Messages[i];
-                    if (mess.Timeout > 0)
+                    if (mess.SecondsLeft > 0f)
                     {
                         DrawWithShadow(mess.Text, new Vector2(camera.Center.X - (((Global.WindowWidth / 2) - 20)), camera.Center.Y + ((Global.WindowHeight / 2) - 40) - (mess.Id * 20)), mess.Color);
-                        mess.Timeout--;
+                        mess.SecondsLeft -= (float)gameTime.ElapsedGameTime.TotalSeconds;
                     }
                     else
                     {
@@ -499,17 +493,17 @@ namespace TileMaster
         #endregion
 
         #region Misc
-        public void LogMessage(string message, Color color, int timeout = 300)
+        public void LogMessage(string message, Color color, float seconds = 5f)
         {
             //drawstring cannot be called at will, it must be called within the draw event
             //in this case a list of messages must be defined and then when the game is drawing, 
             //this list must be called and then the messages will be shown
-            //also a timeout must be defined to define for how long the messages will be displayed
+            //seconds defines for how long the message will be displayed, at any framerate
             //DrawWithShadow(message, new Vector2(camera.Center.X + ((Global.WindowWidth/2)-20), camera.Center.Y + ((Global.WindowHeight / 2) - 20)),color);
             if (Messages.Any(x => x.Text == message))
             {
                 var ms = Messages.FirstOrDefault(x => x.Text == message);
-                ms.Timeout = timeout;
+                ms.SecondsLeft = seconds;
             }
             else
             {
@@ -517,7 +511,7 @@ namespace TileMaster
                 {
                     Text = message,
                     Color = color,
-                    Timeout = timeout,
+                    SecondsLeft = seconds,
                     Id = Messages.Count
                 };
                 Messages.Add(mess);
@@ -613,7 +607,7 @@ namespace TileMaster
                                 }
                                 else
                                 {
-                                    LogMessage("You are too far away!", Color.Yellow, 100);
+                                    LogMessage("You are too far away!", Color.Yellow, 1.7f);
                                 }
                             }
                         }
@@ -695,7 +689,7 @@ namespace TileMaster
                     }
                     else
                     {
-                        LogMessage("No ammunition!", Color.Red, 100);
+                        LogMessage("No ammunition!", Color.Red, 1.7f);
                     }
                 }
                 else
@@ -782,7 +776,7 @@ namespace TileMaster
             }
             else
             {
-                LogMessage($"Interaction {item.InteractionType} not implemented yet.", Color.Yellow, 100);
+                LogMessage($"Interaction {item.InteractionType} not implemented yet.", Color.Yellow, 1.7f);
             }
         }
 
@@ -1024,19 +1018,16 @@ namespace TileMaster
             }
             catch (Exception ex)
             {
-                Game.LogMessage("TEST FAILED: " + ex.Message, Color.Red, 500);
+                Game.LogMessage("TEST FAILED: " + ex.Message, Color.Red, 8f);
             }
         }
 
         private void AddMob(string[] commandParts)
         {
-            var mob = new Mob();
             var coordinates = GetCoordinatesFromString(commandParts[1]);
             Vector2 position = new Vector2(coordinates.Item1 * Global.TileSize, coordinates.Item2 * Global.TileSize);
-            //mob.Load(Content, position, "Slime", 100, new Hop());
             int mobId = Convert.ToInt32(commandParts[0]);
-            mob.Load(Content, position, Global.ReferenceMobs[mobId]);
-            mobs.Add(mob);
+            mobManager.Spawn(Global.ReferenceMobs[mobId], position);
         }
 
 

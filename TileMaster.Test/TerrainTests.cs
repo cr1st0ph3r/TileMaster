@@ -1,5 +1,4 @@
-using TileMaster.Entity.Enums;
-using TileMaster.Util;
+using TileMaster.WorldGeneration.Passes;
 using Xunit;
 
 namespace TileMaster.Test
@@ -9,21 +8,7 @@ namespace TileMaster.Test
         private static int[] SurfaceOf(int seed)
         {
             // other tests shrink the map; use the size of a real one
-            (int width, int height) = (Global.MapWidth, Global.MapHeight);
-            try
-            {
-                Global.MapWidth = 48 * Global.ChunkSize;
-                Global.MapHeight = 24 * Global.ChunkSize;
-                var map = MapGenerator.GenerateBackgroundMap(seed);
-                return Enumerable.Range(0, Global.MapWidth)
-                    .Select(x => Enumerable.Range(0, Global.MapHeight).First(y => map[x, y] != (int)TileType.Air))
-                    .ToArray();
-            }
-            finally
-            {
-                Global.MapWidth = width;
-                Global.MapHeight = height;
-            }
+            return TerrainPass.CreateSurface(seed, 48 * Global.ChunkSize, 24 * Global.ChunkSize, Global.GroundLevel);
         }
 
         [Fact]
@@ -41,7 +26,7 @@ namespace TileMaster.Test
 
                 for (int x = 1; x < surface.Length; x++) Assert.InRange(Math.Abs(surface[x] - surface[x - 1]), 0, 4);
 
-                // caves start at this depth; valleys must not cut into them
+                // valleys must stay above the rock
                 Assert.True(surface.Max() < Global.RockLevel - 5, $"seed {seed}");
                 // the player appears 20 tiles above ground level
                 Assert.All(surface[(surface.Length / 2 - 30)..(surface.Length / 2 + 30)],

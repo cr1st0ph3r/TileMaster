@@ -78,7 +78,10 @@ namespace TileMaster.UI
             horizontalStackPanel1.Widgets.Add(_openInventoryButton);
             horizontalStackPanel1.Widgets.Add(_quitButtonGameplay);
 
+            HealthBar = new HealthBar();
+
             _gameUIContainer.Widgets.Add(horizontalStackPanel1);
+            _gameUIContainer.Widgets.Add(HealthBar);
             _gameUIContainer.Widgets.Add(_loadMapProgressBar);
             _gameUIContainer.Widgets.Add(_progreessLabel);            
             _gameUIContainer.Widgets.Add(CommandBox);
@@ -141,6 +144,7 @@ namespace TileMaster.UI
         public Label _progreessLabel;
         public HorizontalProgressBar _loadMapProgressBar;
         public TextBox CommandBox;
+        public HealthBar HealthBar;
 
     }
 }

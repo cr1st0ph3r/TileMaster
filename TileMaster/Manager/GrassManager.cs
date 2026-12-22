@@ -13,7 +13,7 @@ namespace TileMaster.Manager
     /// <list type="bullet">
     /// <item>Dirt that touches air on its top or a side, and has grass among its 8 neighbours, turns to grass
     /// with <see cref="SpreadChance"/>. Walls get grass too; ceilings (air only below) stay dirt.</item>
-    /// <item>Grass covered on its top and both sides turns back to dirt.</item>
+    /// <item>Grass covered on its top and both sides, by blocks or by water, turns back to dirt.</item>
     /// </list>
     /// </remarks>
     public class GrassManager
@@ -73,7 +73,7 @@ namespace TileMaster.Manager
         }
 
         /// <summary>
-        /// Whether the tile touches air (any non-solid tile) on its top, left or right.
+        /// Whether the tile touches air (any non-solid tile that isn't under water) on its top, left or right.
         /// Null when it is covered on every side that is known but a side is in a chunk that is not loaded.
         /// </summary>
         private bool? IsExposed(Tile tile)
@@ -86,7 +86,7 @@ namespace TileMaster.Manager
                 if (x < 0 || x >= Global.MapWidth) continue;                   // map side borders count as covered
                 var neighbor = map.GetTileAt(x, y);
                 if (neighbor == null) { unknown = true; continue; }            // chunk not loaded
-                if (!neighbor.IsSolid) return true;
+                if (!neighbor.IsSolid && !neighbor.IsSubmerged) return true;
             }
             return unknown ? null : false;
         }
@@ -111,6 +111,7 @@ namespace TileMaster.Manager
         {
             bool isSlope = tile.IsSlope;
             int slopeRotation = tile.SlopeRotation;
+            int water = ((CollisionTile)tile).Water;
 
             map.SetTile(tile, grass ? (int)TileType.DirtWithGrass : (int)TileType.Dirt);
 
@@ -118,6 +119,7 @@ namespace TileMaster.Manager
             {
                 // SetTile turns it into a full block; put the slope back.
                 Map.Map.SetSlope(tile, slopeRotation);
+                map.water.SetWater((CollisionTile)tile, water);
             }
         }
 
@@ -132,7 +134,7 @@ namespace TileMaster.Manager
                 if (tile == null || tile.TileId != (int)TileType.DirtWithGrass || tile.IsSlope) continue;
 
                 var tileAbove = map.GetTileAt(tile.X, tile.Y - 1);
-                if (tileAbove != null && tileAbove.TileId == (int)TileType.Air && tileAbove.PlacedItem == null &&
+                if (tileAbove != null && tileAbove.TileId == (int)TileType.Air && tileAbove.PlacedItem == null && tileAbove.Water == 0 &&
                     random.NextDouble() < TallGrassChance)
                 {
                     map.SetTile(tileAbove.ChunkId, tileAbove.GlobalId, (int)TileType.TallGrass);

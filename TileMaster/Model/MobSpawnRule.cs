@@ -1,0 +1,15 @@
+namespace TileMaster.Model
+{
+    /// <summary>When and where a mob appears on its own. See <see cref="Manager.MobManager"/>.</summary>
+    public class MobSpawnRule
+    {
+        /// <summary>Chance to try to spawn one, each second.</summary>
+        public float Chance { get; set; }
+
+        /// <summary>
+        /// The brightest spot where it can appear, from 0 to 1. The surface is about 0.48 at night, so 0.5 allows
+        /// the surface at night and dark caves at any time, but not places lit by torches.
+        /// </summary>
+        public float MaxLight { get; set; } = 1f;
+    }
+}

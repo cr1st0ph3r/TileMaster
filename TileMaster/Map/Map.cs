@@ -376,8 +376,9 @@ namespace TileMaster.Map
         }
 
         /// <summary>Whether a tile is empty enough for items like torches. Tall grass doesn't get in the way.</summary>
-        private static bool IsOpenForAttachedItem(Tile tile)
+        private static bool IsOpenForAttachedItem(CollisionTile tile)
         {
+            if (tile.Water > 0) return false;
             return tile.TileId == (int)TileType.Air || tile.TileId == (int)TileType.TallGrass;
         }
 
@@ -490,7 +491,7 @@ namespace TileMaster.Map
 
                     if (masterTile.MiningProgress < masterTile.Hardness)
                     {
-                        Game.LogMessage($"{masterTile.Name}: {masterTile.MiningProgress}/{masterTile.Hardness}", Color.White, 50);
+                        Game.LogMessage($"{masterTile.Name}: {masterTile.MiningProgress}/{masterTile.Hardness}", Color.White, 0.8f);
                         return droppedItems;
                     }
                     masterTile.MiningProgress = 0;
@@ -630,9 +631,16 @@ namespace TileMaster.Map
         }
         /// <summary>
         /// Updates a given tile with a new reference tile. The result is always a full block, even if the tile was a slope.
+        /// <see cref="TileType.Water"/> is not a block; it empties the tile and fills it with water.
         /// </summary>
         public void SetTile(Tile targetTile, int referenceTileId, string textureName = null, float rotation = 0f)
         {
+            if (referenceTileId == (int)TileType.Water)
+            {
+                SetTileAsAir(targetTile);
+                water.SetWater((CollisionTile)targetTile, WaterManager.Full);
+                return;
+            }
             var referenceTile = Global.ReferenceTiles[referenceTileId];
             targetTile.Name = ((TileType)referenceTileId).ToString();
             targetTile.SourceRectangle = GetSourceRectangle(referenceTile.TextureName);
@@ -651,10 +659,6 @@ namespace TileMaster.Map
             {
                 chunk.NeedUpdate = true;
                 chunk.HasBeenModified = true;
-                if (referenceTileId == (int)TileType.Water)
-                {
-                    chunk.HasWater = true;
-                }
             }
             AddTileToModificationTracker(targetTile);
         }
@@ -773,6 +777,7 @@ namespace TileMaster.Map
         /// </summary>
         private void AddTileToModificationTracker(Tile tile)
         {
+            water.OnTileChanged((CollisionTile)tile);
             if (!ModifiedTiles.Contains((CollisionTile)tile))
             {
                 ModifiedTiles.Add((CollisionTile)tile);
@@ -850,6 +855,8 @@ namespace TileMaster.Map
                 }
             }
 
+            WaterRenderer.Draw(spriteBatch, this, visibleTiles, slopes: true);
+
             // Draw foreground tiles
             for (int cy = firstChunkY; cy <= lastChunkY; cy++)
             {
@@ -877,6 +884,23 @@ namespace TileMaster.Map
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Draws the water inside <paramref name="visibleTiles"/> (tile coordinates). Goes after everything that can be under it.
+        /// </summary>
+        public void DrawWater(SpriteBatch spriteBatch, Rectangle visibleTiles)
+        {
+            WaterRenderer.Draw(spriteBatch, this, visibleTiles, slopes: false);
+        }
+
+        /// <summary>Whether a position in world pixels is below the surface of any water.</summary>
+        public bool IsUnderwater(Vector2 position)
+        {
+            int x = (int)MathF.Floor(position.X / Global.TileSize), y = (int)MathF.Floor(position.Y / Global.TileSize);
+            var tile = GetTileAt(x, y);
+            return tile != null && tile.Water > 0 &&
+                   position.Y >= (y + 1) * Global.TileSize - WaterRenderer.GetDepth(tile, GetTileAt(x, y - 1));
         }
 
         /// <summary>

@@ -8,6 +8,7 @@ using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Helper;
 using TileMaster.Map;
+using TileMaster.WorldGeneration;
 
 namespace TileMaster.Manager
 {
@@ -143,6 +144,7 @@ namespace TileMaster.Manager
                     map.Chunks[result.index] = result.chunk;
                     // Grass edges and trees depend on neighbours, including tiles of chunks loaded before this one
                     map.RefreshChunkVisuals(result.index);
+                    map.water.WakeChunk(result.index);
                     // Newly loaded tiles need lighting
                     map.tileShadeMgr.MarkDirty();
                 }
@@ -276,15 +278,13 @@ namespace TileMaster.Manager
         {
             var gameInstance = Game.GetInstance();
             int seed = Game.rnd.Next(100000000); // Master seed for the world
-            var initialArrayMap = Util.MapGenerator.GenerateRandomMap(seed);
-
-            // Generate background with the SAME seed to ensure topography matches
-            var backgroundArrayMap = Util.MapGenerator.GenerateBackgroundMap(seed);
+            var world = WorldGenerator.Generate(seed, gameInstance._mainPanel.InitializeLoadProgress);
 
             gameInstance._mainPanel.InitializeLoadProgress("Generating map dictionary");
-            MapDictionary = GenerateMapDictionary(initialArrayMap);
+            MapDictionary = GenerateMapDictionary(world.Tiles);
+            foreach (var tile in MapDictionary.Values) tile.Water = world.Water[tile.X, tile.Y];
             ImageHelper.SaveMapDictionaryAsImage(MapDictionary, "GeneratedMap.png");
-            BackgroundMapDictionary = GenerateMapDictionary(backgroundArrayMap);
+            BackgroundMapDictionary = GenerateMapDictionary(world.Walls);
             
             gameInstance._mainPanel.InitializeLoadProgress("Decorating map");
             WorldDecorator.DecorateCaves(MapDictionary);
@@ -301,6 +301,7 @@ namespace TileMaster.Manager
             WorldDecorator.AddSlopes(map, random);
             // these chunks are only saved; textures are chosen when they are loaded again
             map.ModifiedTiles.Clear();
+            map.water.Sleep();
 
             // Initialize worldData properly for saving
             worldData = new WorldData
@@ -393,7 +394,7 @@ namespace TileMaster.Manager
 
                             // store into chunk.Tiles using local index
                             chunk.Tiles[localChunkCounter] = tile;
-                            if(tile.TileId == (int)TileType.Water)
+                            if (tile.Water > 0)
                             {
                                 chunk.HasWater = true;
                             }

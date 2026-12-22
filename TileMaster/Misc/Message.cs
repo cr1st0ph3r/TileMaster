@@ -8,6 +8,7 @@ namespace TileMaster.Misc
         public int Id { get; set; }
         public string Text { get; set; }
         public Color Color { get; set; }
-        public int Timeout { get; set; }
+        /// <summary>How much longer the message stays on screen.</summary>
+        public float SecondsLeft { get; set; }
     }
 }

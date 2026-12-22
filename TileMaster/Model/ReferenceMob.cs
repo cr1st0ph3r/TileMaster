@@ -9,10 +9,19 @@ namespace TileMaster.Model
         public string Movement { get; set; }
         public int MoveSpeed { get; set; }
         public int WalkFrames { get; set; }
+        /// <summary>Seconds each walk frame is shown.</summary>
+        public float WalkFrameSpeed { get; set; } = 0.2f;
         public int DamageFrames { get; set; }
         public int Health { get; set; }
         public int AttackPower { get; set; }
         public int Defense { get; set; }
         public MobType MobType { get; set; }
+        /// <summary>Size of the collision area, for sprites with empty space around the body. 0 means the size of the sprite.</summary>
+        public int HitboxWidth { get; set; }
+        public int HitboxHeight { get; set; }
+        /// <summary>Whether it leaves when the sun rises, if it is on the surface layer.</summary>
+        public bool RetreatsAtDawn { get; set; }
+        /// <summary>When it appears on its own, or null when it never does. Needs the hitbox size.</summary>
+        public MobSpawnRule Spawn { get; set; }
     }
 }

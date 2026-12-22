@@ -1,7 +1,7 @@
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Map;
-using TileMaster.Util;
+using TileMaster.WorldGeneration.Passes;
 using Xunit;
 
 namespace TileMaster.Test
@@ -94,11 +94,7 @@ namespace TileMaster.Test
             for (int world = 0; world < 3; world++)
             {
                 int seed = random.Next(100000000);
-                TestHelper.CreateTestMap(48, 1);
-                Global.MapHeight = 24 * Global.ChunkSize;
-                var terrain = MapGenerator.GenerateBackgroundMap(seed);
-                var surface = Enumerable.Range(0, Global.MapWidth)
-                    .Select(x => Enumerable.Range(0, Global.MapHeight).First(y => terrain[x, y] != (int)TileType.Air)).ToArray();
+                var surface = TerrainPass.CreateSurface(seed, 48 * Global.ChunkSize, 24 * Global.ChunkSize, Global.GroundLevel);
 
                 // only the shape of the surface matters, so leave most of the depth out
                 int top = surface.Min() - 5;
