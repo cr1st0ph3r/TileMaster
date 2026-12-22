@@ -167,6 +167,17 @@ namespace TileMaster.Misc
 
 
         /// <summary>
+        /// Colour the art is multiplied by, used to light it for the time of the day.
+        /// </summary>
+        public Color Tint { get; set; } = Color.White;
+
+        /// <summary>
+        /// How much of the haze colour the layer takes instead of plain sunlight: 1 for the farthest scenery,
+        /// 0 for the closest. Null for layers that don't change with the time of the day, like caves.
+        /// </summary>
+        public float? Haze { get; init; }
+
+        /// <summary>
         /// How many screen pixels each texture pixel takes. Low-res art uses a value above 1.
         /// </summary>
         public int Scale { get; init; } = 1;
@@ -252,13 +263,13 @@ namespace TileMaster.Misc
                     {
                         continue;
                     }
-                    spriteBatch.Draw(texture, new Vector2(rx, ry), region, Color.White, 0f, Vector2.Zero, Scale, SpriteEffects.None, _layer);
+                    spriteBatch.Draw(texture, new Vector2(rx, ry), region, Tint, 0f, Vector2.Zero, Scale, SpriteEffects.None, _layer);
                 }
 
                 if (ExtendDown && bottom < view.Bottom)
                 {
                     var lastRow = new Rectangle(0, texture.Height - 1, texture.Width, 1);
-                    spriteBatch.Draw(texture, new Vector2(x, bottom), lastRow, Color.White, 0f, Vector2.Zero, new Vector2(Scale, view.Bottom - bottom), SpriteEffects.None, _layer);
+                    spriteBatch.Draw(texture, new Vector2(x, bottom), lastRow, Tint, 0f, Vector2.Zero, new Vector2(Scale, view.Bottom - bottom), SpriteEffects.None, _layer);
                 }
             }
         }

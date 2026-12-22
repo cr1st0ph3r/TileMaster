@@ -99,7 +99,9 @@ namespace TileMaster.Entity.Tiles
 
                 var itemOrigin = new Vector2(itemTexture.Width / 2f, itemTexture.Height / 2f);
 
-                spriteBatch.Draw(itemTexture, itemPosition, null, Microsoft.Xna.Framework.Color.White, 0f, itemOrigin, itemScale, SpriteEffects.None, 0f);
+                // Lights glow on their own, everything else is lit like the tile it is on
+                var itemColor = PlacedItem.IsLightSource ? Microsoft.Xna.Framework.Color.White : getColor();
+                spriteBatch.Draw(itemTexture, itemPosition, null, itemColor, 0f, itemOrigin, itemScale, SpriteEffects.None, 0f);
             }
         }
 
@@ -150,6 +152,9 @@ namespace TileMaster.Entity.Tiles
             ColorFilter = new Color(r, g, b, a);
             ColorArgb = PackArgb(ColorFilter.Value);
         }
+
+        /// <summary>The light on this tile, from the last lighting pass.</summary>
+        public Color GetLight() => getColor();
 
         private Color getColor()
         {

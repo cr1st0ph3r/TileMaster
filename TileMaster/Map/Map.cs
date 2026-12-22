@@ -17,6 +17,7 @@ namespace TileMaster.Map
         public GrassManager grass;
         public WaterManager water;
         public TileShadeManager tileShadeMgr;
+        public readonly DayNightCycle dayNight = new DayNightCycle();
         public MapManager mapManager;
 
         // The chunk array used for chunk storage (0-indexed, row-major order)
@@ -26,6 +27,8 @@ namespace TileMaster.Map
         /// The list of modified tiles
         /// </summary>
         public List<CollisionTile> ModifiedTiles { get; set; }
+
+        private static readonly Point[] _sides = { new Point(0, -1), new Point(0, 1), new Point(-1, 0), new Point(1, 0) };
 
         /// <summary>
         /// The tile manager used for tile storage and management
@@ -245,10 +248,11 @@ namespace TileMaster.Map
         /// <summary>
         /// Places an item at a given global ID
         /// </summary>
-        public void PlaceItem(int chunkId, int globalId, Item item)
+        /// <returns>True if the item was placed.</returns>
+        public bool PlaceItem(int chunkId, int globalId, Item item)
         {
             var targetTile = GetTileByGlobalId(globalId);
-            if (targetTile == null) return;
+            if (targetTile == null) return false;
 
             int startX = targetTile.X;
             int startY = targetTile.Y;
@@ -263,15 +267,16 @@ namespace TileMaster.Map
                     {
                         if (Game.GetInstance() != null)
                             Game.LogMessage("Item placement out of bounds.", Color.Red);
-                        return;
+                        return false;
                     }
 
                     // Check if already occupied by a solid block or another item
-                    if ((currentTile.IsSolid && currentTile.TileId != (int)TileType.Air) || currentTile.PlacedItem != null || currentTile.MultiTileOffset != Point.Zero)
+                    if ((currentTile.IsSolid && currentTile.TileId != (int)TileType.Air) || currentTile.PlacedItem != null || currentTile.MultiTileOffset != Point.Zero
+                        || (item.AttachesToBlocks && !IsOpenForAttachedItem(currentTile)))
                     {
                         if (Game.GetInstance() != null)
                             Game.LogMessage("Area is already occupied.", Color.Red);
-                        return;
+                        return false;
                     }
                 }
             }
@@ -283,12 +288,21 @@ namespace TileMaster.Map
 
             for (int ix = 0; ix < item.Width; ix++)
             {
-                // Check floor support for the bottom row of the object
-                var tileBelow = GetTileAt(startX + ix, startY + item.Height);
-                if (tileBelow != null && tileBelow.IsSolid)
+                if (item.AttachesToBlocks)
                 {
-                    hasSupport = true;
-                    break;
+                    // Any side of a full block or trunk will do
+                    hasSupport = HasBlockToHangFrom(startX, startY, item);
+                    if (hasSupport) break;
+                }
+                else
+                {
+                    // Check floor support for the bottom row of the object
+                    var tileBelow = GetTileAt(startX + ix, startY + item.Height);
+                    if (tileBelow != null && tileBelow.IsSolid)
+                    {
+                        hasSupport = true;
+                        break;
+                    }
                 }
 
                 // Check background support for ANY tile if item allows it
@@ -310,8 +324,10 @@ namespace TileMaster.Map
             if (!hasSupport)
             {
                 if (Game.GetInstance() != null)
-                    Game.LogMessage("Item needs support (background wall or solid ground).", Color.Red);
-                return;
+                    Game.LogMessage(item.AttachesToBlocks
+                        ? "Item needs a full block, tree trunk or background wall next to it."
+                        : "Item needs support (background wall or solid ground).", Color.Red);
+                return false;
             }
 
             // 3. Placement
@@ -356,6 +372,89 @@ namespace TileMaster.Map
                     AddTileToModificationTracker(currentTile);
                 }
             }
+            return true;
+        }
+
+        /// <summary>Whether a tile is empty enough for items like torches. Tall grass doesn't get in the way.</summary>
+        private static bool IsOpenForAttachedItem(Tile tile)
+        {
+            return tile.TileId == (int)TileType.Air || tile.TileId == (int)TileType.TallGrass;
+        }
+
+        /// <summary>Whether items like torches can hang from a tile: full blocks (not slopes) and tree trunks.</summary>
+        private static bool CanHoldAttachedItem(Tile tile)
+        {
+            return tile != null && !tile.IsSlope && (tile.IsSolid || tile.TileId == (int)TileType.TreeTrunk);
+        }
+
+        /// <summary>Whether any side of an item placed at a tile touches something it can hang from.</summary>
+        private bool HasBlockToHangFrom(int startX, int startY, Item item)
+        {
+            for (int x = startX; x < startX + item.Width; x++)
+            {
+                for (int y = startY; y < startY + item.Height; y++)
+                {
+                    if (CanHoldAttachedItem(GetTileAt(x, y + 1)) || CanHoldAttachedItem(GetTileAt(x, y - 1))
+                        || CanHoldAttachedItem(GetTileAt(x - 1, y)) || CanHoldAttachedItem(GetTileAt(x + 1, y)))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Removes the item at a tile if it hangs from blocks and none of them is left.
+        /// </summary>
+        /// <returns>The removed item, or null if there was none or it stays.</returns>
+        private Item TakeUnsupportedItem(Tile tile)
+        {
+            if (tile == null) return null;
+            if (tile.MultiTileOffset != Point.Zero)
+            {
+                tile = GetTileAt(tile.X + tile.MultiTileOffset.X, tile.Y + tile.MultiTileOffset.Y);
+            }
+            var item = tile?.PlacedItem;
+            if (item == null || !item.AttachesToBlocks || HasBlockToHangFrom(tile.X, tile.Y, item)) return null;
+
+            for (int x = tile.X - 1; x <= tile.X + item.Width; x++)
+            {
+                for (int y = tile.Y - 1; y <= tile.Y + item.Height; y++)
+                {
+                    bool insideX = x >= tile.X && x < tile.X + item.Width;
+                    bool insideY = y >= tile.Y && y < tile.Y + item.Height;
+
+                    // The block holding it may be in a chunk that isn't loaded, so leave it alone
+                    bool insideMap = x >= 0 && y >= 0 && x < Global.MapWidth && y < Global.MapHeight;
+                    if ((insideX || insideY) && insideMap && GetTileAt(x, y) == null) return null;
+
+                    if (insideX && insideY && item.PlaceableOnBackground)
+                    {
+                        var wall = GetBackgroundTileAt(x, y);
+                        if (wall != null && wall.TileId != (int)TileType.Air) return null;
+                    }
+                }
+            }
+
+            for (int x = tile.X; x < tile.X + item.Width; x++)
+            {
+                for (int y = tile.Y; y < tile.Y + item.Height; y++)
+                {
+                    var part = GetTileAt(x, y);
+                    part.PlacedItem = null;
+                    part.MultiTileOffset = Point.Zero;
+                    part.MiningProgress = 0;
+                    part.Hardness = Global.ReferenceTiles[part.TileId].Hardness;
+                    var chunk = GetChunk(part.ChunkId);
+                    if (chunk != null)
+                    {
+                        chunk.HasBeenModified = true;
+                        chunk.NeedUpdate = true;
+                    }
+                }
+            }
+            return item;
         }
 
         /// <summary>
@@ -379,7 +478,7 @@ namespace TileMaster.Map
                 // Special Case: DirtWithGrass transforms to Dirt on first action
                 if (masterTile != null && masterTile.TileId == (int)TileType.DirtWithGrass)
                 {
-                    SetTile(masterTile, (int)TileType.Dirt);
+                    grass.SetGrass(masterTile, false); // keeps slopes
                     return droppedItems;
                 }
 
@@ -451,6 +550,25 @@ namespace TileMaster.Map
 
             return droppedItems;
         }
+        /// <summary>
+        /// Turns a dirt or grass block into a slope.
+        /// </summary>
+        /// <param name="slopeRotation">0 rises to the right (/), 1 rises to the left (\), 2 and 3 are upside down.</param>
+        /// <returns>False if the tile has no slope texture, in which case it is not changed.</returns>
+        public static bool SetSlope(Tile tile, int slopeRotation)
+        {
+            string textureName = (TileType)tile.TileId + "Slope";
+            if (!Global.AtlasMap.TryGetValue(textureName, out var data)) return false;
+
+            tile.TextureName = textureName;
+            tile.SourceRectangle = data.Rectangle;
+            tile.TextureId = data.TextureId;
+            tile.IsSlope = true;
+            tile.SlopeRotation = slopeRotation;
+            tile.Rotation = slopeRotation * (MathF.PI / 2f);
+            return true;
+        }
+
         public void HammerTile(Tile targetTile)
         {
             var referenceTile = Global.ReferenceTiles[targetTile.TileId];
@@ -501,10 +619,17 @@ namespace TileMaster.Map
                 }
             }
 
+            var chunk = GetChunk(targetTile.ChunkId);
+            if (chunk != null)
+            {
+                // Otherwise the slope is lost when the chunk is unloaded
+                chunk.HasBeenModified = true;
+                chunk.NeedUpdate = true;
+            }
             AddTileToModificationTracker(targetTile);
         }
         /// <summary>
-        /// Updates a given tile with a new reference tile
+        /// Updates a given tile with a new reference tile. The result is always a full block, even if the tile was a slope.
         /// </summary>
         public void SetTile(Tile targetTile, int referenceTileId, string textureName = null, float rotation = 0f)
         {
@@ -517,6 +642,8 @@ namespace TileMaster.Map
             targetTile.IsSolid = referenceTile.IsSolid;
             targetTile.TextureId = referenceTile.TextureId;
             targetTile.Rotation = rotation;
+            targetTile.IsSlope = false;
+            targetTile.SlopeRotation = 0;
             targetTile.Hardness = referenceTile.Hardness;
             targetTile.MiningProgress = 0;
             var chunk = GetChunk(targetTile.ChunkId);
@@ -753,6 +880,42 @@ namespace TileMaster.Map
         }
 
         /// <summary>
+        /// The light at a position in world pixels, blended between the closest open tiles so things that move
+        /// through the world don't change colour abruptly. Never fully dark, so they can still be seen in caves.
+        /// </summary>
+        public Color GetLightAt(Vector2 position)
+        {
+            // Relative to the tile centres
+            float gx = position.X / Global.TileSize - 0.5f;
+            float gy = position.Y / Global.TileSize - 0.5f;
+            int x0 = (int)System.Math.Floor(gx);
+            int y0 = (int)System.Math.Floor(gy);
+
+            Vector3 sum = Vector3.Zero;
+            float totalWeight = 0f;
+            for (int dy = 0; dy <= 1; dy++)
+            {
+                for (int dx = 0; dx <= 1; dx++)
+                {
+                    var tile = GetTileAt(x0 + dx, y0 + dy);
+                    if (tile == null || tile.IsSolid) continue;
+
+                    float weight = (1f - System.Math.Abs(gx - (x0 + dx))) * (1f - System.Math.Abs(gy - (y0 + dy)));
+                    sum += tile.GetLight().ToVector3() * weight;
+                    totalWeight += weight;
+                }
+            }
+            if (totalWeight <= 0.001f)
+            {
+                // Inside solid ground, or outside the loaded map
+                var tile = GetTileAt((int)System.Math.Floor(gx + 0.5f), (int)System.Math.Floor(gy + 0.5f));
+                sum = tile?.GetLight().ToVector3() ?? Vector3.One;
+                totalWeight = 1f;
+            }
+            return new Color(Vector3.Max(sum / totalWeight, new Vector3(Global.MinEntityLight)));
+        }
+
+        /// <summary>
         /// Gets a loaded chunk by its chunk grid coordinates, or null.
         /// </summary>
         private Chunk GetChunkAt(int chunkX, int chunkY)
@@ -783,8 +946,10 @@ namespace TileMaster.Map
         /// <remarks>Call this method after making changes to tiles to ensure that all modifications are
         /// handled and the internal list of modified tiles is reset. This method should be called before performing
         /// operations that require the tile state to be up to date.</remarks>
-        public void UpdateModifiedTiles()
+        /// <returns>The items that fell because the block they hung from is gone, with the tile each one was on.</returns>
+        public List<(Item Item, Point Tile)> UpdateModifiedTiles()
         {
+            var fallen = new List<(Item Item, Point Tile)>();
             if (ModifiedTiles.Count > 0)
             {
                 // Tiles changed, so lighting needs to be recomputed
@@ -795,8 +960,16 @@ namespace TileMaster.Map
                 // a changed tile can change the grass edges of itself and its 8 neighbours
                 RefreshGrassVisuals(tile.X - 1, tile.Y - 1, tile.X + 1, tile.Y + 1);
                 RefreshTreeVisuals(tile.X, tile.Y, tile.X, tile.Y);
+
+                foreach (var side in _sides)
+                {
+                    var position = new Point(tile.X + side.X, tile.Y + side.Y);
+                    var item = TakeUnsupportedItem(GetTileAt(position.X, position.Y));
+                    if (item != null) fallen.Add((item, position));
+                }
             }
             ModifiedTiles.Clear();
+            return fallen;
         }
 
         /// <summary>

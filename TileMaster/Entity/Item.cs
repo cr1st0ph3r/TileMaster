@@ -96,6 +96,10 @@ namespace TileMaster.Entity
         /// </summary>
         public bool IsPlaceable { get; set; }
         public bool PlaceableOnBackground { get; set; }
+        /// <summary>
+        /// Whether the item can hang from any side of a full block or tree trunk (e.g., Torch), instead of needing a floor.
+        /// </summary>
+        public bool AttachesToBlocks { get; set; }
 
         /// <summary>
         /// Whether the item can be interacted with when placed (e.g., Anvil, Chest).
@@ -118,5 +122,8 @@ namespace TileMaster.Entity
         public Item()
         {
         }
+
+        /// <summary>Copies the item, sharing its texture.</summary>
+        public Item Clone() => (Item)MemberwiseClone();
     }
 }

@@ -16,7 +16,10 @@ namespace TileMaster.Manager
     /// screen lies inside that margin and the visible tiles are lit exactly; the remaining slack covers
     /// camera movement between passes.
     /// A pass runs only when something changed: tiles were modified (<see cref="MarkDirty"/>), the camera
-    /// moved to a new tile, the player changed layer, or flickering lights are in range.
+    /// moved to a new tile, the player changed layer, the sunlight changed colour (dawn and dusk), or
+    /// flickering lights are in range.
+    /// Sunlight is spread as plain brightness, apart from the placed lights, and gets its colour at the end.
+    /// That way it reaches as far at night as during the day, and torches keep their own colour.
     /// </remarks>
     public class TileShadeManager
     {
@@ -34,15 +37,20 @@ namespace TileMaster.Manager
         private volatile bool lastPassHadFlicker;
         private Rectangle lastRegion;
         private Layer lastLayer;
+        private Color lastSunlight;
         private double lastRunTime = double.NegativeInfinity;
 
         // Buffers reused between passes, indexed [localY * regionWidth + localX]
         private Vector3[] light = Array.Empty<Vector3>();
         private Vector3[] backgroundLight = Array.Empty<Vector3>();
+        private float[] sun = Array.Empty<float>();
+        private float[] backgroundSun = Array.Empty<float>();
         private bool[] solid = Array.Empty<bool>();
         private bool[] skyHole = Array.Empty<bool>();
         private readonly Queue<int> lightQueue = new Queue<int>();
         private readonly Queue<int> backgroundLightQueue = new Queue<int>();
+        private readonly Queue<int> sunQueue = new Queue<int>();
+        private readonly Queue<int> backgroundSunQueue = new Queue<int>();
         private readonly List<CollisionTile> lightSources = new List<CollisionTile>();
 
         public TileShadeManager(Map.Map map)
@@ -63,13 +71,14 @@ namespace TileMaster.Manager
         /// Call every frame. Starts a background lighting pass when one is needed.
         /// </summary>
         /// <param name="visibleTiles">The tiles visible on screen, in tile coordinates.</param>
-        public void Update(GameTime gameTime, Layer currentLayer, Rectangle visibleTiles)
+        /// <param name="sunlight">Colour of the light coming from the sky.</param>
+        public void Update(GameTime gameTime, Layer currentLayer, Rectangle visibleTiles, Color sunlight)
         {
             if (isUpdating) return;
 
             double now = gameTime.TotalGameTime.TotalSeconds;
             Rectangle region = ExpandToMap(visibleTiles, LightMarginTiles);
-            bool viewChanged = region != lastRegion || currentLayer != lastLayer;
+            bool viewChanged = region != lastRegion || currentLayer != lastLayer || sunlight != lastSunlight;
             bool due = now - lastRunTime >= MinIntervalSeconds;
 
             if (!dirty && !(due && (viewChanged || lastPassHadFlicker)))
@@ -81,6 +90,7 @@ namespace TileMaster.Manager
             dirty = false;
             lastRegion = region;
             lastLayer = currentLayer;
+            lastSunlight = sunlight;
             lastRunTime = now;
             isUpdating = true;
 
@@ -88,7 +98,7 @@ namespace TileMaster.Manager
             {
                 try
                 {
-                    ComputeLighting(region, currentLayer, now);
+                    ComputeLighting(region, currentLayer, now, sunlight);
                 }
                 finally
                 {
@@ -101,7 +111,7 @@ namespace TileMaster.Manager
         /// Computes and applies lighting for every tile inside <paramref name="region"/> (tile coordinates).
         /// Runs synchronously.
         /// </summary>
-        public void ComputeLighting(Rectangle region, Layer currentLayer, double totalSeconds)
+        public void ComputeLighting(Rectangle region, Layer currentLayer, double totalSeconds, Color sunlight)
         {
             int rx = region.X;
             int ry = region.Y;
@@ -116,10 +126,14 @@ namespace TileMaster.Manager
             EnsureCapacity(w * h);
             var light = this.light;
             var backgroundLight = this.backgroundLight;
+            var sun = this.sun;
+            var backgroundSun = this.backgroundSun;
             var solid = this.solid;
             var skyHole = this.skyHole;
             lightQueue.Clear();
             backgroundLightQueue.Clear();
+            sunQueue.Clear();
+            backgroundSunQueue.Clear();
             lightSources.Clear();
             bool hasFlicker = false;
 
@@ -137,6 +151,8 @@ namespace TileMaster.Manager
 
                     light[i] = Vector3.Zero;
                     backgroundLight[i] = Vector3.Zero;
+                    sun[i] = 0f;
+                    backgroundSun[i] = 0f;
 
                     if (tile?.PlacedItem != null && tile.PlacedItem.IsLightSource)
                     {
@@ -166,10 +182,10 @@ namespace TileMaster.Manager
                 for (int ly = 0; ly < h; ly++)
                 {
                     int i = ly * w + lx;
-                    light[i] = new Vector3(currentIntensity);
-                    lightQueue.Enqueue(i);
-                    backgroundLight[i] = new Vector3(currentIntensity);
-                    backgroundLightQueue.Enqueue(i);
+                    sun[i] = currentIntensity;
+                    sunQueue.Enqueue(i);
+                    backgroundSun[i] = currentIntensity;
+                    backgroundSunQueue.Enqueue(i);
 
                     // Sunlight fades when passing through solid tiles
                     if (solid[i])
@@ -193,15 +209,15 @@ namespace TileMaster.Manager
                         int i = ly * w + lx;
                         if (!skyHole[i]) continue;
 
-                        if (light[i].X < 1f)
+                        if (sun[i] < 1f)
                         {
-                            light[i] = Vector3.One;
-                            lightQueue.Enqueue(i);
+                            sun[i] = 1f;
+                            sunQueue.Enqueue(i);
                         }
-                        if (backgroundLight[i].X < 1f)
+                        if (backgroundSun[i] < 1f)
                         {
-                            backgroundLight[i] = Vector3.One;
-                            backgroundLightQueue.Enqueue(i);
+                            backgroundSun[i] = 1f;
+                            backgroundSunQueue.Enqueue(i);
                         }
                     }
                 }
@@ -231,12 +247,15 @@ namespace TileMaster.Manager
             }
 
             // 2. Foreground light propagation: light enters solid tiles but does not travel through them
+            PropagateSun(sunQueue, sun, solid, w, h, 0.05f, 0.1f, Global.LightDecayTiles, stopAtSolid: true);
             Propagate(lightQueue, light, solid, w, h, 0.05f, 0.1f, Global.LightDecayTiles, stopAtSolid: true);
 
             // 2.5. Background light propagation (extended range, travels through solid tiles)
+            PropagateSun(backgroundSunQueue, backgroundSun, solid, w, h, 0.02f, 0.033f, Global.LightDecayOnBackground, stopAtSolid: false);
             Propagate(backgroundLightQueue, backgroundLight, solid, w, h, 0.02f, 0.033f, Global.LightDecayOnBackground, stopAtSolid: false);
 
-            // 3. Apply light to tiles
+            // 3. Apply light to tiles: the brightest of the coloured sunlight and the placed lights
+            Vector3 sunColor = sunlight.ToVector3();
             for (int ly = 0; ly < h; ly++)
             {
                 for (int lx = 0; lx < w; lx++)
@@ -248,7 +267,7 @@ namespace TileMaster.Manager
                     var tile = map.GetTileAt(x, y);
                     if (tile != null)
                     {
-                        Vector3 l = Vector3.Clamp(light[i], Vector3.Zero, Vector3.One);
+                        Vector3 l = Vector3.Clamp(Vector3.Max(sunColor * sun[i], light[i]), Vector3.Zero, Vector3.One);
                         tile.SetColor((byte)(l.X * 255), (byte)(l.Y * 255), (byte)(l.Z * 255), 255);
                     }
 
@@ -256,7 +275,7 @@ namespace TileMaster.Manager
                     if (bgTile != null)
                     {
                         // Dimmed version for background
-                        Vector3 l = Vector3.Clamp(backgroundLight[i] * 0.7f, Vector3.Zero, Vector3.One);
+                        Vector3 l = Vector3.Clamp(Vector3.Max(sunColor * backgroundSun[i], backgroundLight[i]) * 0.7f, Vector3.Zero, Vector3.One);
                         bgTile.SetColor((byte)(l.X * 255), (byte)(l.Y * 255), (byte)(l.Z * 255), 255);
                     }
                 }
@@ -315,6 +334,38 @@ namespace TileMaster.Manager
             }
         }
 
+        /// <summary>The same as <see cref="Propagate"/>, for the brightness of the sunlight.</summary>
+        private static void PropagateSun(Queue<int> queue, float[] lightMap, bool[] solid, int w, int h,
+            float threshold, float decayAir, float decaySolid, bool stopAtSolid)
+        {
+            while (queue.Count > 0)
+            {
+                int i = queue.Dequeue();
+                float current = lightMap[i];
+                if (current <= threshold) continue;
+
+                int lx = i % w;
+                int ly = i / w;
+                if (lx + 1 < w) SpreadSun(queue, lightMap, solid, current, i + 1, decayAir, decaySolid, stopAtSolid);
+                if (lx > 0) SpreadSun(queue, lightMap, solid, current, i - 1, decayAir, decaySolid, stopAtSolid);
+                if (ly + 1 < h) SpreadSun(queue, lightMap, solid, current, i + w, decayAir, decaySolid, stopAtSolid);
+                if (ly > 0) SpreadSun(queue, lightMap, solid, current, i - w, decayAir, decaySolid, stopAtSolid);
+            }
+        }
+
+        private static void SpreadSun(Queue<int> queue, float[] lightMap, bool[] solid, float current, int n,
+            float decayAir, float decaySolid, bool stopAtSolid)
+        {
+            float potential = current - (solid[n] ? decaySolid : decayAir);
+            if (potential <= lightMap[n]) return;
+
+            lightMap[n] = potential;
+            if (!(stopAtSolid && solid[n]))
+            {
+                queue.Enqueue(n);
+            }
+        }
+
         /// <summary>Raises each channel of <paramref name="target"/> to <paramref name="value"/>; returns true if any changed.</summary>
         private static bool RaiseTo(ref Vector3 target, Vector3 value)
         {
@@ -330,6 +381,8 @@ namespace TileMaster.Manager
             if (light.Length >= size) return;
             light = new Vector3[size];
             backgroundLight = new Vector3[size];
+            sun = new float[size];
+            backgroundSun = new float[size];
             solid = new bool[size];
             skyHole = new bool[size];
         }

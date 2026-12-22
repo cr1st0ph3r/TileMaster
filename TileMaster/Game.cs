@@ -158,7 +158,7 @@ namespace TileMaster
 
             backgroundManager = new BackgroundManager();
 
-            backgroundManager.Load(Content, player);
+            backgroundManager.Load(Content, GraphicsDevice, player, map.dayNight);
 
             _desktop = new Desktop
             {
@@ -301,6 +301,7 @@ namespace TileMaster
             //update camera
             camera.Update(player.GetPosition(), map.Width, map.Height);
             
+            map.dayNight.Update(gameTime);
             //update background
             backgroundManager.Update(gameTime);
             //timer
@@ -325,9 +326,13 @@ namespace TileMaster
                 timer100ms = TIMER_100MS;
             }
 
-            map.UpdateModifiedTiles();
-            // Lighting runs on a worker thread, only when tiles changed, the view moved or torches flicker
-            map.tileShadeMgr.Update(gameTime, player.Layer, camera.GetVisibleTileBounds());
+            foreach (var (item, tile) in map.UpdateModifiedTiles())
+            {
+                // Torches whose block was removed fly to the player, like mined items
+                PickupManager.Spawn(new Vector2((tile.X + 0.5f) * Global.TileSize, (tile.Y + 0.5f) * Global.TileSize), item, 1, player);
+            }
+            // Lighting runs on a worker thread, only when tiles or the sunlight changed, the view moved or torches flicker
+            map.tileShadeMgr.Update(gameTime, player.Layer, camera.GetVisibleTileBounds(), map.dayNight.Sunlight);
             map.water.Update(gameTime);
             DamageNumberManager.Update(gameTime);
             PickupManager.Update(gameTime);
@@ -419,11 +424,11 @@ namespace TileMaster
                 {
                     map.Draw(spriteBatch, camera.GetVisibleTileBounds(DrawMarginTiles));
 
-                    player.Draw(spriteBatch);
+                    player.Draw(spriteBatch, GetLight(player));
                 }
                 foreach (var mob in mobs)
                 {
-                    mob.Draw(spriteBatch);
+                    mob.Draw(spriteBatch, GetLight(mob));
                 }
 
                 if (hoveredMob != null && _state == GameState.Running)
@@ -433,11 +438,11 @@ namespace TileMaster
 
                 foreach (var projectile in projectiles)
                 {
-                    projectile.Draw(spriteBatch);
+                    projectile.Draw(spriteBatch, GetLight(projectile));
                 }
 
                 DamageNumberManager.Draw(spriteBatch, _debugFont);
-                PickupManager.Draw(spriteBatch);
+                PickupManager.Draw(spriteBatch, map);
 
                 //Cursor info (mouse state is captured in Update)
                 Global.CursorX = current_mouse.Position.X;
@@ -667,9 +672,12 @@ namespace TileMaster
 
         private void PlaceItem(Item item, int actionBarIndex)
         {
-            map.PlaceItem(cursorOnChunk, mouseIsOverBlock, item);
-            player.RemoveItemFromSlot(actionBarIndex, 1);
-            map.tileShadeMgr.MarkDirty();
+            if (map.PlaceItem(cursorOnChunk, mouseIsOverBlock, item))
+            {
+                player.RemoveItemFromSlot(actionBarIndex, 1);
+                map.tileShadeMgr.MarkDirty();
+            }
+            // Also after a failed attempt, so holding the button doesn't flood the log
             player.UseCooldown = item.UseTime;
         }
 
@@ -837,13 +845,21 @@ namespace TileMaster
         }
         private void OnGameExiting(object sender, EventArgs e)
         {
-            if (map != null && map.mapManager != null)
+            // Without a loaded map (leaving from the main menu) this would overwrite the save with an empty player
+            if (Global.IsMapLoaded && map?.mapManager != null)
             {
                 System.Diagnostics.Debug.WriteLine("Saving map before exit...");
                 map.mapManager.SaveMap(player);
             }
         }
         #endregion
+
+        /// <summary>The light at the centre of an entity.</summary>
+        private Color GetLight(Entity.Entity entity)
+        {
+            Rectangle bounds = entity.GetRectangle();
+            return map.GetLightAt(entity.GetPosition() + new Vector2(bounds.Width / 2f, bounds.Height / 2f));
+        }
 
         #region Debug
         private void UpdateDebugInformation()
@@ -942,13 +958,25 @@ namespace TileMaster
         {
             if (commandParts.Length < 2)
             {
-                LogMessage("Usage: set <entity>", Color.Red);
+                LogMessage("Usage: set <tile|time> <value>", Color.Red);
                 return;
             }
 
             if (commandParts[0] == "tile")
             {
                 AddTile(commandParts.Skip(1).ToArray());
+            }
+            else if (commandParts[0] == "time")
+            {
+                if (DayNightCycle.TryParseTime(commandParts[1], out float timeOfDay))
+                {
+                    map.dayNight.TimeOfDay = timeOfDay;
+                    LogMessage($"Time set to {map.dayNight}", Color.Green);
+                }
+                else
+                {
+                    LogMessage("Usage: set time <dawn|day|noon|dusk|night|midnight|hh:mm>", Color.Red);
+                }
             }
         }
         private void AddTile(string[] commandParts)

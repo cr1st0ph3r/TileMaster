@@ -120,6 +120,64 @@ namespace TileMaster.Map
             return planted;
         }
 
+        /// <summary>
+        /// Turns one-tile steps of the surface into slopes. Smooth stretches alternate with others that keep
+        /// their blocky steps, and higher steps always stay as cliffs.
+        /// Must be called after planting the trees and before the map is saved.
+        /// </summary>
+        /// <returns>The number of slopes made.</returns>
+        public static int AddSlopes(Map map, Random random)
+        {
+            var surface = new int[Global.MapWidth];
+            for (int x = 0; x < surface.Length; x++) surface[x] = FindSurface(map, x);
+
+            int slopes = 0;
+            bool smooth = random.Next(2) == 0;
+            int stretchEnd = random.Next(MinSlopeStretch, MaxSlopeStretch);
+            for (int x = 1; x < surface.Length - 1; x++)
+            {
+                if (x >= stretchEnd)
+                {
+                    smooth = !smooth;
+                    stretchEnd = x + random.Next(MinSlopeStretch, MaxSlopeStretch);
+                }
+                if (!smooth) continue;
+
+                bool risesRight = surface[x - 1] == surface[x] + 1;
+                bool risesLeft = surface[x + 1] == surface[x] + 1;
+                if (risesRight == risesLeft) continue; // flat, a cliff, or a bump one tile wide
+
+                int lowSide = risesRight ? x - 1 : x + 1;
+                int highSide = risesRight ? x + 1 : x - 1;
+                if (TryAddSlope(map, x, surface[x], lowSide, highSide, risesRight ? 0 : 1)) slopes++;
+            }
+            return slopes;
+        }
+
+        private const int MinSlopeStretch = 20;
+        private const int MaxSlopeStretch = 60;
+
+        private static bool TryAddSlope(Map map, int x, int y, int lowSide, int highSide, int rotation)
+        {
+            var tile = map.GetTileAt(x, y);
+            if (tile == null) return false;
+
+            // Keep full blocks under and next to trees
+            if (map.GetTileAt(x, y - 1)?.TileId != (int)TileType.Air) return false;
+            if (map.GetTileAt(lowSide, y)?.TileId != (int)TileType.Air) return false;
+
+            // A slope has to lean on a full block, so bumps two tiles wide don't end up as a spike
+            var support = map.GetTileAt(highSide, y);
+            if (support == null || !support.IsSolid || support.IsSlope) return false;
+
+            if (!Map.SetSlope(tile, rotation)) return false;
+
+            // The wall behind would fill the open half of the slope
+            var wall = map.GetBackgroundTileAt(x, y);
+            if (wall != null) map.SetBackgroundTile(wall, (int)TileType.Air);
+            return true;
+        }
+
         private static bool CanPlantTree(Map map, int x, out int groundY)
         {
             groundY = FindSurface(map, x);

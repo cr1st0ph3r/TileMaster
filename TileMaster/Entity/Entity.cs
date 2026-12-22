@@ -145,7 +145,8 @@ public int Health { get; protected set; }
 
         protected virtual bool IsFacingLeft => velocity.X < 0;
 
-        public void Draw(SpriteBatch spriteBatch)
+        /// <param name="light">Light where the entity is, see <see cref="Map.Map.GetLightAt"/>.</param>
+        public virtual void Draw(SpriteBatch spriteBatch, Color light)
         {
             //spriteBatch.Draw(texture, rectangle, Color.White);
             var flip = ((CanFlip && IsFacingLeft) ? SpriteEffects.FlipHorizontally : SpriteEffects.None);
@@ -153,6 +154,7 @@ public int Health { get; protected set; }
             {
                 _animationManager.Rotation = Rotation;
                 _animationManager.Origin = Origin;
+                _animationManager.Tint = light;
                 _animationManager.Draw(spriteBatch, flip);
             }
         }

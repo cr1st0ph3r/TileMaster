@@ -44,6 +44,8 @@ namespace TileMaster.Manager
                 };
             }
 
+            worldData.TimeOfDay = map.dayNight.TimeOfDay;
+
             // Save all currently loaded chunks
             var loadedChunks = new Dictionary<int, Chunk>();
             if (map.Chunks != null)
@@ -74,6 +76,8 @@ namespace TileMaster.Manager
             worldData = SaveDataManager.LoadGame();
 
             if (worldData == null) return; // Handle error appropriately
+
+            map.dayNight.TimeOfDay = worldData.TimeOfDay;
 
             if (player != null)
             {
@@ -212,6 +216,7 @@ namespace TileMaster.Manager
                     {
                         // Save just this chunk
                         var dict = new Dictionary<int, Chunk> { { i + 1, map.Chunks[i] } };
+                        worldData.TimeOfDay = map.dayNight.TimeOfDay;
                         SaveDataManager.SaveGame(worldData, dict);
                     }
 
@@ -288,7 +293,12 @@ namespace TileMaster.Manager
             ToChunks();
 
             gameInstance._mainPanel.InitializeLoadProgress("Planting trees");
-            WorldDecorator.PlantTrees(map, new System.Random(seed));
+            var random = new System.Random(seed);
+            WorldDecorator.PlantTrees(map, random);
+
+            // After the trees, which need full blocks under them
+            gameInstance._mainPanel.InitializeLoadProgress("Smoothing slopes");
+            WorldDecorator.AddSlopes(map, random);
             // these chunks are only saved; textures are chosen when they are loaded again
             map.ModifiedTiles.Clear();
 

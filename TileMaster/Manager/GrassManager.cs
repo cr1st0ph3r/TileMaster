@@ -106,26 +106,18 @@ namespace TileMaster.Manager
         }
 
 
-        private void SetGrass(Tile tile, bool grass)
+        /// <summary>Turns a dirt block into grass or back, keeping its slope.</summary>
+        internal void SetGrass(Tile tile, bool grass)
         {
             bool isSlope = tile.IsSlope;
             int slopeRotation = tile.SlopeRotation;
-            float rotation = tile.Rotation;
 
             map.SetTile(tile, grass ? (int)TileType.DirtWithGrass : (int)TileType.Dirt);
 
             if (isSlope)
             {
-                // SetTile resets the texture to the block one; put the slope texture back.
-                string slopeTexture = grass ? "DirtWithGrassSlope" : "DirtSlope";
-                if (Global.AtlasMap.TryGetValue(slopeTexture, out var data))
-                {
-                    tile.TextureName = slopeTexture;
-                    tile.SourceRectangle = data.Rectangle;
-                    tile.TextureId = data.TextureId;
-                }
-                tile.SlopeRotation = slopeRotation;
-                tile.Rotation = rotation;
+                // SetTile turns it into a full block; put the slope back.
+                Map.Map.SetSlope(tile, slopeRotation);
             }
         }
 

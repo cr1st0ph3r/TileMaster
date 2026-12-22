@@ -387,8 +387,8 @@ namespace TileMaster.UI
 
             //quit game dialog?
 
-            //quit
-            Environment.Exit(0);
+            //quit, saving the game on the way out (see Game.OnGameExiting)
+            game.Exit();
         }
         #endregion
     }

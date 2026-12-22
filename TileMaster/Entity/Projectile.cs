@@ -110,7 +110,7 @@ namespace TileMaster.Entity
             }
         }
 
-        public new void Draw(SpriteBatch spriteBatch)
+        public override void Draw(SpriteBatch spriteBatch, Color light)
         {
             if (!IsActive) return;
 
@@ -119,7 +119,7 @@ namespace TileMaster.Entity
                 // Draw with rotation around center
                 Vector2 origin = new Vector2(Texture.Width / 2f, Texture.Height / 2f);
                 // Adjust position to draw from center to match collision box (roughly)
-                spriteBatch.Draw(Texture, position + origin, null, Color.White, Rotation, origin, 1f, SpriteEffects.None, 0f);
+                spriteBatch.Draw(Texture, position + origin, null, light, Rotation, origin, 1f, SpriteEffects.None, 0f);
             }
         }
     }

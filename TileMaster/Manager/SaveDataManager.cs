@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
@@ -25,6 +26,34 @@ namespace TileMaster.Manager
         public static int Progress;
 
         /// <summary>
+        /// Chunks are loaded on background threads while others are saved, all from the same file.
+        /// Loads may run together, but a save needs the file to itself.
+        /// </summary>
+        private static readonly ReaderWriterLockSlim _archiveLock = new ReaderWriterLockSlim();
+
+        /// <summary>
+        /// Waits for its turn to use the save file and gives it up when disposed. Every access to the file
+        /// must hold one, on a single thread (no await inside) and without nesting.
+        /// </summary>
+        private sealed class ArchiveAccess : System.IDisposable
+        {
+            private readonly bool _write;
+
+            public ArchiveAccess(bool write)
+            {
+                _write = write;
+                if (write) _archiveLock.EnterWriteLock();
+                else _archiveLock.EnterReadLock();
+            }
+
+            public void Dispose()
+            {
+                if (_write) _archiveLock.ExitWriteLock();
+                else _archiveLock.ExitReadLock();
+            }
+        }
+
+        /// <summary>
         /// Saves the map data. Updates the existing archive with active chunks.
         /// </summary>
         public static void SaveGame(WorldData worldData, Dictionary<int, Chunk> activeChunks)
@@ -37,6 +66,7 @@ namespace TileMaster.Manager
             var archivePath = Path.Combine(Global.SaveDataFolderName, "map.tlm");
 
             // Open in Update mode to preserve unloaded chunks that are already on disk
+            using (new ArchiveAccess(write: true))
             using (var fs = File.Open(archivePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
             using (var archive = new ZipArchive(fs, ZipArchiveMode.Update))
             {
@@ -160,6 +190,7 @@ namespace TileMaster.Manager
             var archivePath = Path.Combine(Global.SaveDataFolderName, "map.tlm");
             if (!File.Exists(archivePath)) return null;
 
+            using (new ArchiveAccess(write: false))
             using (var fs = File.OpenRead(archivePath))
             using (var archive = new ZipArchive(fs, ZipArchiveMode.Read, leaveOpen: false))
             {
@@ -201,6 +232,7 @@ namespace TileMaster.Manager
 
             var archivePath = Path.Combine(Global.SaveDataFolderName, "map.tlm");
 
+            using (new ArchiveAccess(write: true))
             using (var fs = File.Open(archivePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
             using (var archive = new ZipArchive(fs, ZipArchiveMode.Update))
             {
@@ -231,6 +263,7 @@ namespace TileMaster.Manager
             var archivePath = Path.Combine(Global.SaveDataFolderName, "map.tlm");
             if (!File.Exists(archivePath)) return null;
 
+            using (new ArchiveAccess(write: false))
             using (var fs = File.OpenRead(archivePath))
             using (var archive = new ZipArchive(fs, ZipArchiveMode.Read, leaveOpen: false))
             {
@@ -264,6 +297,7 @@ namespace TileMaster.Manager
             var archivePath = Path.Combine(Global.SaveDataFolderName, "map.tlm");
             if (!File.Exists(archivePath)) return null;
 
+            using (new ArchiveAccess(write: false))
             using (var fs = File.OpenRead(archivePath))
             using (var archive = new ZipArchive(fs, ZipArchiveMode.Read, leaveOpen: false))
             {
@@ -496,33 +530,8 @@ namespace TileMaster.Manager
 
                     if (hasItem && itemId != -1 && itemId < Global.ReferenceItems.Count)
                     {
-                        //TODO: add a cloning solution to prevent missed new properties
                         var templateItem = Global.ReferenceItems[itemId];
-                        var newItem = new Item
-                        {
-                            Id = templateItem.Id,
-                            Name = templateItem.Name,
-                            IsInteractive = templateItem.IsInteractive,
-                            InteractionType = templateItem.InteractionType,
-                            Description = templateItem.Description,
-                            TextureName = templateItem.TextureName,
-                            LightColorName = templateItem.LightColorName,
-                            StackSize = templateItem.StackSize,
-                            IsTile = templateItem.IsTile,
-                            TileId = templateItem.TileId, // ID of the tile this item places
-                            Texture = templateItem.Texture,
-                            IsPlaceable = templateItem.IsPlaceable,
-                            IsLightSource = templateItem.IsLightSource,
-                            IsFlickeringLight = templateItem.IsFlickeringLight,
-                            LightColor = templateItem.LightColor,
-                            LightIntensity = templateItem.LightIntensity,
-                            LightRadius = templateItem.LightRadius,
-                            Width = templateItem.Width,
-                            Height = templateItem.Height,
-                            ToolPower = templateItem.ToolPower,
-                            IsTool = templateItem.IsTool,
-                            UIIcon = templateItem.UIIcon,
-                        };
+                        var newItem = templateItem.Clone();
 
                         if (itemLightColor.HasValue) newItem.LightColor = itemLightColor;
 

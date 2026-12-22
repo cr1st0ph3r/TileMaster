@@ -52,6 +52,7 @@ namespace TileMaster.Manager
 
         public float Rotation { get; set; }
         public Vector2 Origin { get; set; }
+        public Color Tint { get; set; } = Color.White;
 
         public void Draw(SpriteBatch spriteBatch, SpriteEffects spriteEffects = SpriteEffects.None)
         {
@@ -67,7 +68,7 @@ namespace TileMaster.Manager
             // I should leave Origin as Zero by default, but allow setting it.
             // If Rotation is used, the user (Entity) MUST adjust Position or Origin.
 
-            spriteBatch.Draw(_animation.Texture, Position, sourceRectangle, Color.White, Rotation, Origin, 1f, spriteEffects, Layer);
+            spriteBatch.Draw(_animation.Texture, Position, sourceRectangle, Tint, Rotation, Origin, 1f, spriteEffects, Layer);
         }
     }
 }

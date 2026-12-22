@@ -89,7 +89,7 @@ namespace TileMaster.Manager
             }
         }
 
-        public void Draw(SpriteBatch spriteBatch)
+        public void Draw(SpriteBatch spriteBatch, Map.Map map)
         {
             foreach (var pickup in _pickups)
             {
@@ -104,7 +104,7 @@ namespace TileMaster.Manager
                         (int)pickup.Position.Y - 8, 
                         16, 16); // 16x16 size for the flying item
 
-                    spriteBatch.Draw(tex.Texture, dest, tex.Bounds, Color.White);
+                    spriteBatch.Draw(tex.Texture, dest, tex.Bounds, map.GetLightAt(pickup.Position));
                 }
             }
         }
