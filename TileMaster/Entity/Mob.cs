@@ -19,16 +19,41 @@ namespace TileMaster.Entity
         public int DamageFrames { get; set; }
         private float _damageTimer;
         private const float DamageAnimationDuration = 0.5f; // half a second animation
+        private int _hitboxWidth;
+        private int _hitboxHeight;
+        // From the corner of the hitbox to the corner of the sprite. The hitbox is centered at the bottom of the sprite
+        private Vector2 _spriteOffset;
+        // Remembered so the mob keeps facing the same way after stopping
+        private bool _facingLeft;
 
+        public string Name { get; private set; }
+
+        public bool RetreatsAtDawn { get; private set; }
+
+        /// <summary>Whether the mob is leaving the screen instead of chasing. Kept by <see cref="MobManager"/>.</summary>
+        public bool IsRetreating { get; set; }
+
+        /// <summary>Seconds since the mob was last on screen. Kept by <see cref="MobManager"/>.</summary>
+        public float OffScreenTime { get; set; }
+
+        protected override int HitboxWidth => _hitboxWidth;
+        protected override int HitboxHeight => _hitboxHeight;
+        protected override bool HasHitbox => _hitboxWidth > 0;
+        protected override bool IsFacingLeft => _facingLeft;
+
+        /// <param name="content">Where the sprites are loaded from, or null to run without graphics.</param>
         public void Load(ContentManager content, Vector2 position, ReferenceMob reference)
         {
             // Load textures (Ideally these are SpriteSheets with multiple frames)
-            var idleTexture = content.Load<Texture2D>($"Entities/{reference.Name}/{reference.Name}");
+            var idleTexture = content?.Load<Texture2D>($"Entities/{reference.Name}/{reference.Name}");
             // Keep reference for base entity logic if needed, though AnimationManager handles drawing now
             Texture = idleTexture;
 
-            rectangle = new Rectangle((int)position.X, (int)position.Y, Texture.Width, Texture.Height);
-            this.position = position;
+            _hitboxWidth = reference.HitboxWidth > 0 ? reference.HitboxWidth : idleTexture?.Width ?? 0;
+            _hitboxHeight = reference.HitboxHeight > 0 ? reference.HitboxHeight : idleTexture?.Height ?? 0;
+            SetPosition(position);
+            Name = reference.Name;
+            RetreatsAtDawn = reference.RetreatsAtDawn;
             MoveSpeed = reference.MoveSpeed;
             WalkFrames = reference.WalkFrames;
             MobType = reference.MobType;
@@ -48,11 +73,14 @@ Health = reference.Health;
                 CanFlip = false;
             }
 
+            if (idleTexture == null) return;
+
+            _spriteOffset = new Vector2((_hitboxWidth - idleTexture.Width) / 2, _hitboxHeight - idleTexture.Height);
             _animations = new Dictionary<string, Animation>();
             _animations.Add("Idle", new Animation(idleTexture, 1)); // Assuming 1 frame for now
             if (WalkFrames > 1)
             {
-                _animations.Add("Walk", new Animation(content.Load<Texture2D>($"Entities/{reference.Name}/Walk"), WalkFrames));
+                _animations.Add("Walk", new Animation(content.Load<Texture2D>($"Entities/{reference.Name}/Walk"), WalkFrames, reference.WalkFrameSpeed));
             }
             if (reference.DamageFrames > 0)
             {
@@ -60,9 +88,6 @@ Health = reference.Health;
             }
 
             _animationManager = new AnimationManager(_animations["Idle"]);
-
-
-
         }
 
         public override void Update(GameTime gameTime, Map.Map map)
@@ -72,7 +97,8 @@ Health = reference.Health;
                 Movement.Move(gameTime, this, map);
                 base.Update(gameTime, map);
             }
-            UpdateAnimation(gameTime);
+            if (velocity.X != 0) _facingLeft = velocity.X < 0;
+            if (_animationManager != null) UpdateAnimation(gameTime);
         }
 
         private void UpdateAnimation(GameTime gameTime)
@@ -94,7 +120,7 @@ Health = reference.Health;
             }
 
             _animationManager.Update(gameTime);
-            _animationManager.Position = position + (Origin != Vector2.Zero ? new Vector2(rectangle.Width / 2f, rectangle.Height / 2f) : Vector2.Zero);
+            _animationManager.Position = position + _spriteOffset + (Origin != Vector2.Zero ? new Vector2(rectangle.Width / 2f, rectangle.Height / 2f) : Vector2.Zero);
         }
 
         public override void TakeDamage(int damage, Vector2 knockback)

@@ -1,10 +1,147 @@
-﻿using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Content;
+using Microsoft.Xna.Framework.Graphics;
 using TileMaster.Entity;
+using TileMaster.Entity.Enums;
+using TileMaster.Model;
 
 namespace TileMaster.Manager
 {
+    /// <summary>
+    /// Owns the living mobs: spawns enemies in dark places around the screen, updates them, lets them hurt the player
+    /// and removes the ones that died or were left behind.
+    /// </summary>
+    /// <remarks>
+    /// Mobs with a <see cref="ReferenceMob.Spawn"/> rule in Mobs.json appear on their own. They always do so off-screen,
+    /// inside the area where the lighting is up to date and mobs are kept alive.
+    /// </remarks>
     public class MobManager
     {
+        /// <summary>No more enemies appear on their own while this many are alive.</summary>
+        public const int MaxEnemies = 5;
+
+        /// <summary>How far from the screen mobs can appear. Has to stay below <see cref="TileShadeManager.LightMarginTiles"/>.</summary>
+        private const int SpawnRangeTiles = 40;
+
+        /// <summary>Tiles around the screen where nothing appears, so mobs don't pop up at its edge.</summary>
+        private const int ScreenMarginTiles = 3;
+
+        /// <summary>Places tried each time a mob is due. Most of them are inside the ground or lit.</summary>
+        private const int PositionAttempts = 20;
+
+        private const float SpawnInterval = 1f;
+
+        /// <summary>
+        /// Seconds an enemy can be off-screen before it is removed. Enough to walk in from where it appeared; those stuck
+        /// in some cave would otherwise fill <see cref="MaxEnemies"/> and nothing would reach the player anymore.
+        /// </summary>
+        public const float MaxOffScreenTime = 15f;
+
+        /// <summary>Time without spawns after loading or respawning, for the chunks and the lighting to be ready.</summary>
+        private const float InitialSpawnDelay = 5f;
+
+        private static readonly Vector2 ContactKnockback = new Vector2(250f, -200f);
+
+        private readonly Map.Map map;
+        private readonly Player player;
+        private readonly ContentManager content;
+        private readonly Random random;
+        private readonly List<Mob> mobs = new List<Mob>();
+        private float spawnTimer = InitialSpawnDelay;
+        private bool wasSunUp;
+
+        public IReadOnlyList<Mob> Mobs => mobs;
+
+        /// <param name="content">Where the sprites are loaded from, or null to run without graphics.</param>
+        public MobManager(Map.Map map, Player player, ContentManager content, Random random = null)
+        {
+            this.map = map;
+            this.player = player;
+            this.content = content;
+            this.random = random ?? new Random();
+            wasSunUp = map.dayNight.IsSunUp;
+        }
+
+        /// <summary>Adds a mob with its top-left corner at a position in world pixels.</summary>
+        public Mob Spawn(ReferenceMob reference, Vector2 position)
+        {
+            var mob = new Mob();
+            mob.Load(content, position, reference);
+            mobs.Add(mob);
+            return mob;
+        }
+
+        /// <summary>Removes every mob, and holds back new ones for a moment.</summary>
+        public void Clear()
+        {
+            mobs.Clear();
+            spawnTimer = InitialSpawnDelay;
+        }
+
+        /// <param name="visibleArea">The area on screen, in world pixels.</param>
+        /// <param name="persistenceArea">The area outside of which mobs are removed, in world pixels.</param>
+        public void Update(GameTime gameTime, Rectangle visibleArea, Rectangle persistenceArea)
+        {
+            bool isSunUp = map.dayNight.IsSunUp;
+            if (isSunUp != wasSunUp)
+            {
+                wasSunUp = isSunUp;
+                UpdateRetreats(isSunUp, visibleArea);
+            }
+
+            // A bit larger than the screen, because sprites are wider than their hitboxes
+            Rectangle screen = visibleArea;
+            screen.Inflate(Global.TileSize, Global.TileSize);
+
+            for (int i = mobs.Count - 1; i >= 0; i--)
+            {
+                var mob = mobs[i];
+                if (mob.Health < 1)
+                {
+                    mobs.RemoveAt(i);
+                    Game.LogMessage($"{mob.Name} defeated", Color.OrangeRed, 1.7f);
+                    continue;
+                }
+                // Despawn any mob that wandered too far from the screen (also catches mobs that left the map)
+                if (IsOutsidePersistenceArea(mob, persistenceArea))
+                {
+                    mobs.RemoveAt(i);
+                    Game.LogMessage($"{mob.Name} despawned", Color.Yellow, 1.7f);
+                    continue;
+                }
+
+                mob.OffScreenTime = mob.GetRectangle().Intersects(screen) ? 0f : mob.OffScreenTime + (float)gameTime.ElapsedGameTime.TotalSeconds;
+                if (mob.MobType == MobType.Enemy)
+                {
+                    if (mob.OffScreenTime > (mob.IsRetreating ? 0f : MaxOffScreenTime))
+                    {
+                        mobs.RemoveAt(i);
+                        continue;
+                    }
+                    if (!mob.IsRetreating) mob.Target = player;
+                }
+                mob.Update(gameTime, map);
+                HurtPlayerOnContact(mob);
+            }
+
+            spawnTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (spawnTimer <= 0)
+            {
+                spawnTimer = SpawnInterval;
+                SpawnEnemies(visibleArea, persistenceArea);
+            }
+        }
+
+        public void Draw(SpriteBatch spriteBatch, Func<Entity.Entity, Color> getLight)
+        {
+            foreach (var mob in mobs)
+            {
+                mob.Draw(spriteBatch, getLight(mob));
+            }
+        }
+
         /// <summary>
         /// Returns true when the mob's position is outside <paramref name="persistenceArea"/> (world pixels),
         /// meaning it should be despawned. See <see cref="Camera.GetPersistenceArea(float)"/>.
@@ -16,6 +153,126 @@ namespace TileMaster.Manager
                 || position.X >= persistenceArea.Right
                 || position.Y < persistenceArea.Top
                 || position.Y >= persistenceArea.Bottom;
+        }
+
+        /// <summary>
+        /// At sunrise, sends the mobs of the surface layer that fear the day towards the closest side of the screen.
+        /// Those still around at sunset go back to chasing the player.
+        /// </summary>
+        private void UpdateRetreats(bool isSunUp, Rectangle visibleArea)
+        {
+            foreach (var mob in mobs)
+            {
+                Rectangle bounds = mob.GetRectangle();
+                mob.IsRetreating = isSunUp && mob.RetreatsAtDawn
+                    && Player.GetLayer((bounds.Bottom - 1) / Global.TileSize) == Layer.Surface;
+                if (!mob.IsRetreating) continue;
+
+                bool goLeft = bounds.Center.X < visibleArea.Center.X;
+                // At the end of the world there is nothing off-screen to walk to
+                if (visibleArea.Left <= 0) goLeft = false;
+                else if (visibleArea.Right >= Global.MapWidth * Global.TileSize) goLeft = true;
+
+                // Far enough to never be reached
+                mob.Target = new Entity.Entity();
+                mob.Target.SetPosition(new Vector2(goLeft ? -1e6f : 1e6f, bounds.Y));
+            }
+        }
+
+        private void HurtPlayerOnContact(Mob mob)
+        {
+            if (mob.MobType != MobType.Enemy || mob.AttackPower <= 0 || mob.Health < 1) return;
+
+            Rectangle mobBounds = mob.GetRectangle();
+            Rectangle playerBounds = player.GetRectangle();
+            if (!mobBounds.Intersects(playerBounds)) return;
+
+            int direction = playerBounds.Center.X < mobBounds.Center.X ? -1 : 1;
+            player.TakeDamage(mob.AttackPower, new Vector2(ContactKnockback.X * direction, ContactKnockback.Y));
+        }
+
+        private void SpawnEnemies(Rectangle visibleArea, Rectangle persistenceArea)
+        {
+            foreach (var reference in Global.ReferenceMobs)
+            {
+                if (reference.Spawn == null || CountEnemies() >= MaxEnemies || random.NextDouble() >= reference.Spawn.Chance) continue;
+
+                if (TryFindSpawnPosition(reference, visibleArea, persistenceArea, out Vector2 position))
+                {
+                    Spawn(reference, position);
+                }
+            }
+        }
+
+        private int CountEnemies()
+        {
+            int count = 0;
+            foreach (var mob in mobs)
+            {
+                if (mob.MobType == MobType.Enemy) count++;
+            }
+            return count;
+        }
+
+        /// <summary>
+        /// Picks random spots around the screen, drops each one to the ground, and returns the first where the mob can appear.
+        /// </summary>
+        public bool TryFindSpawnPosition(ReferenceMob reference, Rectangle visibleArea, Rectangle persistenceArea, out Vector2 position)
+        {
+            position = Vector2.Zero;
+            int tileSize = Global.TileSize;
+
+            Rectangle spawnArea = visibleArea;
+            spawnArea.Inflate(SpawnRangeTiles * tileSize, SpawnRangeTiles * tileSize);
+            spawnArea = Rectangle.Intersect(spawnArea, persistenceArea);
+            spawnArea = Rectangle.Intersect(spawnArea, new Rectangle(0, 0, Global.MapWidth * tileSize, Global.MapHeight * tileSize));
+            if (spawnArea.Width < tileSize || spawnArea.Height < tileSize) return false;
+
+            Rectangle screen = visibleArea;
+            screen.Inflate(ScreenMarginTiles * tileSize, ScreenMarginTiles * tileSize);
+
+            for (int attempt = 0; attempt < PositionAttempts; attempt++)
+            {
+                int x = random.Next(spawnArea.Left, spawnArea.Right) / tileSize;
+                int y = random.Next(spawnArea.Top, spawnArea.Bottom) / tileSize;
+                while ((y + 1) * tileSize < spawnArea.Bottom && map.GetTileAt(x, y + 1)?.IsOccupied == false) y++;
+
+                var bounds = new Rectangle(x * tileSize, (y + 1) * tileSize - reference.HitboxHeight, reference.HitboxWidth, reference.HitboxHeight);
+                if (!spawnArea.Contains(bounds) || bounds.Intersects(screen)) continue;
+
+                if (CanSpawnAt(bounds, reference.Spawn.MaxLight))
+                {
+                    position = new Vector2(bounds.X, bounds.Y);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Whether a mob fits in <paramref name="bounds"/> (world pixels), standing on a block, out of the water and in the dark.</summary>
+        public bool CanSpawnAt(Rectangle bounds, float maxLight)
+        {
+            int left = bounds.Left / Global.TileSize;
+            int right = (bounds.Right - 1) / Global.TileSize;
+            int top = bounds.Top / Global.TileSize;
+            int bottom = (bounds.Bottom - 1) / Global.TileSize;
+
+            var ground = map.GetTileAt(left, bottom + 1);
+            if (ground == null || !ground.IsOccupied || ground.IsSlope) return false;
+
+            for (int y = top; y <= bottom; y++)
+            {
+                for (int x = left; x <= right; x++)
+                {
+                    // Null while the chunk is not loaded
+                    var tile = map.GetTileAt(x, y);
+                    if (tile == null || tile.IsOccupied || tile.Water > 0) return false;
+
+                    Color light = tile.GetLight();
+                    if (Math.Max(light.R, Math.Max(light.G, light.B)) > maxLight * 255f) return false;
+                }
+            }
+            return true;
         }
     }
 }

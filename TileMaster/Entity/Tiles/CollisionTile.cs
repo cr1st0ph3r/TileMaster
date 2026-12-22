@@ -4,6 +4,15 @@ namespace TileMaster.Entity.Tiles
 {
     public class CollisionTile : Tile
     {
+        /// <summary>
+        /// The amount of water in the tile, from 0 to <see cref="Manager.WaterManager.Full"/>.
+        /// Change it with <see cref="Manager.WaterManager.SetWater"/> so the water around it reacts.
+        /// </summary>
+        public ushort Water { get; set; }
+
+        /// <summary>Whether water covers most of the tile.</summary>
+        public bool IsSubmerged => Water >= Manager.WaterManager.Full / 2;
+
         //needed by deserialization
         public CollisionTile()
         {

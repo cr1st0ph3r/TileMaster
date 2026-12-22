@@ -30,6 +30,21 @@ namespace TileMaster.Entity
 
         protected override bool IsFacingLeft => _facingLeft;
 
+        /// <summary>Seconds after a hit in which nothing else can hurt the player, so touching a mob doesn't drain all the health at once.</summary>
+        public const float HurtImmunityDuration = 0.7f;
+        private const float BlinkInterval = 0.1f;
+        private float _immunityTimer;
+
+        public bool IsImmune => _immunityTimer > 0;
+
+        /// <summary>Seconds without being hit before health starts to come back.</summary>
+        public const float RegenerationDelay = 5f;
+        /// <summary>Health recovered each second.</summary>
+        public const float RegenerationRate = 2f;
+        private float _regenerationDelayTimer;
+        // Health is a whole number: the fraction recovered so far waits here
+        private float _recoveredHealth;
+
         // The character is narrower than its 32x48 sprite frame. The hitbox spans the feet of the idle pose (pixels 7-24)
         // and is centered in the frame, so it also fits when the sprite is flipped. Position is the hitbox's top-left corner.
         private const int SpriteFrameWidth = 32;
@@ -45,7 +60,57 @@ namespace TileMaster.Entity
         public Player()
         {   //the height of the player in blocks
             this.Height = 3;
-            this.Health = 100;
+            this.MaxHealth = 100;
+            this.Health = MaxHealth;
+        }
+
+        public override void TakeDamage(int damage, Vector2 knockback)
+        {
+            if (IsImmune || Health <= 0) return;
+
+            _immunityTimer = HurtImmunityDuration;
+            _regenerationDelayTimer = RegenerationDelay;
+            _recoveredHealth = 0f;
+            base.TakeDamage(damage, knockback);
+        }
+
+        public override void ApplyKnockback(Vector2 knockback)
+        {
+            // Replaces the speed: running into a mob would cancel most of the push
+            velocity = knockback;
+        }
+
+        private void Regenerate(float dt)
+        {
+            if (Health <= 0 || Health >= MaxHealth) return;
+
+            if (_regenerationDelayTimer > 0)
+            {
+                _regenerationDelayTimer -= dt;
+                return;
+            }
+
+            _recoveredHealth += RegenerationRate * dt;
+            int whole = (int)_recoveredHealth;
+            _recoveredHealth -= whole;
+            Health = Math.Min(MaxHealth, Health + whole);
+        }
+
+        /// <summary>Puts the player back at the start of the world with full health.</summary>
+        public void Respawn()
+        {
+            Health = MaxHealth;
+            velocity = Vector2.Zero;
+            hasJumped = false;
+            _immunityTimer = 0f;
+            SetPosition(SpawnPoint);
+        }
+
+        public override void Draw(SpriteBatch spriteBatch, Color light)
+        {
+            // Blinks after a hit, for as long as nothing else can hurt the player
+            bool faded = IsImmune && (int)(_immunityTimer / BlinkInterval) % 2 == 0;
+            base.Draw(spriteBatch, faded ? light * 0.35f : light);
         }
 
         public bool HasAmmo(AmmoType type, out InventoryItem ammoItem)
@@ -238,13 +303,12 @@ namespace TileMaster.Entity
 
         public bool IsInWater { get; private set; }
 
+        /// <summary>At the surface the player leaps out of the water with a full jump instead of a swim stroke.</summary>
+        public bool IsHeadUnderwater { get; private set; }
+
         private bool CheckIfInWater(Map.Map map)
         {
-            // Check tile at center of player
-            int centerX = (int)(position.X + HitboxWidth / 2) / Global.TileSize;
-            int centerY = (int)(position.Y + HitboxHeight / 2) / Global.TileSize;
-            var tile = map.GetTileAt(centerX, centerY);
-            return tile != null && tile.TileId == (int)TileType.Water;
+            return map.IsUnderwater(position + new Vector2(HitboxWidth / 2f, HitboxHeight / 2f));
         }
 
         public override void Update(GameTime gameTime, Map.Map map)
@@ -252,7 +316,10 @@ namespace TileMaster.Entity
             var keyboardState = Keyboard.GetState();
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
+            _immunityTimer = Math.Max(0f, _immunityTimer - dt);
+            Regenerate(dt);
             IsInWater = CheckIfInWater(map);
+            IsHeadUnderwater = map.IsUnderwater(position + new Vector2(HitboxWidth / 2f, 0));
 
             if (UseCooldown > 0)
             {
@@ -322,9 +389,11 @@ namespace TileMaster.Entity
                     velocity.Y -= (Gravity * 0.5f) * dt; // Slow down if falling too fast entering water
                 }
 
-                // Horizontal Drag
-                velocity.X *= 0.9f;
-                velocity.Y *= 0.9f;
+                // Drag: 10% every 1/60 s, whatever the frame rate
+                float drag = MathF.Pow(0.9f, dt * 60f);
+                velocity.X *= drag;
+                // not while leaping out, or the player could not get onto the shore
+                if (IsHeadUnderwater || velocity.Y > 0) velocity.Y *= drag;
             }
             else
             {
@@ -464,7 +533,8 @@ namespace TileMaster.Entity
             rectangle = new Rectangle((int)position.X, (int)position.Y, HitboxWidth, HitboxHeight);
 
             // small conditional snap to ground to avoid tiny floating above tiles (keeps previous behavior)
-            if (IsOnSolidBlock)
+            // Not while thrown upwards by a hit, which starts slower than the snap reaches at high frame rates
+            if (IsOnSolidBlock && velocity.Y > -AirPoseSpeed)
             {
                 // check if we are on a slope
                 int feetX = (int)(position.X + rectangle.Width / 2) / Global.TileSize;
@@ -510,27 +580,33 @@ namespace TileMaster.Entity
 
         private void UpdateLayer()
         {
-            int heightDelta = GridY - Global.GroundLevel;
+            Layer = GetLayer(GridY);
+        }
+
+        /// <summary>The layer of the world a tile row belongs to.</summary>
+        public static Layer GetLayer(int gridY)
+        {
+            int heightDelta = gridY - Global.GroundLevel;
 
             if (heightDelta <= -50)
             {
-                Layer = Layer.Sky;
+                return Layer.Sky;
             }
             else if (heightDelta >= 300)
             {
-                Layer = Layer.Underworld;
+                return Layer.Underworld;
             }
             else if (heightDelta >= 150)
             {
-                Layer = Layer.Underground;
+                return Layer.Underground;
             }
             else if (heightDelta >= 50)
             {
-                Layer = Layer.Caverns;
+                return Layer.Caverns;
             }
             else
             {
-                Layer = Layer.Surface;
+                return Layer.Surface;
             }
         }
 
@@ -599,7 +675,7 @@ namespace TileMaster.Entity
                 // small positional tweak to avoid immediate collision
                 position.Y -= 5F;
 
-                if (IsInWater)
+                if (IsInWater && IsHeadUnderwater)
                 {
                     velocity.Y = -JumpVelocity * 0.7f; // Reduced jump strength in water (swimming up)
                 }

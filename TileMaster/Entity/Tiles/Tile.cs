@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TileMaster.Entity.Enums;
 
 namespace TileMaster.Entity.Tiles
 {
@@ -33,39 +34,43 @@ namespace TileMaster.Entity.Tiles
             {
 
             }
-            var drawTexture = Global.Atlas;
-            if (UnderlaySourceRectangle.HasValue)
+            // Air has no texture. Without a source rectangle the whole atlas would be drawn behind the placed item
+            if (TileId != (int)TileType.Air)
             {
-                var light = getColor();
-                spriteBatch.Draw(drawTexture, Rectangle, UnderlaySourceRectangle,
-                    new Color((int)(light.R * UnderlayBrightness), (int)(light.G * UnderlayBrightness), (int)(light.B * UnderlayBrightness), light.A));
-            }
-            if (Rotation == 0)
-            {
-                spriteBatch.Draw(drawTexture, Rectangle, SourceRectangle, getColor());
-            }
-            else
-            {
-                // draw using the position+scale overload so rotation origin is positioned correctly
-                var origin = SourceRectangle.HasValue
-                    ? new Vector2(SourceRectangle.Value.Width * 0.5f, SourceRectangle.Value.Height * 0.5f)
-                    : new Vector2(drawTexture.Width * 0.5f, drawTexture.Height * 0.5f);
+                var drawTexture = Global.Atlas;
+                if (UnderlaySourceRectangle.HasValue)
+                {
+                    var light = getColor();
+                    spriteBatch.Draw(drawTexture, Rectangle, UnderlaySourceRectangle,
+                        new Color((int)(light.R * UnderlayBrightness), (int)(light.G * UnderlayBrightness), (int)(light.B * UnderlayBrightness), light.A));
+                }
+                if (Rotation == 0)
+                {
+                    spriteBatch.Draw(drawTexture, Rectangle, SourceRectangle, getColor());
+                }
+                else
+                {
+                    // draw using the position+scale overload so rotation origin is positioned correctly
+                    var origin = SourceRectangle.HasValue
+                        ? new Vector2(SourceRectangle.Value.Width * 0.5f, SourceRectangle.Value.Height * 0.5f)
+                        : new Vector2(drawTexture.Width * 0.5f, drawTexture.Height * 0.5f);
 
-                var texWidth = SourceRectangle.HasValue ? SourceRectangle.Value.Width : drawTexture.Width;
-                var texHeight = SourceRectangle.HasValue ? SourceRectangle.Value.Height : drawTexture.Height;
+                    var texWidth = SourceRectangle.HasValue ? SourceRectangle.Value.Width : drawTexture.Width;
+                    var texHeight = SourceRectangle.HasValue ? SourceRectangle.Value.Height : drawTexture.Height;
 
-                var scale = new Vector2(Rectangle.Width / (float)texWidth, Rectangle.Height / (float)texHeight);
-                var position = new Vector2(Rectangle.X + Rectangle.Width * 0.5f, Rectangle.Y + Rectangle.Height * 0.5f);
+                    var scale = new Vector2(Rectangle.Width / (float)texWidth, Rectangle.Height / (float)texHeight);
+                    var position = new Vector2(Rectangle.X + Rectangle.Width * 0.5f, Rectangle.Y + Rectangle.Height * 0.5f);
 
-                spriteBatch.Draw(drawTexture,
-                                 position,        // center position in screen pixels
-                                 SourceRectangle, // source rectangle (part of atlas or whole texture)
-                                 getColor(),
-                                 Rotation,
-                                 origin,          // origin in texture pixels (center)
-                                 scale,           // scale to fit the destination rectangle
-                                 SpriteEffects.None,
-                                 0f);
+                    spriteBatch.Draw(drawTexture,
+                                     position,        // center position in screen pixels
+                                     SourceRectangle, // source rectangle (part of atlas or whole texture)
+                                     getColor(),
+                                     Rotation,
+                                     origin,          // origin in texture pixels (center)
+                                     scale,           // scale to fit the destination rectangle
+                                     SpriteEffects.None,
+                                     0f);
+                }
             }
 
             if (PlacedItem != null)

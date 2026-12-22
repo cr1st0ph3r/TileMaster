@@ -8,7 +8,9 @@ namespace TileMaster.Entity
     {
         public Texture2D Texture;
         protected Rectangle rectangle;
-        protected Vector2 position = new Vector2(Global.MapWidth * Global.TileSize / 2, (Global.GroundLevel - 20) * Global.TileSize);
+        /// <summary>Where the player starts, in world pixels: above the ground in the middle of the map.</summary>
+        public static Vector2 SpawnPoint => new Vector2(Global.MapWidth * Global.TileSize / 2, (Global.GroundLevel - 20) * Global.TileSize);
+        protected Vector2 position = SpawnPoint;
         public Vector2 velocity;
         public int SteppingOn;
         public int OnBlock;
@@ -39,6 +41,7 @@ public int Health { get; protected set; }
         // Size of the collision area. Defaults to the whole texture
         protected virtual int HitboxWidth => Texture.Width;
         protected virtual int HitboxHeight => Texture.Height;
+        protected virtual bool HasHitbox => Texture != null;
 
         public Rectangle GetRectangle()
         {
@@ -53,7 +56,7 @@ public int Health { get; protected set; }
         public void SetPosition(Vector2 newPos)
         {
             position = newPos;
-            if (Texture != null)
+            if (HasHitbox)
                 rectangle = new Rectangle((int)position.X, (int)position.Y, HitboxWidth, HitboxHeight);
         }
 
