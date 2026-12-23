@@ -8,7 +8,7 @@ A 2D tile-based platformer game built with MonoGame and C#/.NET. This project se
 - **Procedural World Generation**: Randomly generated tile-based worlds with varied terrain
 - **Physics System**: Player movement with gravity, collision detection, and slope handling
 - **Camera System**: Smooth camera following with chunk-based world loading
-- **Lighting System**: Dynamic lighting with light sources like torches
+- **Lighting System**: Dynamic lighting with light sources like torches and lanterns
 
 ### Game Systems
 - **Tile System**: Various tile types (Dirt, Grass, Stone, etc.) with different properties
@@ -84,8 +84,12 @@ TileMaster 2/
 The game features standard platformer controls:
 - **Movement**: Arrow keys or WASD
 - **Jump**: Spacebar
-- **Inventory**: I key
-- **Crafting**: C key
+- **Drop through a platform**: S + Spacebar
+- **Select an action bar item**: 1 to 9 and 0 keys (0 is the tenth slot), or the mouse wheel
+- **Inventory**: E key
+- **Close all windows**: Esc key
+- **Crafting**: C key, for recipes that need no station
+- **Background mode**: B key, or the button next to the action bar
 - **Debug Menu**: F1 key
 - **Mouse**: Look around and interact with tiles/items
 
@@ -94,12 +98,12 @@ The game features standard platformer controls:
 Game data is configured through JSON files in the `Data/` directory:
 - **Tiles.json**: Define tile properties, textures, and behaviors
 - **Items.json**: Configure items, their properties, and UI icons
-- **Recipes.json**: Set up crafting recipes and requirements
+- **Recipes.json**: Set up crafting recipes and requirements (see [Recipes](#recipes))
 - **Mobs.json**: Define entity types and their characteristics
 
 ## World Generation
 
-A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, dirt and rock patches, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, cave lakes, ores and grass. The same seed always gives the same blocks, caves and lakes.
+A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, dirt and rock patches, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, ores, grass and moss pockets. The same seed always gives the same blocks, caves and lakes.
 
 - **New block or ore**: add it to `TileType` and `Data/Tiles.json`, then add a rule to `WorldGenRules` saying which blocks it replaces, in which layers, how often and how large. A color in `ImageHelper.MapColors` makes it show in the debug image `GeneratedMap.png`.
 - **New kind of feature**: implement `IWorldGenPass` and add it to `WorldGenerator.CreateDefaultPasses`. Passes that open caves draw with `WorldGenContext.Carve` and go before the smoothing pass.
@@ -108,11 +112,110 @@ A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in
 
 Water is not a block. Each tile holds an amount of it (`CollisionTile.Water`), so it can share a tile with slopes, plants or placed items. `WaterManager` lets it fall and level out, and only looks at tiles that are awake: water at rest costs nothing until something changes next to it. There is no pressure, so water never rises. Change amounts with `WaterManager.SetWater`; the command `set tile 8 (x,y)` fills a tile (`cur` instead of the coordinates means the one under the cursor).
 
+The iron bucket moves liquids around. There is one item per content (`BucketLiquid` in `Items.json`: 0 empty, 1 water, 2 lava), and using a bucket swaps the item in its slot for another. A bucket holds one full tile, taken from the tiles connected to the chosen one, up to 3 away. `Tools/GenerateBucketSprites.ps1` draws the icons.
+
+## Lava
+
+Lava works like water: it is the same amount on each tile, with `CollisionTile.IsLava` set, moved by the same `WaterManager`. World generation puts it only in the caves of the depths, below `WorldGenContext.LavaLevel` (`LavaLakePass`). It glows, and burns the player and the mobs that touch it (`Entity.LavaDamage`). Lava that touches water turns to stone. The command `set tile 21 (x,y)` fills a tile with it.
+
+- **Sprites**: `Tools/GenerateLavaSprites.ps1` draws its texture.
+
+## Background
+
+Behind each tile there is a background one, which doesn't block movement and can hold torches and lanterns. The B key, or the button next to the action bar, switches between the two: the highlighted square of the button is the layer in use. In background mode blocks are placed in the background, and the hammer removes them from there and gives them back, also those the world was generated with. Everything else works the same in both modes. A background tile can't be changed while a full block in front hides it, nor replaced without removing it first (`Map.PlaceBackgroundTile`, `Map.RemoveBackgroundTile`).
+
+## Platforms
+
+Platforms hold what falls onto them, and let everything through from below and from the sides. The player jumps up through them, and drops down with S + Spacebar, one platform for each press. Zombies and slimes also stand on them, and drop when the player is below. Items lie on them, and torches and stations can be placed on top. They don't stop light, water or projectiles. The rules are the same for all of them and are in `PlatformHelper`.
+
+The wooden platform is made by hand: one wood gives two.
+
+- **New platform**: add it to `TileType` and to `Data/Tiles.json` with `"IsPlatform": true` and both `IsSolid` and `IsOccupied` false, its texture to `atlas.png` and `Data/TileMap.json`, and an item with its `TileId` to `Data/Items.json`.
+- **Sprites**: `Tools/GenerateWoodenPlatformSprites.ps1` draws the wooden platform and its icon.
+
+## Wooden block
+
+A solid block for building, made by hand: one wood gives one. Like any other block it can also be placed in the background, for the walls of a cabin. The hammer turns it into slopes, for roofs and stairs.
+
+- **Slopes for another block**: add a texture named like its `TileType` plus `Slope` to `atlas.png` and `Data/TileMap.json`, filled at the right and bottom (/). The game turns it for the other three directions. If the pattern must not turn, like these planks, list one texture for each direction in `Alt`, each turned counterclockwise as many times as the game will turn it back.
+- **Sprites**: `Tools/GenerateWoodenBlockSprites.ps1` draws the block, its slopes and its icon.
+
+## Trees
+
+Mining the base of a trunk, or the ground under it, brings down the whole tree; mining higher up brings down what is above. Wide trunks stand until both halves are cut. Each piece of trunk gives 1 to 3 wood and has a 10% chance of a tree seed (see `TreeTrunk` in `Tiles.json`); leaves give nothing. `TreeFelling` decides what falls.
+
+A tree seed used on flat grass becomes a sapling, which `SaplingManager` turns into a tree after 5 to 10 minutes of play (`MinGrowTime`, `MaxGrowTime`), also while the player is far away. Without enough room it waits. Mining a sapling gives the seed back.
+
+- **Sprites**: `Tools/GenerateTreeSeedSprites.ps1` draws the seed and the sapling.
+
+## Moss
+
+Cave moss comes in six colors and grows on stone only: on floors, walls and ceilings, in any light and also under water. World generation puts it in air pockets that nothing connects to the caves (`MossPocketPass`), so it only gets out when the player digs into one. From then on it spreads along the stone surfaces it can reach, but never through a wall two or more blocks thick (`MossManager`, `SpreadChance`). Using the pickaxe on it scrapes it off and leaves the stone.
+
+- **New moss**: add it to `TileType`, `Data/Tiles.json`, `MossManager.Types` and `ImageHelper.MapColors`, and give it colors in `MossAutotile.GetPalette`, which draws it.
+
+## Recipes
+
+Recipes are defined in `Data/Recipes.json`. Items and stations are written with their `Name` from `Items.json`:
+
+```json
+{
+  "Name": "Stone Brick",
+  "Station": "Furnace",
+  "Ingredients": { "Stone": 1 },
+  "Output": "Stone Brick",
+  "OutputQuantity": 1,
+  "Time": 0.5
+}
+```
+
+- `Name` must be unique.
+- `Station` is the item it is made at. Leave it out for recipes made by hand: they are in the window that the C key opens, and also show at every crafting station.
+- `OutputQuantity` is 1 if left out.
+- `Time` is the seconds each craft takes. Stations that work over time (`"InteractionType": 2`) need it; the others ignore it.
+
+A mistake, like an item that doesn't exist, stops the game at startup with a message that says which recipe is wrong.
+
+It starts with wood, which tree trunks drop: a crafting table is made by hand, and so are torches, from wood and the gel that slimes drop; the furnace and the anvil at the crafting table, the bow and its arrows also at the crafting table, and the sword at the anvil. A tile drops the item that places it, unless `DropItem` in `Tiles.json` names another one. `DropMin` and `DropMax` say how many, and `BonusDropItem` with `BonusDropChance` adds another item now and then.
+
+- **New crafting station**: add a placeable item with `"IsInteractive": true` and `"InteractionType": 0` to `Items.json`, and use its name as the `Station` of its recipes.
+- **Sprites**: `Tools/GenerateCraftingTableSprites.ps1` draws the crafting table and the wood, `Tools/GenerateAnvilSprites.ps1` the anvil, and `Tools/GenerateGelSprites.ps1` the gel.
+
+## Picking up items
+
+What mined blocks, felled trees and defeated mobs leave falls to the ground and stays there. Once the player is within 2 tiles of it (`PickupManager.PickupRange`, counted from the hitbox) and has room for it, it flies to the inventory. Items on the ground are saved with the player.
+
+## Ranged weapons
+
+The slingshot and the wooden bow shoot at the cursor, and use up one piece of ammunition each time. A weapon takes any ammunition whose `AmmoType` is its `RequiredAmmoType` (1 is pebbles, 2 is arrows). With more than one kind at hand it uses the first one in the action bar, then in the inventory. The damage and knockback of the ammunition are added to those of the weapon:
+
+| Weapon | Ammunition | Damage |
+|---|---|---|
+| Slingshot | Pebble | 5 |
+| Wooden Bow | Wooden Arrow | 6 + 2 |
+| Wooden Bow | Fire Arrow | 6 + 6 |
+
+Ammunition with `SticksToBlocks`, like the arrows, stays in the block it hits for 30 seconds (`Projectile.StuckTime`). The player takes it back by coming near it (see [Picking up items](#picking-up-items)); if the block is removed, it falls to the ground as an item. Stuck ammunition isn't saved. Ammunition that is also a light source, like the fire arrow, lights its surroundings in flight, while stuck, and in the hand (see [Light sources](#light-sources)).
+
+- **New ammunition**: add an item with `"IsAmmo": true`, its `AmmoType` and its `WeaponDamage` to `Items.json`. Its texture must point right; the game turns it to where it flies.
+- **Sprites**: `Tools/GenerateBowSprites.ps1` draws the bow, the arrows and their icons.
+
+## Light sources
+
+Any placeable item with `"IsLightSource": true` in `Items.json` lights its surroundings. `LightColorName` is the name of an XNA color, `LightIntensity` goes up to 1 (full brightness) and `IsFlickeringLight` makes it flicker. A tile only shows the colors that are in the light: the orange of the torch has no blue in it, so caves look dull. The lantern is the upgrade: steady, white and at full brightness. It is made at the anvil from stone bricks and granite, which is only found in the rock layers.
+
+Lights also work in the hand: while one is selected in the action bar, the player carries it and it lights the way. `GripX` and `GripY` say which pixel of the texture is held.
+
+A light with an `UprightTextureName` is drawn according to what holds it: upright on the floor, on a background wall or under a ceiling, and with `TextureName` leaning away from a block at its side. That texture is drawn for a block on the left, and mirrored for one on the right. The pose comes from the neighboring tiles (`Map.GetAttachedPose`), so it isn't saved.
+
+- **Sprites**: `Tools/GenerateLanternSprites.ps1` draws the lantern and the granite icon, and `Tools/GenerateTorchSprites.ps1` the upright torch.
+- **Testing**: the command `add item lantern cur` places a lantern at the cursor. It takes the name or id of any placeable item, and `(x,y)` instead of `cur` for another tile.
+
 ## Stations
 
 Stations are placed items that make things over time, like the furnace: right-click it, put items in, and it works through them on its own, also while the window is closed or the player is far away. While it works it shows its fire and lights its surroundings. In its window, left click moves whole stacks and right click puts in one item or takes half. Mining a station gives back what is inside.
 
-- **New recipe**: add a `Recipe` to `CraftingManager` with the name of the station and a `processingTime` in seconds. It can have several ingredients if the station has enough input slots.
+- **New recipe**: add it to `Recipes.json` with the `Station` and a `Time` in seconds (see [Recipes](#recipes)). It can have several ingredients if the station has enough input slots.
 - **New station**: add an item with `"InteractionType": 2` to `Items.json`. `ActiveTextureName` is drawn over it while it works, and `LightsOnlyWhenActive` ties its light to that. `ProcessingStation` takes the number of input and output slots; every station has one of each for now.
 - **Sprites**: `Tools/GenerateFurnaceSprites.ps1` draws the furnace, its fire and the stone brick.
 
@@ -120,9 +223,21 @@ Stations are placed items that make things over time, like the furnace: right-cl
 
 Mobs are defined in `Data/Mobs.json` and owned by `MobManager`, which spawns, updates and removes them. A mob with a `Spawn` rule appears on its own: each second it has `Chance` of being placed just off-screen, on the ground, where the light is at most `MaxLight`. The zombie uses 0.5, which allows the surface at night and dark caves at any time, but not places lit by torches. At most `MobManager.MaxEnemies` are alive at once, and those that stay off-screen for too long are removed.
 
+A `Spawn` rule can also have a `Layer`, the only one where the mob appears, and its own `MaxEnemies`, to stop appearing before the limit and leave room for others. Slimes use both: they appear on the surface at any time of the day, but only while fewer than 3 enemies are alive, so there is always room for zombies at night.
+
+| Slime | Id | Health | Attack | Defense | Speed | Jump | Hops every | Chance |
+|---|---|---|---|---|---|---|---|---|
+| Blue (`Slime`) | 0 | 25 | 6 | 0 | 100 | 350 | 1.4 s | 6% |
+| Green | 3 | 35 | 10 | 2 | 130 | 350 | 1.1 s | 4% |
+| Red | 4 | 50 | 16 | 4 | 170 | 400 | 0.8 s | 2% |
+| Purple | 5 | 80 | 22 | 6 | 140 | 460 | 1.6 s | 1% |
+
+
 - **New enemy**: add it to `Mobs.json` with its hitbox size and a `Spawn` rule, and its sprites to `Content/Entities/<Name>`. Enemies with `AttackPower` hurt the player on contact.
+- **New slime color**: add it to `Tools/GenerateSlimeSprites.ps1`, which recolors the blue slime, and run it. Then add the mob to `Mobs.json` and its sprites to `Content.mgcb`.
 - **Leaving at dawn**: mobs with `RetreatsAtDawn` that are on the surface layer at sunrise walk off the screen, and are removed as soon as they are out of sight.
-- **Held items**: a mob with a `HeldItem` rule has `Chance` of spawning with that item in its hand, held at `HandX`, `HandY` of its sprite. Light sources light the way as the mob moves; 5% of the zombies carry a torch. The item is in `Mob.HeldItem`.
+- **Held items**: a mob with a `HeldItem` rule has `Chance` of spawning with that item in its hand, held at `HandX`, `HandY` of its sprite. Light sources light the way as the mob moves; 5% of the zombies carry a torch. The item is in `Mob.HeldItem`, and always drops when the mob is defeated.
+- **Drops**: `Drops` lists what a mob can leave when it is defeated, like `{ "Item": "Pebble", "Chance": 0.5, "Min": 1, "Max": 3 }`. `Item` is a `Name` from `Items.json`. Each line has its own chance, so a mob can leave several items or none. `Chance`, `Min` and `Max` are 1 when left out. Mobs that leave or despawn drop nothing, and mistakes in the file are reported when the game starts.
 - **Testing**: the command `add mob 2 cur` places a zombie at the cursor, `add mob 2 cur item` one that always carries its item, and `set time night` brings the night.
 
 ## Development

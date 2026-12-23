@@ -33,7 +33,9 @@ namespace TileMaster.Entity.Tiles
         public const float UnderlayBrightness = 0.7f;
 
         /// <param name="light">The light at the corners of the tile, see <see cref="CornerLight"/>.</param>
-        public void Draw(TileBatch batch, in QuadLight light)
+        /// <param name="pose">How the placed item is drawn, if it has a texture for each pose. See <see cref="Map.Map.GetAttachedPose"/>.</param>
+        /// <param name="itemOffsetX">Moves the placed item sideways, in pixels. See <see cref="Map.Map.GetAttachedOffset"/>.</param>
+        public void Draw(TileBatch batch, in QuadLight light, AttachedPose pose = AttachedPose.Upright, int itemOffsetX = 0)
         {
             if (GlobalId == 8621)
             {
@@ -59,7 +61,8 @@ namespace TileMaster.Entity.Tiles
                     return;
                 }
                 // Draw the item centered on its designated tile area
-                var itemTexture = PlacedItem.Texture;
+                bool hasPoses = PlacedItem.UprightTexture != null;
+                var itemTexture = hasPoses && pose == AttachedPose.Upright ? PlacedItem.UprightTexture : PlacedItem.Texture;
 
                 // Calculate total area size in pixels
                 float targetWidth = PlacedItem.Width * Global.TileSize;
@@ -67,7 +70,8 @@ namespace TileMaster.Entity.Tiles
 
                 // Single-tile items often have some padding (80% of tile size), 
                 // but large objects like anvils might need to fill the space more.
-                float padding = (PlacedItem.Width == 1 && PlacedItem.Height == 1) ? 0.8f : 1.0f;
+                // Items with poses fill it too, to touch what holds them.
+                float padding = (!hasPoses && PlacedItem.Width == 1 && PlacedItem.Height == 1) ? 0.8f : 1.0f;
 
                 var itemScale = new Vector2(
                     (float)targetWidth / itemTexture.Width * padding,
@@ -76,7 +80,7 @@ namespace TileMaster.Entity.Tiles
 
                 // Position is the center of the NxM area
                 var itemPosition = new Vector2(
-                    Rectangle.X + targetWidth / 2f,
+                    Rectangle.X + targetWidth / 2f + itemOffsetX,
                     Rectangle.Y + targetHeight / 2f
                 );
 
@@ -84,7 +88,8 @@ namespace TileMaster.Entity.Tiles
 
                 // Lights glow on their own, everything else is lit like the tile it is on
                 var itemColor = PlacedItem.IsLightSource && !PlacedItem.LightsOnlyWhenActive ? Microsoft.Xna.Framework.Color.White : getColor();
-                batch.Draw(itemTexture, itemPosition - itemHalfSize, itemPosition + itemHalfSize, null, new QuadLight(itemColor));
+                batch.Draw(itemTexture, itemPosition - itemHalfSize, itemPosition + itemHalfSize, null, new QuadLight(itemColor),
+                    mirrored: hasPoses && pose == AttachedPose.OnRightBlock);
 
                 if (PlacedItem.ActiveTexture != null && IsPlacedItemActive)
                 {
@@ -109,7 +114,7 @@ namespace TileMaster.Entity.Tiles
                 var slopeTexture = Global.AtlasMap.FirstOrDefault(x=>x.Value.TextureId==TextureId).Value;
                 if (slopeTexture != null)
                 {
-                    SourceRectangle = slopeTexture.Rectangle;
+                    SourceRectangle = slopeTexture.GetSlope(SlopeRotation);
                     return;
                 }
                 // No slope texture for this tile, fall back to the regular texture

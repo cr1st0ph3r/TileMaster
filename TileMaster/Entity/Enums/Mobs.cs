@@ -4,6 +4,9 @@
     {
         Slime = 0,
         Snail = 1,
-        Zombie = 2
+        Zombie = 2,
+        GreenSlime = 3,
+        RedSlime = 4,
+        PurpleSlime = 5
     }
 }

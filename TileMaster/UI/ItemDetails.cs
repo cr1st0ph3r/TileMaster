@@ -1,0 +1,91 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using TileMaster.Entity;
+using TileMaster.Entity.Enums;
+using TileMaster.Model;
+
+namespace TileMaster.UI
+{
+    /// <summary>What the player is told about an item. Only what matters for that kind of item is included.</summary>
+    /// <param name="Kind">What the item is, e.g. "Melee weapon".</param>
+    /// <param name="Stats">One line each, e.g. "Damage: 12".</param>
+    /// <param name="Description">The description of the item, or null if it has none.</param>
+    public sealed record ItemDetails(string Name, string Kind, IReadOnlyList<string> Stats, string Description)
+    {
+        /// <param name="items">Every item, to find which ammunition goes with which weapon.</param>
+        /// <param name="recipes">Every recipe, to find what the item is used for.</param>
+        public static ItemDetails For(Item item, IReadOnlyList<Item> items, IReadOnlyList<Recipe> recipes)
+        {
+            var stats = new List<string>();
+
+            // Placeable items are placed when used, even if they are also marked as tools (e.g., Anvil)
+            bool isUsedAsTool = item.IsTool && !item.IsTile && !item.IsPlaceable;
+            if (item.IsWeapon)
+            {
+                stats.Add($"Damage: {item.WeaponDamage}");
+                if (item.WeaponKnockback > 0) stats.Add($"Knockback: {item.WeaponKnockback}");
+                if (item.IsRangedWeapon && item.RangedDistance > 0) stats.Add($"Range: up to {item.RangedDistance} blocks");
+                if (item.RequiresAmmo) AddNames(stats, "Ammo", items.Where(i => i.IsAmmo && i.AmmoType == item.RequiredAmmoType).Select(i => i.Name));
+            }
+            else if (isUsedAsTool && item.ToolAction == ToolAction.MineBlock)
+            {
+                stats.Add($"Mining power: {item.ToolPower}");
+            }
+            if (isUsedAsTool) stats.Add($"Use time: {Number(item.UseTime / 1000.0)} s");
+
+            if (item.IsAmmo)
+            {
+                // It is added to that of the weapon
+                if (item.WeaponDamage > 0) stats.Add($"Damage: +{item.WeaponDamage}");
+                if (item.WeaponKnockback > 0) stats.Add($"Knockback: +{item.WeaponKnockback}");
+                AddNames(stats, "Ammo for", items.Where(i => i.RequiresAmmo && i.RequiredAmmoType == item.AmmoType).Select(i => i.Name));
+            }
+
+            if (IsBlock(item) || IsPlatform(item)) stats.Add($"Hardness: {Global.ReferenceTiles[item.TileId].Hardness}");
+            if (item.IsPlaceable && (item.Width > 1 || item.Height > 1)) stats.Add($"Size: {item.Width} x {item.Height} blocks");
+            if (item.IsLightSource) stats.Add(DescribeLight(item));
+
+            AddNames(stats, "Makes", recipes.Where(r => r.RequiredStation == item.Name).Select(r => GetName(r.OutputItemId, items)));
+            AddNames(stats, "Used to make", recipes.Where(r => r.Ingredients.Any(i => i.ItemId == item.Id)).Select(r => GetName(r.OutputItemId, items)));
+
+            return new ItemDetails(item.Name, GetKind(item), stats, string.IsNullOrWhiteSpace(item.Description) ? null : item.Description);
+        }
+
+        private static string GetKind(Item item)
+        {
+            if (item.IsWeapon) return item.IsRangedWeapon ? "Ranged weapon" : "Melee weapon";
+            if (item.IsAmmo) return "Ammunition";
+            if (item.IsContainer) return "Container";
+            if (item.IsInteractive) return "Crafting station";
+            if (IsBlock(item)) return "Block";
+            if (IsPlatform(item)) return "Platform";
+            if (item.IsTile) return "Plant";
+            if (item.IsLightSource) return "Light source";
+            if (item.IsPlaceable) return "Placeable";
+            return item.IsTool ? "Tool" : "Material";
+        }
+
+        private static bool IsBlock(Item item) => item.IsTile && Global.ReferenceTiles[item.TileId].IsSolid;
+
+        private static bool IsPlatform(Item item) => item.IsTile && Global.ReferenceTiles[item.TileId].IsPlatform;
+
+        private static string DescribeLight(Item item)
+        {
+            string light = string.IsNullOrEmpty(item.LightColorName) ? "white" : item.LightColorName.ToLowerInvariant();
+            if (item.IsFlickeringLight) light += ", flickering";
+            if (item.LightsOnlyWhenActive) light += ", only while working";
+            return "Light: " + light;
+        }
+
+        private static string GetName(int itemId, IReadOnlyList<Item> items) => items.First(i => i.Id == itemId).Name;
+
+        private static void AddNames(List<string> stats, string label, IEnumerable<string> names)
+        {
+            string list = string.Join(", ", names.Distinct());
+            if (list.Length > 0) stats.Add($"{label}: {list}");
+        }
+
+        private static string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+    }
+}

@@ -14,13 +14,15 @@ namespace TileMaster.UI
         private VerticalStackPanel _recipeList;
         private CraftingManager _craftingManager;
         private Player _player;
-        private string _stationType;
+        /// <summary>Name of the item whose recipes are shown, or null if crafting by hand.</summary>
+        public string StationType { get; private set; }
+        private bool _inventoryChanged;
 
         public CraftingWindow()
         {
             Title = "Crafting";
-            Width = 400;
-            Height = 500;
+            Width = WindowLayout.CraftingWidth;
+            Height = WindowLayout.CraftingHeight(Global.WindowHeight);
             this.Closed += (sender, args) =>
             {
                 Console.WriteLine("Window has been closed!");
@@ -30,9 +32,12 @@ namespace TileMaster.UI
 
         public void Build(Player player, CraftingManager craftingManager, string stationType)
         {
+            if (_player != null) _player.OnInventoryChanged -= OnInventoryChanged;
             _player = player;
+            _player.OnInventoryChanged += OnInventoryChanged;
             _craftingManager = craftingManager;
-            _stationType = stationType;
+            StationType = stationType;
+            Title = stationType ?? "Crafting";
 
             var mainPanel = new VerticalStackPanel
             {
@@ -48,7 +53,8 @@ namespace TileMaster.UI
             var scrollViewer = new ScrollViewer
             {
                 Content = _recipeList,
-                Height = 400
+                // Without the title bar, the borders and the padding
+                Height = Height - 65
             };
 
             mainPanel.Widgets.Add(scrollViewer);
@@ -57,12 +63,21 @@ namespace TileMaster.UI
             RefreshRecipes();
         }
 
+        private void OnInventoryChanged(int index, bool isActionBar) => _inventoryChanged = true;
+
+        /// <summary>Enables or disables recipes after the player got or lost items. Call every frame.</summary>
+        public void Update()
+        {
+            if (Visible && _inventoryChanged) RefreshRecipes();
+        }
+
         public void RefreshRecipes()
         {
+            _inventoryChanged = false;
             _recipeList.Widgets.Clear();
 
             var recipes = _craftingManager.Recipes.Where(r => 
-                string.IsNullOrEmpty(r.RequiredStation) || r.RequiredStation == _stationType
+                string.IsNullOrEmpty(r.RequiredStation) || r.RequiredStation == StationType
             ).ToList();
 
             foreach (var recipe in recipes)
@@ -80,20 +95,31 @@ namespace TileMaster.UI
                 Background = new SolidBrush(Color.DimGray)
             };
 
-            var outputItem = Global.ReferenceItems.FirstOrDefault(i => i.Id == recipe.OutputItemId);
-            
-            var label = new Label
+            var icon = new Image
             {
-                Text = $"{recipe.Name} ({recipe.OutputQuantity})",
-                VerticalAlignment = VerticalAlignment.Center,
-                Width = 200
+                Renderable = ItemIcons.Get(Global.ReferenceItems[recipe.OutputItemId]),
+                Width = 32,
+                Height = 32,
+                VerticalAlignment = VerticalAlignment.Center
             };
+
+            var details = new VerticalStackPanel
+            {
+                Spacing = 2,
+                Width = 210
+            };
+            details.Widgets.Add(new Label { Text = recipe.OutputQuantity > 1 ? $"{recipe.Name} ({recipe.OutputQuantity})" : recipe.Name });
+            foreach (var ingredient in recipe.Ingredients)
+            {
+                details.Widgets.Add(CreateIngredientWidget(ingredient));
+            }
 
             var craftButton = new Button
             {
                 Content = new Label { Text = "Craft" },
                 Enabled = _craftingManager.CanCraft(_player, recipe),
-                Width = 80
+                Width = 80,
+                VerticalAlignment = VerticalAlignment.Center
             };
 
             craftButton.Click += (s, a) =>
@@ -105,9 +131,32 @@ namespace TileMaster.UI
                 }
             };
 
-            panel.Widgets.Add(label);
+            panel.Widgets.Add(icon);
+            panel.Widgets.Add(details);
             panel.Widgets.Add(craftButton);
 
+            return panel;
+        }
+
+        /// <summary>An ingredient with how many the player has and how many it takes, e.g. "Wood 3/10".</summary>
+        private Widget CreateIngredientWidget(Ingredient ingredient)
+        {
+            var item = Global.ReferenceItems[ingredient.ItemId];
+            int owned = _craftingManager.GetTotalItemQuantity(_player, ingredient.ItemId);
+
+            var panel = new HorizontalStackPanel { Spacing = 5 };
+            panel.Widgets.Add(new Image
+            {
+                Renderable = ItemIcons.Get(item),
+                Width = 16,
+                Height = 16,
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            panel.Widgets.Add(new Label
+            {
+                Text = $"{item.Name} {owned}/{ingredient.Quantity}",
+                TextColor = owned >= ingredient.Quantity ? Color.LightGreen : Color.LightCoral
+            });
             return panel;
         }
     }

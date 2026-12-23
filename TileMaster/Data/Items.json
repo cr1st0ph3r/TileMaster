@@ -3,6 +3,7 @@
     "Id": 0,
     "Name": "Torch",
     "TextureName": "Torch1",
+    "UprightTextureName": "TorchUpright",
     "UIIcon": "UITorch",
     "Description": "A basic torch that provides light.",
     "IsPlaceable": true,
@@ -17,6 +18,7 @@
   {
     "Id": 1,
     "Name": "Dirt",
+    "Description": "Soft soil. Grass spreads over it.",
     "TextureName": "UIDirt",
     "UIIcon": "UIDirt",
     "IsPlaceable": true,
@@ -27,6 +29,7 @@
   {
     "Id": 2,
     "Name": "Stone",
+    "Description": "A common rock, used for crafting.",
     "TextureName": "UIStone",
     "UIIcon": "UIStone",
     "IsPlaceable": true,
@@ -37,6 +40,7 @@
   {
     "Id": 3,
     "Name": "Pickaxe",
+    "Description": "Mines blocks and picks up placed items.",
     "TextureName": "Pickaxe",
     "StackSize": 1,
     "UIIcon": "UIPickaxe",
@@ -49,6 +53,7 @@
   {
     "Id": 4,
     "Name": "Hammer",
+    "Description": "Changes the slope of blocks. In background mode (B), removes blocks from the background.",
     "TextureName": "Hammer",
     "StackSize": 1,
     "UIIcon": "UIHammer",
@@ -59,6 +64,7 @@
   {
     "Id": 5,
     "Name": "Slingshot",
+    "Description": "Shoots pebbles at the cursor.",
     "TextureName": "Slingshot",
     "StackSize": 1,
     "UIIcon": "UISlingshot",
@@ -77,6 +83,7 @@
   {
     "Id": 6,
     "Name": "Pebble",
+    "Description": "A small stone to shoot.",
     "TextureName": "Pebble",
     "UIIcon": "UIPebble",
     "AmmoType": 1,
@@ -85,6 +92,7 @@
   {
     "Id": 7,
     "Name": "Anvil",
+    "Description": "Place it to craft weapons, lanterns and buckets.",
     "TextureName": "Anvil",
     "IsTool": true,
     "UIIcon": "UIAnvil",
@@ -96,6 +104,7 @@
   {
     "Id": 8,
     "Name": "Chest",
+    "Description": "Place it to store items.",
     "TextureName": "Chest",
     "UIIcon": "UIChest",
     "IsPlaceable": true,
@@ -142,11 +151,180 @@
   {
     "Id": 11,
     "Name": "Stone Brick",
+    "Description": "Stone baked in a furnace. Harder than stone.",
     "TextureName": "UIStoneBrick",
     "UIIcon": "UIStoneBrick",
     "IsPlaceable": true,
     "IsTile": true,
     "TileId": 11,
+    "UseTime": 200
+  },
+  {
+    "Id": 12,
+    "Name": "Wood",
+    "TextureName": "Wood",
+    "UIIcon": "UIWood",
+    "Description": "Dropped by tree trunks. Used for crafting."
+  },
+  {
+    "Id": 13,
+    "Name": "Crafting Table",
+    "TextureName": "CraftingTable",
+    "UIIcon": "UICraftingTable",
+    "Description": "Place it to craft more things.",
+    "IsPlaceable": true,
+    "IsInteractive": true,
+    "InteractionType": 0,
+    "Width": 2,
+    "Height": 2
+  },
+  {
+    "Id": 14,
+    "Name": "Tree Seed",
+    "TextureName": "UITreeSeed",
+    "UIIcon": "UITreeSeed",
+    "Description": "Plant it on grass and a tree grows after a while.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 12,
+    "UseTime": 200
+  },
+  {
+    "Id": 15,
+    "Name": "Granite",
+    "TextureName": "UIGranite",
+    "UIIcon": "UIGranite",
+    "Description": "A hard rock found deep underground.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 4,
+    "UseTime": 200
+  },
+  {
+    "Id": 16,
+    "Name": "Lantern",
+    "TextureName": "Lantern",
+    "UIIcon": "UILantern",
+    "Description": "Gives off a steady white light that shows things in their true colors.",
+    "IsPlaceable": true,
+    "PlaceableOnBackground": true,
+    "AttachesToBlocks": true,
+    "IsLightSource": true,
+    "GripX": 8,
+    "GripY": 1,
+    "LightColorName": "White",
+    "LightIntensity": 1.0
+  },
+  {
+    "Id": 17,
+    "Name": "Gel",
+    "TextureName": "Gel",
+    "UIIcon": "UIGel",
+    "Description": "Dropped by slimes. Sticky, and burns well."
+  },
+  {
+    "Id": 18,
+    "Name": "Wooden Platform",
+    "TextureName": "UIWoodenPlatform",
+    "UIIcon": "UIWoodenPlatform",
+    "Description": "Jump up through it and stand on top. Press S and jump to drop down.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 19,
+    "UseTime": 200
+  },
+  {
+    "Id": 19,
+    "Name": "Wooden Block",
+    "TextureName": "UIWoodenBlock",
+    "UIIcon": "UIWoodenBlock",
+    "Description": "Planks for building cabins and other structures.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 20,
+    "UseTime": 200
+  },
+  {
+    "Id": 20,
+    "Name": "Wooden Bow",
+    "Description": "Shoots arrows at the cursor.",
+    "TextureName": "WoodenBow",
+    "StackSize": 1,
+    "UIIcon": "UIWoodenBow",
+    "IsTool": true,
+    "IsWeapon": true,
+    "IsRangedWeapon": true,
+    "RequiresAmmo": true,
+    "ToolAction": 2,
+    "RequiredAmmoType": 2,
+    "RangedDistance": 100,
+    "RangedVelocity": 12,
+    "WeaponDamage": 6,
+    "WeaponKnockback": 2,
+    "UseTime": 800
+  },
+  {
+    "Id": 21,
+    "Name": "Wooden Arrow",
+    "Description": "A wooden shaft with a stone head.",
+    "TextureName": "WoodenArrow",
+    "UIIcon": "UIWoodenArrow",
+    "AmmoType": 2,
+    "IsAmmo": true,
+    "SticksToBlocks": true,
+    "WeaponDamage": 2
+  },
+  {
+    "Id": 22,
+    "Name": "Fire Arrow",
+    "Description": "An arrow dipped in burning gel. Hurts more than a wooden one, and lights the way.",
+    "TextureName": "FireArrow",
+    "UIIcon": "UIFireArrow",
+    "AmmoType": 2,
+    "IsAmmo": true,
+    "SticksToBlocks": true,
+    "WeaponDamage": 6,
+    "IsLightSource": true,
+    "IsFlickeringLight": true,
+    "GripX": 4,
+    "GripY": 3,
+    "LightColorName": "Orange",
+    "LightIntensity": 0.8
+  },
+  {
+    "Id": 23,
+    "Name": "Iron Bucket",
+    "Description": "Use it on water or lava to take some with you.",
+    "TextureName": "UIIronBucket",
+    "StackSize": 1,
+    "UIIcon": "UIIronBucket",
+    "IsTool": true,
+    "ToolAction": 4,
+    "BucketLiquid": 0,
+    "UseTime": 200
+  },
+  {
+    "Id": 24,
+    "Name": "Water Bucket",
+    "Description": "An iron bucket full of water. Use it to pour the water out.",
+    "TextureName": "UIWaterBucket",
+    "StackSize": 1,
+    "UIIcon": "UIWaterBucket",
+    "IsTool": true,
+    "ToolAction": 4,
+    "BucketLiquid": 1,
+    "UseTime": 200
+  },
+  {
+    "Id": 25,
+    "Name": "Lava Bucket",
+    "Description": "An iron bucket full of lava. Use it to pour the lava out, but not on yourself.",
+    "TextureName": "UILavaBucket",
+    "StackSize": 1,
+    "UIIcon": "UILavaBucket",
+    "IsTool": true,
+    "ToolAction": 4,
+    "BucketLiquid": 2,
     "UseTime": 200
   }
 ]

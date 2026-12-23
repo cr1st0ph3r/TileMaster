@@ -1,0 +1,221 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.Xna.Framework;
+using TileMaster.Data;
+using TileMaster.Entity;
+using TileMaster.Entity.Enums;
+using TileMaster.Manager;
+using TileMaster.Model;
+using Xunit;
+
+namespace TileMaster.Test
+{
+    public class SlimeTests : IDisposable
+    {
+        private const int GroundRow = 60;
+        private const int Tile = 16;
+
+        private static readonly Rectangle Screen = new Rectangle(80 * Tile, 45 * Tile, 32 * Tile, 20 * Tile);
+        private static readonly Rectangle Persistence = new Rectangle(50 * Tile, 25 * Tile, 92 * Tile, 60 * Tile);
+        private static readonly Color Night = new Color(64, 76, 122);
+        private static readonly Mobs[] Slimes = { Mobs.Slime, Mobs.GreenSlime, Mobs.RedSlime, Mobs.PurpleSlime };
+
+        private readonly GameState _previousState = Game._state;
+        private readonly List<ReferenceMob> _previousMobs = Global.ReferenceMobs;
+        private readonly int _previousGroundLevel = Global.GroundLevel;
+
+        public SlimeTests()
+        {
+            Game._state = GameState.Running;
+            Global.ReferenceMobs = DataLoader.LoadMobs(DataLoader.LoadItems(null));
+            Global.GroundLevel = GroundRow;
+        }
+
+        public void Dispose()
+        {
+            Game._state = _previousState;
+            Global.ReferenceMobs = _previousMobs;
+            Global.GroundLevel = _previousGroundLevel;
+        }
+
+        private class StillPlayer : Player
+        {
+            protected override bool HasHitbox => true;
+        }
+
+        private static StillPlayer PlayerAt(int column)
+        {
+            var player = new StillPlayer { IsOnSolidBlock = true };
+            player.SetPosition(new Vector2(column * Tile, GroundRow * Tile - 42));
+            return player;
+        }
+
+        private static ReferenceMob Reference(Mobs mob) => Global.ReferenceMobs[(int)mob];
+
+        private static Map.Map CreateMap(Color light)
+        {
+            var map = TestHelper.CreateTestMap(6, 4);
+            for (int y = 0; y < Global.MapHeight; y++)
+                for (int x = 0; x < Global.MapWidth; x++)
+                {
+                    var tile = map.GetTileAt(x, y);
+                    if (y >= GroundRow)
+                    {
+                        tile.TileId = (int)TileType.Dirt;
+                        tile.IsOccupied = tile.IsSolid = true;
+                    }
+                    tile.SetColor(light.R, light.G, light.B);
+                }
+            return map;
+        }
+
+        private static GameTime Frame(float seconds) => new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(seconds));
+
+        [Fact]
+        public void MobIds_MatchTheirPlaceInTheFile()
+        {
+            foreach (Mobs mob in Enum.GetValues<Mobs>())
+            {
+                Assert.Equal((int)mob, Reference(mob).Id);
+                Assert.Equal(mob.ToString(), Reference(mob).Name.Replace(" ", ""));
+            }
+        }
+
+        [Fact]
+        public void EverySlime_CanAppearOnTheSurface_DayAndNight()
+        {
+            foreach (Color light in new[] { Color.White, Night })
+                foreach (Mobs slime in Slimes)
+                {
+                    var mobs = new MobManager(CreateMap(light), null, null, new Random(1));
+                    Assert.True(Reference(slime).Spawn.Chance > 0);
+                    Assert.True(mobs.TryFindSpawnPosition(Reference(slime), Screen, Persistence, out _), $"{slime} in {light}");
+                }
+        }
+
+        [Fact]
+        public void Slimes_DontAppearBelowTheSurface()
+        {
+            Global.GroundLevel = GroundRow - 60; // puts the ground in the caverns
+            var mobs = new MobManager(CreateMap(Night), null, null, new Random(1));
+
+            Assert.All(Slimes, slime => Assert.False(mobs.TryFindSpawnPosition(Reference(slime), Screen, Persistence, out _)));
+            Assert.True(mobs.TryFindSpawnPosition(Reference(Mobs.Zombie), Screen, Persistence, out _));
+        }
+
+        [Fact]
+        public void Slimes_LeaveRoomForZombies()
+        {
+            var everywhere = new Rectangle(-100000, -100000, 200000, 200000);
+            var map = CreateMap(Color.White);
+            var mobs = new MobManager(map, PlayerAt(96), null, new Random(1));
+
+            for (int i = 0; i < 300; i++) mobs.Update(Frame(1f), Screen, everywhere);
+            int slimes = mobs.Mobs.Count;
+            Assert.Equal(Reference(Mobs.Slime).Spawn.MaxEnemies, slimes);
+            Assert.True(slimes < MobManager.MaxEnemies);
+            Assert.All(mobs.Mobs, mob => Assert.EndsWith("Slime", mob.Name));
+
+            for (int y = 0; y < GroundRow; y++)
+                for (int x = 0; x < Global.MapWidth; x++) map.GetTileAt(x, y).SetColor(Night.R, Night.G, Night.B);
+            for (int i = 0; i < 300; i++) mobs.Update(Frame(1f), Screen, everywhere);
+            Assert.Equal(MobManager.MaxEnemies, mobs.Mobs.Count);
+            Assert.Contains(mobs.Mobs, mob => mob.Name == "Zombie");
+        }
+
+        [Fact]
+        public void EachSlime_IsRarerAndTougherThanTheLast()
+        {
+            foreach (var (weaker, stronger) in Slimes.Select(Reference).Zip(Slimes.Skip(1).Select(Reference)))
+            {
+                Assert.True(stronger.Spawn.Chance < weaker.Spawn.Chance);
+                Assert.True(stronger.Health > weaker.Health);
+                Assert.True(stronger.AttackPower > weaker.AttackPower);
+                Assert.True(stronger.Defense > weaker.Defense);
+            }
+        }
+
+        [Theory]
+        [InlineData(Mobs.Slime, 1.4f)]
+        [InlineData(Mobs.GreenSlime, 1.1f)]
+        [InlineData(Mobs.RedSlime, 0.8f)]
+        [InlineData(Mobs.PurpleSlime, 1.6f)]
+        public void EachSlime_HopsAtItsOwnPace_AndRestsInBetween(Mobs slime, float interval)
+        {
+            foreach (int fps in new[] { 30, 60, 240 })
+            {
+                var map = CreateMap(Color.White);
+                var reference = Reference(slime);
+                var mob = new MobManager(map, null, null).Spawn(reference, new Vector2(30 * Tile, GroundRow * Tile - reference.HitboxHeight));
+                mob.Target = PlayerAt(180);
+
+                var hops = new List<float>();
+                bool rested = false;
+                for (int i = 0; i < 8 * fps; i++)
+                {
+                    float before = mob.velocity.Y;
+                    mob.Update(Frame(1f / fps), map);
+                    if (mob.velocity.Y < -100f && before >= 0f) hops.Add((float)i / fps);
+                    rested |= hops.Count > 0 && mob.IsOnSolidBlock && mob.velocity.X == 0f;
+                }
+
+                Assert.True(hops.Count >= 4, $"{hops.Count} hops");
+                float pace = (hops[^1] - hops[0]) / (hops.Count - 1);
+                Assert.InRange(pace, interval - 0.02f, interval + 0.1f); // a frame or two late at 30 fps
+                if (slime != Mobs.RedSlime) Assert.Equal(interval - 2 * reference.JumpVelocity / 1000f > 0.5f, rested);
+            }
+        }
+
+        [Fact]
+        public void EverySlime_GetsOverWalls_FromBothSides()
+        {
+            foreach (Mobs slime in Slimes)
+                foreach (int height in new[] { 1, 2, 3 })
+                    foreach (var (from, to) in new[] { (64, 78), (78, 64) })
+                    {
+                        var map = CreateMap(Color.White);
+                        for (int i = 1; i <= height; i++)
+                        {
+                            var tile = map.GetTileAt(71, GroundRow - i);
+                            tile.TileId = (int)TileType.Dirt;
+                            tile.IsOccupied = tile.IsSolid = true;
+                        }
+                        var player = PlayerAt(to);
+                        var reference = Reference(slime);
+                        var mob = new MobManager(map, null, null).Spawn(reference, new Vector2(from * Tile, GroundRow * Tile - reference.HitboxHeight));
+                        mob.Target = player;
+
+                        bool reached = false;
+                        for (int i = 0; i < 60 * 20 && !reached; i++)
+                        {
+                            mob.Update(Frame(1 / 60f), map);
+                            reached = mob.GetRectangle().Intersects(player.GetRectangle());
+                        }
+                        Assert.True(reached, $"{slime}, {height} high, from {from}: stuck at {mob.GetPosition()}");
+                    }
+        }
+
+        [Fact]
+        public void EverySlime_HopsToThePlayer_AndHurtsThem()
+        {
+            foreach (Mobs slime in Slimes)
+            {
+                var reference = Reference(slime);
+                var player = PlayerAt(96);
+                var mobs = new MobManager(CreateMap(Color.White), player, null, new Random(1));
+                mobs.Spawn(reference, new Vector2(90 * Tile, GroundRow * Tile - reference.HitboxHeight));
+
+                float highest = 0f;
+                // Less than the time without spawns, so there is only this one
+                for (int i = 0; i < 60 * 4.5f && player.Health == player.MaxHealth; i++)
+                {
+                    mobs.Update(Frame(1 / 60f), Screen, Persistence);
+                    highest = Math.Max(highest, GroundRow * Tile - mobs.Mobs[0].GetRectangle().Bottom);
+                }
+                Assert.True(highest > Tile, $"{slime} rose {highest} px");
+                Assert.Equal(player.MaxHealth - reference.AttackPower, player.Health);
+            }
+        }
+    }
+}

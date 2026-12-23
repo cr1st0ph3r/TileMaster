@@ -224,5 +224,54 @@
     "Name": "StoneBrick1",
     "X": 0,
     "Y": 6
+  },
+  {
+    "Id": 37,
+    "Name": "Sapling1",
+    "X": 1,
+    "Y": 6
+  },
+  {
+    "Id": 38,
+    "Name": "WoodenPlatform1",
+    "X": 2,
+    "Y": 6
+  },
+  {
+    "Id": 39,
+    "Name": "WoodenBlock1",
+    "X": 3,
+    "Y": 6
+  },
+  {
+    "Id": 40,
+    "Name": "WoodenBlockSlope",
+    "X": 0,
+    "Y": 7,
+    "Alt": [ 40, 41, 42, 43 ]
+  },
+  {
+    "Id": 41,
+    "Name": "WoodenBlockSlope1",
+    "X": 1,
+    "Y": 7
+  },
+  {
+    "Id": 42,
+    "Name": "WoodenBlockSlope2",
+    "X": 2,
+    "Y": 7
+  },
+  {
+    "Id": 43,
+    "Name": "WoodenBlockSlope3",
+    "X": 3,
+    "Y": 7
+  },
+  {
+    "Id": 44,
+    "Name": "Lava1",
+    "X": 4,
+    "Y": 6
   }
 ]

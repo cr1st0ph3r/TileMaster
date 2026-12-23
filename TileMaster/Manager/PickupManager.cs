@@ -1,107 +1,207 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
+using System.Linq;
 using TileMaster.Entity;
-using Myra.Graphics2D.TextureAtlases;
+using TileMaster.Entity.Tiles;
+using TileMaster.Helper;
 using TileMaster.UI;
 
 namespace TileMaster.Manager
 {
+    /// <summary>
+    /// Items that were dropped, e.g. by mined blocks and defeated mobs. They fall to the ground and wait there
+    /// until the player comes near with room for them, and then fly to the player.
+    /// </summary>
     public class PickupManager
     {
+        /// <summary>How near the hitbox of the player has to be to pick something up, in pixels.</summary>
+        public static readonly int PickupRange = 2 * Global.TileSize;
+
+        private const float InitialSpeed = 100f;
+        private const float Acceleration = 500f;
+        private const float MaxFallSpeed = 400f;
+        /// <summary>Half the size the items are drawn at.</summary>
+        private const int HalfSize = 8;
+
         private class PickupEntity
         {
             public Vector2 Position;
-            public Vector2 StartPosition;
-            public Entity.Entity Target;
+            public Player Target;
             public Item ItemRef;
             public int Quantity;
+            /// <summary>Towards the player, or down while on the ground.</summary>
             public float Speed;
-            public TextureRegion TextureRegion;
-            public bool IsActive;
-
-            // Simple movement logic
-            public void Update(float dt, PickupManager manager)
-            {
-                if (!IsActive) return;
-
-                Vector2 targetPos = Target.GetPosition();
-                // Aim for center of player
-                targetPos += new Vector2(Target.GetRectangle().Width / 2f, Target.GetRectangle().Height / 2f);
-                
-                // Direction to target
-                Vector2 direction = targetPos - Position;
-                float distance = direction.Length();
-
-                if (distance < 20f) // Close enough to "pickup"
-                {
-                    manager.OnPickup(this);
-                    IsActive = false;
-                    return;
-                }
-
-                direction.Normalize();
-                
-                // Accelerate
-                Speed += 500f * dt; 
-                Position += direction * Speed * dt;
-            }
+            public bool IsOnGround;
         }
 
-        private List<PickupEntity> _pickups;
-        private Game _game;
+        private readonly List<PickupEntity> _pickups = new List<PickupEntity>();
+        // The game is saved and loaded on other threads
+        private readonly object _lock = new object();
+        private readonly Game _game;
 
         public PickupManager(Game game)
         {
             _game = game;
-            _pickups = new List<PickupEntity>();
         }
 
-        public void Spawn(Vector2 startPos, Item item, int quantity, Entity.Entity target)
+        public void Spawn(Vector2 startPos, Item item, int quantity, Player target)
         {
-            var region = ItemIcons.Get(item);
-            
-            _pickups.Add(new PickupEntity
+            bool isNear = IsNear(target, GetBounds(startPos));
+            lock (_lock)
             {
-                Position = startPos,
-                StartPosition = startPos,
-                Target = target,
-                ItemRef = item,
-                Quantity = quantity,
-                Speed = 100f, // Initial speed
-                TextureRegion = region,
-                IsActive = true
-            });
+                _pickups.Add(new PickupEntity
+                {
+                    Position = startPos,
+                    Target = target,
+                    ItemRef = item,
+                    Quantity = quantity,
+                    Speed = isNear ? InitialSpeed : 0f,
+                    IsOnGround = !isNear
+                });
+            }
         }
 
-        public void Update(GameTime gameTime)
+        /// <summary>The items that are not in the inventory yet, to be saved.</summary>
+        public List<GroundItem> GetItems()
+        {
+            lock (_lock)
+            {
+                return _pickups.Select(p => new GroundItem { X = p.Position.X, Y = p.Position.Y, Stack = new InventoryItem(p.ItemRef, p.Quantity) }).ToList();
+            }
+        }
+
+        /// <summary>Replaces all items with saved ones, which can be null.</summary>
+        public void SetItems(List<GroundItem> items, Player target)
+        {
+            lock (_lock)
+            {
+                _pickups.Clear();
+                if (items == null) return;
+                _pickups.AddRange(items.Select(i => new PickupEntity
+                {
+                    Position = new Vector2(i.X, i.Y),
+                    Target = target,
+                    ItemRef = i.Stack.Item,
+                    Quantity = i.Stack.Quantity,
+                    IsOnGround = true
+                }));
+            }
+        }
+
+        public void Update(GameTime gameTime, Map.Map map)
         {
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
-            for (int i = _pickups.Count - 1; i >= 0; i--)
+            lock (_lock)
             {
-                var pickup = _pickups[i];
-                pickup.Update(dt, this);
-                if (!pickup.IsActive)
+                for (int i = _pickups.Count - 1; i >= 0; i--)
                 {
-                    _pickups.RemoveAt(i);
+                    var pickup = _pickups[i];
+                    if (pickup.IsOnGround) UpdateOnGround(pickup, dt, map);
+                    else Fly(pickup, dt, map);
+
+                    if (pickup.Quantity <= 0) _pickups.RemoveAt(i);
                 }
             }
         }
 
+        private void Fly(PickupEntity pickup, float dt, Map.Map map)
+        {
+            // Aim for center of player
+            Vector2 center = GetCenter(pickup.Target);
+            if (pickup.Target.GetRoomFor(pickup.ItemRef) <= 0)
+            {
+                // Items fly through blocks. Don't leave it inside of one
+                if (IsSolidAt(map, pickup.Position)) pickup.Position = center;
+                pickup.IsOnGround = true;
+                pickup.Speed = 0f;
+                Game.LogMessage($"Inventory full! No room for {pickup.ItemRef.Name}", Color.Yellow);
+                return;
+            }
+
+            Vector2 direction = center - pickup.Position;
+            if (direction.Length() < 20f) // Close enough to "pickup"
+            {
+                OnPickup(pickup);
+                return;
+            }
+
+            direction.Normalize();
+            pickup.Speed += Acceleration * dt;
+            pickup.Position += direction * pickup.Speed * dt;
+        }
+
+        private static void UpdateOnGround(PickupEntity pickup, float dt, Map.Map map)
+        {
+            if (IsNear(pickup.Target, GetBounds(pickup.Position)) && pickup.Target.GetRoomFor(pickup.ItemRef) > 0)
+            {
+                pickup.IsOnGround = false;
+                pickup.Speed = InitialSpeed;
+                return;
+            }
+
+            // It falls again if the block below is removed. One placed over the item holds it
+            if (IsSolidAt(map, pickup.Position)) return;
+
+            pickup.Speed = MathHelper.Min(pickup.Speed + Acceleration * dt, MaxFallSpeed);
+            // Less than a tile at a time, to not go through the floor when the game stutters
+            float step = MathHelper.Min(pickup.Speed * dt, Global.TileSize / 2f);
+            Vector2 bottom = pickup.Position + new Vector2(0f, HalfSize + step);
+            var tile = GetTile(map, bottom);
+            if (tile == null)
+            {
+                // The chunk below is not loaded, or it is the end of the map
+                pickup.Speed = 0f;
+            }
+            else if (IsSolidAt(map, bottom) || (PlatformHelper.IsPlatform(tile) && pickup.Position.Y + HalfSize <= tile.Y * Global.TileSize))
+            {
+                float height = SlopeCollisionHelper.GetSlopeHeightAt(tile, bottom.X - tile.X * Global.TileSize);
+                pickup.Position.Y = (tile.Y + 1) * Global.TileSize - height - HalfSize;
+                pickup.Speed = 0f;
+            }
+            else
+            {
+                pickup.Position.Y += step;
+            }
+        }
+
+        /// <summary>Whether something is close enough for the player to pick it up.</summary>
+        /// <param name="bounds">Where it is, in world pixels.</param>
+        public static bool IsNear(Player player, Rectangle bounds)
+        {
+            var size = player.GetRectangle().Size;
+            var reach = new Rectangle(player.GetPosition().ToPoint(), size);
+            reach.Inflate(PickupRange, PickupRange);
+            return reach.Intersects(bounds);
+        }
+
+        private static Rectangle GetBounds(Vector2 center) =>
+            new Rectangle((int)center.X - HalfSize, (int)center.Y - HalfSize, 2 * HalfSize, 2 * HalfSize);
+
+        private static Vector2 GetCenter(Player player) =>
+            player.GetPosition() + new Vector2(player.GetRectangle().Width / 2f, player.GetRectangle().Height / 2f);
+
+        private static CollisionTile GetTile(Map.Map map, Vector2 position) =>
+            map.GetTileAt((int)(position.X / Global.TileSize), (int)(position.Y / Global.TileSize));
+
+        private static bool IsSolidAt(Map.Map map, Vector2 position)
+        {
+            var tile = GetTile(map, position);
+            if (tile == null || !tile.IsOccupied) return false;
+
+            float height = SlopeCollisionHelper.GetSlopeHeightAt(tile, position.X - tile.X * Global.TileSize);
+            return position.Y >= (tile.Y + 1) * Global.TileSize - height;
+        }
+
         public void Draw(SpriteBatch spriteBatch, Map.Map map)
         {
-            foreach (var pickup in _pickups)
+            lock (_lock)
             {
-                if (pickup.TextureRegion != null)
+                foreach (var pickup in _pickups)
                 {
                     // Draw centered at Position
-                    var tex = pickup.TextureRegion;
-                    // Scalling down a bit as icons might be large, or keep as is. Let's start with 0.5 scale for "world" view if icons are large 32x32
-                    // 32x32 is actually fine for world view (similar to block size)
-                    Rectangle dest = new Rectangle(
-                        (int)pickup.Position.X - 8, 
-                        (int)pickup.Position.Y - 8, 
-                        16, 16); // 16x16 size for the flying item
+                    var tex = ItemIcons.Get(pickup.ItemRef);
+                    Rectangle dest = GetBounds(pickup.Position);
 
                     spriteBatch.Draw(tex.Texture, dest, tex.Bounds, map.GetLightAt(pickup.Position));
                 }
@@ -110,26 +210,18 @@ namespace TileMaster.Manager
 
         private void OnPickup(PickupEntity pickup)
         {
-            // Add to inventory
-            if (pickup.Target is Player player)
-            {
-                player.AddItem(pickup.ItemRef, pickup.Quantity);
-                
-                // Show floating text
-                if (_game.DamageNumberManager != null)
-                {
-                    // "Dirt (1)"
-                    string text = $"{pickup.ItemRef.Name} ({pickup.Quantity})";
-                    // Greenish color for pickup
-                    Color color = Color.LightGreen;
-                    
-                    // Spawn text above player
-                    Vector2 textPos = player.GetPosition();
-                    textPos.X += player.GetRectangle().Width / 2f;
-                    textPos.Y -= 20f;
+            // What doesn't fit falls to the ground on the next update
+            int left = pickup.Target.AddItem(pickup.ItemRef, pickup.Quantity);
+            int added = pickup.Quantity - left;
+            pickup.Quantity = left;
 
-                    _game.DamageNumberManager.Add(textPos, text, color);
-                }
+            // Show floating text above the player, e.g. "Dirt (1)"
+            if (_game?.DamageNumberManager != null)
+            {
+                Vector2 textPos = pickup.Target.GetPosition();
+                textPos.X += pickup.Target.GetRectangle().Width / 2f;
+                textPos.Y -= 20f;
+                _game.DamageNumberManager.Add(textPos, $"{pickup.ItemRef.Name} ({added})", Color.LightGreen);
             }
         }
     }

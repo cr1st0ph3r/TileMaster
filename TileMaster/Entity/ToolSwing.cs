@@ -22,6 +22,8 @@ namespace TileMaster.Entity
         // In pixels of the arm texture
         private static readonly Vector2 ArmShoulder = new Vector2(2.5f, 3f);
         private const float HandDistance = 9f;
+        // Direction of the arm while it carries a light: forwards and slightly down
+        private const float CarryAngle = 0.15f;
 
         // Hits are checked every few pixels along the arm and the item, and every few degrees since the last update
         private const float HitStep = 2f;
@@ -153,23 +155,37 @@ namespace TileMaster.Entity
             if (!IsActive) return;
 
             float angle = Angle;
-            var hand = new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * HandDistance;
-            if (FacingLeft) hand.X = -hand.X;
+            Vector2 hand = GetHand(angle, FacingLeft);
 
             // The hand covers the handle
             if (Item.Texture != null)
             {
                 var grip = new Vector2(Item.Texture.Width, Item.Texture.Height) * GripFraction;
-                DrawPart(spriteBatch, Item.Texture, shoulder + hand, angle - ItemTextureAngle, grip, light);
+                DrawPart(spriteBatch, Item.Texture, shoulder + hand, angle - ItemTextureAngle, grip, FacingLeft, light);
             }
             if (arm != null)
-                DrawPart(spriteBatch, arm, shoulder, angle, ArmShoulder, light);
+                DrawPart(spriteBatch, arm, shoulder, angle, ArmShoulder, FacingLeft, light);
         }
 
-        private void DrawPart(SpriteBatch spriteBatch, Texture2D texture, Vector2 position, float rotation, Vector2 origin, Color light)
+        /// <summary>Draws a light held upright in front of the body, without swinging it.</summary>
+        /// <param name="shoulder">Where the arm starts, in world pixels.</param>
+        public static void DrawCarried(SpriteBatch spriteBatch, Texture2D arm, Item item, Vector2 shoulder, bool facingLeft, Color light, Color itemColor)
+        {
+            // The hand covers the handle
+            if (item.Texture != null)
+                DrawPart(spriteBatch, item.Texture, shoulder + GetHand(CarryAngle, facingLeft), 0f, new Vector2(item.GripX, item.GripY), facingLeft, itemColor);
+            if (arm != null)
+                DrawPart(spriteBatch, arm, shoulder, CarryAngle, ArmShoulder, facingLeft, light);
+        }
+
+        /// <summary>From the shoulder to the hand, in pixels.</summary>
+        private static Vector2 GetHand(float angle, bool facingLeft) =>
+            new Vector2(MathF.Cos(angle) * (facingLeft ? -1f : 1f), MathF.Sin(angle)) * HandDistance;
+
+        private static void DrawPart(SpriteBatch spriteBatch, Texture2D texture, Vector2 position, float rotation, Vector2 origin, bool facingLeft, Color light)
         {
             var effects = SpriteEffects.None;
-            if (FacingLeft)
+            if (facingLeft)
             {
                 // Mirrored: the texture is flipped around its origin and turns the other way
                 effects = SpriteEffects.FlipHorizontally;

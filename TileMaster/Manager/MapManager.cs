@@ -46,6 +46,7 @@ namespace TileMaster.Manager
             }
 
             worldData.TimeOfDay = map.dayNight.TimeOfDay;
+            worldData.Saplings = map.saplings.TimeLeft;
 
             // Save all currently loaded chunks
             var loadedChunks = new Dictionary<int, Chunk>();
@@ -63,7 +64,7 @@ namespace TileMaster.Manager
 
             if (player != null)
             {
-                SaveDataManager.SavePlayerData(player);
+                SaveDataManager.SavePlayerData(player, Game.GetInstance()?.PickupManager?.GetItems());
             }
         }
 
@@ -79,28 +80,18 @@ namespace TileMaster.Manager
             if (worldData == null) return; // Handle error appropriately
 
             map.dayNight.TimeOfDay = worldData.TimeOfDay;
+            map.saplings.TimeLeft = worldData.Saplings;
 
             if (player != null)
             {
                 var playerData = SaveDataManager.LoadPlayerData();
+                gameInstance?.PickupManager?.SetItems(playerData?.GroundItems, player);
                 if (playerData != null)
                 {
-                    foreach (var item in playerData.Inventory)
-                    {
-                        playerData.Inventory[item.Key].Item = Global.ReferenceItems[item.Value.ItemId];
-                    }
-                    foreach (var actionBarItem in playerData.ActionBar)
-                    {
-                        if(actionBarItem.Value is not null)
-                        {
-                            playerData.ActionBar[actionBarItem.Key].Item = Global.ReferenceItems[actionBarItem.Value.ItemId];
-                        }                      
-                    }
                     player.SetPosition(new Vector2(playerData.X, playerData.Y));
                     player.Layer = playerData.Layer;
                     player.Inventory = playerData.Inventory;
                     player.ActionBar = playerData.ActionBar;
-                    player.Inventory[0] = new InventoryItem(Global.ReferenceItems[(int)Items.Dirt], 99);
                 }
                 else
                 {
@@ -221,6 +212,7 @@ namespace TileMaster.Manager
                         // Save just this chunk
                         var dict = new Dictionary<int, Chunk> { { i + 1, map.Chunks[i] } };
                         worldData.TimeOfDay = map.dayNight.TimeOfDay;
+                        worldData.Saplings = map.saplings.TimeLeft;
                         SaveDataManager.SaveGame(worldData, dict);
                     }
 
@@ -284,7 +276,11 @@ namespace TileMaster.Manager
 
             gameInstance._mainPanel.InitializeLoadProgress("Generating map dictionary");
             MapDictionary = GenerateMapDictionary(world.Tiles);
-            foreach (var tile in MapDictionary.Values) tile.Water = world.Water[tile.X, tile.Y];
+            foreach (var tile in MapDictionary.Values)
+            {
+                tile.Water = world.Water[tile.X, tile.Y];
+                tile.IsLava = world.Lava[tile.X, tile.Y];
+            }
             ImageHelper.SaveMapDictionaryAsImage(MapDictionary, "GeneratedMap.png");
             BackgroundMapDictionary = GenerateMapDictionary(world.Walls);
             

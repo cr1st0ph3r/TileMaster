@@ -75,3 +75,84 @@
 			Mob entities now support animations.
 			Mob data is now saved in a json file.
 			Add first weapon: The sling shot. Add projectile logic.
+24-01-2026 Add new mob: The snail. It walks on any side of the tiles, including walls and ceilings.
+			Add the anvil and stalactites. Placed items can now take more than one tile.
+25-01-2026 Projectiles now hit mobs. Damage numbers are displayed and mobs have a damage animation.
+			Show the health of the mob that is under the cursor.
+			Change the game font.
+26-01-2026 Add the chest. Its contents are saved with the map.
+			Add the first version of the crafting system.
+			The inventory window now shows the actual player inventory.
+27-01-2026 More improvements to the inventory and how items are moved around.
+31-01-2026 Start using a texture atlas instead of one texture per tile.
+01-02-2026 The UI now follows the changes made to the player inventory. Windows are now closed properly.
+02-02-2026 Optimize the rendering of background tiles. Fix bugs in the grass spread logic.
+03-02-2026 Mined items now fly towards the player.
+			All tiles are moving to a single global atlas (TileMap.json).
+04-02-2026 Fix mined tiles not dropping their items correctly.
+05-02-2026 Fix the player spawning inside blocks when the map loads.
+06-02-2026 Add the world decorator. It spreads stalactites and stalagmites across the caves.
+21-12-2026 Big performance improvements to lighting, map and background rendering. Mobs too far from the screen are now removed.
+			Rewrite the grass logic, both how it spreads and how its textures are picked.
+			Add proper player sprites (walk, jump and fall).
+			Trees now come in different shapes, and the world has more mountains and valleys.
+			New background artwork for the surface.
+			The player no longer shakes when walking on slopes.
+22-12-2026 Add day/night cycle. The sky and the sunlight change with the time of the day. Days last 12.5 minutes and nights 7.5.
+			Torches can now hang from the sides of blocks and trunks, and fall when what holds them is removed.
+			The surface is now generated with slopes.
+			Add first real enemy: The zombie. It spawns in dark places, chases the player and leaves at dawn. Some carry a torch.
+			The player can now be hurt, recovers health over time and respawns when killed.
+			Redesign the world generation. It is now a list of passes (terrain, caves, tunnels, lakes, ores, etc) that is easy to extend.
+			Redesign the water. It is no longer a block, now each tile holds an amount of it that falls and levels out.
+			Add the first melee weapon: The sword. Tools and melee weapons now have a swing animation.
+			Add more types of tall grass.
+			Light is now smooth between tiles, instead of being drawn as squares.
+			Add the furnace. It turns items into others over time, even with its window closed. Its first recipe is the new stone brick.
+			Chests can only be mined when empty, and placing a block no longer replaces another one.
+			Recipes are now defined in a json file (Recipes.json), and mistakes in it are reported when the game starts.
+			Add wood (dropped by tree trunks) and the crafting table. The table is made by hand, the furnace and the anvil
+			are made at the table, and the sword at the anvil.
+			The C key opens the recipes that need no station. The crafting window now shows the ingredients and how many the player has.
+			Windows of placed items now close when the player walks away from them.
+			The action bar selection now wraps around at both ends.
+			Trees now come down whole when the base of the trunk is mined. Each piece of trunk drops 1 to 3 wood, and sometimes a tree seed.
+			Tree seeds can be planted on grass. They become a sapling, and after some minutes a tree.
+23-12-2026 Add cave moss in six colors. It spreads over stone in every direction, and mining it once leaves the stone clean.
+			It starts in sealed air pockets deep in the rock, so it only gets out when the player digs into one.
+			Add the lantern. Its steady white light shows things in their true colors, unlike the orange one of the torches.
+			It is made at the anvil from stone bricks and granite, which can now be collected.
+			Torches and lanterns now light the way while they are selected in the action bar.
+			Fix the command "add item", which always placed a torch at the cursor. It now places the given item at the given position.
+			Slimes now appear on the surface, day and night, and hurt on contact. Besides the blue one there are the
+			green, red and purple slimes, each rarer and more dangerous than the last.
+			Each slime hops at its own pace, and rests on the ground between hops.
+			Mobs now drop items when defeated, as listed in Mobs.json, and always drop the item they carry. Mistakes in that file are reported when the game starts.
+			Add gel, which every slime drops. A gel and a wood make 3 torches by hand.
+			The item details now show what the item under the cursor is, its stats and what it is used to make, for every item slot.
+			The inventory, container, station and crafting windows now each open at their own place instead of on top of each other.
+			Torches now stand upright on the floor and lean away from the block at their side, touching what holds them.
+			Fix the player ending up under the ground when the game stuttered while jumping from a slope next to a wall.
+			The player is now a bit shorter than three blocks, and can enter tunnels of that height while jumping or falling.
+			Background tiles are now darker, and blocks cast a soft shadow on them, to tell them apart when both are of the same type.
+			Fix items that went to the inventory when picked up or crafted not showing their icon and quantity there.
+			The inventory now shows all its 40 slots from the start, instead of only the first 10.
+			The windows of stations now open below the crafting window.
+			Items that don't fit in the inventory now fall to the ground, and are picked up when the player is near and has room for them.
+			Blocks can now be placed in the background. The B key or the button next to the action bar turns this mode on and off.
+			In background mode the hammer removes blocks from the background, and the player gets them back.
+			Add platforms, starting with the wooden one, made by hand from wood. The player can jump up through them,
+			and drops down through them with S + Space. Mobs, items, torches and stations can also stand on them.
+			The E key now opens and closes the inventory. The Esc key closes the open windows instead of the game.
+			Add the wooden block, made by hand from wood, to build cabins and other structures. It can also be placed in the background,
+			and the hammer turns it into slopes.
+			Redraw the anvil and its icon to match the other stations.
+			The number keys 1 to 9 and 0 now select the items of the action bar.
+			Add the wooden bow, a ranged weapon that shoots arrows. The bow and its arrows are made at the crafting table.
+			Besides the wooden arrow there is the fire arrow, made from arrows and gel, which deals more damage.
+			Arrows now stay for a while in the block they hit, where the player can pick them up, and fire arrows light their surroundings.
+			Projectiles now hit the surface of slopes, instead of the empty half in front of it, and no longer skip mobs right in front of a wall.
+			Mined blocks and other drops now stay on the ground until the player is within 2 tiles of them, instead of always flying to the player.
+			Add lava, which flows like water and is only found in the caves of the depths. It lights them, and burns the player and the mobs
+			that touch it. Lava that touches water turns to stone.
+			Add the iron bucket, made at the anvil. Used on water or lava it becomes a water or lava bucket, which can be poured out elsewhere.

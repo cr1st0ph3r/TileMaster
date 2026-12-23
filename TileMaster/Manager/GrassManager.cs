@@ -112,6 +112,7 @@ namespace TileMaster.Manager
             bool isSlope = tile.IsSlope;
             int slopeRotation = tile.SlopeRotation;
             int water = ((CollisionTile)tile).Water;
+            bool lava = ((CollisionTile)tile).IsLava;
 
             map.SetTile(tile, grass ? (int)TileType.DirtWithGrass : (int)TileType.Dirt);
 
@@ -119,7 +120,7 @@ namespace TileMaster.Manager
             {
                 // SetTile turns it into a full block; put the slope back.
                 Map.Map.SetSlope(tile, slopeRotation);
-                map.water.SetWater((CollisionTile)tile, water);
+                map.water.SetWater((CollisionTile)tile, water, lava);
             }
         }
 

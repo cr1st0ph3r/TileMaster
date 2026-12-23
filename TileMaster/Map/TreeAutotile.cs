@@ -23,6 +23,9 @@ namespace TileMaster.Map
         /// <summary>A tile's look depends on tiles up to this distance.</summary>
         public const int RefreshRadius = LeafShades - 1;
 
+        /// <summary>Empty pixels at each side of a vertical trunk, which is thinner than its tile.</summary>
+        public const int TrunkMargin = 2;
+
         public const string WoodTextureName = "TreeTrunkAuto1";
         public const string LeafTextureName = "TreeLeafAuto1";
 
@@ -260,7 +263,7 @@ namespace TileMaster.Map
         private static float WoodDepth(int key, float x, float y)
         {
             const float Center = 8f;
-            const float ThickRadius = 6f;    // vertical wood
+            const float ThickRadius = Center - TrunkMargin;    // vertical wood
             const float ThinRadius = 4f;     // horizontal wood
             const float DiagonalRadius = 4.4f;
             int sides = key & 15;

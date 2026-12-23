@@ -6,11 +6,12 @@ namespace TileMaster.Entity.MobMovement
     public class Hop : Movement
     {
         private float hopTimer = 0f; // Timer for hop interval
-        private const float HopInterval = 0.8f; // Time between hops
+        private readonly float hopInterval; // Seconds from the start of a hop to the next
         private bool isHopping = false; // Whether the mob is currently hopping
 
-        public Hop()
+        public Hop(float hopInterval = 0.8f)
         {
+            this.hopInterval = hopInterval;
             CanJump = true;
         }
 
@@ -38,12 +39,14 @@ namespace TileMaster.Entity.MobMovement
                 }
 
                 // Apply acceleration/friction (Lerp toward target velocity)
-                float accel = mob.IsOnSolidBlock ? 10f : 2f; // Faster on ground, slower in air
-                mob.velocity.X = MathHelper.Lerp(mob.velocity.X, targetVelX, accel * dt);
+                // It only advances in the air, and rests on the ground until the next hop
+                if (mob.IsOnSolidBlock) Rest(mob, dt);
+                else mob.velocity.X = MathHelper.Lerp(mob.velocity.X, targetVelX, 2f * dt);
 
                 // Initiate hop periodically if on ground and moving toward target
-                if (mob.IsOnSolidBlock && !isHopping && hopTimer >= HopInterval && targetVelX != 0)
+                if (mob.IsOnSolidBlock && !isHopping && hopTimer >= hopInterval && targetVelX != 0)
                 {
+                    mob.velocity.X = targetVelX;
                     mob.velocity.Y = -mob.JumpVelocity;
                     mob.IsOnSolidBlock = false;
                     isHopping = true;
@@ -53,8 +56,8 @@ namespace TileMaster.Entity.MobMovement
             else
             {
                 // Decelerate if no target
-                float accel = mob.IsOnSolidBlock ? 10f : 2f;
-                mob.velocity.X = MathHelper.Lerp(mob.velocity.X, 0, accel * dt);
+                if (mob.IsOnSolidBlock) Rest(mob, dt);
+                else mob.velocity.X = MathHelper.Lerp(mob.velocity.X, 0, 2f * dt);
             }
 
             // Reset hop state when landed
@@ -64,6 +67,7 @@ namespace TileMaster.Entity.MobMovement
             }
 
             // 1.5 Check Ground (Prevent floating over pits)
+            DropTowardsTarget(mob);
             bool shouldFall = InputHelper.HandleMovingDown(mob, map);
             mob.IsOnSolidBlock = !shouldFall;
 
@@ -91,16 +95,8 @@ namespace TileMaster.Entity.MobMovement
                 {
                     mob.SetPosition(new Vector2((hitTileX + 1) * Global.TileSize, position.Y));
                 }
+                // Obstacles need no jump of their own: the next hop goes over them
                 mob.velocity.X = 0f;
-                
-                // Auto-jump logic for obstacles
-                if (mob.IsOnSolidBlock && CanJump && !isHopping) 
-                {
-                    mob.velocity.Y = -mob.JumpVelocity; 
-                    mob.IsOnSolidBlock = false;
-                    isHopping = true;
-                    hopTimer = 0f;
-                }
             }
             else
             {
@@ -114,7 +110,7 @@ namespace TileMaster.Entity.MobMovement
             float newY = position.Y + mob.velocity.Y * dt;
             Rectangle testRectY = new Rectangle((int)position.X, (int)newY, rectangle.Width, rectangle.Height);
 
-            if (mob.IsRectCollidingWithMap(testRectY, map, out hitTileX, out hitTileY, findBottommost: mob.velocity.Y < 0))
+            if (mob.IsVerticalMoveBlocked(mob.GetRectangle(), testRectY, map, out hitTileX, out hitTileY))
             {
                 if (mob.velocity.Y > 0)
                 {
@@ -137,6 +133,13 @@ namespace TileMaster.Entity.MobMovement
 
             // 5. Update Grid status
             mob.UpdateGridPosition();             
+        }
+
+        private static void Rest(Mob mob, float dt)
+        {
+            mob.velocity.X = MathHelper.Lerp(mob.velocity.X, 0, 10f * dt);
+            // Exactly 0, for the idle animation
+            if (System.Math.Abs(mob.velocity.X) < 1f) mob.velocity.X = 0f;
         }
     }
 }

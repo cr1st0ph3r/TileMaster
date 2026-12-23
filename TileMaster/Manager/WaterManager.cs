@@ -1,6 +1,8 @@
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 
 namespace TileMaster.Manager
@@ -8,6 +10,7 @@ namespace TileMaster.Manager
     /// <summary>
     /// Moves the water of the loaded chunks. Water is not a block: every tile holds an amount
     /// (<see cref="CollisionTile.Water"/>), so it can share a tile with slopes, plants or placed items.
+    /// Lava is the same with <see cref="CollisionTile.IsLava"/> set, and turns to stone where it touches water.
     /// </summary>
     /// <remarks>
     /// Each step a tile first gives what it can to the tile below, then evens out with the ones at its sides.
@@ -26,6 +29,9 @@ namespace TileMaster.Manager
         private const float StepSeconds = 1f / 30f;
         /// <summary>After a slow frame, water falls behind instead of making the next frame slow as well.</summary>
         private const int MaxStepsPerUpdate = 3;
+
+        /// <summary>Whether something stands in an area (world pixels), so lava must not turn to stone there.</summary>
+        public Func<Rectangle, bool> IsAreaInUse { get; set; }
 
         private readonly Map.Map map;
         private float pendingTime;
@@ -79,8 +85,13 @@ namespace TileMaster.Manager
         {
             if (tile == null || tile.Water == 0) return;
 
-            bool moved = false;
             var below = map.GetTileAt(tile.X, tile.Y + 1);
+            HardenLava(tile, below, Side.Bottom);
+            HardenLava(tile, map.GetTileAt(tile.X - 1, tile.Y), Side.Left);
+            HardenLava(tile, map.GetTileAt(tile.X + 1, tile.Y), Side.Right);
+            if (tile.Water == 0) return;
+
+            bool moved = false;
             if (AreConnected(tile, below, Side.Bottom))
             {
                 int amount = Math.Min(tile.Water, Full - below.Water);
@@ -95,6 +106,19 @@ namespace TileMaster.Manager
             moved |= LevelWith(tile, leftFirst ? Side.Right : Side.Left);
 
             if (!moved && tile.Water < MinDepth && tile.Water > 0) SetWater(tile, 0);
+        }
+
+        /// <summary>If one of two tiles has water and the other lava, the one with lava turns to stone.</summary>
+        private void HardenLava(CollisionTile tile, CollisionTile other, Side side)
+        {
+            if (!AreConnected(tile, other, side) || tile.Water == 0 || other.Water == 0 || tile.IsLava == other.IsLava) return;
+
+            var lava = tile.IsLava ? tile : other;
+            bool isFree = lava.TileId == (int)TileType.Air && lava.PlacedItem == null && lava.MultiTileOffset == Point.Zero &&
+                          IsAreaInUse?.Invoke(lava.Rectangle) != true;
+            // Where a block doesn't fit, the lava is just gone
+            if (isFree) map.SetTile(lava, (int)TileType.Stone);
+            else SetWater(lava, 0);
         }
 
         /// <summary>Gives half of the difference to the tile at one side, if that one has less.</summary>
@@ -115,17 +139,22 @@ namespace TileMaster.Manager
 
         private void Move(CollisionTile from, CollisionTile to, int amount)
         {
-            SetWater(from, from.Water - amount);
-            SetWater(to, to.Water + amount);
+            bool lava = from.IsLava; // forgotten once it is empty
+            SetWater(from, from.Water - amount, lava);
+            SetWater(to, to.Water + amount, lava);
         }
 
-        /// <summary>Changes the amount of water in a tile and wakes the water around it.</summary>
-        public void SetWater(CollisionTile tile, int amount)
+        /// <summary>Changes the amount of water, or of lava, in a tile and wakes what is around it.</summary>
+        public void SetWater(CollisionTile tile, int amount, bool lava = false)
         {
             ushort water = CanHoldWater(tile) ? (ushort)Math.Clamp(amount, 0, Full) : (ushort)0;
-            if (water == tile.Water) return;
+            lava &= water > 0;
+            if (water == tile.Water && lava == tile.IsLava) return;
 
+            // Lava glows
+            if (lava != tile.IsLava) map.tileShadeMgr.MarkDirty();
             tile.Water = water;
+            tile.IsLava = lava;
             var chunk = map.GetChunk(tile.ChunkId);
             if (chunk != null)
             {
@@ -134,6 +163,80 @@ namespace TileMaster.Manager
             }
             Wake(tile.X, tile.Y);
         }
+
+        #region Buckets
+        /// <summary>What fits in a bucket: a full tile.</summary>
+        public const int BucketAmount = Full;
+
+        /// <summary>How far from the chosen tile a bucket takes or leaves liquid, in tiles, so shallow water can be collected too.</summary>
+        private const int BucketRange = 3;
+
+        /// <summary>
+        /// Fills a bucket with the liquid of a tile and the one connected to it nearby. Changes nothing if there is not enough.
+        /// </summary>
+        public bool TryFillBucket(CollisionTile tile, out LiquidType liquid)
+        {
+            liquid = LiquidType.None;
+            if (tile == null || tile.Water == 0) return false;
+
+            bool lava = tile.IsLava;
+            var tiles = GetConnectedTiles(tile, other => other.Water > 0 && other.IsLava == lava);
+            // A bit can dry up while poured liquid settles. It must still be possible to collect it again
+            if (tiles.Sum(other => other.Water) < BucketAmount - MinDepth) return false;
+
+            int left = BucketAmount;
+            foreach (var other in tiles)
+            {
+                int amount = Math.Min(left, other.Water);
+                SetWater(other, other.Water - amount, lava);
+                left -= amount;
+                if (left == 0) break;
+            }
+            liquid = lava ? LiquidType.Lava : LiquidType.Water;
+            return true;
+        }
+
+        /// <summary>
+        /// Pours a full bucket into a tile. What doesn't fit goes to the ones connected to it nearby.
+        /// Changes nothing if there is no room, or if the tile has another liquid.
+        /// </summary>
+        public bool TryEmptyBucket(CollisionTile tile, LiquidType liquid)
+        {
+            bool lava = liquid == LiquidType.Lava;
+            bool Accepts(CollisionTile other) => CanHoldWater(other) && (other.Water == 0 || other.IsLava == lava);
+            if (liquid == LiquidType.None || tile == null || !Accepts(tile)) return false;
+
+            var tiles = GetConnectedTiles(tile, Accepts);
+            if (tiles.Sum(other => Full - other.Water) < BucketAmount) return false;
+
+            int left = BucketAmount;
+            foreach (var other in tiles)
+            {
+                int amount = Math.Min(left, Full - other.Water);
+                SetWater(other, other.Water + amount, lava);
+                left -= amount;
+                if (left == 0) break;
+            }
+            return true;
+        }
+
+        /// <summary>The tiles that liquid can reach from one without passing through others, nearest first.</summary>
+        private List<CollisionTile> GetConnectedTiles(CollisionTile start, Func<CollisionTile, bool> isIncluded)
+        {
+            var found = new List<CollisionTile> { start };
+            for (int i = 0; i < found.Count; i++)
+            {
+                var tile = found[i];
+                foreach (var (dx, dy, side) in new[] { (0, 1, Side.Bottom), (-1, 0, Side.Left), (1, 0, Side.Right), (0, -1, Side.Top) })
+                {
+                    var other = map.GetTileAt(tile.X + dx, tile.Y + dy);
+                    if (!AreConnected(tile, other, side) || !isIncluded(other) || found.Contains(other)) continue;
+                    if (Math.Abs(other.X - start.X) + Math.Abs(other.Y - start.Y) <= BucketRange) found.Add(other);
+                }
+            }
+            return found;
+        }
+        #endregion
 
         /// <summary>Must be called when the block of a tile changes: it may push its water away or open a way for the one around it.</summary>
         public void OnTileChanged(CollisionTile tile)

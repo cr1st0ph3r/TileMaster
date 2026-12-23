@@ -44,7 +44,8 @@ namespace TileMaster.Map
             Draw(texture, new Vector2(area.Left, area.Top), new Vector2(area.Right, area.Bottom), source, light, quarterTurns);
         }
 
-        public void Draw(Texture2D texture, Vector2 topLeft, Vector2 bottomRight, Rectangle? source, in QuadLight light, int quarterTurns = 0)
+        /// <param name="mirrored">Swaps the left and right of the sprite, before turning it.</param>
+        public void Draw(Texture2D texture, Vector2 topLeft, Vector2 bottomRight, Rectangle? source, in QuadLight light, int quarterTurns = 0, bool mirrored = false)
         {
             if (quads == MaxQuads || (quads > 0 && texture != this.texture)) Flush();
             this.texture = texture;
@@ -52,6 +53,7 @@ namespace TileMaster.Map
             Rectangle s = source ?? texture.Bounds;
             float left = s.Left / (float)texture.Width, right = s.Right / (float)texture.Width;
             float top = s.Top / (float)texture.Height, bottom = s.Bottom / (float)texture.Height;
+            if (mirrored) (left, right) = (right, left);
 
             // Clockwise from the top left. Turning the sprite moves its corners along
             Span<Vector2> uv = stackalloc Vector2[] { new(left, top), new(right, top), new(right, bottom), new(left, bottom) };

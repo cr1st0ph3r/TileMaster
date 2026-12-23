@@ -8,6 +8,7 @@ namespace TileMaster.Model
         public List<Ingredient> Ingredients { get; set; }
         public int OutputItemId { get; set; }
         public int OutputQuantity { get; set; }
+        /// <summary>Name of the item it is made at (e.g., "Anvil"), or null if it is crafted by hand.</summary>
         public string RequiredStation { get; set; }
         /// <summary>
         /// The time (in seconds) each craft takes in a <see cref="Entity.ProcessingStation"/>. Not used by recipes that are crafted by hand.

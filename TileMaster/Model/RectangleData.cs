@@ -25,5 +25,11 @@ namespace TileMaster.Model
             hash ^= hash >> 16;
             return AlternativeRectangles[(int)(hash % (uint)AlternativeRectangles.Count)];
         }
+
+        /// <summary>
+        /// The texture of a slope. Slopes are drawn turned clockwise once per rotation, so a pattern with a direction
+        /// needs one texture for each of them, in the alternatives. The others use the same one for all.
+        /// </summary>
+        public Rectangle GetSlope(int rotation) => HaveAlternativeData ? AlternativeRectangles[rotation] : Rectangle;
     }
 }

@@ -50,6 +50,24 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void Shadow_DarkensOnlyTheCornersThatTouchTheBlock()
+        {
+            var map = TestHelper.CreateTestMap(1, 1);
+            for (int y = 0; y < Global.MapHeight; y++)
+                for (int x = 0; x < Global.MapWidth; x++)
+                    map.GetTileAt(x, y).SetColor(200, 100, 40);
+            var light = new CornerLight();
+            // The block at 2, 5 is just outside the area, and still has to cast its shadow
+            light.Update(new Rectangle(3, 3, 6, 6), map.GetTileAt, (x, y) => x == 2 && y == 5);
+
+            var lit = new Color(200, 100, 40);
+            var shadow = new Color(90, 45, 18);
+            Assert.Equal(new QuadLight(shadow, lit, shadow, lit), light.Get(3, 5));
+            Assert.Equal(new QuadLight(lit, lit, shadow, lit), light.Get(3, 4));
+            Assert.Equal(new QuadLight(lit), light.Get(4, 5));
+        }
+
+        [Fact]
         public void Update_FollowsASmallerArea()
         {
             var map = TestHelper.CreateTestMap(1, 1);

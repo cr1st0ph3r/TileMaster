@@ -2,13 +2,27 @@
   {
     "Id": 0,
     "Name": "Slime",
+    "Movement": "Hop",
     "MoveSpeed": 100,
+    "JumpVelocity": 350,
+    "HopInterval": 1.4,
     "WalkFrames": 3,
     "DamageFrames": 1,
-    "Movement": "Hop",
+    "HitboxWidth": 22,
+    "HitboxHeight": 18,
     "MobType": 0,
-    "Health": 100,
-    "Defense": 20
+    "Health": 25,
+    "AttackPower": 6,
+    "Defense": 0,
+    "Spawn": {
+      "Chance": 0.06,
+      "Layer": "Surface",
+      "MaxEnemies": 3
+    },
+    "Drops": [
+      { "Item": "Gel", "Min": 1, "Max": 2 },
+      { "Item": "Pebble", "Chance": 0.5, "Min": 1, "Max": 3 }
+    ]
   },
   {
     "Id": 1,
@@ -44,6 +58,87 @@
       "Chance": 0.05,
       "HandX": 28,
       "HandY": 20
-    }
+    },
+    "Drops": [
+      { "Item": "Torch", "Chance": 0.25, "Min": 1, "Max": 2 },
+      { "Item": "Sword", "Chance": 0.02 }
+    ]
+  },
+  {
+    "Id": 3,
+    "Name": "Green Slime",
+    "Movement": "Hop",
+    "MoveSpeed": 130,
+    "JumpVelocity": 350,
+    "HopInterval": 1.1,
+    "WalkFrames": 3,
+    "DamageFrames": 1,
+    "HitboxWidth": 22,
+    "HitboxHeight": 18,
+    "MobType": 0,
+    "Health": 35,
+    "AttackPower": 10,
+    "Defense": 2,
+    "Spawn": {
+      "Chance": 0.04,
+      "Layer": "Surface",
+      "MaxEnemies": 3
+    },
+    "Drops": [
+      { "Item": "Gel", "Min": 1, "Max": 3 },
+      { "Item": "Pebble", "Chance": 0.5, "Min": 2, "Max": 4 },
+      { "Item": "Tree Seed", "Chance": 0.3 }
+    ]
+  },
+  {
+    "Id": 4,
+    "Name": "Red Slime",
+    "Movement": "Hop",
+    "MoveSpeed": 170,
+    "JumpVelocity": 400,
+    "HopInterval": 0.8,
+    "WalkFrames": 3,
+    "DamageFrames": 1,
+    "HitboxWidth": 22,
+    "HitboxHeight": 18,
+    "MobType": 0,
+    "Health": 50,
+    "AttackPower": 16,
+    "Defense": 4,
+    "Spawn": {
+      "Chance": 0.02,
+      "Layer": "Surface",
+      "MaxEnemies": 3
+    },
+    "Drops": [
+      { "Item": "Gel", "Min": 2, "Max": 3 },
+      { "Item": "Torch", "Chance": 0.5, "Min": 1, "Max": 3 }
+    ]
+  },
+  {
+    "Id": 5,
+    "Name": "Purple Slime",
+    "Movement": "Hop",
+    "MoveSpeed": 140,
+    "JumpVelocity": 460,
+    "HopInterval": 1.6,
+    "WalkFrames": 3,
+    "DamageFrames": 1,
+    "HitboxWidth": 22,
+    "HitboxHeight": 18,
+    "MobType": 0,
+    "Health": 80,
+    "AttackPower": 22,
+    "Defense": 6,
+    "Spawn": {
+      "Chance": 0.01,
+      "Layer": "Surface",
+      "MaxEnemies": 3
+    },
+    "Drops": [
+      { "Item": "Gel", "Min": 2, "Max": 5 },
+      { "Item": "Granite", "Chance": 0.75, "Min": 2, "Max": 5 },
+      { "Item": "Lantern", "Chance": 0.05 }
+    ]
   }
 ]

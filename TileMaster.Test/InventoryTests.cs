@@ -49,6 +49,20 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void AddItem_FillsAllInventorySlots()
+        {
+            TestHelper.Initialize();
+            var player = new Player();
+            var item = Global.ReferenceItems.First();
+            for (int i = 0; i < 10; i++) player.ActionBar[i] = new InventoryItem(item, item.StackSize);
+
+            for (int i = 0; i < 40; i++) player.AddItem(item, item.StackSize);
+
+            Assert.Equal(Enumerable.Range(0, 40), player.Inventory.Keys.Order());
+            Assert.All(player.Inventory.Values, slot => Assert.Equal(item.StackSize, slot.Quantity));
+        }
+
+        [Fact]
         public void ConsumeItem_ReducesQuantityAndClearsSlot()
         {
             // Arrange

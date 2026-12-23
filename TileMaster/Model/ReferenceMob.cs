@@ -1,4 +1,5 @@
-﻿using TileMaster.Entity.Enums;
+﻿using System.Collections.Generic;
+using TileMaster.Entity.Enums;
 
 namespace TileMaster.Model
 {
@@ -8,6 +9,10 @@ namespace TileMaster.Model
         public string Name { get; set; }
         public string Movement { get; set; }
         public int MoveSpeed { get; set; }
+        /// <summary>Upward speed of its jumps, in pixels per second. 0 means the default of <see cref="Entity.Entity.JumpVelocity"/>.</summary>
+        public int JumpVelocity { get; set; }
+        /// <summary>Seconds from the start of a hop to the next, for mobs that hop. It never hops again before landing.</summary>
+        public float HopInterval { get; set; } = 0.8f;
         public int WalkFrames { get; set; }
         /// <summary>Seconds each walk frame is shown.</summary>
         public float WalkFrameSpeed { get; set; } = 0.2f;
@@ -25,5 +30,7 @@ namespace TileMaster.Model
         public MobSpawnRule Spawn { get; set; }
         /// <summary>What some of them carry, or null when they never carry anything.</summary>
         public MobHeldItem HeldItem { get; set; }
+        /// <summary>What it can leave when it is defeated, besides the item it carries.</summary>
+        public List<MobDrop> Drops { get; set; } = new List<MobDrop>();
     }
 }

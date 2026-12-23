@@ -10,6 +10,11 @@ namespace TileMaster.Entity.Tiles
         /// </summary>
         public ushort Water { get; set; }
 
+        /// <summary>
+        /// Whether what <see cref="Water"/> measures is lava instead of water. A tile never holds both, and an empty one is never lava.
+        /// </summary>
+        public bool IsLava { get; set; }
+
         /// <summary>Whether water covers most of the tile.</summary>
         public bool IsSubmerged => Water >= Manager.WaterManager.Full / 2;
 

@@ -2,10 +2,12 @@
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using TileMaster.Entity;
+using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Model;
 
@@ -58,6 +60,18 @@ namespace TileMaster.Data
             var json = System.IO.File.ReadAllText(Global.ItemsDataLocation);
             var items = JsonConvert.DeserializeObject<List<Item>>(json);
 
+            foreach (var item in items)
+            {
+                if (!string.IsNullOrEmpty(item.LightColorName))
+                {
+                    var prop = typeof(Color).GetProperty(item.LightColorName);
+                    if (prop != null)
+                    {
+                        item.LightColor = (Color)prop.GetValue(null, null);
+                    }
+                }
+            }
+
             if (content == null)
             {
                 return items;
@@ -87,40 +101,106 @@ namespace TileMaster.Data
                         {
                             item.ActiveTexture = content.Load<Texture2D>($"{tilePath}/{item.Name}/{item.ActiveTextureName}");
                         }
+                        if (!string.IsNullOrEmpty(item.UprightTextureName))
+                        {
+                            item.UprightTexture = content.Load<Texture2D>($"{tilePath}/{item.Name}/{item.UprightTextureName}");
+                        }
                     }
                 }
                 catch (Exception)
                 {
                     // Skip texture loading if it fails (e.g. in test environment)
                 }
-
-                if (!string.IsNullOrEmpty(item.LightColorName))
-                {
-                    var prop = typeof(Color).GetProperty(item.LightColorName);
-                    if (prop != null)
-                    {
-                        item.LightColor = (Color)prop.GetValue(null, null);
-                    }
-                }
             }
             return items;
         }
 
         /// <summary>
-        /// Loads a list of reference mob definitions from the data source.
+        /// Loads the crafting recipes from a JSON file.
         /// </summary>
-        /// <param name="content">The content manager to use for loading additional resources, or null if no content loading is required.</param>
-        /// <returns>A list of reference mobs loaded from the data source. The list may be empty if no mobs are defined.</returns>
-        public static List<ReferenceMob> LoadMobs(ContentManager content)
+        /// <param name="items">The items that recipes can refer to by name.</param>
+        public static List<Recipe> LoadRecipes(IReadOnlyList<Item> items)
         {
-            var json = System.IO.File.ReadAllText(Global.MobsDataLocation);
-            var mobs = JsonConvert.DeserializeObject<List<ReferenceMob>>(json);
+            return ParseRecipes(System.IO.File.ReadAllText(Global.RecipesDataLocation), items);
+        }
 
-            if (content == null)
+        /// <summary>
+        /// Reads recipes from JSON, turning item names into ids.
+        /// </summary>
+        /// <exception cref="JsonException">The JSON is malformed, or has missing, unknown or repeated properties.</exception>
+        /// <exception cref="System.IO.InvalidDataException">A recipe is not valid, e.g. it refers to an item that doesn't exist.</exception>
+        public static List<Recipe> ParseRecipes(string json, IReadOnlyList<Item> items)
+        {
+            // Strict, so that a typo is reported instead of being ignored
+            var array = JArray.Parse(json, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+            var serializer = JsonSerializer.Create(new JsonSerializerSettings { MissingMemberHandling = MissingMemberHandling.Error });
+            var names = new HashSet<string>();
+            var recipes = new List<Recipe>();
+
+            foreach (var data in array.ToObject<List<RecipeData>>(serializer))
             {
-                return mobs;
-            }
+                Exception Invalid(string problem) => new System.IO.InvalidDataException($"Recipe \"{data.Name}\": {problem}");
+                Item Find(string name) => items.FirstOrDefault(i => i.Name == name) ?? throw Invalid($"there is no item named \"{name}\".");
 
+                if (!names.Add(data.Name)) throw Invalid("there is more than one recipe with this name.");
+                if (data.Ingredients.Count == 0) throw Invalid("it has no ingredients.");
+                if (data.OutputQuantity <= 0) throw Invalid("OutputQuantity must be at least 1.");
+
+                if (data.Station != null)
+                {
+                    var station = Find(data.Station);
+                    bool worksOverTime = station.IsInteractive && station.InteractionType == InteractionType.Processing;
+                    if (!worksOverTime && !(station.IsInteractive && station.InteractionType == InteractionType.Crafting))
+                    {
+                        throw Invalid($"\"{data.Station}\" is not a station.");
+                    }
+                    if (worksOverTime && !(data.Time > 0)) throw Invalid($"it needs a Time, because \"{data.Station}\" works over time.");
+                }
+
+                var recipe = new Recipe(data.Name, Find(data.Output).Id, data.OutputQuantity, data.Station, data.Time);
+                foreach (var (name, quantity) in data.Ingredients)
+                {
+                    if (quantity <= 0) throw Invalid($"the amount of \"{name}\" must be at least 1.");
+                    recipe.Ingredients.Add(new Ingredient(Find(name).Id, quantity));
+                }
+                recipes.Add(recipe);
+            }
+            return recipes;
+        }
+
+        /// <summary>
+        /// Loads the mob definitions from a JSON file.
+        /// </summary>
+        /// <param name="items">The items that drops can refer to by name.</param>
+        public static List<ReferenceMob> LoadMobs(IReadOnlyList<Item> items)
+        {
+            return ParseMobs(System.IO.File.ReadAllText(Global.MobsDataLocation), items);
+        }
+
+        /// <summary>
+        /// Reads mobs from JSON, finding the ids of the items they drop.
+        /// </summary>
+        /// <exception cref="JsonException">The JSON is malformed, or has missing, unknown or repeated properties.</exception>
+        /// <exception cref="System.IO.InvalidDataException">A drop is not valid, e.g. it refers to an item that doesn't exist.</exception>
+        public static List<ReferenceMob> ParseMobs(string json, IReadOnlyList<Item> items)
+        {
+            // Strict, so that a typo is reported instead of being ignored
+            var array = JArray.Parse(json, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+            var serializer = JsonSerializer.Create(new JsonSerializerSettings { MissingMemberHandling = MissingMemberHandling.Error });
+            var mobs = array.ToObject<List<ReferenceMob>>(serializer);
+
+            foreach (var mob in mobs)
+            {
+                foreach (var drop in mob.Drops)
+                {
+                    Exception Invalid(string problem) => new System.IO.InvalidDataException($"Mob \"{mob.Name}\", drop \"{drop.Item}\": {problem}");
+
+                    drop.ItemId = items.FirstOrDefault(i => i.Name == drop.Item)?.Id ?? throw Invalid("there is no item with this name.");
+                    if (!(drop.Chance > 0 && drop.Chance <= 1)) throw Invalid("Chance must be above 0 and at most 1.");
+                    if (drop.Min < 1) throw Invalid("Min must be at least 1.");
+                    if (drop.Max < drop.Min) throw Invalid("Max can't be less than Min.");
+                }
+            }
             return mobs;
         }
 

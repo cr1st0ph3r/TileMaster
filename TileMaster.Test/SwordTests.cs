@@ -39,7 +39,6 @@ namespace TileMaster.Test
 
         private class TestPlayer : Player
         {
-            protected override int HitboxHeight => 48;
             protected override bool HasHitbox => true;
             public ToolSwing CurrentSwing => (ToolSwing)typeof(Player)
                 .GetField("_swing", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(this)!;
@@ -49,7 +48,7 @@ namespace TileMaster.Test
         /// <summary>A zombie whose closest side is at a distance from the player's hitbox. Negative is to the left.</summary>
         private static Mob ZombieAt(float distance)
         {
-            var reference = DataLoader.LoadMobs(null)[(int)Mobs.Zombie];
+            var reference = DataLoader.LoadMobs(DataLoader.LoadItems(null))[(int)Mobs.Zombie];
             var mob = new Mob();
             float x = distance < 0 ? PlayerPosition.X + distance - reference.HitboxWidth : PlayerPosition.X + 18 + distance;
             mob.Load(null, new Vector2(x, PlayerPosition.Y), reference);
@@ -126,7 +125,7 @@ namespace TileMaster.Test
         {
             var crafting = new CraftingManager();
             var recipe = crafting.Recipes.Single(r => r.OutputItemId == (int)Items.Sword);
-            Assert.Equal("Crafting", recipe.RequiredStation);
+            Assert.Equal("Anvil", recipe.RequiredStation);
             _player.ActionBar[0] = new InventoryItem(Global.ReferenceItems[2], 15);
 
             Assert.True(crafting.Craft(_player, recipe));

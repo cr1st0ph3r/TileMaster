@@ -174,6 +174,7 @@ namespace TileMaster.Map
 
             // On a shore, the water reaches into the half that is now open
             tile.Water = map.GetTileAt(lowSide, y).Water;
+            tile.IsLava = map.GetTileAt(lowSide, y).IsLava;
 
             // The wall behind would fill the open half of the slope. Inside cave entrances there is
             // also wall above, and removing a single tile of it would leave a hole.

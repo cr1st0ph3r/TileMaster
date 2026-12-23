@@ -1,0 +1,59 @@
+using TileMaster.Entity.Enums;
+using TileMaster.Manager;
+using TileMaster.UI;
+using Xunit;
+
+namespace TileMaster.Test
+{
+    public class ItemDetailsTests
+    {
+        public ItemDetailsTests()
+        {
+            TestHelper.Initialize();
+        }
+
+        private static ItemDetails Get(Items item) =>
+            ItemDetails.For(Global.ReferenceItems.First(i => i.Id == (int)item), Global.ReferenceItems, new CraftingManager().Recipes);
+
+        [Theory]
+        [InlineData(Items.Sword, "Melee weapon", "Damage: 12", "Knockback: 2", "Use time: 0.4 s")]
+        [InlineData(Items.Slingshot, "Ranged weapon", "Damage: 5", "Knockback: 2", "Range: up to 100 blocks", "Ammo: Pebble", "Use time: 1 s")]
+        [InlineData(Items.Pebble, "Ammunition", "Ammo for: Slingshot")]
+        [InlineData(Items.WoodenBow, "Ranged weapon", "Damage: 6", "Knockback: 2", "Range: up to 100 blocks", "Ammo: Wooden Arrow, Fire Arrow", "Use time: 0.8 s")]
+        [InlineData(Items.WoodenArrow, "Ammunition", "Damage: +2", "Ammo for: Wooden Bow", "Used to make: Fire Arrow")]
+        [InlineData(Items.FireArrow, "Ammunition", "Damage: +6", "Ammo for: Wooden Bow", "Light: orange, flickering")]
+        [InlineData(Items.Pickaxe, "Tool", "Mining power: 100", "Use time: 0.1 s")]
+        [InlineData(Items.Hammer, "Tool", "Use time: 1 s")]
+        [InlineData(Items.Dirt, "Block", "Hardness: 30")]
+        [InlineData(Items.TreeSeed, "Plant")]
+        [InlineData(Items.Torch, "Light source", "Light: orange, flickering")]
+        [InlineData(Items.Chest, "Container", "Size: 2 x 2 blocks")]
+        [InlineData(Items.Anvil, "Crafting station", "Size: 2 x 1 blocks", "Makes: Sword, Lantern, Iron Bucket")]
+        [InlineData(Items.Furnace, "Crafting station", "Size: 2 x 3 blocks", "Light: orange, flickering, only while working", "Makes: Stone Brick")]
+        [InlineData(Items.Stone, "Block", "Hardness: 50", "Used to make: Furnace, Anvil, Wooden Arrow, Sword, Iron Bucket, Stone Brick")]
+        [InlineData(Items.IronBucket, "Tool", "Use time: 0.2 s")]
+        [InlineData(Items.Gel, "Material", "Used to make: Torch, Fire Arrow")]
+        public void For_OnlyHasWhatMattersForTheItem(Items item, string kind, params string[] stats)
+        {
+            var details = Get(item);
+
+            Assert.Equal(kind, details.Kind);
+            Assert.Equal(stats, details.Stats);
+        }
+
+        [Fact]
+        public void EveryItem_HasADescription()
+        {
+            Assert.All(Enum.GetValues<Items>(), item => Assert.NotNull(Get(item).Description));
+        }
+
+        [Theory]
+        [InlineData(100, 200, 1000, 118)] // after the cursor
+        [InlineData(900, 200, 1000, 682)] // doesn't fit, so before it
+        [InlineData(100, 950, 1000, 0)]   // fits on neither side
+        public void Panel_StaysInsideTheScreen(int cursor, int size, int screenSize, int expected)
+        {
+            Assert.Equal(expected, ItemInfoPanel.GetPosition(cursor, size, screenSize));
+        }
+    }
+}

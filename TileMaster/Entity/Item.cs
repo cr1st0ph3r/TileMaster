@@ -60,6 +60,10 @@ namespace TileMaster.Entity
         /// </summary>
         public bool AffectedByGravity { get; set; } = true;
         /// <summary>
+        /// For ammunition: whether it stays for a while in the block it hits (e.g., arrows), instead of disappearing.
+        /// </summary>
+        public bool SticksToBlocks { get; set; }
+        /// <summary>
         /// Defines the type of ammunition this item is (if IsAmmo is true).
         /// </summary>
         public AmmoType AmmoType { get; set; }
@@ -67,6 +71,10 @@ namespace TileMaster.Entity
         /// The action performed by the tool (if IsTool is true).
         /// </summary>
         public ToolAction ToolAction { get; set; }
+        /// <summary>
+        /// For buckets: what is inside. Each liquid has its own item, and using a bucket swaps one for another.
+        /// </summary>
+        public LiquidType BucketLiquid { get; set; }
         /// <summary>
         /// The time (in milliseconds) it takes to use the item (tools).
         /// </summary>
@@ -95,6 +103,21 @@ namespace TileMaster.Entity
 
         [NonSerialized]
         public Texture2D Texture;
+
+        /// <summary>
+        /// For items that hang from blocks: the texture used on the floor, on a background wall or under a ceiling.
+        /// Texture is then the one for a block on its left, and is mirrored for a block on its right. Without it, Texture is always used.
+        /// </summary>
+        public string UprightTextureName { get; set; }
+
+        [NonSerialized]
+        public Texture2D UprightTexture;
+
+        /// <summary>
+        /// Where a light is held while it is carried, in pixels of its texture. The default is the lower part of the handle of a torch.
+        /// </summary>
+        public int GripX { get; set; } = 3;
+        public int GripY { get; set; } = 12;
 
         /// <summary>
         /// Drawn over the placed item, at full brightness, while it works (e.g., the fire of a furnace).

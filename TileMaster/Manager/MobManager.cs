@@ -10,7 +10,7 @@ using TileMaster.Model;
 namespace TileMaster.Manager
 {
     /// <summary>
-    /// Owns the living mobs: spawns enemies in dark places around the screen, updates them, lets them hurt the player
+    /// Owns the living mobs: spawns enemies around the screen, updates them, lets them hurt the player
     /// and removes the ones that died or were left behind.
     /// </summary>
     /// <remarks>
@@ -87,8 +87,10 @@ namespace TileMaster.Manager
 
         /// <param name="visibleArea">The area on screen, in world pixels.</param>
         /// <param name="persistenceArea">The area outside of which mobs are removed, in world pixels.</param>
-        public void Update(GameTime gameTime, Rectangle visibleArea, Rectangle persistenceArea)
+        /// <returns>The items left by the mobs that were defeated, and where, in world pixels.</returns>
+        public List<(Item Item, int Quantity, Vector2 Position)> Update(GameTime gameTime, Rectangle visibleArea, Rectangle persistenceArea)
         {
+            var drops = new List<(Item Item, int Quantity, Vector2 Position)>();
             bool isSunUp = map.dayNight.IsSunUp;
             if (isSunUp != wasSunUp)
             {
@@ -106,6 +108,7 @@ namespace TileMaster.Manager
                 if (mob.Health < 1)
                 {
                     mobs.RemoveAt(i);
+                    AddDrops(mob, drops);
                     Game.LogMessage($"{mob.Name} defeated", Color.OrangeRed, 1.7f);
                     continue;
                 }
@@ -136,6 +139,20 @@ namespace TileMaster.Manager
             {
                 spawnTimer = SpawnInterval;
                 SpawnEnemies(visibleArea, persistenceArea);
+            }
+            return drops;
+        }
+
+        /// <summary>Adds the item the mob carries, and those of its <see cref="Mob.Drops"/> that chance allows.</summary>
+        private void AddDrops(Mob mob, List<(Item Item, int Quantity, Vector2 Position)> drops)
+        {
+            Vector2 position = mob.GetRectangle().Center.ToVector2();
+            if (mob.HeldItem != null) drops.Add((mob.HeldItem, 1, position));
+
+            foreach (var drop in mob.Drops)
+            {
+                if (random.NextDouble() >= drop.Chance) continue;
+                drops.Add((Global.ReferenceItems[drop.ItemId], random.Next(drop.Min, drop.Max + 1), position));
             }
         }
 
@@ -211,7 +228,7 @@ namespace TileMaster.Manager
         {
             foreach (var reference in Global.ReferenceMobs)
             {
-                if (reference.Spawn == null || CountEnemies() >= MaxEnemies || random.NextDouble() >= reference.Spawn.Chance) continue;
+                if (reference.Spawn == null || CountEnemies() >= Math.Min(MaxEnemies, reference.Spawn.MaxEnemies) || random.NextDouble() >= reference.Spawn.Chance) continue;
 
                 if (TryFindSpawnPosition(reference, visibleArea, persistenceArea, out Vector2 position))
                 {
@@ -255,6 +272,7 @@ namespace TileMaster.Manager
 
                 var bounds = new Rectangle(x * tileSize, (y + 1) * tileSize - reference.HitboxHeight, reference.HitboxWidth, reference.HitboxHeight);
                 if (!spawnArea.Contains(bounds) || bounds.Intersects(screen)) continue;
+                if (reference.Spawn.Layer is Layer layer && Player.GetLayer(y) != layer) continue;
 
                 if (CanSpawnAt(bounds, reference.Spawn.MaxLight))
                 {

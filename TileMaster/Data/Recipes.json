@@ -1,13 +1,82 @@
 [
   {
-    "Id": 0,
-    "Name": "Slime",
-    "MoveSpeed": 100,
-    "WalkFrames": 3,
-    "DamageFrames": 1,
-    "Movement": "Hop",
-    "MobType": 0,
-    "Health": 100,
-    "Defense": 20
+    "Name": "Crafting Table",
+    "Ingredients": { "Wood": 10 },
+    "Output": "Crafting Table"
+  },
+  {
+    "Name": "Torch",
+    "Ingredients": { "Wood": 1, "Gel": 1 },
+    "Output": "Torch",
+    "OutputQuantity": 3
+  },
+  {
+    "Name": "Wooden Platform",
+    "Ingredients": { "Wood": 1 },
+    "Output": "Wooden Platform",
+    "OutputQuantity": 2
+  },
+  {
+    "Name": "Wooden Block",
+    "Ingredients": { "Wood": 1 },
+    "Output": "Wooden Block",
+    "OutputQuantity": 5
+  },
+  {
+    "Name": "Furnace",
+    "Station": "Crafting Table",
+    "Ingredients": { "Stone": 20 },
+    "Output": "Furnace"
+  },
+  {
+    "Name": "Anvil",
+    "Station": "Crafting Table",
+    "Ingredients": { "Stone": 20 },
+    "Output": "Anvil"
+  },
+  {
+    "Name": "Wooden Bow",
+    "Station": "Crafting Table",
+    "Ingredients": { "Wood": 10 },
+    "Output": "Wooden Bow"
+  },
+  {
+    "Name": "Wooden Arrow",
+    "Station": "Crafting Table",
+    "Ingredients": { "Wood": 1, "Stone": 1 },
+    "Output": "Wooden Arrow",
+    "OutputQuantity": 5
+  },
+  {
+    "Name": "Fire Arrow",
+    "Station": "Crafting Table",
+    "Ingredients": { "Wooden Arrow": 5, "Gel": 1 },
+    "Output": "Fire Arrow",
+    "OutputQuantity": 5
+  },
+  {
+    "Name": "Sword",
+    "Station": "Anvil",
+    "Ingredients": { "Stone": 15 },
+    "Output": "Sword"
+  },
+  {
+    "Name": "Lantern",
+    "Station": "Anvil",
+    "Ingredients": { "Granite": 10, "Stone Brick": 5 },
+    "Output": "Lantern"
+  },
+  {
+    "Name": "Iron Bucket",
+    "Station": "Anvil",
+    "Ingredients": { "Stone": 10 },
+    "Output": "Iron Bucket"
+  },
+  {
+    "Name": "Stone Brick",
+    "Station": "Furnace",
+    "Ingredients": { "Stone": 1 },
+    "Output": "Stone Brick",
+    "Time": 0.5
   }
 ]

@@ -46,6 +46,10 @@ namespace TileMaster.Test
         [InlineData(TileType.Dirt, 4)]
         [InlineData(TileType.DirtWithGrass, 1)]
         [InlineData(TileType.DirtWithGrass, 4)]
+        [InlineData(TileType.WoodenBlock, 1)]
+        [InlineData(TileType.WoodenBlock, 2)]
+        [InlineData(TileType.WoodenBlock, 3)]
+        [InlineData(TileType.WoodenBlock, 4)]
         public void HammeredSlope_IsTheSameAfterReloading(TileType type, int hits)
         {
             var map = CreateHammered(type, hits);

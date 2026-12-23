@@ -30,7 +30,9 @@ namespace TileMaster.Test
         public ZombieTests()
         {
             Game._state = GameState.Running;
-            Global.ReferenceMobs = DataLoader.LoadMobs(null);
+            Global.ReferenceMobs = DataLoader.LoadMobs(DataLoader.LoadItems(null));
+            // Only zombies appear on their own here. See SlimeTests for the others
+            foreach (var mob in Global.ReferenceMobs) if (mob != Zombie) mob.Spawn = null;
         }
 
         public void Dispose()
@@ -45,14 +47,13 @@ namespace TileMaster.Test
         /// <summary>Player with a hitbox but no sprite. Its position is only changed by the tests.</summary>
         private class StillPlayer : Player
         {
-            protected override int HitboxHeight => 48;
             protected override bool HasHitbox => true;
         }
 
         private static StillPlayer PlayerAt(int column, int feetRow)
         {
             var player = new StillPlayer { IsOnSolidBlock = true };
-            player.SetPosition(new Vector2(column * Tile, (feetRow + 1) * Tile - 48));
+            player.SetPosition(new Vector2(column * Tile, (feetRow + 1) * Tile - 42));
             return player;
         }
 
@@ -107,6 +108,34 @@ namespace TileMaster.Test
         {
             float highest = ChaseUntilReached(CreateMap(Color.Black), PlayerAt(to, GroundRow - 1), from, fps);
             Assert.True(highest < 1f, $"rose {highest} px");
+        }
+
+        /// <summary>Jumping from a slope against a wall, in frames of any length, must not leave the zombie inside the wall or the ground.</summary>
+        [Theory]
+        [InlineData(60, 80)]
+        [InlineData(80, 60)]
+        public void Zombie_JumpingFromASlopeNextToAWall_StaysOutOfTheGround(int from, int to)
+        {
+            var map = CreateMap(Color.Black);
+            bool right = to > from;
+            SetGround(map, right ? 69 : 71, GroundRow - 1, right ? 0 : 1);
+            for (int i = 1; i <= 8; i++) SetGround(map, 70, GroundRow - i);
+            var player = PlayerAt(to, GroundRow - 1);
+
+            for (int seed = 0; seed < 40; seed++)
+            {
+                var random = new Random(seed);
+                var zombie = SpawnZombie(new MobManager(map, player, null), right ? 66 : 74, GroundRow - 1);
+                zombie.Target = player;
+                for (int i = 0; i < 1000; i++)
+                {
+                    var before = zombie.GetPosition();
+                    zombie.Update(Frame(random.Next(4) == 0 ? 0.04f : 1f / 144f), map);
+                    var bounds = zombie.GetRectangle();
+                    bool outside = right ? bounds.Right <= 70 * Tile + 1 : bounds.Left >= 71 * Tile - 1;
+                    Assert.True(outside && bounds.Bottom <= GroundRow * Tile + 1, $"seed {seed}, frame {i}: {before} -> {zombie.GetPosition()}");
+                }
+            }
         }
 
         [Theory]

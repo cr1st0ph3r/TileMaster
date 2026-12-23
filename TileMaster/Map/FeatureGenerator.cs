@@ -21,7 +21,7 @@ namespace TileMaster.Map
 
         /// <summary>
         /// Grows a random tree near a tile, on the closest dirt or grass surface (see <see cref="TreeBlueprint"/>).
-        /// Only air and tall grass are replaced, and only in chunks that are loaded.
+        /// Only air, tall grass and saplings are replaced, and only in chunks that are loaded.
         /// </summary>
         /// <param name="chunkId">1-based chunk ID</param>
         /// <param name="globalId">Global tile ID</param>
@@ -115,7 +115,7 @@ namespace TileMaster.Map
 
         private static bool IsFree(Tile tile) =>
             tile != null && tile.PlacedItem == null && tile.MultiTileOffset == Point.Zero &&
-            (tile.TileId == (int)TileType.Air || tile.TileId == (int)TileType.TallGrass);
+            (tile.TileId == (int)TileType.Air || tile.TileId == (int)TileType.TallGrass || tile.TileId == (int)TileType.Sapling);
 
         private static bool IsSoil(Tile tile) =>
             tile != null && (tile.TileId == (int)TileType.Dirt || tile.TileId == (int)TileType.DirtWithGrass);

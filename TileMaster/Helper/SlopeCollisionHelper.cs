@@ -64,6 +64,32 @@ namespace TileMaster.Helper
         }
 
         /// <summary>
+        /// Whether a rectangle overlaps the filled half of a slope.
+        /// </summary>
+        /// <param name="rect">The rectangle in world coordinates. It must overlap the tile</param>
+        /// <param name="tileX">Column of the slope tile</param>
+        /// <param name="tileY">Row of the slope tile</param>
+        /// <param name="slopeRotation">See <see cref="Entity.Tiles.BaseTile.SlopeRotation"/></param>
+        public static bool IsRectangleInsideSlope(Rectangle rect, int tileX, int tileY, int slopeRotation)
+        {
+            // The part of the rectangle that is in the tile, from the top left corner of the tile
+            int left = Math.Max(rect.Left - tileX * Global.TileSize, 0);
+            int right = Math.Min(rect.Right - tileX * Global.TileSize, Global.TileSize);
+            int top = Math.Max(rect.Top - tileY * Global.TileSize, 0);
+            int bottom = Math.Min(rect.Bottom - tileY * Global.TileSize, Global.TileSize);
+
+            // Its corner closest to the filled one decides
+            return slopeRotation switch
+            {
+                0 => right + bottom > Global.TileSize, // Filled at the bottom right (/)
+                1 => bottom > left,                    // Filled at the bottom left (\)
+                2 => left + top < Global.TileSize,     // Filled at the top left (/)
+                3 => right > top,                      // Filled at the top right (\)
+                _ => true
+            };
+        }
+
+        /// <summary>
         /// Gets the Y position where a rectangle should rest on a slope tile
         /// </summary>
         /// <param name="tile">The slope tile</param>

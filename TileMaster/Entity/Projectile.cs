@@ -1,19 +1,35 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using TileMaster.Helper;
+using TileMaster.Manager;
+using TileMaster.Model;
 
 namespace TileMaster.Entity
 {
     public class Projectile : Entity
     {
+        /// <summary>Size of the hitbox when the texture is missing.</summary>
+        private const int DefaultSize = 4;
+        /// <summary>How long it stays in the block it hit, in seconds, if its item has <see cref="Item.SticksToBlocks"/>.</summary>
+        public const float StuckTime = 30f;
+        /// <summary>The last part of <see cref="StuckTime"/>, in which it disappears little by little.</summary>
+        private const float FadeTime = 1f;
+        /// <summary>The part of its length that is hidden inside the block it is stuck in.</summary>
+        private const float BuriedFraction = 0.25f;
+
         public Item AmmunitionItem { get; private set; }
         public bool IsActive { get; set; } = true;
+        /// <summary>Whether it hit a block and stays there. It doesn't move or hurt anymore.</summary>
+        public bool IsStuck { get; private set; }
         public float DistanceTraveled { get; private set; }
         public float MaxDistance { get; private set; }
         public int Damage { get; set; }
         public float Knockback { get; set; }
 
-
+        private float _stuckTimeLeft;
+        /// <summary>Where the hitbox would be one step further, inside the block that holds it.</summary>
+        private Rectangle _stuckIn;
 
         public Projectile(Item ammoItem, Vector2 startPosition, Vector2 initialVelocity, float maxDistance, int damage, float knockback)
         {
@@ -24,17 +40,23 @@ namespace TileMaster.Entity
             this.Damage = damage;
             this.Knockback = knockback;
 
-            
-            if (ammoItem.Texture != null)
-            {
-                rectangle = new Rectangle((int)position.X, (int)position.Y, ammoItem.Texture.Width, ammoItem.Texture.Height);
-                Texture = ammoItem.Texture;
-            }
-            else
-            {
-                // Small default rectangle if texture is missing
-                rectangle = new Rectangle((int)position.X, (int)position.Y, 4, 4);
-            }
+            Texture = ammoItem.Texture;
+            rectangle = GetHitboxAt(position);
+        }
+
+        // As wide as the shaft of an arrow and not as long: the hitbox doesn't turn with the texture, and a long one
+        // would hit the wall at the side when shooting up or down next to it
+        private Rectangle GetHitboxAt(Vector2 position)
+        {
+            int size = Texture != null ? Math.Min(Texture.Width, Texture.Height) : DefaultSize;
+            return new Rectangle((int)position.X, (int)position.Y, size, size);
+        }
+
+        /// <summary>The light it gives, or null when its item is not a light source.</summary>
+        public override LightSource? GetLight()
+        {
+            if (!IsActive || !AmmunitionItem.IsLightSource) return null;
+            return new LightSource(rectangle.Center.X / Global.TileSize, rectangle.Center.Y / Global.TileSize, AmmunitionItem);
         }
 
         public override void Update(GameTime gameTime, Map.Map map)
@@ -42,6 +64,13 @@ namespace TileMaster.Entity
             if (!IsActive) return;
 
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+            if (IsStuck)
+            {
+                _stuckTimeLeft -= dt;
+                if (_stuckTimeLeft <= 0f) IsActive = false;
+                return;
+            }
 
             // Apply gravity if affected
             if (AmmunitionItem.AffectedByGravity)
@@ -55,49 +84,46 @@ namespace TileMaster.Entity
                 Rotation = (float)Math.Atan2(velocity.Y, velocity.X);
             }
 
-            // Movement and distance tracking
-            Vector2 prePosition = position;
+            // Movement
+            Vector2 start = position;
             Vector2 movement = velocity * dt;
-            position += movement;
-            DistanceTraveled += movement.Length();
+            // One pixel at a time, to stop right at what it hits first
+            int steps = Math.Max(1, (int)Math.Ceiling(movement.Length()));
+            for (int i = 1; i <= steps; i++)
+            {
+                Vector2 next = start + movement * i / steps;
+                Rectangle nextRectangle = GetHitboxAt(next);
 
+                if (IsHittingBlock(nextRectangle, map))
+                {
+                    if (AmmunitionItem.SticksToBlocks)
+                    {
+                        IsStuck = true;
+                        _stuckIn = nextRectangle;
+                        _stuckTimeLeft = StuckTime;
+                        velocity = Vector2.Zero;
+                    }
+                    else
+                    {
+                        IsActive = false;
+                    }
+                    return;
+                }
+
+                position = next;
+                rectangle = nextRectangle;
+                if (TryHitMob())
+                {
+                    IsActive = false;
+                    return;
+                }
+            }
+
+            DistanceTraveled += movement.Length();
             if (DistanceTraveled >= MaxDistance)
             {
                 IsActive = false;
                 return;
-            }
-
-            // Update rectangle for collision
-            if (Texture != null)
-                rectangle = new Rectangle((int)position.X, (int)position.Y, Texture.Width, Texture.Height);
-            else
-                 rectangle = new Rectangle((int)position.X, (int)position.Y, rectangle.Width, rectangle.Height);
-
-            // Collision check with map
-            if (IsRectCollidingWithMap(rectangle, map, out _, out _))
-            {
-                IsActive = false;
-                return;
-            }
-
-            // Collision check with mobs
-            var game = Game.GetInstance();
-            if (game != null && game.Mobs != null)
-            {
-                foreach (var mob in game.Mobs)
-                {
-                    if (rectangle.Intersects(mob.GetRectangle()))
-                    {
-                        // Calculate knockback direction (repelled horizontally with a slight upward pop)
-                        Vector2 knockbackDir = new Vector2(System.Math.Sign(velocity.X), -0.4f);
-                        if (knockbackDir.X == 0) knockbackDir.X = (position.X < mob.GetPosition().X) ? 1 : -1;
-                        knockbackDir.Normalize();
-                        
-                        mob.TakeDamage(Damage, knockbackDir * Knockback * 150f); // Scaling knockback
-                        IsActive = false;
-                        return;
-                    }
-                }
             }
 
             // Boundary check
@@ -110,16 +136,78 @@ namespace TileMaster.Entity
             }
         }
 
+        /// <summary>
+        /// Whether it is stuck and becomes an item again now: the player is near and has room for it, or the block that held it is gone.
+        /// </summary>
+        public bool CanBeCollected(Player player, Map.Map map)
+        {
+            if (!IsActive || !IsStuck) return false;
+            if (!IsHittingBlock(_stuckIn, map, unloaded: true)) return true;
+
+            return PickupManager.IsNear(player, rectangle) && player.GetRoomFor(AmmunitionItem) > 0;
+        }
+
+        private bool TryHitMob()
+        {
+            var game = Game.GetInstance();
+            if (game == null || game.Mobs == null) return false;
+
+            foreach (var mob in game.Mobs)
+            {
+                if (rectangle.Intersects(mob.GetRectangle()))
+                {
+                    // Calculate knockback direction (repelled horizontally with a slight upward pop)
+                    Vector2 knockbackDir = new Vector2(System.Math.Sign(velocity.X), -0.4f);
+                    if (knockbackDir.X == 0) knockbackDir.X = (position.X < mob.GetPosition().X) ? 1 : -1;
+                    knockbackDir.Normalize();
+
+                    mob.TakeDamage(Damage, knockbackDir * Knockback * 150f); // Scaling knockback
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Whether a rectangle, in world pixels, overlaps a block. Only the filled half of slopes counts.</summary>
+        /// <param name="unloaded">What to answer where the map is not loaded, because the player is far away.</param>
+        private static bool IsHittingBlock(Rectangle rect, Map.Map map, bool unloaded = false)
+        {
+            int left = MathHelper.Clamp(rect.Left / Global.TileSize, 0, Global.MapWidth - 1);
+            int right = MathHelper.Clamp((rect.Right - 1) / Global.TileSize, 0, Global.MapWidth - 1);
+            int top = MathHelper.Clamp(rect.Top / Global.TileSize, 0, Global.MapHeight - 1);
+            int bottom = MathHelper.Clamp((rect.Bottom - 1) / Global.TileSize, 0, Global.MapHeight - 1);
+
+            for (int y = top; y <= bottom; y++)
+            {
+                for (int x = left; x <= right; x++)
+                {
+                    var tile = map.GetTileAt(x, y);
+                    if (tile == null && unloaded) return true;
+                    if (tile == null || !tile.IsOccupied) continue;
+                    if (!tile.IsSlope || SlopeCollisionHelper.IsRectangleInsideSlope(rect, x, y, tile.SlopeRotation)) return true;
+                }
+            }
+            return false;
+        }
+
         public override void Draw(SpriteBatch spriteBatch, Color light)
         {
             if (!IsActive) return;
 
             if (Texture != null)
             {
+                // Lights glow on their own, like the placed ones
+                if (AmmunitionItem.IsLightSource) light = Color.White;
+                if (IsStuck) light *= MathHelper.Clamp(_stuckTimeLeft / FadeTime, 0f, 1f);
+
+                // The texture points right: its right end is the one inside the block
+                int buried = IsStuck ? (int)(Texture.Width * BuriedFraction) : 0;
+                var visiblePart = new Rectangle(0, 0, Texture.Width - buried, Texture.Height);
+
                 // Draw with rotation around center
                 Vector2 origin = new Vector2(Texture.Width / 2f, Texture.Height / 2f);
-                // Adjust position to draw from center to match collision box (roughly)
-                spriteBatch.Draw(Texture, position + origin, null, light, Rotation, origin, 1f, SpriteEffects.None, 0f);
+                // The hitbox is at the center of the texture
+                spriteBatch.Draw(Texture, position + new Vector2(rectangle.Width, rectangle.Height) / 2f, visiblePart, light, Rotation, origin, 1f, SpriteEffects.None, 0f);
             }
         }
     }

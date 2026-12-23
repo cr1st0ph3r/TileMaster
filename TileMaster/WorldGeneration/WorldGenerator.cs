@@ -26,13 +26,15 @@ namespace TileMaster.WorldGeneration
             new CaveSmoothingPass(),
             new CaveCarvingPass(),
 
-            // water, which needs finished caves to know where it would run to
+            // water and lava, which need finished caves to know where they would run to
             new SurfaceLakePass(),
+            new LavaLakePass(), // before the water, which takes what is left of the depths
             new CaveLakePass(),
 
             // things that belong on the walls of finished caves and on the finished surface
             new DepositPass("Placing ores", WorldGenRules.Ores),
-            new GrassPass()
+            new GrassPass(),
+            new MossPocketPass()
         };
 
         public static WorldGenContext Generate(int seed, Action<string> reportProgress = null) =>

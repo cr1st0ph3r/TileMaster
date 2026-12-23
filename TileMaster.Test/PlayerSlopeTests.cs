@@ -18,7 +18,7 @@ namespace TileMaster.Test
     {
         private const int SpriteWidth = 32;
         private const int PlayerWidth = 18; // hitbox, narrower than the sprite
-        private const int PlayerHeight = 48;
+        private const int PlayerHeight = 42; // hitbox, shorter than the sprite
         private const int GroundRow = 12;
 
         // Physics only needs the texture size, so skip the constructor that requires a graphics device
@@ -251,6 +251,8 @@ namespace TileMaster.Test
         }
 
         [Theory]
+        [InlineData(Keys.D, 25f)]
+        [InlineData(Keys.A, 25f)]
         [InlineData(Keys.D, 60f)]
         [InlineData(Keys.D, 240f)]
         [InlineData(Keys.D, 1000f)]

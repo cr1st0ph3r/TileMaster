@@ -1,0 +1,117 @@
+using Microsoft.Xna.Framework;
+using TileMaster.Entity;
+using TileMaster.Entity.Enums;
+using TileMaster.Entity.Tiles;
+using TileMaster.Manager;
+using Xunit;
+
+namespace TileMaster.Test
+{
+    public class PickupTests
+    {
+        private const int FloorY = 20;
+        private readonly Map.Map _map = TestHelper.CreateTestMap();
+        private readonly Player _player = new Player();
+        private readonly PickupManager _pickups = new PickupManager(null!);
+        private static Item Wood => Global.ReferenceItems[(int)Items.Wood];
+        private static Item Stone => Global.ReferenceItems[(int)Items.Stone];
+
+        public PickupTests()
+        {
+            for (int x = 0; x < Global.MapWidth; x++) SetStone(x, FloorY);
+            _player.SetPosition(new Vector2(10 * Global.TileSize, 18 * Global.TileSize));
+            for (int i = 0; i < Player.ActionBarSlots; i++) _player.ActionBar[i] = new InventoryItem(Stone, Stone.StackSize);
+            for (int i = 0; i < Player.InventorySlots; i++) _player.Inventory[i] = new InventoryItem(Stone, Stone.StackSize);
+        }
+
+        private void SetStone(int x, int y)
+        {
+            var tile = _map.GetTileAt(x, y);
+            _map.SetTile(tile.ChunkId, tile.GlobalId, (int)TileType.Stone);
+        }
+
+        private void Run(int frames = 300)
+        {
+            for (int i = 0; i < frames; i++) _pickups.Update(new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1 / 60.0)), _map);
+        }
+
+        private void Spawn(int quantity) =>
+            _pickups.Spawn(new Vector2(11.5f * Global.TileSize, 17.5f * Global.TileSize), Wood, quantity, _player);
+
+        [Fact]
+        public void WithoutRoom_ItemRestsOnTheFloor_UntilThereIsRoom()
+        {
+            Spawn(3);
+            Run();
+
+            var item = Assert.Single(_pickups.GetItems());
+            Assert.Equal(3, item.Stack.Quantity);
+            Assert.Equal(FloorY * Global.TileSize - 8, item.Y);
+
+            _player.Inventory[39] = null!;
+            Run();
+
+            Assert.Empty(_pickups.GetItems());
+            Assert.Equal((Wood.Id, 3), (_player.Inventory[39].ItemId, _player.Inventory[39].Quantity));
+        }
+
+        [Fact]
+        public void WhatDoesNotFit_StaysOnTheGround()
+        {
+            _player.Inventory[5] = new InventoryItem(Wood, Wood.StackSize - 2);
+            Spawn(5);
+            Run();
+
+            Assert.Equal(Wood.StackSize, _player.Inventory[5].Quantity);
+            Assert.Equal(3, Assert.Single(_pickups.GetItems()).Stack.Quantity);
+        }
+
+        [Fact]
+        public void ItemOnTheGround_WaitsForThePlayerToComeNear()
+        {
+            Spawn(1);
+            Run();
+            _player.SetPosition(new Vector2(30 * Global.TileSize, 15 * Global.TileSize));
+            _player.Inventory[0] = null!;
+            Run();
+            Assert.Single(_pickups.GetItems());
+
+            _player.SetPosition(new Vector2(12 * Global.TileSize, 18 * Global.TileSize));
+            Run();
+            Assert.Empty(_pickups.GetItems());
+        }
+
+        [Fact]
+        public void ItemInsideABlock_IsLeftAtThePlayer()
+        {
+            SetStone(11, 17);
+            Spawn(1);
+            Run();
+
+            Assert.InRange(Assert.Single(_pickups.GetItems()).X, 10 * Global.TileSize, 12 * Global.TileSize);
+        }
+
+        [Theory]
+        [InlineData(12, true)]
+        [InlineData(9, true)]
+        [InlineData(13, false)] // exactly 2 tiles from its side
+        [InlineData(8, false)]
+        public void MinedItem_OnlyFliesToANearPlayer(int column, bool isPickedUp)
+        {
+            _player.Inventory[0] = null!;
+            _player.SetPosition(new Vector2(10.5f, 18) * Global.TileSize);
+            _pickups.Spawn(new Vector2(column, 18.5f) * Global.TileSize, Wood, 1, _player);
+            Run();
+
+            Assert.Equal(isPickedUp, _pickups.GetItems().Count == 0);
+            if (isPickedUp) return;
+
+            // It fell where it was mined
+            var item = Assert.Single(_pickups.GetItems());
+            Assert.Equal((column * Global.TileSize, FloorY * Global.TileSize - 8), (item.X, item.Y));
+            _player.SetPosition(new Vector2(column, 18) * Global.TileSize);
+            Run();
+            Assert.Empty(_pickups.GetItems());
+        }
+    }
+}

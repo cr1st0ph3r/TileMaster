@@ -11,11 +11,11 @@ using TileMaster.Model;
 namespace TileMaster.Manager
 {
     /// <summary>
-    /// Computes tile lighting (sunlight, sky holes, placed and carried light sources) for the area around the camera.
+    /// Computes tile lighting (sunlight, sky holes, lava, placed and carried light sources) for the area around the camera.
     /// </summary>
     /// <remarks>
     /// Lighting is only computed for the visible tiles plus <see cref="LightMarginTiles"/> on every side.
-    /// Background light travels at most ~30 tiles (1 / 0.033 decay), so every source that can reach the
+    /// Background light travels at most ~20 tiles (1 / <see cref="Global.LightDecayBackgroundAir"/>), so every source that can reach the
     /// screen lies inside that margin and the visible tiles are lit exactly; the remaining slack covers
     /// camera movement between passes.
     /// A pass runs only when something changed: tiles were modified (<see cref="MarkDirty"/>), the camera
@@ -31,6 +31,9 @@ namespace TileMaster.Manager
 
         /// <summary>Minimum time between passes that are not caused by tile modifications.</summary>
         private const double MinIntervalSeconds = 0.1;
+
+        /// <summary>The light lava gives, from every tile that has some.</summary>
+        private static readonly Vector3 LavaLight = new Vector3(1f, 0.5f, 0.15f);
 
         private readonly Map.Map map;
 
@@ -162,6 +165,13 @@ namespace TileMaster.Manager
                     sun[i] = 0f;
                     backgroundSun[i] = 0f;
 
+                    if (tile != null && tile.IsLava)
+                    {
+                        light[i] = LavaLight;
+                        lightQueue.Enqueue(i);
+                        backgroundLight[i] = LavaLight;
+                        backgroundLightQueue.Enqueue(i);
+                    }
                     if (tile?.PlacedItem != null && tile.PlacedItem.IsLightSource)
                     {
                         AddPlacedLight(tile, region);
@@ -264,8 +274,8 @@ namespace TileMaster.Manager
             Propagate(lightQueue, light, solid, w, h, 0.05f, 0.1f, Global.LightDecayTiles, stopAtSolid: true);
 
             // 2.5. Background light propagation (extended range, travels through solid tiles)
-            PropagateSun(backgroundSunQueue, backgroundSun, solid, w, h, 0.02f, 0.033f, Global.LightDecayOnBackground, stopAtSolid: false);
-            Propagate(backgroundLightQueue, backgroundLight, solid, w, h, 0.02f, 0.033f, Global.LightDecayOnBackground, stopAtSolid: false);
+            PropagateSun(backgroundSunQueue, backgroundSun, solid, w, h, 0.02f, Global.LightDecayBackgroundAir, Global.LightDecayOnBackground, stopAtSolid: false);
+            Propagate(backgroundLightQueue, backgroundLight, solid, w, h, 0.02f, Global.LightDecayBackgroundAir, Global.LightDecayOnBackground, stopAtSolid: false);
 
             // 3. Apply light to tiles: the brightest of the coloured sunlight and the placed lights
             Vector3 sunColor = sunlight.ToVector3();
@@ -288,7 +298,7 @@ namespace TileMaster.Manager
                     if (bgTile != null)
                     {
                         // Dimmed version for background
-                        Vector3 l = Vector3.Clamp(Vector3.Max(sunColor * backgroundSun[i], backgroundLight[i]) * 0.7f, Vector3.Zero, Vector3.One);
+                        Vector3 l = Vector3.Clamp(Vector3.Max(sunColor * backgroundSun[i], backgroundLight[i]) * Global.BackgroundBrightness, Vector3.Zero, Vector3.One);
                         bgTile.SetColor((byte)(l.X * 255), (byte)(l.Y * 255), (byte)(l.Z * 255), 255);
                     }
                 }

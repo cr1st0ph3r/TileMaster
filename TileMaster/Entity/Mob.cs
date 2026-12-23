@@ -19,6 +19,9 @@ namespace TileMaster.Entity
         public int DamageFrames { get; set; }
         private float _damageTimer;
         private const float DamageAnimationDuration = 0.5f; // half a second animation
+        /// <summary>Seconds between burns while touching lava.</summary>
+        private const float BurnInterval = 0.7f;
+        private float _burnTimer;
         private int _hitboxWidth;
         private int _hitboxHeight;
         // From the corner of the hitbox to the corner of the sprite. The hitbox is centered at the bottom of the sprite
@@ -27,15 +30,12 @@ namespace TileMaster.Entity
         private bool _facingLeft;
         private Vector2 _hand;
 
-        // Where items are held, as a fraction of their texture size: the lower part of the handle
-        private static readonly Vector2 HeldItemGrip = new Vector2(3 / 16f, 12 / 16f);
-
-        /// <summary>The item in its hand, or null. Given by <see cref="MobManager"/> when the mob spawns.</summary>
-        public Item HeldItem { get; set; }
-
         public string Name { get; private set; }
 
         public bool RetreatsAtDawn { get; private set; }
+
+        /// <summary>What it can leave when it is defeated. See <see cref="ReferenceMob.Drops"/>.</summary>
+        public IReadOnlyList<MobDrop> Drops { get; private set; }
 
         /// <summary>Whether the mob is leaving the screen instead of chasing. Kept by <see cref="MobManager"/>.</summary>
         public bool IsRetreating { get; set; }
@@ -61,8 +61,10 @@ namespace TileMaster.Entity
             SetPosition(position);
             Name = reference.Name;
             RetreatsAtDawn = reference.RetreatsAtDawn;
+            Drops = reference.Drops;
             if (reference.HeldItem != null) _hand = new Vector2(reference.HeldItem.HandX, reference.HeldItem.HandY);
             MoveSpeed = reference.MoveSpeed;
+            if (reference.JumpVelocity > 0) JumpVelocity = reference.JumpVelocity;
             WalkFrames = reference.WalkFrames;
             MobType = reference.MobType;
 Health = reference.Health;
@@ -71,7 +73,7 @@ Health = reference.Health;
             Defense = reference.Defense;
             Movement = reference.Movement switch
             {
-                "Hop" => new Hop(),
+                "Hop" => new Hop(reference.HopInterval),
                 "Fly" => new Fly(),
                 "Snail" => new Snail(),
                 _ => new Walk(),
@@ -104,9 +106,19 @@ Health = reference.Health;
             {
                 Movement.Move(gameTime, this, map);
                 base.Update(gameTime, map);
+                Burn(gameTime, map);
             }
             if (velocity.X != 0) _facingLeft = velocity.X < 0;
             if (_animationManager != null) UpdateAnimation(gameTime);
+        }
+
+        private void Burn(GameTime gameTime, Map.Map map)
+        {
+            if (_burnTimer > 0) _burnTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (_burnTimer > 0 || !map.IsTouchingLava(GetRectangle())) return;
+
+            _burnTimer = BurnInterval;
+            TakeDamage(LavaDamage, Vector2.Zero);
         }
 
         private void UpdateAnimation(GameTime gameTime)
@@ -131,15 +143,6 @@ Health = reference.Health;
             _animationManager.Position = position + _spriteOffset + (Origin != Vector2.Zero ? new Vector2(rectangle.Width / 2f, rectangle.Height / 2f) : Vector2.Zero);
         }
 
-        /// <summary>The light of the held item, or null when it gives none.</summary>
-        public LightSource? GetLight()
-        {
-            if (HeldItem == null || !HeldItem.IsLightSource) return null;
-
-            // At head height inside the hitbox, not at the hand: the hand reaches into walls, and would light their other side
-            return new LightSource(rectangle.Center.X / Global.TileSize, (rectangle.Top + rectangle.Height / 4) / Global.TileSize, HeldItem);
-        }
-
         public override void Draw(SpriteBatch spriteBatch, Color light)
         {
             // Behind the body, so the hand covers the handle
@@ -153,7 +156,7 @@ Health = reference.Health;
 
             var texture = HeldItem.Texture;
             Vector2 hand = _hand;
-            Vector2 grip = HeldItemGrip * new Vector2(texture.Width, texture.Height);
+            Vector2 grip = new Vector2(HeldItem.GripX, HeldItem.GripY);
             var effects = SpriteEffects.None;
             if (CanFlip && IsFacingLeft)
             {

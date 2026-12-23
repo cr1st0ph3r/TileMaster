@@ -94,6 +94,61 @@ namespace TileMaster.Test
             Assert.True(PlaceTorch(map));
         }
 
+        [Theory]
+        [InlineData(false, false, false, true, AttachedPose.Upright)]
+        [InlineData(false, false, true, false, AttachedPose.Upright)]
+        [InlineData(true, false, false, false, AttachedPose.OnLeftBlock)]
+        [InlineData(false, true, false, false, AttachedPose.OnRightBlock)]
+        [InlineData(true, true, false, true, AttachedPose.Upright)]
+        [InlineData(false, true, true, false, AttachedPose.OnRightBlock)]
+        public void Torch_PoseDependsOnWhatHoldsIt(bool left, bool right, bool above, bool below, AttachedPose expected)
+        {
+            var map = TestHelper.CreateTestMap();
+            if (left) map.SetTile(1, Id(X - 1, Y), (int)TileType.Stone);
+            if (right) map.SetTile(1, Id(X + 1, Y), (int)TileType.Stone);
+            if (above) map.SetTile(1, Id(X, Y - 1), (int)TileType.Stone);
+            if (below) map.SetTile(1, Id(X, Y + 1), (int)TileType.Stone);
+            Assert.True(PlaceTorch(map));
+
+            Assert.Equal(expected, map.GetAttachedPose(map.GetTileAt(X, Y)));
+        }
+
+        [Theory]
+        [InlineData(-1, TileType.TreeTrunk, -TreeAutotile.TrunkMargin)]
+        [InlineData(1, TileType.TreeTrunk, TreeAutotile.TrunkMargin)]
+        [InlineData(1, TileType.Stone, 0)]
+        public void Torch_MovesTowardsTrunks_WhichAreThinnerThanATile(int dx, TileType support, int expected)
+        {
+            var map = TestHelper.CreateTestMap();
+            map.SetTile(1, Id(X + dx, Y), (int)support);
+            Assert.True(PlaceTorch(map));
+
+            var tile = map.GetTileAt(X, Y);
+            Assert.Equal(expected, map.GetAttachedOffset(tile, map.GetAttachedPose(tile)));
+        }
+
+        [Fact]
+        public void Torch_StandsUprightOnABackgroundWall()
+        {
+            var map = TestHelper.CreateTestMap();
+            map.GetBackgroundTileAt(X, Y).TileId = (int)TileType.Stone;
+            Assert.True(PlaceTorch(map));
+
+            Assert.Equal(AttachedPose.Upright, map.GetAttachedPose(map.GetTileAt(X, Y)));
+        }
+
+        [Fact]
+        public void Torch_ChangesPoseWhenTheFloorIsRemoved()
+        {
+            var map = CreateMapWithTorch();
+            map.SetTile(1, Id(X, Y + 1), (int)TileType.Stone);
+            Assert.Equal(AttachedPose.Upright, map.GetAttachedPose(map.GetTileAt(X, Y)));
+
+            map.SetTileAsAir(map.GetTileAt(X, Y + 1));
+
+            Assert.Equal(AttachedPose.OnRightBlock, map.GetAttachedPose(map.GetTileAt(X, Y)));
+        }
+
         /// <summary>Places a torch held by a block on its right.</summary>
         private static Map.Map CreateMapWithTorch(TileType support = TileType.Stone)
         {

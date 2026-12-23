@@ -2,52 +2,24 @@ using Myra;
 using Myra.Graphics2D;
 using Myra.Graphics2D.Brushes;
 using Myra.Graphics2D.UI;
-using System.Linq;
 using TileMaster.Entity;
 
 namespace TileMaster.UI
 {
     public partial class PlayerInventoryWindow : Window
     {
-        public Panel ItemInfoPanel;
         public Panel InventoryPanel;
 
         public PlayerInventoryWindow()
         {
 
         }
-        void HandleHoverOverAItem(Button button)
-        {
-            UpdateItemInfoPanelLocation();
-        }
-        void HandleExitHoverOverAItem()
-        {
-            HideItemInfoPanelLocation();
-        }
-
-        public void UpdateItemInfoPanelLocation()
-        {
-            ItemInfoPanel.Top = Global.CursorY - Top;
-            ItemInfoPanel.Left = Global.CursorX - Left;
-            ItemInfoPanel.Visible = true;
-            var label = ItemInfoPanel.Widgets.FirstOrDefault(x => x.Id == "cursorX") as Label;
-            label.Text = "Cursor X: " + Global.CursorX + " x " + Global.CursorY;
-
-        }
-
-        public void HideItemInfoPanelLocation()
-        {
-            ItemInfoPanel.Visible = false;
-        }
 
         public void BuildInventory(Player player)
         {
             InventoryPanel = new Panel();
-            int calculatedHeight = player.InventoryTier / 2 * 100 + 10;
-            int calculatedTier = 1 + player.InventoryTier;
-            int minHeight = 60;
-            if (calculatedHeight < minHeight) calculatedHeight = minHeight;
-            InventoryPanel.Height = calculatedHeight;
+            int rows = Player.InventorySlots / 10;
+            InventoryPanel.Height = rows * 50 + 10;
             InventoryPanel.Width = 510;
             InventoryPanel.Background = new SolidBrush(CommonComponents.PanelColor);
 
@@ -55,7 +27,7 @@ namespace TileMaster.UI
             int buttonWidthHeight = 40;
             for (int i = 0; i < 10; i++)
             {
-                for (int j = 0; j < calculatedTier; j++)
+                for (int j = 0; j < rows; j++)
                 {
                     int index = i + (j * 10);
                     var butt = new ItemButton();
@@ -94,8 +66,6 @@ namespace TileMaster.UI
                     butt.Content = panel;
                     butt.Padding = new Thickness(5, 5);
                     butt.Background = new SolidBrush(CommonComponents.ActionBarButtonColor);
-                    butt.MouseEntered += inventoryItem_HoverIn;
-                    butt.MouseLeft += inventoryItem_HoverOut;
 
                     InventoryPanel.Widgets.Add(butt);
                 }
@@ -106,23 +76,22 @@ namespace TileMaster.UI
             label1.Top = -30;
             InventoryPanel.Widgets.Add(label1);
 
-            //The item info panel
-            ItemInfoPanel = MainPanel.CommonComponents.Widgets["ItemInfoPanel"] as Panel;
-            InventoryPanel.Widgets.Add(ItemInfoPanel);
-
             Content = InventoryPanel;
         }
 
-        #region Handlers
-        private void inventoryItem_HoverIn(object sender, System.EventArgs e)
+        /// <summary>Call every frame: picking up, crafting and shooting change the items without a click on their slot.</summary>
+        public void Update()
         {
-            HandleHoverOverAItem(sender as Button);
-        }
-        private void inventoryItem_HoverOut(object sender, System.EventArgs e)
-        {
-            HandleExitHoverOverAItem();
+            // Not InventoryPanel, which can still be getting its slots: the inventory is built while the map loads, on another thread
+            if (!Visible || Content is not Panel slots) return;
+
+            foreach (var widget in slots.Widgets)
+            {
+                if (widget is ItemButton button) button.RefreshSlot();
+            }
         }
 
+        #region Handlers
         public override void Close()
         {
             MainPanel._openInventoryButton.IsPressed = false;

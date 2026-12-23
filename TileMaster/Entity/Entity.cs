@@ -1,6 +1,8 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using TileMaster.Helper;
 using TileMaster.Manager;
+using TileMaster.Model;
 
 namespace TileMaster.Entity
 {
@@ -20,11 +22,16 @@ namespace TileMaster.Entity
         protected bool hasJumped = false;
         public bool isMoving = false;
         public bool IsOnSolidBlock = false;
+        /// <summary>Platforms higher than this, in world pixels, don't hold the entity. The default is above the map: all of them do.</summary>
+        public float IgnorePlatformsAbove;
         /// <summary>
         /// Some entities can walk on ceilings and we must disable ths texture flipping check.
         /// </summary>
         public bool CanFlip = true;
         public int Height { get; protected set; }
+
+        /// <summary>The item in its hand, or null.</summary>
+        public Item HeldItem { get; set; }
 
         // physics constants (units: pixels, seconds)
         public const float Gravity = 1000f;       // px/s^2
@@ -129,6 +136,53 @@ public int Health { get; protected set; }
             return found;
         }
 
+        /// <summary>
+        /// Like <see cref="IsRectCollidingWithMap"/>, for a vertical move with the current velocity. Platforms also count when falling onto them.
+        /// </summary>
+        /// <param name="from">Where the entity is.</param>
+        /// <param name="to">Where it would be after the move.</param>
+        internal bool IsVerticalMoveBlocked(Rectangle from, Rectangle to, Map.Map map, out int tileX, out int tileY)
+        {
+            bool hit = IsRectCollidingWithMap(to, map, out tileX, out tileY, findBottommost: velocity.Y < 0);
+            if (velocity.Y > 0 && PlatformHelper.TryFindLanding(this, map, from, to, out int platformX, out int platformY) && (!hit || platformY <= tileY))
+            {
+                tileX = platformX;
+                tileY = platformY;
+                return true;
+            }
+            return hit;
+        }
+
+        /// <summary>
+        /// Looks for a wall behind the slope the entity is moving over. In a long frame it can reach both at once.
+        /// </summary>
+        /// <param name="rect">Where the entity would be, already resting on the slope.</param>
+        /// <param name="wallX">Column of the nearest wall.</param>
+        internal static bool IsWallBehindSlope(Rectangle rect, Map.Map map, int slopeX, bool movingLeft, out int wallX)
+        {
+            int step = movingLeft ? -1 : 1;
+            int lastX = (movingLeft ? rect.Left : rect.Right - 1) / Global.TileSize;
+            for (wallX = slopeX + step; (lastX - wallX) * step >= 0; wallX += step)
+            {
+                for (int y = rect.Top / Global.TileSize; y <= (rect.Bottom - 1) / Global.TileSize; y++)
+                {
+                    var tile = map.GetTileAt(wallX, y);
+                    if (tile != null && tile.IsOccupied && !tile.IsSlope) return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>The light of the held item, or null when it gives none.</summary>
+        public virtual LightSource? GetLight()
+        {
+            // Those that only light while they work, like a furnace, do nothing in a hand
+            if (HeldItem == null || !HeldItem.IsLightSource || HeldItem.LightsOnlyWhenActive) return null;
+
+            // At head height inside the hitbox, not at the hand: the hand reaches into walls, and would light their other side
+            return new LightSource(rectangle.Center.X / Global.TileSize, (rectangle.Top + rectangle.Height / 5) / Global.TileSize, HeldItem);
+        }
+
         public void UpdateGridPosition()
         {
             // update grid indices to reflect new position
@@ -178,6 +232,9 @@ public int Health { get; protected set; }
                 position.Y = (((Global.MapHeight - 2) * Global.TileSize) - 10);
             }
         }
+
+        /// <summary>Health lost with each burn while touching lava.</summary>
+        public const int LavaDamage = 20;
 
         public virtual void TakeDamage(int damage, Vector2 knockback)
         {

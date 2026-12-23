@@ -102,6 +102,16 @@ namespace TileMaster
         public static readonly float LightDecayOnBackground = 0.075f;
 
         /// <summary>
+        /// The light the background loses on each tile that has no block in front
+        /// </summary>
+        public static readonly float LightDecayBackgroundAir = 0.05f;
+
+        /// <summary>
+        /// Brightness of the background relative to the light on it, to tell it apart from the blocks in front
+        /// </summary>
+        public static readonly float BackgroundBrightness = 0.5f;
+
+        /// <summary>
         /// The light decay factor applied to tiles that are on foreground
         /// </summary>
         public static readonly float LightDecayTiles = 0.25f;
@@ -128,6 +138,7 @@ namespace TileMaster
         public static readonly string SaveDataFolderName = "SaveData";
         public static readonly string TileDataLocation = @"Data\Tiles.json";
         public static readonly string ItemsDataLocation = @"Data\Items.json";
+        public static readonly string RecipesDataLocation = @"Data\Recipes.json";
         public static readonly string MobsDataLocation = @"Data\Mobs.json";
         public static readonly string TileMapDataLocation = @"Data\TileMap.json";
         public static readonly string UIIconsLocation = @"content\UI\";

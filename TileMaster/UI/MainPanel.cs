@@ -12,6 +12,7 @@ using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Manager;
+using TileMaster.Model;
 
 namespace TileMaster.UI
 {
@@ -22,11 +23,15 @@ namespace TileMaster.UI
         private CraftingWindow _craftingWindow;
         private ContainerInventoryWindow _containerInventoryWindow;
         private readonly StationWindow _stationWindow = new StationWindow();
-        private readonly Panel ItemInfoPanel;
+        /// <summary>Where the placed item is that each window was opened from.</summary>
+        private readonly Dictionary<Window, Point> _itemPositions = new Dictionary<Window, Point>();
+        private readonly ItemInfoPanel _itemInfoPanel = new ItemInfoPanel();
         public Panel ActionBarPanel;
-        public static CommonComponents CommonComponents = new CommonComponents();
-        private int selectedIndex = 0;
+        private const int ActionBarSlots = 10;
         public int SelectedItem = 0;
+        private readonly BackgroundModeToggle _backgroundModeToggle = new BackgroundModeToggle();
+        /// <summary>Whether blocks are placed in the background, and the hammer removes them from there.</summary>
+        public bool IsBackgroundMode => _backgroundModeToggle.IsOn;
         public MainPanel()
         {
             BuildUI();
@@ -52,8 +57,6 @@ namespace TileMaster.UI
             _containerInventoryWindow.Visible = false;
             _craftingWindow.Visible = false;
             ActionBarPanel = new Panel();
-            // Retrieve the shared ItemInfoPanel from CommonComponents
-            ItemInfoPanel = CommonComponents.Widgets["ItemInfoPanel"] as Panel;
         }
 
         public void BuildActionBar(Player player)
@@ -65,7 +68,7 @@ namespace TileMaster.UI
             ActionBarPanel.Background = new SolidBrush(CommonComponents.PanelColor);
 
             int buttonWidth = 40;
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < ActionBarSlots; i++)
             {
                 var butt = new ItemButton();
                 butt.Id = "ActionBarButton" + i;
@@ -121,6 +124,10 @@ namespace TileMaster.UI
 
             Widgets.Add(ActionBarPanel);
 
+            _backgroundModeToggle.Left = ActionBarPanel.Left + ActionBarPanel.Width.Value + 4;
+            _backgroundModeToggle.Top = ActionBarPanel.Top;
+            if (!Widgets.Contains(_backgroundModeToggle)) Widgets.Add(_backgroundModeToggle);
+
             //set the first action bar button as selected
             ActionBarPanel.Widgets.First(x => x.Id == "ActionBarButton0").Background = new SolidBrush(CommonComponents.ButtonPressedColor);
         }
@@ -128,34 +135,74 @@ namespace TileMaster.UI
         {
             inventoryWindow.BuildInventory(player);
         }
-        public void BuildAndDisplayContainerInventory(Entity.Container container, string title)
+        public void BuildAndDisplayContainerInventory(Entity.Container container, string title, Point itemPosition)
         {
             if (_containerInventoryWindow.Visible) return;
 
+            _itemPositions[_containerInventoryWindow] = itemPosition;
             _containerInventoryWindow.BuildInventory(container, title);
-            _containerInventoryWindow.Show(Desktop, new Point(Global.WindowWidth / 2 + 200, Global.WindowHeight / 2));
+            _containerInventoryWindow.Show(Desktop, WindowLayout.Container(Global.WindowWidth));
         }
-        public void BuildAndDisplayCraftingWindow(Player player, CraftingManager cm, string name)
+        public void BuildAndDisplayCraftingWindow(Player player, CraftingManager cm, string name, Point itemPosition)
         {
-            if (_craftingWindow.Visible) return;
+            // Also when it is already open: it now belongs to this item, which can be another kind of station
+            _itemPositions[_craftingWindow] = itemPosition;
+            bool wasVisible = _craftingWindow.Visible;
+            if (wasVisible && _craftingWindow.StationType == name) return;
 
             _craftingWindow.Build(player, cm, name);
-            _craftingWindow.Show(Desktop, new Point(Global.WindowWidth / 2 + 200, Global.WindowHeight / 2));
+            if (wasVisible) return;
+
+            _craftingWindow.Show(Desktop, WindowLayout.Crafting(Global.WindowWidth));
         }
 
-        public void ShowStation(ProcessingStation station, string title)
+        /// <summary>Opens the crafting window with only the recipes that need no station, or closes it if it is open.</summary>
+        public void ToggleHandCrafting(Player player, CraftingManager cm)
+        {
+            if (_craftingWindow.Visible)
+            {
+                _craftingWindow.Close();
+                return;
+            }
+
+            // It belongs to no placed item, so it stays open wherever the player goes
+            _itemPositions.Remove(_craftingWindow);
+            _craftingWindow.Build(player, cm, null);
+            _craftingWindow.Show(Desktop, WindowLayout.Crafting(Global.WindowWidth));
+        }
+
+        public void ShowStation(ProcessingStation station, string title, Point itemPosition)
         {
             if (_stationWindow.IsShowing(station)) return;
 
             if (_stationWindow.Visible) _stationWindow.Close();
+            _itemPositions[_stationWindow] = itemPosition;
             _stationWindow.Build(station, title);
-            _stationWindow.Show(Desktop, new Point(Global.WindowWidth / 2 + 200, Global.WindowHeight / 2));
+            _stationWindow.Show(Desktop, WindowLayout.Station(Global.WindowWidth, Global.WindowHeight));
         }
-        /// <summary>Updates the windows of placed items. Call every frame.</summary>
-        public void UpdateItemWindows(MouseState mouse, MouseState previousMouse)
+        /// <summary>Updates the inventory and the windows of placed items, and closes those the player walked away from. Call every frame.</summary>
+        public void UpdateItemWindows(MouseState mouse, MouseState previousMouse, Player player)
         {
+            foreach (var (window, itemPosition) in _itemPositions)
+            {
+                if (window.Visible && !player.CanReach(itemPosition)) window.Close();
+            }
+            inventoryWindow.Update();
             _stationWindow.Update(mouse, previousMouse);
             _containerInventoryWindow.Update();
+            _craftingWindow.Update();
+        }
+
+        /// <summary>Shows the details of the item in the slot under the cursor, whichever window it is in. Call every frame.</summary>
+        public void UpdateItemInfo(MouseState mouse, IReadOnlyList<Recipe> recipes)
+        {
+            // It belongs to the desktop, not to this panel, to be drawn over the windows
+            if (!Desktop.Widgets.Contains(_itemInfoPanel)) Desktop.Widgets.Add(_itemInfoPanel);
+
+            // An item in the hand is drawn at the cursor, where the panel would be
+            var item = Global.HeldItem == null ? ItemButton.Hovered?.Item : null;
+            var viewport = MyraEnvironment.GraphicsDevice.Viewport;
+            _itemInfoPanel.Update(item, recipes, mouse.Position, new Point(viewport.Width, viewport.Height));
         }
 
         public void UpdateState(GameState state)
@@ -165,12 +212,38 @@ namespace TileMaster.UI
                 _menuContainer.Visible = true;
                 _gameUIContainer.Visible = false;
                 ActionBarPanel.Visible = false;
+                _backgroundModeToggle.Visible = false;
             }
             else if (state == GameState.Running)
             {
                 _menuContainer.Visible = false;
                 _gameUIContainer.Visible = true;
                 ActionBarPanel.Visible = true;
+                _backgroundModeToggle.Visible = true;
+            }
+        }
+
+        public void ToggleBackgroundMode() => _backgroundModeToggle.Toggle();
+
+        /// <summary>Goes through the button, which opens and closes the window when its state changes.</summary>
+        public void ToggleInventory() => _openInventoryButton.IsPressed = !_openInventoryButton.IsPressed;
+
+        /// <summary>Closes every open window, and the command box without running what was typed in it.</summary>
+        public void CloseAll()
+        {
+            // The windows of these two follow their buttons
+            _openInventoryButton.IsPressed = false;
+            _debugButton.IsPressed = false;
+
+            if (_craftingWindow.Visible) _craftingWindow.Close();
+            if (_containerInventoryWindow.Visible) _containerInventoryWindow.Close();
+            if (_stationWindow.Visible) _stationWindow.Close();
+
+            if (CommandBox.Visible)
+            {
+                CommandBox.Text = string.Empty;
+                CommandBox.Visible = false;
+                Desktop.FocusedKeyboardWidget = null;
             }
         }
 
@@ -191,18 +264,14 @@ namespace TileMaster.UI
             // _actionBarWindow.Show(Desktop, new Point(300, Global.WindowHeight-100));
         }
 
-        public void ChangeActionBarSelectedItem(int index)
+        /// <summary>Moves the selection by one slot. Past either end it continues at the other.</summary>
+        /// <param name="step">1 for the next slot, -1 for the previous one.</param>
+        public void ChangeActionBarSelectedItem(int step) => SelectActionBarItem((SelectedItem + step + ActionBarSlots) % ActionBarSlots);
+
+        /// <summary>Selects the slot with the given index, starting at 0.</summary>
+        public void SelectActionBarItem(int index)
         {
-            selectedIndex += index;
-            if (selectedIndex < 0)
-            {
-                selectedIndex = 0;
-            }
-            else if (selectedIndex > 9)
-            {
-                selectedIndex = 9;
-            }
-            var button = ActionBarPanel.Widgets.FirstOrDefault(x => x.Id == "ActionBarButton" + selectedIndex) as ItemButton;
+            var button = ActionBarPanel.Widgets.FirstOrDefault(x => x.Id == "ActionBarButton" + index) as ItemButton;
             if (button != null)
             {
                 HandleActionBarPress(button);
@@ -213,6 +282,7 @@ namespace TileMaster.UI
         {
             var game = Game.GetInstance();
             game._mainPanel._loadMapProgressBar.Visible = true;
+            game.ClearProjectiles();
             //run this heavy process on a task as not to block the UI
             var task = Task.Run(() => game.LoadMap());
             Game._state = GameState.Running;
@@ -385,7 +455,7 @@ namespace TileMaster.UI
         {
             if (_openInventoryButton.IsPressed)
             {
-                inventoryWindow.Show(Desktop, new Point(Global.WindowWidth / 2 - 100, Global.WindowHeight / 2));
+                inventoryWindow.Show(Desktop, WindowLayout.Inventory(Global.WindowWidth));
             }
             else
             {

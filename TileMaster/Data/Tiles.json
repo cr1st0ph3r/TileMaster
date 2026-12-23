@@ -61,6 +61,11 @@
     "Id": 5,
     "Name": "TreeTrunk",
     "TextureName": "TreeTrunk",
+    "DropItem": "Wood",
+    "DropMin": 1,
+    "DropMax": 3,
+    "BonusDropItem": "Tree Seed",
+    "BonusDropChance": 0.1,
     "ParentTileId": 0,
     "TileId": 5,
     "IsOccupied": false,
@@ -129,5 +134,108 @@
     "Color": "White",
     "Collectable": true,
     "Hardness": 60
+  },
+  {
+    "Id": 12,
+    "Name": "Sapling",
+    "TextureName": "Sapling",
+    "TileId": 12,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 13,
+    "Name": "RedMoss",
+    "TextureName": "Stone",
+    "TileId": 13,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 50
+  },
+  {
+    "Id": 14,
+    "Name": "GreenMoss",
+    "TextureName": "Stone",
+    "TileId": 14,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 50
+  },
+  {
+    "Id": 15,
+    "Name": "PurpleMoss",
+    "TextureName": "Stone",
+    "TileId": 15,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 50
+  },
+  {
+    "Id": 16,
+    "Name": "TealMoss",
+    "TextureName": "Stone",
+    "TileId": 16,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 50
+  },
+  {
+    "Id": 17,
+    "Name": "BlueMoss",
+    "TextureName": "Stone",
+    "TileId": 17,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 50
+  },
+  {
+    "Id": 18,
+    "Name": "LavaMoss",
+    "TextureName": "Stone",
+    "TileId": 18,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 50
+  },
+  {
+    "Id": 19,
+    "Name": "WoodenPlatform",
+    "TextureName": "WoodenPlatform",
+    "TileId": 19,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "IsPlatform": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 20
+  },
+  {
+    "Id": 20,
+    "Name": "WoodenBlock",
+    "TextureName": "WoodenBlock",
+    "TileId": 20,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 30
+  },
+  {
+    "Id": 21,
+    "Name": "Lava",
+    "TextureName": "Lava",
+    "TileId": 21,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "Orange",
+    "Hardness": 1
   }
 ]

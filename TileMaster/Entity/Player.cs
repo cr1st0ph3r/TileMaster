@@ -18,7 +18,6 @@ namespace TileMaster.Entity
         public Layer Layer { get; set; } = Layer.Surface;
         public bool InterruptInput { get; set; }
         public float UseCooldown { get; set; }
-        public int InventoryTier { get; set; }
 
         private Dictionary<string, Animation> _animations;
 
@@ -54,11 +53,22 @@ namespace TileMaster.Entity
         // and is centered in the frame, so it also fits when the sprite is flipped. Position is the hitbox's top-left corner.
         private const int SpriteFrameWidth = 32;
         private const int PlayerHitboxWidth = 18;
-        private const float SpriteOffsetX = (SpriteFrameWidth - PlayerHitboxWidth) / 2f;
         protected override int HitboxWidth => PlayerHitboxWidth;
 
-        public Dictionary<int, InventoryItem> Inventory { get; set; } = new Dictionary<int, InventoryItem>(40);
-        public Dictionary<int, InventoryItem> ActionBar { get; set; } = new Dictionary<int, InventoryItem>(10);
+        // Shorter than three tiles, or the player could only enter a tunnel of that height from the air when aligned
+        // with it to the pixel. The feet stay at the bottom of the frame, so only the hair goes over the ceiling.
+        private const int SpriteFrameHeight = 48;
+        private const int PlayerHitboxHeight = 42;
+        protected override int HitboxHeight => PlayerHitboxHeight;
+
+        // Where the hitbox starts inside the sprite frame
+        private static readonly Vector2 SpriteOffset = new Vector2((SpriteFrameWidth - PlayerHitboxWidth) / 2f, SpriteFrameHeight - PlayerHitboxHeight);
+
+        /// <summary>How many slots the inventory has, besides those of the action bar.</summary>
+        public const int InventorySlots = 40;
+        public const int ActionBarSlots = 10;
+        public Dictionary<int, InventoryItem> Inventory { get; set; } = new Dictionary<int, InventoryItem>(InventorySlots);
+        public Dictionary<int, InventoryItem> ActionBar { get; set; } = new Dictionary<int, InventoryItem>(ActionBarSlots);
         public event Action<int, bool> OnInventoryChanged;
 
 
@@ -121,16 +131,21 @@ namespace TileMaster.Entity
 
             if (_swing.IsActive)
             {
-                _swing.Draw(spriteBatch, _armTexture, GetShoulderPosition(), light);
+                _swing.Draw(spriteBatch, _armTexture, GetShoulderPosition(_swing.FacingLeft), light);
+            }
+            else if (GetLight() != null)
+            {
+                // Lights glow on their own, like the placed ones
+                ToolSwing.DrawCarried(spriteBatch, _armTexture, HeldItem, GetShoulderPosition(_facingLeft), _facingLeft, light, faded ? Color.White * 0.35f : Color.White);
             }
         }
 
-        /// <summary>The shoulder of the swinging arm, in world pixels.</summary>
-        private Vector2 GetShoulderPosition()
+        /// <summary>The shoulder of the arm that swings or carries an item, in world pixels.</summary>
+        private Vector2 GetShoulderPosition(bool facingLeft)
         {
             var shoulder = Shoulder;
-            if (_swing.FacingLeft) shoulder.X = SpriteFrameWidth - shoulder.X;
-            return position - new Vector2(SpriteOffsetX, 0) + shoulder;
+            if (facingLeft) shoulder.X = SpriteFrameWidth - shoulder.X;
+            return position - SpriteOffset + shoulder;
         }
 
         /// <summary>Plays the swing animation of the item, if it has one, towards a point in world pixels.</summary>
@@ -147,7 +162,7 @@ namespace TileMaster.Entity
             var weapon = _swing.Item;
             foreach (var mob in mobs)
             {
-                if (mob.Health <= 0 || !_swing.TryHit(mob, GetShoulderPosition(), map)) continue;
+                if (mob.Health <= 0 || !_swing.TryHit(mob, GetShoulderPosition(_swing.FacingLeft), map)) continue;
 
                 // Away from the player with a slight upward pop, like projectiles
                 var knockback = Vector2.Normalize(new Vector2(_swing.FacingLeft ? -1f : 1f, -0.4f));
@@ -211,69 +226,52 @@ namespace TileMaster.Entity
             }
         }
 
-        public void AddItem(Item itemRef, int quantity)
+        /// <summary>Adds an item to the action bar, or to the inventory once that is full.</summary>
+        /// <returns>How many didn't fit.</returns>
+        public int AddItem(Item itemRef, int quantity)
         {
-            if (itemRef == null) return;
+            if (itemRef == null) return 0;
 
-            // Try to add to existing stack in ActionBar
+            quantity = AddTo(ActionBar, ActionBarSlots, true, itemRef, quantity);
+            return AddTo(Inventory, InventorySlots, false, itemRef, quantity);
+        }
 
-            foreach (var slot in ActionBar.Values)
+        /// <summary>How many of an item can still be added.</summary>
+        public int GetRoomFor(Item item) => GetRoom(ActionBar, ActionBarSlots, item) + GetRoom(Inventory, InventorySlots, item);
+
+        private static int GetRoom(Dictionary<int, InventoryItem> slots, int count, Item item)
+        {
+            int room = 0;
+            for (int i = 0; i < count; i++)
             {
-                if (slot != null && slot.Item != null && slot.Item.Id == itemRef.Id && slot.Quantity < slot.Item.StackSize)
+                var slot = slots.GetValueOrDefault(i);
+                if (slot?.Item == null) room += item.StackSize;
+                else if (slot.Item.Id == item.Id) room += Math.Max(0, item.StackSize - slot.Quantity);
+            }
+            return room;
+        }
+
+        private int AddTo(Dictionary<int, InventoryItem> slots, int count, bool isActionBar, Item item, int quantity)
+        {
+            // Existing stacks first, then empty slots
+            foreach (bool useEmpty in new[] { false, true })
+            {
+                for (int i = 0; i < count && quantity > 0; i++)
                 {
-                    int canAdd = slot.Item.StackSize - slot.Quantity;
-                    int toAdd = Math.Min(canAdd, quantity);
-                    slot.Quantity += toAdd;
+                    var slot = slots.GetValueOrDefault(i);
+                    bool isEmpty = slot?.Item == null;
+                    if (isEmpty != useEmpty || (!isEmpty && slot.Item.Id != item.Id)) continue;
+
+                    int toAdd = Math.Min(item.StackSize - (isEmpty ? 0 : slot.Quantity), quantity);
+                    if (toAdd <= 0) continue;
+
+                    if (isEmpty) slots[i] = new InventoryItem(item, toAdd);
+                    else slot.Quantity += toAdd;
                     quantity -= toAdd;
-                    if (quantity <= 0)
-                    {
-                        OnInventoryChanged?.Invoke(ActionBar.Keys.First(k => ActionBar[k] == slot), true);
-                        return;
-                    }
+                    OnInventoryChanged?.Invoke(i, isActionBar);
                 }
             }
-
-            // Try to find empty slot in ActionBar
-            for (int i = 0; i < 10; i++)
-            {
-                if (!ActionBar.ContainsKey(i) || ActionBar[i] == null || ActionBar[i].Item == null)
-                {
-                    ActionBar[i] = new InventoryItem(itemRef, quantity);
-                    OnInventoryChanged?.Invoke(i, true);
-                    return;
-                }
-            }
-
-            // Try to add to existing stack in Inventory
-            foreach (var slot in Inventory.Values)
-            {
-                if (slot != null && slot.Item != null && slot.Item.Id == itemRef.Id && slot.Quantity < slot.Item.StackSize)
-                {
-                    int canAdd = slot.Item.StackSize - slot.Quantity;
-                    int toAdd = Math.Min(canAdd, quantity);
-                    slot.Quantity += toAdd;
-                    quantity -= toAdd;
-                    if (quantity <= 0)
-                    {
-                        OnInventoryChanged?.Invoke(Inventory.Keys.First(k => Inventory[k] == slot), false);
-                        return;
-                    }
-                }
-            }
-
-            // Try to find empty slot in Inventory
-            for (int i = 0; i < 40; i++)
-            {
-                if (!Inventory.ContainsKey(i) || Inventory[i] == null || Inventory[i].Item == null)
-                {
-                    Inventory[i] = new InventoryItem(itemRef, quantity);
-                    OnInventoryChanged?.Invoke(i, false);
-                    return;
-                }
-            }
-
-            // Fallback: Drop on ground or log failure
-            Game.LogMessage($"Inventory full! Could not add {itemRef.Name}", Color.Yellow);
+            return quantity;
         }
 
         public void ConsumeItem(int itemId, int quantity)
@@ -307,6 +305,17 @@ namespace TileMaster.Entity
                     if (remaining <= 0) return;
                 }
             }
+        }
+
+        /// <summary>Turns one item of an action bar slot into another, in the same slot unless it holds more of them.</summary>
+        /// <returns>False if there was no room for the new item, which is then lost unless the caller drops it.</returns>
+        public bool ReplaceItemInSlot(int slotIndex, Item newItem)
+        {
+            if (RemoveItemFromSlot(slotIndex, 1) > 0) return AddItem(newItem, 1) == 0;
+
+            ActionBar[slotIndex] = new InventoryItem(newItem, 1);
+            OnInventoryChanged?.Invoke(slotIndex, true);
+            return true;
         }
 
         public int RemoveItemFromSlot(int slotIndex, int quantity, bool fromActionBar = true)
@@ -345,6 +354,23 @@ namespace TileMaster.Entity
             Texture = idleTexture;
         }
 
+        // After dropping through a platform, so the same key press doesn't also jump, or drop, from the next one
+        private bool _waitForJumpRelease;
+
+        /// <summary>Moves the feet just below the top of the platforms the player stands on. From there they don't hold it.</summary>
+        /// <returns>False if the player doesn't stand on platforms alone.</returns>
+        private bool TryDropThroughPlatform(Map.Map map)
+        {
+            if (!IsOnSolidBlock || !PlatformHelper.IsOnlyOnPlatforms(this, map, out int row)) return false;
+
+            SetPosition(new Vector2(position.X, row * Global.TileSize - HitboxHeight + 1));
+            velocity.Y = 0f;
+            IsOnSolidBlock = false;
+            _waitForJumpRelease = true;
+            return true;
+        }
+
+        /// <summary>Whether the middle of the player is under water, or under lava, where it swims the same way.</summary>
         public bool IsInWater { get; private set; }
 
         /// <summary>At the surface the player leaps out of the water with a full jump instead of a swim stroke.</summary>
@@ -355,13 +381,25 @@ namespace TileMaster.Entity
             return map.IsUnderwater(position + new Vector2(HitboxWidth / 2f, HitboxHeight / 2f));
         }
 
-        public override void Update(GameTime gameTime, Map.Map map)
+        /// <summary>How far away placed items can be used, in tiles.</summary>
+        public const int InteractionRange = 5;
+
+        /// <summary>Whether the player is close enough to use a placed item, or a bucket on a tile.</summary>
+        /// <param name="tile">Grid position of the tile.</param>
+        public bool CanReach(Point tile) =>
+            Vector2.Distance(position, tile.ToVector2() * Global.TileSize) <= InteractionRange * Global.TileSize;
+
+        public override void Update(GameTime gameTime, Map.Map map) => Update(gameTime, map, Keyboard.GetState());
+
+        public void Update(GameTime gameTime, Map.Map map, KeyboardState keyboardState)
         {
-            var keyboardState = Keyboard.GetState();
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (keyboardState.IsKeyUp(Keys.Space)) _waitForJumpRelease = false;
 
             _immunityTimer = Math.Max(0f, _immunityTimer - dt);
             Regenerate(dt);
+            // The time it is immune after each hit sets the pace
+            if (map.IsTouchingLava(GetRectangle())) TakeDamage(LavaDamage, Vector2.Zero);
             IsInWater = CheckIfInWater(map);
             IsHeadUnderwater = map.IsUnderwater(position + new Vector2(HitboxWidth / 2f, 0));
 
@@ -485,7 +523,6 @@ namespace TileMaster.Entity
                 }
                 else
                 {
-                    position.X = newX;
                     // Ensure the player climbs OR descends the slope as they move horizontally.
                     // Use the same whole-pixel edges as the vertical step below, or the two steps disagree and the player shakes
                     float slopeRestY = SlopeCollisionHelper.GetSlopeRestPosition(hitTile, testRectX.Bottom, testRectX.Left, testRectX.Right);
@@ -500,6 +537,15 @@ namespace TileMaster.Entity
                     {
                         position.Y = slopeRestY - HitboxHeight;
                     }
+
+                    // The slope must not hide a wall behind it, or the player ends up inside the wall
+                    testRectX.Y = (int)position.Y;
+                    if (velocity.X != 0 && IsWallBehindSlope(testRectX, map, hitTileX, velocity.X < 0, out int wallX))
+                    {
+                        newX = velocity.X > 0 ? wallX * Global.TileSize - HitboxWidth : (wallX + 1) * Global.TileSize;
+                        velocity.X = 0f;
+                    }
+                    position.X = newX;
                 }
             }
             else
@@ -509,9 +555,10 @@ namespace TileMaster.Entity
 
             // Vertical movement
             float newY = position.Y + velocity.Y * dt;
+            Rectangle currentRect = new Rectangle((int)position.X, (int)position.Y, HitboxWidth, HitboxHeight);
             Rectangle testRectY = new Rectangle((int)position.X, (int)newY, HitboxWidth, HitboxHeight);
 
-            if (IsRectCollidingWithMap(testRectY, map, out hitTileX, out hitTileY, findBottommost: velocity.Y < 0))
+            if (IsVerticalMoveBlocked(currentRect, testRectY, map, out hitTileX, out hitTileY))
             {
                 // Get the tile we collided with
                 var hitTile = map.GetTileAt(hitTileX, hitTileY);
@@ -624,7 +671,7 @@ namespace TileMaster.Entity
         {
             UpdateLayer();
             UpdateAnimation(gameTime);
-            _animationManager.Position = position - new Vector2(SpriteOffsetX, 0);
+            _animationManager.Position = position - SpriteOffset;
         }
 
         private void UpdateLayer()
@@ -685,7 +732,7 @@ namespace TileMaster.Entity
                 _animationManager.Play(_animations["Idle"]);
 
             _animationManager.Update(gameTime);
-            _animationManager.Position = position - new Vector2(SpriteOffsetX, 0);
+            _animationManager.Position = position - SpriteOffset;
         }
 
         // linear momentum left/right (friction)
@@ -724,7 +771,8 @@ namespace TileMaster.Entity
 
             // handle player jump (jump impulse is in px/s)
             // only allow a jump when we believe we are on solid ground OR IN WATER (Swimming)
-            if (keyboardState.IsKeyDown(Keys.Space) && hasJumped == false && (IsOnSolidBlock || IsInWater))
+            bool canJump = !hasJumped && !_waitForJumpRelease && (IsOnSolidBlock || IsInWater);
+            if (keyboardState.IsKeyDown(Keys.Space) && canJump && !(keyboardState.IsKeyDown(Keys.S) && TryDropThroughPlatform(map)))
             {
                 // small positional tweak to avoid immediate collision
                 position.Y -= 5F;
@@ -740,22 +788,21 @@ namespace TileMaster.Entity
 
                 hasJumped = true;
                 IsOnSolidBlock = false;
+
+                // Only when taking off. In the air Update stops the player at ceilings, and the nudge down
+                // would push the feet into the floor of a tunnel entered while jumping
+                if (!InputHelper.HandleJump(player, map))
+                {
+                    // no room to jump: cancel upward motion and nudge down
+                    velocity.Y = 0f;
+                    position.Y += 5F;
+                    hasJumped = false;
+                }
             }
             // Reset jump flag if space is released while in water to allow repeated swim strokes
             if (IsInWater && keyboardState.IsKeyUp(Keys.Space))
             {
                 hasJumped = false;
-            }
-
-            if (hasJumped)
-            {
-                if (!InputHelper.HandleJump(player, map))
-                {
-                    // collision while jumping: cancel upward motion and nudge down
-                    velocity.Y = 0f;
-                    position.Y += 5F;
-                    hasJumped = false;
-                }
             }
         }
     }

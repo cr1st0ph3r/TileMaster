@@ -5,7 +5,7 @@ using TileMaster.Manager;
 
 namespace TileMaster.Map
 {
-    /// <summary>Draws the water of the tiles, see <see cref="CollisionTile.Water"/>.</summary>
+    /// <summary>Draws the water and the lava of the tiles, see <see cref="CollisionTile.Water"/>.</summary>
     public static class WaterRenderer
     {
         private const float Opacity = 0.55f;
@@ -13,13 +13,18 @@ namespace TileMaster.Map
         private const float SurfaceOpacity = 0.6f;
         private const int SurfaceHeight = 2;
 
+        // Lava glows on its own, whatever the light around it
+        private static readonly QuadLight LavaColor = new QuadLight(new Color(215, 215, 215) * 0.92f);
+        private static readonly QuadLight LavaSurfaceColor = new QuadLight(Color.White);
+
         /// <param name="slopes">
         /// Water on slopes goes behind the blocks, or it would cover their solid half. The rest goes over
         /// everything in the world, so what is under water is tinted.
         /// </param>
         public static void Draw(TileBatch batch, Map map, Rectangle visibleTiles, CornerLight cornerLight, bool slopes)
         {
-            if (map.Chunks == null || !Global.AtlasMap.TryGetValue("Water1", out var texture)) return;
+            if (map.Chunks == null || !Global.AtlasMap.TryGetValue("Water1", out var waterTexture) ||
+                !Global.AtlasMap.TryGetValue("Lava1", out var lavaTexture)) return;
 
             for (int y = visibleTiles.Top; y < visibleTiles.Bottom; y++)
             {
@@ -31,14 +36,15 @@ namespace TileMaster.Map
                     var above = map.GetTileAt(x, y - 1);
                     int depth = GetDepth(tile, above);
                     var area = new Rectangle(x * Global.TileSize, (y + 1) * Global.TileSize - depth, Global.TileSize, depth);
-                    var light = cornerLight.Get(x, y).Select(GetWaterLight);
-                    batch.Draw(Global.Atlas, area, texture.Rectangle, light.Select(color => color * Opacity));
+                    var texture = tile.IsLava ? lavaTexture : waterTexture;
+                    var light = tile.IsLava ? default : cornerLight.Get(x, y).Select(GetWaterLight);
+                    batch.Draw(Global.Atlas, area, texture.Rectangle, tile.IsLava ? LavaColor : light.Select(color => color * Opacity));
 
                     bool touchesAir = above != null && above.Water == 0 && (depth < Global.TileSize || WaterManager.CanHoldWater(above));
                     if (touchesAir)
                     {
                         area.Height = Math.Min(SurfaceHeight, depth);
-                        batch.Draw(Global.Atlas, area, texture.Rectangle, light.Select(color => color * SurfaceOpacity));
+                        batch.Draw(Global.Atlas, area, texture.Rectangle, tile.IsLava ? LavaSurfaceColor : light.Select(color => color * SurfaceOpacity));
                     }
                 }
             }

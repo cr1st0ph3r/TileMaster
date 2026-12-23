@@ -49,12 +49,13 @@ namespace TileMaster.WorldGeneration
         /// <summary>
         /// Lets water run from an open tile to the closest low point and raises it from there as far as the limits allow.
         /// </summary>
+        /// <param name="top">The surface is never above this row.</param>
         /// <returns>Null if not even the bottom can be filled.</returns>
-        public static Lake FindDeepest(WorldGenContext context, int x, int y, int maxDepth, int maxSize)
+        public static Lake FindDeepest(WorldGenContext context, int x, int y, int maxDepth, int maxSize, int top = 1)
         {
             (x, y) = RunDownhill(context, x, y);
             Lake deepest = null;
-            for (int waterline = y; waterline > y - maxDepth && waterline > 0; waterline--)
+            for (int waterline = y; waterline > y - maxDepth && waterline >= top; waterline--)
             {
                 var lake = Find(context, x, y, waterline, maxSize);
                 if (lake == null) break;
@@ -63,9 +64,13 @@ namespace TileMaster.WorldGeneration
             return deepest;
         }
 
-        public void Fill(WorldGenContext context)
+        public void Fill(WorldGenContext context, bool lava = false)
         {
-            foreach (var (x, y) in Tiles) context.Water[x, y] = y == Waterline ? SurfaceWater : WaterManager.Full;
+            foreach (var (x, y) in Tiles)
+            {
+                context.Water[x, y] = y == Waterline ? SurfaceWater : WaterManager.Full;
+                context.Lava[x, y] = lava;
+            }
         }
 
         private static (int X, int Y) RunDownhill(WorldGenContext context, int x, int y)

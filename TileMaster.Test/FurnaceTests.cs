@@ -15,7 +15,13 @@ namespace TileMaster.Test
         private const int X = 10;
         private const int Y = 10;
 
-        private static readonly List<Recipe> Recipes = new CraftingManager().Recipes;
+        private static readonly List<Recipe> Recipes = LoadRecipes();
+
+        private static List<Recipe> LoadRecipes()
+        {
+            TestHelper.Initialize();
+            return new CraftingManager().Recipes;
+        }
 
         public FurnaceTests()
         {
@@ -181,7 +187,7 @@ namespace TileMaster.Test
             var player = new Player();
             player.AddItem(Get(Items.Stone), 100);
 
-            var recipes = new CraftingManager().GetAvailableRecipes(player, "Crafting");
+            var recipes = new CraftingManager().GetAvailableRecipes(player, "Crafting Table");
 
             Assert.Contains(recipes, r => r.Name == "Furnace");
             Assert.DoesNotContain(recipes, r => r.Name == "Stone Brick");

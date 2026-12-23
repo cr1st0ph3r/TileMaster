@@ -7,12 +7,13 @@ using Myra.Graphics2D.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using TileMaster.Data;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
+using TileMaster.Helper;
 using TileMaster.Manager;
 using TileMaster.Map;
+using TileMaster.Model;
 using TileMaster.UI;
 using ButtonState = Microsoft.Xna.Framework.Input.ButtonState;
 
@@ -79,6 +80,11 @@ namespace TileMaster
         /// Background manager
         /// </summary>
         BackgroundManager backgroundManager;
+
+        /// <summary>
+        /// Milliseconds between the background blocks the hammer removes. Changing slopes is slower, to not skip the wanted one.
+        /// </summary>
+        private const int BackgroundHammerTime = 250;
 
         /// <summary>
         /// Damage number manager
@@ -150,6 +156,9 @@ namespace TileMaster
             _mainPanel.BuildPlayerInventory(player);
         }
 
+        /// <summary>Removes the projectiles, also the stuck ones, which would stay when another map is loaded.</summary>
+        public void ClearProjectiles() => projectiles.Clear();
+
         public void SaveMap()
         {
             map.mapManager.SaveMap(player);
@@ -163,7 +172,6 @@ namespace TileMaster
             player = new Player();
             IsMouseVisible = true;
             this.Exiting += OnGameExiting;
-            CraftingManager = new CraftingManager();
             base.Initialize();
         }
         protected override void LoadContent()
@@ -198,16 +206,19 @@ namespace TileMaster
             Global.ReferenceTiles = DataLoader.LoadTilesTypes(Content);
             //load item data
             Global.ReferenceItems = DataLoader.LoadItems(Content);
-            //load mob data
-            Global.ReferenceMobs = DataLoader.LoadMobs(Content);
+            //load recipes, which refer to the items
+            CraftingManager = new CraftingManager();
+            //load mob data, which refers to the items
+            Global.ReferenceMobs = DataLoader.LoadMobs(Global.ReferenceItems);
             //load atlas map
             Global.AtlasMap = DataLoader.LoadTileMap();
-            // the atlas plus every composed grass and tree tile (see GrassAutotile and TreeAutotile)
+            // the atlas plus every composed grass, tree and moss tile (see GrassAutotile, TreeAutotile and MossAutotile)
             Global.Atlas = Map.GrassAutotile.BuildAtlas(GraphicsDevice, Content.Load<Texture2D>("Atlas"));
 
             DamageNumberManager = new DamageNumberManager();
             PickupManager = new PickupManager(this);
             mobManager = new MobManager(map, player, Content);
+            map.water.IsAreaInUse = area => area.Intersects(player.GetRectangle()) || mobManager.Mobs.Any(mob => area.Intersects(mob.GetRectangle()));
         }
 
         protected override void UnloadContent()
@@ -269,7 +280,10 @@ namespace TileMaster
             }
 
             //update mobs
-            mobManager.Update(gameTime, camera.VisibleArea, camera.GetPersistenceArea(Global.MobPersistenceMarginFraction));
+            foreach (var (item, quantity, position) in mobManager.Update(gameTime, camera.VisibleArea, camera.GetPersistenceArea(Global.MobPersistenceMarginFraction)))
+            {
+                PickupManager.Spawn(position, item, quantity, player);
+            }
             if (player.Health <= 0)
             {
                 RespawnPlayer();
@@ -280,6 +294,11 @@ namespace TileMaster
             {
                 var projectile = projectiles[i];
                 projectile.Update(gameTime, map);
+                if (projectile.CanBeCollected(player, map))
+                {
+                    PickupManager.Spawn(projectile.GetRectangle().Center.ToVector2(), projectile.AmmunitionItem, 1, player);
+                    projectile.IsActive = false;
+                }
                 if (!projectile.IsActive)
                 {
                     projectiles.RemoveAt(i);
@@ -319,18 +338,29 @@ namespace TileMaster
                 // A fire was lit or went out
                 map.tileShadeMgr.MarkDirty();
             }
-            _mainPanel.UpdateItemWindows(current_mouse, previous_mouse);
+            _mainPanel.UpdateItemWindows(current_mouse, previous_mouse, player);
+            _mainPanel.UpdateItemInfo(current_mouse, CraftingManager.Recipes);
 
-            foreach (var (item, tile) in map.UpdateModifiedTiles())
+            foreach (var (item, quantity, tile) in map.UpdateModifiedTiles())
             {
-                // Torches whose block was removed fly to the player, like mined items
-                PickupManager.Spawn(new Vector2((tile.X + 0.5f) * Global.TileSize, (tile.Y + 0.5f) * Global.TileSize), item, 1, player);
+                // Felled trees and torches whose block was removed drop as items, like mined blocks
+                PickupManager.Spawn(new Vector2((tile.X + 0.5f) * Global.TileSize, (tile.Y + 0.5f) * Global.TileSize), item, quantity, player);
             }
+            // The selected item is in the hand of the player, and lights the way if it is a torch or a lantern
+            player.HeldItem = player.ActionBar.TryGetValue(_mainPanel.SelectedItem, out var selected) ? selected?.Item : null;
+            var carriedLights = mobManager.GetLights();
+            if (player.GetLight() is LightSource playerLight) carriedLights.Add(playerLight);
+            foreach (var projectile in projectiles)
+            {
+                if (projectile.GetLight() is LightSource projectileLight) carriedLights.Add(projectileLight);
+            }
+
             // Lighting runs on a worker thread, only when tiles or the sunlight changed, the view moved, or torches flicker or are carried around
-            map.tileShadeMgr.Update(gameTime, player.Layer, camera.GetVisibleTileBounds(), map.dayNight.Sunlight, mobManager.GetLights());
+            map.tileShadeMgr.Update(gameTime, player.Layer, camera.GetVisibleTileBounds(), map.dayNight.Sunlight, carriedLights);
             map.water.Update(gameTime);
+            map.saplings.Update(gameTime.ElapsedGameTime.TotalSeconds);
             DamageNumberManager.Update(gameTime);
-            PickupManager.Update(gameTime);
+            PickupManager.Update(gameTime, map);
         }
         private void RespawnPlayer()
         {
@@ -561,119 +591,108 @@ namespace TileMaster
 
                     if (player.UseCooldown <= 0)
                     {
-                        if (Keyboard.GetState().IsKeyDown(Keys.B))
+                        try
                         {
-                            PlaceBackgroundTile(item);
+                            // Only blocks and the hammer work on the background. Everything else is used as always
+                            bool onBackground = _mainPanel.IsBackgroundMode;
+                            if (onBackground && item.IsTile && Global.ReferenceTiles[item.TileId].IsSolid)
+                            {
+                                PlaceBackgroundTile(item, actionBarIndex);
+                            }
+                            else if (onBackground && item.IsTool && item.ToolAction == ToolAction.TransformBlock)
+                            {
+                                RemoveBackgroundTile(item);
+                            }
+                            else if (item.IsTile)
+                            {
+                                PlaceTile(item, actionBarIndex);
+                            }
+                            else if (item.IsPlaceable)
+                            {
+                                PlaceItem(item, actionBarIndex);
+                            }
+                            else if (item.IsTool)
+                            {
+                                if (item.ToolAction != ToolAction.Bucket) UseTool(item);
+                                // Once per click, or holding the button would fill and empty it over and over
+                                else if (previous_mouse.LeftButton == ButtonState.Released) UseBucket(item, actionBarIndex);
+                            }
                         }
-                        else
+                        catch (Exception e)
                         {
-                            try
-                            {
-                                if (item.IsTile)
-                                {
-                                    PlaceTile(item, actionBarIndex);
-                                }
-                                else if (item.IsPlaceable)
-                                {
-                                    PlaceItem(item, actionBarIndex);
-                                }
-                                else if (item.IsTool)
-                                {
-                                    UseTool(item);
-                                }
-                            }
-                            catch (Exception e)
-                            {
-                                LogMessage($"Error using item:{e.Message}", Color.Red);
-                            }
+                            LogMessage($"Error using item:{e.Message}", Color.Red);
                         }
                     }
                 }
                 else if (current_mouse.RightButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false && previous_mouse.RightButton == ButtonState.Released)
                 {
-                    if (Keyboard.GetState().IsKeyDown(Keys.B))
+                    // Check for interactive item first
+                    var targetTile = map.GetTileByGlobalId(mouseIsOverBlock);
+                    if (targetTile != null)
                     {
-                        //if (player.UseCooldown <= 0)
-                        //{
-                        //    try
-                        //    {
-                        //        map.SetBackgroundTile(cursorOnChunk, mouseIsOverBlock, 0);
-                        //        player.UseCooldown = 200;
-                        //    }
-                        //    catch (Exception ex)
-                        //    {
-                        //        LogMessage("Failed to set background: " + ex.Message, Color.Red);
-                        //    }
-                        //}
-                    }
-                    else
-                    {
-                        // Check for interactive item first
-                        var targetTile = map.GetTileByGlobalId(mouseIsOverBlock);
-                        if (targetTile != null)
+                        // If it's a multi-tile part, find the master tile
+                        if (targetTile.MultiTileOffset != Point.Zero)
                         {
-                            // If it's a multi-tile part, find the master tile
-                            if (targetTile.MultiTileOffset != Point.Zero)
-                            {
-                                targetTile = map.GetTileAt(targetTile.X + targetTile.MultiTileOffset.X, targetTile.Y + targetTile.MultiTileOffset.Y);
-                            }
-
-                            if (targetTile != null && targetTile.PlacedItem != null && targetTile.PlacedItem.IsInteractive)
-                            {
-                                // Proximity Check: Player must be close to the item
-                                float distance = Vector2.Distance(player.GetPosition(), new Vector2(targetTile.X * Global.TileSize, targetTile.Y * Global.TileSize));
-                                if (distance <= 5 * Global.TileSize) // 5 tiles range
-                                {
-                                    HandleInteraction(targetTile.PlacedItem, targetTile);
-                                    return;
-                                }
-                                else
-                                {
-                                    LogMessage("You are too far away!", Color.Yellow, 1.7f);
-                                }
-                            }
+                            targetTile = map.GetTileAt(targetTile.X + targetTile.MultiTileOffset.X, targetTile.Y + targetTile.MultiTileOffset.Y);
                         }
 
-                        //if (player.UseCooldown <= 0)
-                        //{
-                        //    if (map.IsBlockOnChunk(cursorOnChunk, mouseIsOverBlock))
-                        //    {
-                        //        var dropped = map.PerformActionOnTile(cursorOnChunk, mouseIsOverBlock, ToolAction.MineBlock);
-                        //        foreach (var drop in dropped)
-                        //        {
-                        //            player.AddItem(drop, 1);
-                        //        }
-                        //        lightingDirty = true;
-                        //        player.UseCooldown = 200; // Standard block mining cooldown
-                        //    }
-                        //    else
-                        //    {
-                        //        LogMessage("Block ID " + mouseIsOverBlock + " was not present at chunk " + cursorOnChunk, Color.Red);
-                        //    }
-                        //}
+                        if (targetTile != null && targetTile.PlacedItem != null && targetTile.PlacedItem.IsInteractive)
+                        {
+                            // Proximity Check: Player must be close to the item
+                            if (player.CanReach(new Point(targetTile.X, targetTile.Y)))
+                            {
+                                HandleInteraction(targetTile.PlacedItem, targetTile);
+                                return;
+                            }
+                            else
+                            {
+                                LogMessage("You are too far away!", Color.Yellow, 1.7f);
+                            }
+                        }
                     }
+
+                    //if (player.UseCooldown <= 0)
+                    //{
+                    //    if (map.IsBlockOnChunk(cursorOnChunk, mouseIsOverBlock))
+                    //    {
+                    //        var dropped = map.PerformActionOnTile(cursorOnChunk, mouseIsOverBlock, ToolAction.MineBlock);
+                    //        foreach (var drop in dropped)
+                    //        {
+                    //            player.AddItem(drop, 1);
+                    //        }
+                    //        lightingDirty = true;
+                    //        player.UseCooldown = 200; // Standard block mining cooldown
+                    //    }
+                    //    else
+                    //    {
+                    //        LogMessage("Block ID " + mouseIsOverBlock + " was not present at chunk " + cursorOnChunk, Color.Red);
+                    //    }
+                    //}
                 }
                 //leave game
-                if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
+                if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed)
                     Exit();
             }
         }
 
-        private void PlaceBackgroundTile(Item item)
+        private void PlaceBackgroundTile(Item item, int actionBarIndex)
         {
-            try
+            if (map.PlaceBackgroundTile(mouseIsOverBlock, item.TileId))
             {
-                // Only Tiles can be placed as background (walls)
-                if (item.IsTile)
-                {
-                    map.SetBackgroundTile(cursorOnChunk, mouseIsOverBlock, item.TileId);
-                    player.UseCooldown = item.UseTime;
-                }
+                player.RemoveItemFromSlot(actionBarIndex, 1);
+                player.UseCooldown = item.UseTime;
             }
-            catch (Exception ex)
+        }
+
+        private void RemoveBackgroundTile(Item hammer)
+        {
+            var center = new Vector2((cursorGridX + 0.5f) * Global.TileSize, (cursorGridY + 0.5f) * Global.TileSize);
+            player.Swing(hammer, center);
+            foreach (var drop in map.RemoveBackgroundTile(mouseIsOverBlock).GroupBy(i => i))
             {
-                LogMessage("Failed to set background: " + ex.Message, Color.Red);
+                PickupManager.Spawn(center, drop.Key, drop.Count(), player);
             }
+            player.UseCooldown = BackgroundHammerTime;
         }
 
         private void PlaceTile(Item item, int actionBarIndex)
@@ -683,6 +702,10 @@ namespace TileMaster
                 player.RemoveItemFromSlot(actionBarIndex, 1);
                 map.tileShadeMgr.MarkDirty();
                 player.UseCooldown = item.UseTime;
+            }
+            else if (item.TileId == (int)TileType.Sapling)
+            {
+                LogMessage("Seeds can only be planted on flat grass with nothing above it.", Color.Yellow, 1.7f);
             }
         }
 
@@ -695,6 +718,41 @@ namespace TileMaster
             }
             // Also after a failed attempt, so holding the button doesn't flood the log
             player.UseCooldown = item.UseTime;
+        }
+
+        /// <summary>Fills an empty bucket with the liquid under the cursor, or pours a full one there.</summary>
+        private void UseBucket(Item bucket, int actionBarIndex)
+        {
+            var tile = map.GetTileAt(cursorGridX, cursorGridY);
+            if (tile == null) return;
+            if (!player.CanReach(new Point(tile.X, tile.Y)))
+            {
+                LogMessage("You are too far away!", Color.Yellow, 1.7f);
+                return;
+            }
+
+            LiquidType content; // after using it
+            if (bucket.BucketLiquid == LiquidType.None)
+            {
+                if (!map.water.TryFillBucket(tile, out content))
+                {
+                    if (tile.Water > 0) LogMessage("There is not enough here to fill the bucket.", Color.Yellow, 1.7f);
+                    return;
+                }
+            }
+            else
+            {
+                content = LiquidType.None;
+                if (!map.water.TryEmptyBucket(tile, bucket.BucketLiquid))
+                {
+                    LogMessage("The bucket can't be emptied here.", Color.Yellow, 1.7f);
+                    return;
+                }
+            }
+
+            var newBucket = Global.ReferenceItems.First(i => i.ToolAction == ToolAction.Bucket && i.BucketLiquid == content);
+            if (!player.ReplaceItemInSlot(actionBarIndex, newBucket)) PickupManager.Spawn(player.GetRectangle().Center.ToVector2(), newBucket, 1, player);
+            player.UseCooldown = bucket.UseTime;
         }
 
         private void UseTool(Item item)
@@ -736,7 +794,7 @@ namespace TileMaster
                 {
                     PickupManager.Spawn(new Vector2((cursorGridX + 0.5f) * Global.TileSize, (cursorGridY + 0.5f) * Global.TileSize), stack.Item, stack.Quantity, player);
                 }
-                foreach (var drop in dropped)
+                foreach (var drop in dropped.GroupBy(i => i))
                 {
                     // Calculate start position for the pickup (center of the block)
                     // If multiple items drop, we might want to scatter them slightly, but for now exact center is fine.
@@ -752,7 +810,7 @@ namespace TileMaster
                     
                     Vector2 startPos = new Vector2(cursorGridX * Global.TileSize + Global.TileSize/2, cursorGridY * Global.TileSize + Global.TileSize/2);
 
-                    PickupManager.Spawn(startPos, drop, 1, player);
+                    PickupManager.Spawn(startPos, drop.Key, drop.Count(), player);
                 }
                 player.UseCooldown = item.UseTime;
             }
@@ -761,6 +819,7 @@ namespace TileMaster
         /// <param name="tile">The tile that has the item, also when another tile it covers was clicked.</param>
         private void HandleInteraction(Item item, Entity.Tiles.Tile tile)
         {
+            var position = new Point(tile.X, tile.Y);
             if (item.InteractionType == InteractionType.Crafting)
             {
                 // Open Crafting UI
@@ -775,7 +834,7 @@ namespace TileMaster
                 //    _desktop.Widgets.Add(_craftingWindow);
                 //}
                 //_craftingWindow.Show(_desktop);
-                _mainPanel.BuildAndDisplayCraftingWindow(player, CraftingManager, "Crafting");
+                _mainPanel.BuildAndDisplayCraftingWindow(player, CraftingManager, item.Name, position);
             }
             else if (item.InteractionType == InteractionType.Container)
             {
@@ -805,7 +864,7 @@ namespace TileMaster
                             //    _desktop.Widgets.Add(_containerInventoryWindow);
                             //}
                             //_containerInventoryWindow.Show(_desktop);
-                            _mainPanel.BuildAndDisplayContainerInventory(container, item.Name);
+                            _mainPanel.BuildAndDisplayContainerInventory(container, item.Name, position);
                         }
                     }
                 }
@@ -813,7 +872,7 @@ namespace TileMaster
             else if (item.InteractionType == InteractionType.Processing)
             {
                 var station = StationManager.Get(tile.ContainerId);
-                if (station != null) _mainPanel.ShowStation(station, item.Name);
+                if (station != null) _mainPanel.ShowStation(station, item.Name, position);
             }
             else
             {
@@ -825,11 +884,34 @@ namespace TileMaster
         {
             KeyboardState currentKeyboardState = Keyboard.GetState();
 
+            // Also while a command is being typed, which it cancels
+            if (IsActive && _state == GameState.Running && currentKeyboardState.IsKeyDown(Keys.Escape) && _lastKeyboardState.IsKeyUp(Keys.Escape))
+            {
+                _mainPanel.CloseAll();
+                player.InterruptInput = false;
+            }
             // Only toggle if Enter was JUST pressed this frame
-            if (currentKeyboardState.IsKeyDown(Keys.Enter) && _lastKeyboardState.IsKeyUp(Keys.Enter))
+            else if (currentKeyboardState.IsKeyDown(Keys.Enter) && _lastKeyboardState.IsKeyUp(Keys.Enter))
             {
                 _mainPanel.ToggleCommand();
                 player.InterruptInput = true;
+            }
+            // Not while a command is being typed
+            else if (IsActive && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.C) && _lastKeyboardState.IsKeyUp(Keys.C))
+            {
+                _mainPanel.ToggleHandCrafting(player, CraftingManager);
+            }
+            else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.E) && _lastKeyboardState.IsKeyUp(Keys.E))
+            {
+                _mainPanel.ToggleInventory();
+            }
+            else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.B) && _lastKeyboardState.IsKeyUp(Keys.B))
+            {
+                _mainPanel.ToggleBackgroundMode();
+            }
+            else if (IsActive && _state == GameState.Running && !player.InterruptInput && InputHelper.GetPressedActionBarSlot(currentKeyboardState, _lastKeyboardState) is int slot)
+            {
+                _mainPanel.SelectActionBarItem(slot);
             }
 
             _lastKeyboardState = currentKeyboardState;
@@ -933,7 +1015,7 @@ namespace TileMaster
             spriteBatch.DrawString(_debugFont, text, position, Color.White);
         }
         /// <summary>
-        /// Runs a grass tick (spread, die back, tall grass) on the loaded chunks.
+        /// Runs a grass and moss tick (spread, die back, tall grass) on the loaded chunks.
         /// Texture and lighting updates follow through the map's modified-tile tracker.
         /// </summary>
         private void CheckChunkForUpdates()
@@ -942,6 +1024,7 @@ namespace TileMaster
             if (Global.updatePlayerChunkOnly)
             {
                 map.grass.GrowGrass(player.OnChunk);
+                map.moss.GrowMoss(player.OnChunk);
                 return;
             }
             for (int i = 0; i < map.Chunks.Length; i++)
@@ -949,6 +1032,7 @@ namespace TileMaster
                 if (map.Chunks[i] != null)
                 {
                     map.grass.GrowGrass(i + 1); // 1-based chunkId
+                    map.moss.GrowMoss(i + 1);
                 }
             }
         }
@@ -1037,29 +1121,44 @@ namespace TileMaster
 
         private void AddItem(string[] commandParts)
         {
-            if (commandParts.Length < 2)
+            // The name can have spaces, so the position is whatever comes last
+            if (commandParts.Length < 2 || !CommandHelper.TryParseCoordinates(commandParts[^1], new Point(cursorGridX, cursorGridY), out Point position))
             {
-                LogMessage("Usage: add item <name> (<x>,<y>)", Color.Red);
+                LogMessage("Usage: add item <name|id> <(x,y)|cur>", Color.Red);
                 return;
             }
-            try
+
+            string name = string.Join(' ', commandParts[..^1]);
+            var item = CommandHelper.FindItem(name, Global.ReferenceItems);
+            if (item == null)
             {
-                var item = commandParts[0];
-                var coordinates = GetCoordinatesFromString(commandParts[1]);
-
-                var testTile = map.GetTileAt(coordinates.Item1, coordinates.Item2);
-                if (testTile != null)
-                {
-                    var torch = Global.ReferenceItems[(int)Items.Torch];
-                    map.PlaceItem(cursorOnChunk, mouseIsOverBlock, torch);
-                }
-
-
-
+                LogMessage($"There is no item named \"{name}\"", Color.Red);
+                return;
             }
-            catch (Exception ex)
+            if (!item.IsPlaceable)
             {
-                Game.LogMessage("TEST FAILED: " + ex.Message, Color.Red, 8f);
+                LogMessage($"{item.Name} can't be placed", Color.Red);
+                return;
+            }
+
+            var tile = map.GetTileAt(position.X, position.Y);
+            if (tile == null)
+            {
+                LogMessage($"({position.X},{position.Y}) is outside the loaded map", Color.Red);
+                return;
+            }
+
+            bool placed = item.IsTile
+                ? map.PlaceTile(tile.ChunkId, tile.GlobalId, item.TileId)
+                : map.PlaceItem(tile.ChunkId, tile.GlobalId, item); // says why when it can't
+            if (placed)
+            {
+                map.tileShadeMgr.MarkDirty();
+                LogMessage($"Added {item.Name} at ({position.X},{position.Y})", Color.Green);
+            }
+            else if (item.IsTile)
+            {
+                LogMessage($"{item.Name} can't be placed at ({position.X},{position.Y})", Color.Red);
             }
         }
 
@@ -1077,21 +1176,8 @@ namespace TileMaster
 
         (int, int) GetCoordinatesFromString(string coordinates)
         {
-            if (coordinates == "cursor" || coordinates == "cur" || coordinates == "c")
-            {
-                return (cursorGridX, cursorGridY);
-            }
-            //extract x, y from string (format: x,y)
-            Match match = Regex.Match(coordinates, @"\((\d+),(\d+)\)");
-
-            if (match.Success)
-            {
-                int x = int.Parse(match.Groups[1].Value);
-                int y = int.Parse(match.Groups[2].Value);
-                return (x, y);
-            }
-            return (0, 0);
-
+            CommandHelper.TryParseCoordinates(coordinates, new Point(cursorGridX, cursorGridY), out Point position);
+            return (position.X, position.Y);
         }
     }
     #endregion

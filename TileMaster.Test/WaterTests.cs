@@ -177,7 +177,8 @@ namespace TileMaster.Test
                     map.Chunks[index].Tiles[local] = new CollisionTile(Global.ReferenceTiles[world.Tiles[x, y]], x, y, local, y * world.Width + x)
                     {
                         ChunkId = index + 1,
-                        Water = world.Water[x, y]
+                        Water = world.Water[x, y],
+                        IsLava = world.Lava[x, y]
                     };
                 }
             }
@@ -197,7 +198,7 @@ namespace TileMaster.Test
             {
                 for (int y = 0; y < world.Height; y++)
                 {
-                    if (world.Water[x, y] == 0) continue;
+                    if (world.Water[x, y] == 0 || world.Lava[x, y]) continue;
                     Assert.Equal((int)TileType.Air, world.Tiles[x, y]);
                     if (y < world.Surface[x]) onSurface++;
                     else inCaves++;
@@ -208,13 +209,14 @@ namespace TileMaster.Test
 
             var map = CreateMap(world);
             Assert.True(WorldDecorator.AddSlopes(map, new Random(seed)) > 0);
-            var before = map.Chunks.SelectMany(chunk => chunk.Tiles.Select(tile => tile.Water)).ToArray();
+            // stone as well, because lava next to water would turn into it
+            var before = map.Chunks.SelectMany(chunk => chunk.Tiles.Select(tile => (tile.Water, tile.IsLava, tile.TileId))).ToArray();
             for (int i = 0; i < map.Chunks.Length; i++) map.water.WakeChunk(i);
             Assert.True(map.water.AwakeCount > 0);
 
             map.water.Step();
 
-            Assert.Equal(before, map.Chunks.SelectMany(chunk => chunk.Tiles.Select(tile => tile.Water)));
+            Assert.Equal(before, map.Chunks.SelectMany(chunk => chunk.Tiles.Select(tile => (tile.Water, tile.IsLava, tile.TileId))));
             Assert.Equal(0, map.water.AwakeCount);
         }
     }

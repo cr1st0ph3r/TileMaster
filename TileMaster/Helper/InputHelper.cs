@@ -6,6 +6,17 @@ namespace TileMaster.Helper
 {
     public static class InputHelper
     {
+        /// <summary>The action bar slot whose number key was just pressed: 1 to 9 are the first nine slots and 0 is the tenth. Null if none was.</summary>
+        public static int? GetPressedActionBarSlot(KeyboardState current, KeyboardState previous)
+        {
+            for (int slot = 0; slot < Player.ActionBarSlots; slot++)
+            {
+                Keys key = Keys.D0 + (slot + 1) % 10;
+                if (current.IsKeyDown(key) && previous.IsKeyUp(key)) return slot;
+            }
+            return null;
+        }
+
         public static bool HandleMovingRight(Player player, Map.Map map, KeyboardState keyboardState)
         {
             if (keyboardState.IsKeyDown(Keys.D))
@@ -77,6 +88,9 @@ namespace TileMaster.Helper
                 if (tile == null)
                     return false;
 
+                if (PlatformHelper.Supports(tile, player))
+                    return false;
+
                 if (!tile.IsOccupied)
                     continue;
 
@@ -123,14 +137,14 @@ namespace TileMaster.Helper
             if (tileAt is null)
             {
              
-                game.LogMessage($"Jump found null block at block {player.OnBlock - (Global.MapWidth * player.Height)} on chunk {player.OnChunk}",Microsoft.Xna.Framework.Color.Red);
+                game?.LogMessage($"Jump found null block at block {player.OnBlock - (Global.MapWidth * player.Height)} on chunk {player.OnChunk}",Microsoft.Xna.Framework.Color.Red);
                 return false;
             }
             if (tileAt.IsOccupied == false)
             {
                 return true;//proceed with the moving
             } 
-            game.LogMessage("Jump found null block at ", Microsoft.Xna.Framework.Color.Red);
+            game?.LogMessage("Jump found null block at ", Microsoft.Xna.Framework.Color.Red);
             return false;
         }
 

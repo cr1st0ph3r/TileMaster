@@ -21,5 +21,9 @@
         /// Hurts the mobs touched by the item while it is swung. Needs a SwingTime
         /// </summary>
         MeleeWeapon = 3,
+        /// <summary>
+        /// Takes liquid from the map, or pours the one it holds, see <see cref="Item.BucketLiquid"/>
+        /// </summary>
+        Bucket = 4,
     }
 }

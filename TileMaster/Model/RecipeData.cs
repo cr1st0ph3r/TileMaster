@@ -1,0 +1,26 @@
+using Newtonsoft.Json;
+using System.Collections.Generic;
+
+namespace TileMaster.Model
+{
+    /// <summary>
+    /// A recipe as written in Recipes.json, which refers to items by name. <see cref="Data.DataLoader.LoadRecipes"/> turns it into a <see cref="Recipe"/>.
+    /// </summary>
+    public class RecipeData
+    {
+        /// <summary>Must be unique.</summary>
+        [JsonProperty(Required = Required.Always)]
+        public string Name { get; set; }
+        /// <summary>Name of the item it is made at, or null if it is crafted by hand.</summary>
+        public string Station { get; set; }
+        /// <summary>Item names and how many of each are used.</summary>
+        [JsonProperty(Required = Required.Always)]
+        public Dictionary<string, int> Ingredients { get; set; }
+        /// <summary>Name of the item it makes.</summary>
+        [JsonProperty(Required = Required.Always)]
+        public string Output { get; set; }
+        public int OutputQuantity { get; set; } = 1;
+        /// <summary>Seconds each craft takes. Only for stations that work over time, like the furnace.</summary>
+        public double Time { get; set; }
+    }
+}

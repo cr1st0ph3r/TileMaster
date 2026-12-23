@@ -12,9 +12,6 @@ namespace TileMaster.Entity.MobMovement
         /// <summary>Seconds between jumps, so mobs that cannot get past a wall don't bounce against it without a pause.</summary>
         private const float JumpInterval = 0.9f;
 
-        /// <summary>How close to the target (horizontal pixels) the mob has to be to jump up at it.</summary>
-        private const float JumpAtTargetDistance = 48f;
-
         private float _jumpCooldown;
 
         public Walk()
@@ -32,6 +29,7 @@ namespace TileMaster.Entity.MobMovement
             mob.velocity.X = MathHelper.Lerp(mob.velocity.X, targetVelX, Math.Min(1f, accel * dt));
             if (targetVelX == 0 && Math.Abs(mob.velocity.X) < 1f) mob.velocity.X = 0f;
 
+            DropTowardsTarget(mob);
             mob.IsOnSolidBlock = !InputHelper.HandleMovingDown(mob, map);
 
             if (!mob.IsOnSolidBlock && mob.velocity.Y < mob.MaxFallSpeed)
@@ -68,7 +66,7 @@ namespace TileMaster.Entity.MobMovement
             if (mob.Target == null || !mob.Target.IsOnSolidBlock) return false;
 
             return mob.GetRectangle().Bottom - mob.Target.GetRectangle().Bottom > Global.TileSize * 1.5f
-                && Math.Abs(mob.Target.GetPosition().X - mob.GetPosition().X) < JumpAtTargetDistance;
+                && Math.Abs(mob.Target.GetPosition().X - mob.GetPosition().X) < VerticalChaseDistance;
         }
 
         private void TryJump(Mob mob)
@@ -100,6 +98,16 @@ namespace TileMaster.Entity.MobMovement
                 // Slopes at feet level are walked over: up when they rise, and down only while on the ground
                 float slopeY = SlopeCollisionHelper.GetSlopeRestPosition(tile, moved.Bottom, moved.Left, moved.Right) - bounds.Height;
                 float newY = slopeY < position.Y || mob.IsOnSolidBlock && mob.velocity.Y >= 0 ? slopeY : position.Y;
+
+                // The slope must not hide a wall behind it, or the mob ends up inside the wall
+                moved.Y = (int)newY;
+                if (mob.velocity.X != 0 && Entity.IsWallBehindSlope(moved, map, tileX, mob.velocity.X < 0, out int wallX))
+                {
+                    newX = mob.velocity.X > 0 ? wallX * Global.TileSize - bounds.Width : (wallX + 1) * Global.TileSize;
+                    mob.SetPosition(new Vector2(newX, newY));
+                    mob.velocity.X = 0f;
+                    return true;
+                }
                 mob.SetPosition(new Vector2(newX, newY));
                 return false;
             }
@@ -124,7 +132,7 @@ namespace TileMaster.Entity.MobMovement
             float newY = position.Y + mob.velocity.Y * dt;
             Rectangle moved = new Rectangle((int)position.X, (int)newY, bounds.Width, bounds.Height);
 
-            if (!mob.IsRectCollidingWithMap(moved, map, out int tileX, out int tileY, findBottommost: mob.velocity.Y < 0))
+            if (!mob.IsVerticalMoveBlocked(bounds, moved, map, out int tileX, out int tileY))
             {
                 mob.SetPosition(new Vector2(position.X, newY));
                 if (mob.velocity.Y > 0) mob.IsOnSolidBlock = false;

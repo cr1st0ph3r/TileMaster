@@ -3,14 +3,12 @@ using Myra.Graphics2D;
 using Myra.Graphics2D.Brushes;
 using Myra.Graphics2D.UI;
 using System;
-using System.Linq;
 using TileMaster.Manager;
 
 namespace TileMaster.UI
 {
     public partial class ContainerInventoryWindow : Window
     {
-        public Panel ItemInfoPanel;
         public Panel InventoryPanel;
         private Entity.Container _container;
 
@@ -21,34 +19,6 @@ namespace TileMaster.UI
                 Console.WriteLine("Window has been closed!");
                 this.Visible = false;
             };
-        }
-        void HandleHoverOverAItem(Button button)
-        {
-            UpdateItemInfoPanelLocation();
-        }
-
-        void HandleExitHoverOverAItem()
-        {
-            HideItemInfoPanelLocation();
-        }
-
-        public void UpdateItemInfoPanelLocation()
-        {
-            if (ItemInfoPanel == null) return; // safety check
-            ItemInfoPanel.Top = Global.CursorY - Top;
-            ItemInfoPanel.Left = Global.CursorX - Left;
-            ItemInfoPanel.Visible = true;
-            var label = ItemInfoPanel.Widgets.FirstOrDefault(x => x.Id == "cursorX") as Label;
-            if (label != null)
-            {
-                label.Text = "Cursor X: " + Global.CursorX + " x " + Global.CursorY;
-            }
-        }
-
-        public void HideItemInfoPanelLocation()
-        {
-            if (ItemInfoPanel == null) return; // safety check
-            ItemInfoPanel.Visible = false;
         }
 
         /// <summary>Call every frame. Closes the window once its container is gone, or items put in it would be lost.</summary>
@@ -64,7 +34,7 @@ namespace TileMaster.UI
             InventoryPanel = new Panel();
             // Default chest size is 40 (4 rows of 10)
             int rows = 4;
-            int calculatedHeight = rows * 50 + 40;
+            int calculatedHeight = rows * 50 + 10;
             
             InventoryPanel.Height = calculatedHeight;
             InventoryPanel.Width = 510;
@@ -109,8 +79,6 @@ namespace TileMaster.UI
 
                     butt.Width = buttonWidthHeight;
                     butt.Background = new SolidBrush(CommonComponents.ActionBarButtonColor);
-                    butt.MouseEntered += inventoryItem_HoverIn;
-                    butt.MouseLeft += inventoryItem_HoverOut;
 
                     butt.Height = buttonWidthHeight;
                     butt.Top = 10 + (j * 50);
@@ -125,25 +93,9 @@ namespace TileMaster.UI
 
             Title = title;
             Content = InventoryPanel;
-            // Safely retrieve ItemInfoPanel if it exists
-            ItemInfoPanel = MainPanel.CommonComponents.Widgets["ItemInfoPanel"] as Panel;
-            if (ItemInfoPanel != null)
-            {
-                InventoryPanel.Widgets.Add(ItemInfoPanel);
-            }
-
         }
 
         #region Handlers
-        private void inventoryItem_HoverIn(object sender, System.EventArgs e)
-        {
-            HandleHoverOverAItem(sender as Button);
-        }
-        private void inventoryItem_HoverOut(object sender, System.EventArgs e)
-        {
-            HandleExitHoverOverAItem();
-        }
-
         public override void Close()
         {
             base.Close();

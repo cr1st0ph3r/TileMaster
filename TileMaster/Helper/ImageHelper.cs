@@ -21,11 +21,20 @@ namespace TileMaster.Helper
             [TileType.DirtWithGrass] = Color.Green,
             [TileType.Granite] = Color.DarkRed,
             [TileType.TreeTrunk] = Color.SaddleBrown,
+            [TileType.WoodenPlatform] = Color.Peru,
+            [TileType.WoodenBlock] = Color.Sienna,
             [TileType.TreeLeaf] = Color.ForestGreen,
-            [TileType.Water] = Color.RoyalBlue
+            [TileType.Water] = Color.RoyalBlue,
+            [TileType.RedMoss] = Color.Firebrick,
+            [TileType.GreenMoss] = Color.Olive,
+            [TileType.PurpleMoss] = Color.Purple,
+            [TileType.TealMoss] = Color.Teal,
+            [TileType.BlueMoss] = Color.Navy,
+            [TileType.LavaMoss] = Color.OrangeRed,
+            [TileType.Lava] = Color.Orange
         };
 
-        private static Color GetMapColor(CollisionTile tile) => GetMapColor(tile.Water > 0 ? (int)TileType.Water : tile.TileId);
+        private static Color GetMapColor(CollisionTile tile) => GetMapColor(tile.IsLava ? (int)TileType.Lava : tile.Water > 0 ? (int)TileType.Water : tile.TileId);
 
         private static Color GetMapColor(int id) => MapColors.GetValueOrDefault((TileType)id, Color.LightGray);
 

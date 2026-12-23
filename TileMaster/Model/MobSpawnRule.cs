@@ -1,3 +1,5 @@
+using TileMaster.Entity.Enums;
+
 namespace TileMaster.Model
 {
     /// <summary>When and where a mob appears on its own. See <see cref="Manager.MobManager"/>.</summary>
@@ -11,5 +13,14 @@ namespace TileMaster.Model
         /// the surface at night and dark caves at any time, but not places lit by torches.
         /// </summary>
         public float MaxLight { get; set; } = 1f;
+
+        /// <summary>The only layer where it can appear, or null for all of them.</summary>
+        public Layer? Layer { get; set; }
+
+        /// <summary>
+        /// It doesn't appear while this many enemies are alive, of any kind. Below <see cref="Manager.MobManager.MaxEnemies"/>,
+        /// it leaves room for the others.
+        /// </summary>
+        public int MaxEnemies { get; set; } = Manager.MobManager.MaxEnemies;
     }
 }

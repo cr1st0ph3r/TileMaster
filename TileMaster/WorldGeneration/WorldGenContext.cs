@@ -24,6 +24,9 @@ namespace TileMaster.WorldGeneration
         /// <summary>First row of <see cref="WorldLayer.Deep"/>.</summary>
         public int DeepLevel => RockLevel + (Height - RockLevel) * 55 / 100;
 
+        /// <summary>First row where lava can be: the lower two thirds of <see cref="WorldLayer.Deep"/>.</summary>
+        public int LavaLevel => DeepLevel + (Height - DeepLevel) / 3;
+
         /// <summary>Column where new players appear.</summary>
         public int SpawnX => Width / 2;
 
@@ -34,6 +37,8 @@ namespace TileMaster.WorldGeneration
 
         /// <summary>Amount of water in each tile, see <see cref="Entity.Tiles.CollisionTile.Water"/>.</summary>
         public ushort[,] Water { get; }
+        /// <summary>Whether what <see cref="Water"/> measures is lava, see <see cref="Entity.Tiles.CollisionTile.IsLava"/>.</summary>
+        public bool[,] Lava { get; }
 
         /// <summary>Row of the first block of each column, before any cave opens it.</summary>
         public int[] Surface { get; set; }
@@ -46,6 +51,8 @@ namespace TileMaster.WorldGeneration
         /// </summary>
         public bool[,] Caves { get; }
         public List<Cavern> Caverns { get; } = new List<Cavern>();
+        /// <summary>Middle of each sealed air pocket with moss.</summary>
+        public List<(int X, int Y)> MossPockets { get; } = new List<(int X, int Y)>();
         /// <summary>Columns where a cave opens to the surface.</summary>
         public List<int> Entrances { get; } = new List<int>();
 
@@ -59,6 +66,7 @@ namespace TileMaster.WorldGeneration
             Tiles = new int[width, height];
             Walls = new int[width, height];
             Water = new ushort[width, height];
+            Lava = new bool[width, height];
             Caves = new bool[width, height];
             Surface = new int[width];
             RockLine = new int[width];

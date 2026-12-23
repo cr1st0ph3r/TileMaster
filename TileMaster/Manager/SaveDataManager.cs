@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,6 +20,16 @@ namespace TileMaster.Manager
         public Layer Layer { get; set; }
         public Dictionary<int, InventoryItem> Inventory { get; set; }
         public Dictionary<int, InventoryItem> ActionBar { get; set; }
+        /// <summary>Null in saves made before items could stay on the ground.</summary>
+        public List<GroundItem> GroundItems { get; set; }
+    }
+
+    /// <summary>An item that is not in the inventory yet, see <see cref="PickupManager"/>.</summary>
+    public class GroundItem
+    {
+        public float X { get; set; }
+        public float Y { get; set; }
+        public InventoryItem Stack { get; set; }
     }
 
     public static class SaveDataManager
@@ -134,13 +145,16 @@ namespace TileMaster.Manager
             WriteWater(writer, chunk);
         }
 
+        /// <summary>Added to the amount of water in a tile when it is lava. Far above <see cref="WaterManager.Full"/>.</summary>
+        private const ushort LavaFlag = 0x8000;
+
         /// <summary>The water goes last because saves from before it was added end here.</summary>
         private static void WriteWater(BinaryWriter writer, Chunk chunk)
         {
             chunk.HasWater = System.Array.Exists(chunk.Tiles, tile => tile != null && tile.Water > 0);
             writer.Write(chunk.HasWater);
             if (!chunk.HasWater) return;
-            foreach (var tile in chunk.Tiles) writer.Write(tile?.Water ?? (ushort)0);
+            foreach (var tile in chunk.Tiles) writer.Write(tile == null ? (ushort)0 : (ushort)(tile.Water | (tile.IsLava ? LavaFlag : 0)));
         }
 
         private static void ReadWater(BinaryReader reader, Chunk chunk)
@@ -152,7 +166,9 @@ namespace TileMaster.Manager
             foreach (var tile in chunk.Tiles)
             {
                 ushort water = reader.ReadUInt16();
-                if (tile != null) tile.Water = water;
+                if (tile == null) continue;
+                tile.Water = (ushort)(water & ~LavaFlag);
+                tile.IsLava = (water & LavaFlag) != 0;
             }
         }
 
@@ -277,7 +293,7 @@ namespace TileMaster.Manager
             return null;
         }
         #region Player Data
-        public static void SavePlayerData(Player player)
+        public static void SavePlayerData(Player player, List<GroundItem> groundItems = null)
         {
             if (Directory.Exists(Global.SaveDataFolderName) == false)
             {
@@ -302,7 +318,8 @@ namespace TileMaster.Manager
                         Y = player.GetPosition().Y,
                         Layer = player.Layer,
                         Inventory = player.Inventory,
-                        ActionBar = player.ActionBar
+                        ActionBar = player.ActionBar,
+                        GroundItems = groundItems
                     };
 
                     var options = new JsonSerializerOptions { IncludeFields = true, WriteIndented = true };
@@ -327,11 +344,24 @@ namespace TileMaster.Manager
                     using (var stream = playerEntry.Open())
                     {
                         var options = new JsonSerializerOptions { IncludeFields = true };
-                        return JsonSerializer.Deserialize<PlayerData>(stream, options);
+                        var playerData = JsonSerializer.Deserialize<PlayerData>(stream, options);
+                        LinkItems(playerData.Inventory.Values);
+                        LinkItems(playerData.ActionBar.Values);
+                        if (playerData.GroundItems != null) LinkItems(playerData.GroundItems.Select(i => i.Stack));
+                        return playerData;
                     }
                 }
             }
             return null;
+        }
+
+        /// <summary>Only the ids of the items are saved. Slots that were emptied are saved as null.</summary>
+        private static void LinkItems(IEnumerable<InventoryItem> slots)
+        {
+            foreach (var slot in slots)
+            {
+                if (slot != null) slot.Item = Global.ReferenceItems[slot.ItemId];
+            }
         }
         #endregion
 
