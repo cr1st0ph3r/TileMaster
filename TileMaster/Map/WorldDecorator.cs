@@ -85,11 +85,14 @@ namespace TileMaster.Map
         /// <summary>Tiles kept free of trees on each side of the middle of the map, where new players appear.</summary>
         private const int SpawnClearing = 20;
 
+        /// <summary>How many of the trees on grass are ipes, from 0 to 1.</summary>
+        private const double IpeChance = 0.15;
+
         /// <summary>The ground next to a trunk may not be higher or lower than this many tiles.</summary>
         private const int MaxTreeSlope = 3;
 
         /// <summary>
-        /// Plants trees on the grass of the surface, alternating woods with open stretches that have few trees.
+        /// Plants trees on the grass of the surface, some of them ipes, alternating woods with open stretches that have few trees.
         /// Must be called when the map has all its chunks and before it is saved.
         /// </summary>
         /// <returns>The number of trees planted.</returns>
@@ -98,6 +101,7 @@ namespace TileMaster.Map
             int planted = 0;
             bool woods = random.Next(2) == 0;
             int stretchEnd = random.Next(40, 120);
+            int nextIpe = random.Next(TreeSpecies.Ipes.Length); // they take turns, so a world has all of them
             int x = random.Next(5, 15);
             while (x < Global.MapWidth)
             {
@@ -107,9 +111,11 @@ namespace TileMaster.Map
                     stretchEnd = x + (woods ? random.Next(60, 160) : random.Next(40, 100));
                 }
 
-                if (CanPlantTree(map, x, out int groundY) && FeatureGenerator.PlantTree(map, x, groundY - 1, random))
+                var species = random.NextDouble() < IpeChance ? TreeSpecies.Ipes[nextIpe] : TreeSpecies.Common;
+                if (CanPlantTree(map, x, out int groundY) && FeatureGenerator.PlantTree(map, x, groundY - 1, random, species))
                 {
                     planted++;
+                    if (species != TreeSpecies.Common) nextIpe = (nextIpe + 1) % TreeSpecies.Ipes.Length;
                     x += woods ? random.Next(9, 18) : random.Next(25, 50);
                 }
                 else

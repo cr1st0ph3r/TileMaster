@@ -215,23 +215,23 @@ namespace TileMaster.Map
         {
             var targetTile = GetTileByGlobalId(globalId);
             if (targetTile == null) return false;
-            if (referenceTileId == (int)TileType.Sapling) return PlantSapling(targetTile);
+            if (TreeSpecies.FromSapling(referenceTileId) is TreeSpecies species) return PlantSapling(targetTile, species);
             if (referenceTileId == (int)TileType.Cactus) return PlantCactus(targetTile);
             if (!IsOpenForBlock(targetTile)) return false;
             return SetTile(chunkId, globalId, referenceTileId);
         }
 
         /// <summary>
-        /// Plants a sapling on full grass or sand blocks. Either the block or the open tile above it can be given.
+        /// Plants a sapling on a full block where its species grows: grass, and sand for the common trees. Either the block or the open tile above it can be given.
         /// </summary>
-        private bool PlantSapling(CollisionTile tile)
+        private bool PlantSapling(CollisionTile tile, TreeSpecies species)
         {
-            if (CanHoldSapling(tile)) tile = GetTileAt(tile.X, tile.Y - 1);
+            if (species.GrowsOn(tile.TileId)) tile = GetTileAt(tile.X, tile.Y - 1);
             if (tile == null || !IsOpenForBlock(tile) || tile.Water > 0) return false;
 
             var ground = GetTileAt(tile.X, tile.Y + 1);
-            if (ground == null || !CanHoldSapling(ground) || ground.IsSlope) return false;
-            return SetTile(tile.ChunkId, tile.GlobalId, (int)TileType.Sapling);
+            if (ground == null || !species.GrowsOn(ground.TileId) || ground.IsSlope) return false;
+            return SetTile(tile.ChunkId, tile.GlobalId, (int)species.Sapling);
         }
 
         /// <summary>
@@ -253,8 +253,6 @@ namespace TileMaster.Map
             saplings.Plant(tile);
             return true;
         }
-
-        private static bool CanHoldSapling(Tile tile) => tile.TileId == (int)TileType.DirtWithGrass || tile.TileId == (int)TileType.Sand;
 
         /// <summary>Whether a block can be placed at a tile. Tall grass and water don't get in the way.</summary>
         private static bool IsOpenForBlock(Tile tile) =>
@@ -456,7 +454,7 @@ namespace TileMaster.Map
         /// <summary>Whether items like torches can hang from a tile: full blocks (not slopes) and tree trunks.</summary>
         private static bool CanHoldAttachedItem(Tile tile)
         {
-            return tile != null && !tile.IsSlope && (tile.IsSolid || tile.TileId == (int)TileType.TreeTrunk);
+            return tile != null && !tile.IsSlope && (tile.IsSolid || TreeSpecies.IsTrunk(tile.TileId));
         }
 
         /// <summary>Whether items like torches can stand on a tile. Platforms hold them too, but only from below.</summary>
@@ -504,7 +502,7 @@ namespace TileMaster.Map
 
             bool onLeft = pose == AttachedPose.OnLeftBlock;
             var holder = GetTileAt(onLeft ? tile.X - 1 : tile.X + tile.PlacedItem.Width, tile.Y);
-            if (holder?.TileId != (int)TileType.TreeTrunk) return 0;
+            if (!TreeSpecies.IsTrunk(holder?.TileId)) return 0;
             return onLeft ? -TreeAutotile.TrunkMargin : TreeAutotile.TrunkMargin;
         }
 
@@ -711,7 +709,7 @@ namespace TileMaster.Map
 
             var unsupported = TreeFelling.FindFalling(this, new Point(mined.X, mined.Y), minedId);
             var above = GetTileAt(mined.X, mined.Y - 1);
-            if (above?.TileId == (int)TileType.Sapling) unsupported.Add(above);
+            if (TreeSpecies.IsSapling(above?.TileId)) unsupported.Add(above);
 
             foreach (var tile in unsupported)
             {

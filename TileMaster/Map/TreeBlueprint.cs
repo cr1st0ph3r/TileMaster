@@ -20,7 +20,9 @@ namespace TileMaster.Map
         /// <summary>Tall and narrow, with leaves along the upper trunk.</summary>
         Slender,
         /// <summary>Tall, slightly bent trunk with a tuft of drooping fronds. Only grows on sand.</summary>
-        Palm
+        Palm,
+        /// <summary>Straight trunk that opens into three limbs with round crowns, like a vase. The shape of the ipes.</summary>
+        Ipe
     }
 
     /// <summary>
@@ -67,6 +69,7 @@ namespace TileMaster.Map
                 case TreeShape.Pine: tree.BuildPine(); break;
                 case TreeShape.Slender: tree.BuildSlender(); break;
                 case TreeShape.Palm: tree.BuildPalm(); break;
+                case TreeShape.Ipe: tree.BuildIpe(); break;
                 default: tree.BuildOak(); break;
             }
             tree.TidyLeaves();
@@ -200,6 +203,18 @@ namespace TileMaster.Map
                 for (int x = 4; x <= reach; x++) Leaf(x, 1);
                 for (int y = 2; y <= droop; y++) Leaf(reach, y);
             }
+        }
+
+        private void BuildIpe()
+        {
+            int side = RandomSide();
+            var fork = Limb(new Point(0, 0), 0, random.Next(5, 8));
+            var middle = Limb(fork, side * random.Next(0, 2), random.Next(5, 7));
+            var low = Limb(fork, -side * random.Next(3, 6), random.Next(2, 4));
+            var high = Limb(fork, side * random.Next(4, 7), random.Next(3, 5));
+            Crown(low, Range(2.6, 3.4), Range(2.0, 2.6));
+            Crown(high, Range(2.8, 3.8), Range(2.0, 2.8));
+            Crown(middle, Range(3.8, 5.0), Range(2.8, 3.6));
         }
         #endregion
 

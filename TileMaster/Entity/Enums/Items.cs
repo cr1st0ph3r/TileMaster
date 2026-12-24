@@ -36,5 +36,9 @@
         CactusSword = 31,
         Sandstone = 32,
         SandstoneBrick = 33,
+        YellowIpeSeed = 34,
+        PinkIpeSeed = 35,
+        PurpleIpeSeed = 36,
+        WhiteIpeSeed = 37,
     }
 }

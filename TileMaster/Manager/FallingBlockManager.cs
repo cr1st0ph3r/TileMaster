@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Helper;
+using TileMaster.Map;
 
 namespace TileMaster.Manager
 {
@@ -121,7 +122,7 @@ namespace TileMaster.Manager
         {
             if (tile == null || tile.IsSolid || PlatformHelper.IsPlatform(tile) || tile.MultiTileOffset != Point.Zero) return false;
             if (tile.PlacedItem != null && !tile.PlacedItem.AttachesToBlocks) return false;
-            return tile.TileId != (int)TileType.TreeTrunk && tile.TileId != (int)TileType.Cactus;
+            return !TreeSpecies.IsTrunk(tile.TileId) && tile.TileId != (int)TileType.Cactus;
         }
     }
 }

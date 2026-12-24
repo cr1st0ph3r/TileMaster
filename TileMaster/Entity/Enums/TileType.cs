@@ -28,6 +28,15 @@
         Sand = 23,
         Cactus = 24,
         Sandstone = 25,
-        SandstoneBrick = 26
+        SandstoneBrick = 26,
+        IpeTrunk = 27,
+        YellowIpeBlossom = 28,
+        PinkIpeBlossom = 29,
+        PurpleIpeBlossom = 30,
+        WhiteIpeBlossom = 31,
+        YellowIpeSapling = 32,
+        PinkIpeSapling = 33,
+        PurpleIpeSapling = 34,
+        WhiteIpeSapling = 35
     }
 }

@@ -419,5 +419,49 @@
     "IsTile": true,
     "TileId": 26,
     "UseTime": 200
+  },
+  {
+    "Id": 34,
+    "Name": "Yellow Ipe Seed",
+    "TextureName": "UIYellowIpeSeed",
+    "UIIcon": "UIYellowIpeSeed",
+    "Description": "Plant it on grass and an ipe with golden yellow blossoms (Handroanthus albus) grows after a while.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 32,
+    "UseTime": 200
+  },
+  {
+    "Id": 35,
+    "Name": "Pink Ipe Seed",
+    "TextureName": "UIPinkIpeSeed",
+    "UIIcon": "UIPinkIpeSeed",
+    "Description": "Plant it on grass and an ipe with pink blossoms (Handroanthus heptaphyllus) grows after a while.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 33,
+    "UseTime": 200
+  },
+  {
+    "Id": 36,
+    "Name": "Purple Ipe Seed",
+    "TextureName": "UIPurpleIpeSeed",
+    "UIIcon": "UIPurpleIpeSeed",
+    "Description": "Plant it on grass and an ipe with purple blossoms (Handroanthus impetiginosus) grows after a while.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 34,
+    "UseTime": 200
+  },
+  {
+    "Id": 37,
+    "Name": "White Ipe Seed",
+    "TextureName": "UIWhiteIpeSeed",
+    "UIIcon": "UIWhiteIpeSeed",
+    "Description": "Plant it on grass and an ipe with white blossoms (Handroanthus roseoalbus) grows after a while.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 35,
+    "UseTime": 200
   }
 ]

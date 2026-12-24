@@ -16,6 +16,7 @@ namespace TileMaster.Map
     /// Leaves are split into quadrants; the sides without foliage get a ragged edge and the corners are rounded.
     /// Wood that touches leaves also gets a darker leaf tile behind it (<see cref="Tile.UnderlaySourceRectangle"/>),
     /// which makes branches look like they go into the crown.
+    /// Every species has the same shapes, with its own colors for the bark and the leaves or blossoms.
     /// Everything derives from the tile types, so nothing extra has to be saved.
     /// </remarks>
     public static class TreeAutotile
@@ -40,7 +41,15 @@ namespace TileMaster.Map
         public const int LeafVariants = 2;
         /// <summary>Leaves get darker with the amount of foliage above them, up to this many steps.</summary>
         public const int LeafShades = 3;
-        private const int TileCount = WoodKeyCount + LeafKeyCount * LeafVariants * LeafShades;
+        private const int LeafTileCount = LeafKeyCount * LeafVariants * LeafShades;
+
+        // The tiles of each trunk come first in the atlas, and then those of each kind of leaves, in this order
+        private static readonly TileType[] Trunks = { TileType.TreeTrunk, TileType.IpeTrunk };
+        private static readonly TileType[] LeafTypes =
+        {
+            TileType.TreeLeaf, TileType.YellowIpeBlossom, TileType.PinkIpeBlossom, TileType.PurpleIpeBlossom, TileType.WhiteIpeBlossom
+        };
+        private static readonly int TileCount = WoodKeyCount * Trunks.Length + LeafTileCount * LeafTypes.Length;
 
         private const int Up = 1, Right = 2, Down = 4, Left = 8;
 
@@ -50,10 +59,12 @@ namespace TileMaster.Map
         private static int atlasOriginY;
         private static int tilesPerRow = 25;
 
-        public static Rectangle GetWoodRectangle(int key) => GetRectangle(key);
+        public static Rectangle GetWoodRectangle(TileType trunk, int key) =>
+            GetRectangle(Array.IndexOf(Trunks, trunk) * WoodKeyCount + key);
 
-        public static Rectangle GetLeafRectangle(int key, int variant, int shade) =>
-            GetRectangle(WoodKeyCount + (shade * LeafVariants + variant) * LeafKeyCount + key);
+        public static Rectangle GetLeafRectangle(TileType leaf, int key, int variant, int shade) =>
+            GetRectangle(Trunks.Length * WoodKeyCount + Array.IndexOf(LeafTypes, leaf) * LeafTileCount +
+                         (shade * LeafVariants + variant) * LeafKeyCount + key);
 
         private static Rectangle GetRectangle(int index)
         {
@@ -68,27 +79,27 @@ namespace TileMaster.Map
             if (tile == null) return;
             tile.UnderlaySourceRectangle = null;
 
-            if (tile.TileId == (int)TileType.TreeTrunk)
+            if (TreeSpecies.IsTrunk(tile.TileId))
             {
                 tile.TextureName = WoodTextureName;
-                tile.SourceRectangle = GetWoodRectangle(ComputeWoodKey(map, tile.X, tile.Y));
-                if (IsFoliage(map, tile.X, tile.Y)) tile.UnderlaySourceRectangle = LeafRectangleAt(map, tile);
+                tile.SourceRectangle = GetWoodRectangle((TileType)tile.TileId, ComputeWoodKey(map, tile.X, tile.Y));
+                if (FindTouchingLeaf(map, tile.X, tile.Y) is TileType leaf) tile.UnderlaySourceRectangle = LeafRectangleAt(map, tile, leaf);
             }
-            else if (tile.TileId == (int)TileType.TreeLeaf)
+            else if (TreeSpecies.IsLeaf(tile.TileId))
             {
                 tile.TextureName = LeafTextureName;
-                tile.SourceRectangle = LeafRectangleAt(map, tile);
+                tile.SourceRectangle = LeafRectangleAt(map, tile, (TileType)tile.TileId);
             }
         }
 
-        private static Rectangle LeafRectangleAt(Map map, Tile tile)
+        private static Rectangle LeafRectangleAt(Map map, Tile tile, TileType leaf)
         {
             // stable per position, so a crown does not change its look when it is refreshed
             uint hash = unchecked((uint)(tile.X * 73856093) ^ (uint)(tile.Y * 19349663));
             hash ^= hash >> 13;
             int shade = 0;
             while (shade < LeafShades - 1 && IsFoliage(map, tile.X, tile.Y - shade - 1)) shade++;
-            return GetLeafRectangle(ComputeLeafKey(map, tile.X, tile.Y), (int)(hash % LeafVariants), shade);
+            return GetLeafRectangle(leaf, ComputeLeafKey(map, tile.X, tile.Y), (int)(hash % LeafVariants), shade);
         }
 
         public static int ComputeWoodKey(Map map, int x, int y)
@@ -100,13 +111,13 @@ namespace TileMaster.Map
                 var neighbour = map.GetTileAt(x + Sides[i].X, y + Sides[i].Y);
                 if (neighbour == null) continue;
                 bool ground = Sides[i].Y > 0 && neighbour.IsSolid;
-                if (neighbour.TileId == (int)TileType.TreeTrunk || ground)
+                if (TreeSpecies.IsTrunk(neighbour.TileId) || ground)
                 {
                     joined |= 1 << i;
                     count++;
                     onGround |= ground;
                 }
-                else if (neighbour.TileId == (int)TileType.TreeLeaf)
+                else if (TreeSpecies.IsLeaf(neighbour.TileId))
                 {
                     leafSides |= 1 << i;
                 }
@@ -155,9 +166,20 @@ namespace TileMaster.Map
             return key;
         }
 
-        private static bool IsWood(Map map, int x, int y) => map.GetTileAt(x, y)?.TileId == (int)TileType.TreeTrunk;
+        private static bool IsWood(Map map, int x, int y) => TreeSpecies.IsTrunk(map.GetTileAt(x, y)?.TileId);
 
-        private static bool IsLeaf(Map map, int x, int y) => map.GetTileAt(x, y)?.TileId == (int)TileType.TreeLeaf;
+        private static bool IsLeaf(Map map, int x, int y) => TreeSpecies.IsLeaf(map.GetTileAt(x, y)?.TileId);
+
+        /// <summary>The leaves or blossoms next to a position, the ones above first, or null if there are none.</summary>
+        private static TileType? FindTouchingLeaf(Map map, int x, int y)
+        {
+            foreach (var side in Sides)
+            {
+                int? id = map.GetTileAt(x + side.X, y + side.Y)?.TileId;
+                if (TreeSpecies.IsLeaf(id)) return (TileType)id.Value;
+            }
+            return null;
+        }
 
         /// <summary>Whether leaves are drawn at a position: a leaf tile, or wood touching one.</summary>
         private static bool IsFoliage(Map map, int x, int y) =>
@@ -173,7 +195,7 @@ namespace TileMaster.Map
 
         #region Drawing the tiles
         /// <summary>
-        /// Appends every wood and leaf tile below an atlas. Colors come from the TreeTrunk1 and TreeLeaf1 tiles.
+        /// Appends every wood and leaf tile below an atlas. The colors of the common trees come from the TreeTrunk1 and TreeLeaf1 tiles.
         /// </summary>
         public static Color[] ComposeAtlas(Color[] source, int width, int sourceHeight, out int height)
         {
@@ -191,17 +213,27 @@ namespace TileMaster.Map
                     Array.Copy(pixels, y * size, result, (target.Y + y) * width + target.X, size);
             }
 
-            var bark = ReadTile(source, width, "TreeTrunk1");
-            for (int key = 0; key < WoodKeyCount; key++) Write(GetWoodRectangle(key), DrawWood(key, bark));
+            foreach (var trunk in Trunks)
+            {
+                var bark = trunk == TileType.IpeTrunk ? new Color(122, 104, 92) : Average(ReadTile(source, width, "TreeTrunk1"));
+                for (int key = 0; key < WoodKeyCount; key++) Write(GetWoodRectangle(trunk, key), DrawWood(key, bark));
+            }
 
-            var palette = LeafPalette(ReadTile(source, width, "TreeLeaf1"));
+            var palettes = LeafTypes.Select(leaf => BlossomPalette(leaf) ?? LeafPalette(ReadTile(source, width, "TreeLeaf1"))).ToArray();
             for (int shade = 0; shade < LeafShades; shade++)
             {
                 for (int variant = 0; variant < LeafVariants; variant++)
                 {
                     var texture = DrawLeafTexture(variant, shade);
                     for (int key = 0; key < LeafKeyCount; key++)
-                        Write(GetLeafRectangle(key, variant, shade), DrawLeaves(key, variant, texture, palette));
+                    {
+                        var tones = DrawLeaves(key, variant, texture);
+                        for (int i = 0; i < LeafTypes.Length; i++)
+                        {
+                            var pixels = Array.ConvertAll(tones, tone => tone < 0 ? Color.Transparent : palettes[i][tone]);
+                            Write(GetLeafRectangle(LeafTypes[i], key, variant, shade), pixels);
+                        }
+                    }
                 }
             }
             return result;
@@ -216,10 +248,9 @@ namespace TileMaster.Map
             return pixels;
         }
 
-        private static Color[] DrawWood(int key, Color[] bark)
+        private static Color[] DrawWood(int key, Color baseColor)
         {
             int size = Global.TileSize;
-            var baseColor = Average(bark);
 
             int tip = key - FirstTipKey;
             int shape = tip < 0 ? key : 1 << tip | 1 << (tip + 2) % 4;
@@ -310,7 +341,8 @@ namespace TileMaster.Map
             new[] { 3, 4, 2, 1, 0, 0, 1, 1, 3, 2, 1, 0, 0, 1, 2, 3 }
         };
 
-        private static Color[] DrawLeaves(int key, int variant, int[] texture, Color[] palette)
+        /// <summary>The leaves as palette indices, -1 where there are none.</summary>
+        private static int[] DrawLeaves(int key, int variant, int[] texture)
         {
             int size = Global.TileSize;
             var covered = new bool[size * size];
@@ -329,7 +361,8 @@ namespace TileMaster.Map
                 return covered[Math.Clamp(y, 0, size - 1) * size + Math.Clamp(x, 0, size - 1)];
             }
 
-            var pixels = new Color[size * size];
+            var tones = new int[size * size];
+            Array.Fill(tones, -1);
             for (int y = 0; y < size; y++)
             {
                 for (int x = 0; x < size; x++)
@@ -341,10 +374,10 @@ namespace TileMaster.Map
                     if (!Continues(x, y + 1) || !Continues(x, y + 2)) tone -= 2;                    // shaded below
                     else if (!Continues(x, y + 5)) tone -= 1;
                     if (!Continues(x + 1, y)) tone -= 1;
-                    pixels[y * size + x] = palette[Math.Clamp(tone, 0, palette.Length - 1)];
+                    tones[y * size + x] = Math.Clamp(tone, 0, LeafTones - 1);
                 }
             }
-            return pixels;
+            return tones;
         }
 
         private static bool IsLeafPixel(int key, int variant, int x, int y)
@@ -404,8 +437,10 @@ namespace TileMaster.Map
             return tones;
         }
 
+        private const int LeafTones = 7;
+
         /// <summary>
-        /// Seven tones around the average color of the leaf tile: bluish shadows and yellowish highlights.
+        /// <see cref="LeafTones"/> tones around the average color of the leaf tile: bluish shadows and yellowish highlights.
         /// </summary>
         private static Color[] LeafPalette(Color[] leaf)
         {
@@ -418,6 +453,25 @@ namespace TileMaster.Map
                 Color.Lerp(middle, highlight, 0.05f), Color.Lerp(middle, highlight, 0.25f),
                 Color.Lerp(middle, highlight, 0.5f), Color.Lerp(middle, highlight, 0.8f)
             };
+        }
+
+        /// <summary>The tones of the blossoms of an ipe, from shadow to highlight, or null for other leaves.</summary>
+        private static Color[] BlossomPalette(TileType leaf)
+        {
+            (Color Shadow, Color Middle, Color Highlight) colors;
+            switch (leaf)
+            {
+                case TileType.YellowIpeBlossom: colors = (new Color(122, 70, 14), new Color(238, 178, 22), new Color(255, 236, 108)); break;
+                case TileType.PinkIpeBlossom: colors = (new Color(112, 34, 74), new Color(230, 112, 164), new Color(255, 200, 222)); break;
+                case TileType.PurpleIpeBlossom: colors = (new Color(62, 22, 88), new Color(158, 68, 176), new Color(224, 150, 232)); break;
+                case TileType.WhiteIpeBlossom: colors = (new Color(112, 104, 134), new Color(222, 214, 226), new Color(255, 253, 248)); break;
+                default: return null;
+            }
+
+            const int Middle = LeafTones / 2;
+            return Enumerable.Range(0, LeafTones).Select(tone => tone <= Middle
+                ? Color.Lerp(colors.Shadow, colors.Middle, tone / (float)Middle)
+                : Color.Lerp(colors.Middle, colors.Highlight, (tone - Middle) / (float)(LeafTones - 1 - Middle))).ToArray();
         }
 
         private static Color Average(Color[] pixels) => new Color(

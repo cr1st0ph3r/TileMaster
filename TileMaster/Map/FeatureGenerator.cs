@@ -39,13 +39,16 @@ namespace TileMaster.Map
         /// <summary>
         /// Plants a random tree, a palm if it is on sand, whose trunk starts at (<paramref name="x"/>, <paramref name="y"/>), the free tile above the soil.
         /// </summary>
-        public static bool PlantTree(Map map, int x, int y, Random random)
+        /// <param name="species">One of the <see cref="TreeSpecies.Ipes"/>, or null for the common trees.</param>
+        public static bool PlantTree(Map map, int x, int y, Random random, TreeSpecies species = null)
         {
+            species ??= TreeSpecies.Common;
             bool onSand = map.GetTileAt(x, y + 1)?.TileId == (int)TileType.Sand;
             for (int attempt = 0; attempt < MaxAttempts; attempt++)
             {
-                var tree = onSand ? TreeBlueprint.Create(TreeShape.Palm, random) : TreeBlueprint.Create(random);
-                if (TryPlant(map, x, y, tree)) return true;
+                var tree = species != TreeSpecies.Common ? TreeBlueprint.Create(TreeShape.Ipe, random)
+                    : onSand ? TreeBlueprint.Create(TreeShape.Palm, random) : TreeBlueprint.Create(random);
+                if (TryPlant(map, x, y, tree, species)) return true;
             }
             return false;
         }
@@ -53,8 +56,9 @@ namespace TileMaster.Map
         /// <summary>
         /// Plants a given tree if its trunk stands on soil, away from other trunks and with enough headroom.
         /// </summary>
-        public static bool TryPlant(Map map, int x, int y, TreeBlueprint tree)
+        public static bool TryPlant(Map map, int x, int y, TreeBlueprint tree, TreeSpecies species = null)
         {
+            species ??= TreeSpecies.Common;
             for (int column = 0; column < tree.TrunkWidth; column++)
             {
                 if (!HasGroundBelow(map, x + column, y)) return false;
@@ -62,22 +66,22 @@ namespace TileMaster.Map
                 {
                     var tile = map.GetTileAt(x + column, y - row);
                     // the crowns of neighbouring trees may overlap
-                    if (!IsFree(tile) && tile?.TileId != (int)TileType.TreeLeaf) return false;
+                    if (!IsFree(tile) && !TreeSpecies.IsLeaf(tile?.TileId)) return false;
                 }
             }
-            if (map.GetTileAt(x - 1, y)?.TileId == (int)TileType.TreeTrunk ||
-                map.GetTileAt(x + tree.TrunkWidth, y)?.TileId == (int)TileType.TreeTrunk)
+            if (TreeSpecies.IsTrunk(map.GetTileAt(x - 1, y)?.TileId) ||
+                TreeSpecies.IsTrunk(map.GetTileAt(x + tree.TrunkWidth, y)?.TileId))
             {
                 return false;
             }
 
-            foreach (var p in tree.Wood) Place(map, x + p.X, y + p.Y, TileType.TreeTrunk);
+            foreach (var p in tree.Wood) Place(map, x + p.X, y + p.Y, species.Trunk);
             for (int column = 0; column < tree.TrunkWidth; column++)
             {
                 for (int below = y + 1; IsFree(map.GetTileAt(x + column, below)); below++)
-                    Place(map, x + column, below, TileType.TreeTrunk);
+                    Place(map, x + column, below, species.Trunk);
             }
-            foreach (var p in tree.Leaves) Place(map, x + p.X, y + p.Y, TileType.TreeLeaf);
+            foreach (var p in tree.Leaves) Place(map, x + p.X, y + p.Y, species.Leaf);
             return true;
         }
 
@@ -105,7 +109,7 @@ namespace TileMaster.Map
             {
                 var tile = map.GetTileAt(p.X, p.Y);
                 bool isSegment = p == tiles[0] && tile?.TileId == (int)TileType.Cactus;
-                return isSegment || (IsFree(tile) && tile.TileId != (int)TileType.Sapling);
+                return isSegment || (IsFree(tile) && !TreeSpecies.IsSapling(tile.TileId));
             }
             if (!tiles.TrueForAll(IsOpen)) return false;
             foreach (var p in tiles) Place(map, p.X, p.Y, TileType.Cactus);
@@ -143,13 +147,13 @@ namespace TileMaster.Map
         private static void Place(Map map, int x, int y, TileType type)
         {
             var tile = map.GetTileAt(x, y);
-            bool trunkThroughLeaves = type == TileType.TreeTrunk && tile?.TileId == (int)TileType.TreeLeaf;
+            bool trunkThroughLeaves = TreeSpecies.IsTrunk((int)type) && TreeSpecies.IsLeaf(tile?.TileId);
             if (IsFree(tile) || trunkThroughLeaves) map.SetTile(tile.ChunkId, tile.GlobalId, (int)type);
         }
 
         private static bool IsFree(Tile tile) =>
             tile != null && tile.PlacedItem == null && tile.MultiTileOffset == Point.Zero &&
-            (tile.TileId == (int)TileType.Air || tile.TileId == (int)TileType.TallGrass || tile.TileId == (int)TileType.Sapling);
+            (tile.TileId == (int)TileType.Air || tile.TileId == (int)TileType.TallGrass || TreeSpecies.IsSapling(tile.TileId));
 
         private static bool IsSoil(Tile tile) =>
             tile != null && (tile.TileId == (int)TileType.Dirt || tile.TileId == (int)TileType.DirtWithGrass ||

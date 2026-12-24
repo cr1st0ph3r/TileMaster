@@ -42,7 +42,7 @@ namespace TileMaster.Manager
         /// <summary>Starts or stops counting the time of a tile. Must be called for every tile that changes.</summary>
         public void OnTileChanged(Tile tile)
         {
-            if (tile.TileId == (int)TileType.Sapling) Plant(tile);
+            if (TreeSpecies.IsSapling(tile.TileId)) Plant(tile);
             // Other cacti don't grow, so the planted ones are added with Plant
             else if (tile.TileId != (int)TileType.Cactus) TimeLeft.Remove(tile.GlobalId);
         }
@@ -71,8 +71,8 @@ namespace TileMaster.Manager
                     if (FeatureGenerator.PlantCactus(map, x, y, random)) TimeLeft.Remove(id);
                     else TimeLeft[id] = RetryTime;
                 }
-                else if (tileId != (int)TileType.Sapling) TimeLeft.Remove(id);
-                else if (!FeatureGenerator.PlantTree(map, x, y, random)) TimeLeft[id] = RetryTime;
+                else if (!TreeSpecies.IsSapling(tileId)) TimeLeft.Remove(id);
+                else if (!FeatureGenerator.PlantTree(map, x, y, random, TreeSpecies.FromSapling(tileId))) TimeLeft[id] = RetryTime;
             }
             elapsed = 0;
         }

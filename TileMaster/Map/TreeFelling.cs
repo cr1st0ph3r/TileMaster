@@ -19,7 +19,7 @@ namespace TileMaster.Map
     public static class TreeFelling
     {
         /// <summary>Whether a tile is what trees, or cacti, are made of: it needs to reach the ground.</summary>
-        public static bool IsStem(int tileId) => tileId == (int)TileType.TreeTrunk || tileId == (int)TileType.Cactus;
+        public static bool IsStem(int tileId) => TreeSpecies.IsTrunk(tileId) || tileId == (int)TileType.Cactus;
 
         /// <param name="mined">The tile that was mined. It must already be air.</param>
         /// <param name="minedId">What it was before: a trunk, a cactus or a solid block.</param>
@@ -33,8 +33,10 @@ namespace TileMaster.Map
             int stemId = wasTrunk ? minedId : map.GetTileAt(start.X, start.Y)?.TileId ?? 0;
             if (!IsStem(stemId)) return falling;
 
-            // The tree is looked at as it was before, with the mined tile still in place
-            bool WasWood(Point p) => (wasTrunk && p == mined) || Is(map, p, (TileType)stemId);
+            // The tree is looked at as it was before, with the mined tile still in place. Limbs of trees of different
+            // species can cross too, so all trunks count as the same wood
+            bool isCactus = stemId == (int)TileType.Cactus;
+            bool WasWood(Point p) => (wasTrunk && p == mined) || (isCactus ? IsCactus(map, p) : IsTrunk(map, p));
             if (!WasWood(start)) return falling;
 
             bool WasSolid(Point p) => (!wasTrunk && p == mined) || map.GetTileAt(p.X, p.Y)?.IsSolid == true;
@@ -61,7 +63,7 @@ namespace TileMaster.Map
             var standing = Spread(standingFeet, p => tree.Contains(p) && p != mined);
             var fallingWood = tree.Where(p => p != mined && !standing.ContainsKey(p)).ToHashSet();
 
-            if (stemId == (int)TileType.Cactus) return fallingWood.Select(p => map.GetTileAt(p.X, p.Y)).ToList(); // no leaves
+            if (isCactus) return fallingWood.Select(p => map.GetTileAt(p.X, p.Y)).ToList(); // no leaves
 
             var bare = new HashSet<Point>(fallingWood);
             if (wasTrunk) bare.Add(mined);
@@ -90,12 +92,12 @@ namespace TileMaster.Map
         /// <summary>The leaves that are closer to the wood that is gone than to any other wood.</summary>
         private static IEnumerable<Point> FindFallingLeaves(Map map, HashSet<Point> goneWood)
         {
-            bool IsLeaf(Point p) => Is(map, p, TileType.TreeLeaf);
+            bool IsLeaf(Point p) => TreeSpecies.IsLeaf(map.GetTileAt(p.X, p.Y)?.TileId);
             var fromGone = Spread(goneWood, IsLeaf);
             var leaves = fromGone.Keys.Where(IsLeaf).ToList();
 
             var otherWood = leaves.SelectMany(TreeBlueprint.Sides).Distinct()
-                .Where(p => !goneWood.Contains(p) && Is(map, p, TileType.TreeTrunk)).ToList();
+                .Where(p => !goneWood.Contains(p) && IsTrunk(map, p)).ToList();
             var fromOther = Spread(otherWood, IsLeaf);
             return leaves.Where(p => !fromOther.TryGetValue(p, out int distance) || fromGone[p] < distance);
         }
@@ -124,6 +126,8 @@ namespace TileMaster.Map
             return steps;
         }
 
-        private static bool Is(Map map, Point p, TileType type) => map.GetTileAt(p.X, p.Y)?.TileId == (int)type;
+        private static bool IsTrunk(Map map, Point p) => TreeSpecies.IsTrunk(map.GetTileAt(p.X, p.Y)?.TileId);
+
+        private static bool IsCactus(Map map, Point p) => map.GetTileAt(p.X, p.Y)?.TileId == (int)TileType.Cactus;
     }
 }

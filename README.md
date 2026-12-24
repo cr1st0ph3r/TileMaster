@@ -174,7 +174,10 @@ Mining the base of a trunk, or the ground under it, brings down the whole tree; 
 
 A tree seed used on flat grass or sand becomes a sapling, which `SaplingManager` turns into a tree after 5 to 10 minutes of play (`MinGrowTime`, `MaxGrowTime`), also while the player is far away. On sand the tree is a palm. Without enough room it waits. Mining a sapling gives the seed back.
 
-- **Sprites**: `Tools/GenerateTreeSeedSprites.ps1` draws the seed and the sapling.
+Some of the trees on grass are ipes (`WorldDecorator.IpeChance`), of the genus Handroanthus: yellow (*H. albus*), pink (*H. heptaphyllus*), purple (*H. impetiginosus*) and white (*H. roseoalbus*). They are always in bloom. Each blossom has a 3% chance of the seed of its color, whether it is mined on its own or comes down with the tree; the trunks give wood but no seeds. Ipe seeds are planted like tree seeds, but only on grass, and always grow into an ipe of the same color.
+
+- **Sprites**: `Tools/GenerateTreeSeedSprites.ps1` draws the seed and the sapling, and `Tools/GenerateIpeSprites.ps1` those of the ipes. `TreeAutotile` draws the trees when the game starts.
+- **New ipe color**: add its blossom and sapling to `TileType`, `Data/Tiles.json` and `ImageHelper.MapColors`, its seed to `Items` and `Data/Items.json`, and the sapling to the atlas and `Data/TileMap.json`. Then add it to `TreeSpecies.Ipes`, `TreeSpecies.IsLeaf`, and `TreeAutotile.LeafTypes` and `BlossomPalette`.
 
 ## Moss
 

@@ -294,5 +294,107 @@
     "Color": "White",
     "Collectable": true,
     "Hardness": 60
+  },
+  {
+    "Id": 27,
+    "Name": "IpeTrunk",
+    "TextureName": "TreeTrunk",
+    "DropItem": "Wood",
+    "DropMin": 1,
+    "DropMax": 3,
+    "TileId": 27,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 30
+  },
+  {
+    "Id": 28,
+    "Name": "YellowIpeBlossom",
+    "TextureName": "TreeLeaf",
+    "BonusDropItem": "Yellow Ipe Seed",
+    "BonusDropChance": 0.03,
+    "TileId": 28,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 10
+  },
+  {
+    "Id": 29,
+    "Name": "PinkIpeBlossom",
+    "TextureName": "TreeLeaf",
+    "BonusDropItem": "Pink Ipe Seed",
+    "BonusDropChance": 0.03,
+    "TileId": 29,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 10
+  },
+  {
+    "Id": 30,
+    "Name": "PurpleIpeBlossom",
+    "TextureName": "TreeLeaf",
+    "BonusDropItem": "Purple Ipe Seed",
+    "BonusDropChance": 0.03,
+    "TileId": 30,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 10
+  },
+  {
+    "Id": 31,
+    "Name": "WhiteIpeBlossom",
+    "TextureName": "TreeLeaf",
+    "BonusDropItem": "White Ipe Seed",
+    "BonusDropChance": 0.03,
+    "TileId": 31,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 10
+  },
+  {
+    "Id": 32,
+    "Name": "YellowIpeSapling",
+    "TextureName": "YellowIpeSapling",
+    "TileId": 32,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 33,
+    "Name": "PinkIpeSapling",
+    "TextureName": "PinkIpeSapling",
+    "TileId": 33,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 34,
+    "Name": "PurpleIpeSapling",
+    "TextureName": "PurpleIpeSapling",
+    "TileId": 34,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 35,
+    "Name": "WhiteIpeSapling",
+    "TextureName": "WhiteIpeSapling",
+    "TileId": 35,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
   }
 ]

@@ -24,6 +24,12 @@ namespace TileMaster.Map
         public const int KeyCount = StateCount * StateCount * StateCount * StateCount;
         private const int KeysPerRow = 25;
 
+        /// <summary>
+        /// Width of the composed atlas in pixels. It is wide so that it doesn't get taller than 4096 pixels, the most that
+        /// graphics cards have to support in the profile the game uses (Reach).
+        /// </summary>
+        private const int AtlasWidth = 1024;
+
         /// <summary>Y offset of the composed tiles in <see cref="Global.Atlas"/>: right below the original atlas.</summary>
         public static int AtlasOriginY { get; private set; } = 96;
 
@@ -182,26 +188,32 @@ namespace TileMaster.Map
         {
             var source = new Color[atlas.Width * atlas.Height];
             atlas.GetData(source);
-            var result = ComposeAtlas(source, atlas.Width, atlas.Height, out int width, out int height);
-            result = TreeAutotile.ComposeAtlas(result, width, height, out height);
-            result = MossAutotile.ComposeAtlas(result, width, height, out height);
-            result = CactusAutotile.ComposeAtlas(result, width, height, out height);
-            result = BlendAutotile.ComposeAtlas(result, width, height, out height);
+            var result = ComposeFullAtlas(source, atlas.Width, atlas.Height, out int width, out int height);
 
             var texture = new Texture2D(device, width, height, false, SurfaceFormat.Color);
             texture.SetData(result);
             return texture;
         }
 
+        /// <summary>Pixel work of <see cref="BuildAtlas"/>.</summary>
+        public static Color[] ComposeFullAtlas(Color[] source, int sourceWidth, int sourceHeight, out int width, out int height)
+        {
+            var result = ComposeAtlas(source, sourceWidth, sourceHeight, out width, out height);
+            result = TreeAutotile.ComposeAtlas(result, width, height, out height);
+            result = MossAutotile.ComposeAtlas(result, width, height, out height);
+            result = CactusAutotile.ComposeAtlas(result, width, height, out height);
+            return BlendAutotile.ComposeAtlas(result, width, height, out height);
+        }
+
         /// <summary>
-        /// Pixel work of <see cref="BuildAtlas"/>: the source atlas with every composed grass tile appended below it.
+        /// First step of <see cref="ComposeFullAtlas"/>: the source atlas with every composed grass tile appended below it.
         /// </summary>
         public static Color[] ComposeAtlas(Color[] source, int sourceWidth, int sourceHeight, out int width, out int height)
         {
             int size = Global.TileSize;
             int half = size / 2;
             int rows = (KeyCount + KeysPerRow - 1) / KeysPerRow;
-            width = System.Math.Max(sourceWidth, KeysPerRow * size);
+            width = System.Math.Max(sourceWidth, AtlasWidth);
             height = sourceHeight + rows * size;
 
             var result = new Color[width * height];

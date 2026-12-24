@@ -748,9 +748,10 @@ namespace TileMaster
                 map.tileShadeMgr.MarkDirty();
                 player.UseCooldown = item.UseTime;
             }
-            else if (item.TileId == (int)TileType.Sapling)
+            else if (TreeSpecies.FromSapling(item.TileId) is TreeSpecies species)
             {
-                LogMessage("Seeds can only be planted on flat grass or sand with nothing above it.", Color.Yellow, 1.7f);
+                string soil = species.GrowsOn((int)TileType.Sand) ? "grass or sand" : "grass";
+                LogMessage($"{(species == TreeSpecies.Common ? "Tree" : "Ipe")} seeds can only be planted on flat {soil} with nothing above it.", Color.Yellow, 1.7f);
             }
             else if (item.TileId == (int)TileType.Cactus)
             {
