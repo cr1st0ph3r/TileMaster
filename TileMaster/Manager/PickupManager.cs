@@ -11,7 +11,7 @@ namespace TileMaster.Manager
 {
     /// <summary>
     /// Items that were dropped, e.g. by mined blocks and defeated mobs. They fall to the ground and wait there
-    /// until the player comes near with room for them, and then fly to the player.
+    /// until the player comes near with room for them, and then fly to the player. Lava destroys them, except while they fly.
     /// </summary>
     public class PickupManager
     {
@@ -133,6 +133,12 @@ namespace TileMaster.Manager
 
         private static void UpdateOnGround(PickupEntity pickup, float dt, Map.Map map)
         {
+            if (IsInLava(pickup, map))
+            {
+                pickup.Quantity = 0;
+                return;
+            }
+
             if (IsNear(pickup.Target, GetBounds(pickup.Position)) && pickup.Target.GetRoomFor(pickup.ItemRef) > 0)
             {
                 pickup.IsOnGround = false;
@@ -164,6 +170,10 @@ namespace TileMaster.Manager
                 pickup.Position.Y += step;
             }
         }
+
+        // Only the middle, which is also what falls: an item on the shore can overlap the lava next to it
+        private static bool IsInLava(PickupEntity pickup, Map.Map map) =>
+            map.IsTouchingLava(new Rectangle((int)pickup.Position.X, (int)pickup.Position.Y - HalfSize, 1, 2 * HalfSize));
 
         /// <summary>Whether something is close enough for the player to pick it up.</summary>
         /// <param name="bounds">Where it is, in world pixels.</param>

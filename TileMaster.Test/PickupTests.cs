@@ -92,6 +92,42 @@ namespace TileMaster.Test
         }
 
         [Theory]
+        [InlineData(TileType.Lava, true)]
+        [InlineData(TileType.Water, false)]
+        public void ItemThatFallsIntoLava_IsDestroyed(TileType liquid, bool isDestroyed)
+        {
+            _map.SetTile(_map.GetTileAt(20, FloorY - 1), (int)liquid);
+            _pickups.Spawn(new Vector2(20.5f, 15.5f) * Global.TileSize, Wood, 3, _player);
+            Run(1);
+            Assert.Single(_pickups.GetItems()); // not before it gets there
+            Run();
+
+            Assert.Equal(isDestroyed, _pickups.GetItems().Count == 0);
+        }
+
+        [Fact]
+        public void ItemNextToLava_IsNotDestroyed()
+        {
+            _map.SetTile(_map.GetTileAt(20, FloorY - 1), (int)TileType.Lava);
+            _pickups.Spawn(new Vector2(21.1f, 15.5f) * Global.TileSize, Wood, 3, _player);
+            Run();
+
+            Assert.Single(_pickups.GetItems());
+        }
+
+        [Fact]
+        public void ItemThatFliesToThePlayer_IsNotDestroyedByLava()
+        {
+            _player.Inventory[0] = null!;
+            _map.SetTile(_map.GetTileAt(11, FloorY - 1), (int)TileType.Lava);
+            _pickups.Spawn(new Vector2(11.5f, FloorY - 0.5f) * Global.TileSize, Wood, 3, _player);
+            Run();
+
+            Assert.Empty(_pickups.GetItems());
+            Assert.Equal(3, _player.Inventory[0].Quantity);
+        }
+
+        [Theory]
         [InlineData(12, true)]
         [InlineData(9, true)]
         [InlineData(13, false)] // exactly 2 tiles from its side
