@@ -120,9 +120,36 @@ namespace TileMaster.Map
             return planted;
         }
 
+        /// <summary>How far from the water of an oasis palms grow, in tiles.</summary>
+        private const int OasisReach = 14;
+
+        /// <summary>
+        /// Plants palms on the sand around water, and cacti on the rest of the sand.
+        /// Must be called at the same time as <see cref="PlantTrees"/>.
+        /// </summary>
+        public static void PlantDesert(Map map, Random random)
+        {
+            var nearWater = new bool[Global.MapWidth];
+            for (int x = 0; x < Global.MapWidth; x++)
+            {
+                if (!(map.GetTileAt(x, FindSurface(map, x) - 1)?.Water > 0)) continue;
+                int last = Math.Min(Global.MapWidth - 1, x + OasisReach);
+                for (int near = Math.Max(0, x - OasisReach); near <= last; near++) nearWater[near] = true;
+            }
+
+            for (int x = random.Next(5, 15); x < Global.MapWidth; x++)
+            {
+                if (!CanPlantTree(map, x, out int groundY, TileType.Sand)) continue;
+                bool planted = nearWater[x]
+                    ? FeatureGenerator.PlantTree(map, x, groundY - 1, random)
+                    : FeatureGenerator.PlantCactus(map, x, groundY - 1, random);
+                if (planted) x += nearWater[x] ? random.Next(4, 9) : random.Next(9, 28);
+            }
+        }
+
         /// <summary>
         /// Turns one-tile steps of the surface into slopes. Smooth stretches alternate with others that keep
-        /// their blocky steps, and higher steps always stay as cliffs.
+        /// their blocky steps, except sand, which is always smooth. Higher steps always stay as cliffs.
         /// Must be called after planting the trees and before the map is saved.
         /// </summary>
         /// <returns>The number of slopes made.</returns>
@@ -141,7 +168,7 @@ namespace TileMaster.Map
                     smooth = !smooth;
                     stretchEnd = x + random.Next(MinSlopeStretch, MaxSlopeStretch);
                 }
-                if (!smooth) continue;
+                if (!smooth && map.GetTileAt(x, surface[x])?.TileId != (int)TileType.Sand) continue;
 
                 bool risesRight = surface[x - 1] == surface[x] + 1;
                 bool risesLeft = surface[x + 1] == surface[x] + 1;
@@ -183,11 +210,11 @@ namespace TileMaster.Map
             return true;
         }
 
-        private static bool CanPlantTree(Map map, int x, out int groundY)
+        private static bool CanPlantTree(Map map, int x, out int groundY, TileType soil = TileType.DirtWithGrass)
         {
             groundY = FindSurface(map, x);
             if (Math.Abs(x - Global.MapWidth / 2) < SpawnClearing) return false;
-            if (map.GetTileAt(x, groundY)?.TileId != (int)TileType.DirtWithGrass) return false;
+            if (map.GetTileAt(x, groundY)?.TileId != (int)soil) return false;
 
             // not in lakes
             if (map.GetTileAt(x, groundY - 1)?.Water > 0) return false;

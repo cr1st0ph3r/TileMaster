@@ -24,6 +24,8 @@
         WoodenPlatform = 19,
         WoodenBlock = 20,
         Lava = 21,
-        IronOre = 22
+        IronOre = 22,
+        Sand = 23,
+        Cactus = 24
     }
 }

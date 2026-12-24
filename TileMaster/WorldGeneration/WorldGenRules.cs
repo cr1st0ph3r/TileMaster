@@ -12,8 +12,8 @@ namespace TileMaster.WorldGeneration
         public static readonly DepositRule[] Patches =
         {
             // rocks showing on the surface; the layer is thin, so this is around one every 80 tiles
-            new() { Tile = TileType.Stone, Replaces = new[] { TileType.Dirt }, Layers = WorldLayer.Surface, Density = 12f, MinRadius = 3, MaxRadius = 13 },
-            new() { Tile = TileType.Stone, Replaces = new[] { TileType.Dirt }, Layers = WorldLayer.Dirt, Density = 7f, MinRadius = 2, MaxRadius = 13 },
+            new() { Tile = TileType.Stone, Replaces = new[] { TileType.Dirt, TileType.Sand }, Layers = WorldLayer.Surface, Density = 12f, MinRadius = 3, MaxRadius = 13 },
+            new() { Tile = TileType.Stone, Replaces = new[] { TileType.Dirt, TileType.Sand }, Layers = WorldLayer.Dirt, Density = 7f, MinRadius = 2, MaxRadius = 13 },
 
             // dirt gets rarer with depth
             new() { Tile = TileType.Dirt, Replaces = new[] { TileType.Stone }, Layers = WorldLayer.Rock, Density = 4f, MinRadius = 3, MaxRadius = 24 },

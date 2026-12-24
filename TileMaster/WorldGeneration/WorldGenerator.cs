@@ -15,6 +15,7 @@ namespace TileMaster.WorldGeneration
             // shape and materials
             new TerrainPass(),
             new RockLayerPass(),
+            new DesertPass(),
             new DepositPass("Mixing dirt and rocks", WorldGenRules.Patches),
 
             // caves, drawn on WorldGenContext.Caves
@@ -34,7 +35,8 @@ namespace TileMaster.WorldGeneration
             // things that belong on the walls of finished caves and on the finished surface
             new DepositPass("Placing ores", WorldGenRules.Ores),
             new GrassPass(),
-            new MossPocketPass()
+            new MossPocketPass(),
+            new SandSupportPass()
         };
 
         public static WorldGenContext Generate(int seed, Action<string> reportProgress = null) =>

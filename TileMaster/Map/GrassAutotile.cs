@@ -172,7 +172,7 @@ namespace TileMaster.Map
 
         #region Atlas generation
         /// <summary>
-        /// Returns a copy of the atlas with every composed grass, tree and moss tile appended below it.
+        /// Returns a copy of the atlas with every composed grass, tree, moss and cactus tile appended below it.
         /// </summary>
         /// <remarks>
         /// Pieces are cut from existing atlas tiles, drawn for the top-left quadrant and rotated clockwise for the others:
@@ -185,6 +185,7 @@ namespace TileMaster.Map
             var result = ComposeAtlas(source, atlas.Width, atlas.Height, out int width, out int height);
             result = TreeAutotile.ComposeAtlas(result, width, height, out height);
             result = MossAutotile.ComposeAtlas(result, width, height, out height);
+            result = CactusAutotile.ComposeAtlas(result, width, height, out height);
 
             var texture = new Texture2D(device, width, height, false, SurfaceFormat.Color);
             texture.SetData(result);

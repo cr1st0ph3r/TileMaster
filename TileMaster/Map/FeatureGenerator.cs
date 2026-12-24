@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
@@ -20,7 +21,7 @@ namespace TileMaster.Map
         private const int MaxAttempts = 12;
 
         /// <summary>
-        /// Grows a random tree near a tile, on the closest dirt or grass surface (see <see cref="TreeBlueprint"/>).
+        /// Grows a random tree near a tile, on the closest dirt, grass or sand surface (see <see cref="TreeBlueprint"/>).
         /// Only air, tall grass and saplings are replaced, and only in chunks that are loaded.
         /// </summary>
         /// <param name="chunkId">1-based chunk ID</param>
@@ -36,13 +37,15 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Plants a random tree whose trunk starts at (<paramref name="x"/>, <paramref name="y"/>), the free tile above the soil.
+        /// Plants a random tree, a palm if it is on sand, whose trunk starts at (<paramref name="x"/>, <paramref name="y"/>), the free tile above the soil.
         /// </summary>
         public static bool PlantTree(Map map, int x, int y, Random random)
         {
+            bool onSand = map.GetTileAt(x, y + 1)?.TileId == (int)TileType.Sand;
             for (int attempt = 0; attempt < MaxAttempts; attempt++)
             {
-                if (TryPlant(map, x, y, TreeBlueprint.Create(random))) return true;
+                var tree = onSand ? TreeBlueprint.Create(TreeShape.Palm, random) : TreeBlueprint.Create(random);
+                if (TryPlant(map, x, y, tree)) return true;
             }
             return false;
         }
@@ -75,6 +78,31 @@ namespace TileMaster.Map
                     Place(map, x + column, below, TileType.TreeTrunk);
             }
             foreach (var p in tree.Leaves) Place(map, x + p.X, y + p.Y, TileType.TreeLeaf);
+            return true;
+        }
+
+        /// <summary>
+        /// Plants a cactus with up to two arms on sand. Its stem starts at (<paramref name="x"/>, <paramref name="y"/>),
+        /// the free tile above it.
+        /// </summary>
+        /// <returns>False, without changing anything, if there is no sand or not enough room.</returns>
+        public static bool PlantCactus(Map map, int x, int y, Random random)
+        {
+            if (map.GetTileAt(x, y + 1)?.TileId != (int)TileType.Sand) return false;
+
+            int height = random.Next(3, 8);
+            var tiles = new List<Point>();
+            for (int row = 0; row < height; row++) tiles.Add(new Point(x, y - row));
+            foreach (int side in new[] { -1, 1 })
+            {
+                if (height < 4 || random.Next(3) == 0) continue;
+                int arm = random.Next(2, height - 1), tip = random.Next(arm + 1, height + 1);
+                tiles.Add(new Point(x + side, y - arm));
+                for (int row = arm; row <= tip; row++) tiles.Add(new Point(x + side * 2, y - row));
+            }
+
+            if (!tiles.TrueForAll(p => IsFree(map.GetTileAt(p.X, p.Y)))) return false;
+            foreach (var p in tiles) Place(map, p.X, p.Y, TileType.Cactus);
             return true;
         }
 
@@ -118,6 +146,7 @@ namespace TileMaster.Map
             (tile.TileId == (int)TileType.Air || tile.TileId == (int)TileType.TallGrass || tile.TileId == (int)TileType.Sapling);
 
         private static bool IsSoil(Tile tile) =>
-            tile != null && (tile.TileId == (int)TileType.Dirt || tile.TileId == (int)TileType.DirtWithGrass);
+            tile != null && (tile.TileId == (int)TileType.Dirt || tile.TileId == (int)TileType.DirtWithGrass ||
+                             tile.TileId == (int)TileType.Sand);
     }
 }

@@ -32,7 +32,9 @@ namespace TileMaster.Helper
             [TileType.BlueMoss] = Color.Navy,
             [TileType.LavaMoss] = Color.OrangeRed,
             [TileType.Lava] = Color.Orange,
-            [TileType.IronOre] = Color.Chocolate
+            [TileType.IronOre] = Color.Chocolate,
+            [TileType.Sand] = Color.DarkKhaki,
+            [TileType.Cactus] = Color.LimeGreen
         };
 
         private static Color GetMapColor(CollisionTile tile) => GetMapColor(tile.IsLava ? (int)TileType.Lava : tile.Water > 0 ? (int)TileType.Water : tile.TileId);

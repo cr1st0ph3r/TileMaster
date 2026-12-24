@@ -30,5 +30,6 @@
         LavaBucket = 25,
         IronOre = 26,
         IronIngot = 27,
+        Sand = 28,
     }
 }

@@ -248,5 +248,29 @@
     "Color": "White",
     "Collectable": true,
     "Hardness": 70
+  },
+  {
+    "Id": 23,
+    "Name": "Sand",
+    "TextureName": "Sand",
+    "TileId": 23,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Falls": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 20
+  },
+  {
+    "Id": 24,
+    "Name": "Cactus",
+    "TextureName": "Cactus",
+    "DropItem": "Wood",
+    "TileId": 24,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 20
   }
 ]

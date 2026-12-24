@@ -218,7 +218,7 @@ namespace TileMaster
             DamageNumberManager = new DamageNumberManager();
             PickupManager = new PickupManager(this);
             mobManager = new MobManager(map, player, Content);
-            map.water.IsAreaInUse = area => area.Intersects(player.GetRectangle()) || mobManager.Mobs.Any(mob => area.Intersects(mob.GetRectangle()));
+            map.falling.IsAreaInUse = map.water.IsAreaInUse = area => area.Intersects(player.GetRectangle()) || mobManager.Mobs.Any(mob => area.Intersects(mob.GetRectangle()));
         }
 
         protected override void UnloadContent()
@@ -358,6 +358,7 @@ namespace TileMaster
             // Lighting runs on a worker thread, only when tiles or the sunlight changed, the view moved, or torches flicker or are carried around
             map.tileShadeMgr.Update(gameTime, player.Layer, camera.GetVisibleTileBounds(), map.dayNight.Sunlight, carriedLights);
             map.water.Update(gameTime);
+            map.falling.Update(gameTime);
             map.saplings.Update(gameTime.ElapsedGameTime.TotalSeconds);
             DamageNumberManager.Update(gameTime);
             PickupManager.Update(gameTime, map);
@@ -682,6 +683,10 @@ namespace TileMaster
                 player.RemoveItemFromSlot(actionBarIndex, 1);
                 player.UseCooldown = item.UseTime;
             }
+            else if (FallingBlockManager.Falls(item.TileId))
+            {
+                LogMessage($"{item.Name} does not hold in the background.", Color.Yellow, 1.7f);
+            }
         }
 
         private void RemoveBackgroundTile(Item hammer)
@@ -705,7 +710,7 @@ namespace TileMaster
             }
             else if (item.TileId == (int)TileType.Sapling)
             {
-                LogMessage("Seeds can only be planted on flat grass with nothing above it.", Color.Yellow, 1.7f);
+                LogMessage("Seeds can only be planted on flat grass or sand with nothing above it.", Color.Yellow, 1.7f);
             }
         }
 

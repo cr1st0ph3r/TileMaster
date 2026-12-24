@@ -6,7 +6,7 @@ namespace TileMaster.WorldGeneration.Passes
 {
     /// <summary>
     /// Makes lakes under the open sky: first in the valleys that can hold water, and then in basins dug where the
-    /// ground is even and has no caves close below.
+    /// ground is even and has no caves close below. The only lake in the desert is the oasis.
     /// </summary>
     public class SurfaceLakePass : IWorldGenPass
     {
@@ -33,6 +33,12 @@ namespace TileMaster.WorldGeneration.Passes
             var taken = new bool[context.Width];
             Take(context, taken, context.SpawnX - SpawnDistance, context.SpawnX + SpawnDistance);
 
+            if (context.Desert != null)
+            {
+                if (context.Desert.HasOasis) DigOasis(context, random, taken);
+                Take(context, taken, context.Desert.Left, context.Desert.Right);
+            }
+
             for (int x = 1; x < context.Width - 1; x++)
             {
                 if (IsLowPoint(context, x)) FillValley(context, x, random.Next(5, MaxValleyLakeDepth), taken);
@@ -44,6 +50,17 @@ namespace TileMaster.WorldGeneration.Passes
                 int halfWidth = random.Next(9, 26);
                 int depth = Math.Clamp(halfWidth / 3 + random.Next(0, 4), 4, 10);
                 if (TryDigBasin(context, random.Next(context.Width), halfWidth, depth, taken)) basins--;
+            }
+        }
+
+        /// <summary>Digs a lake as close to the middle of the desert as the caves allow, or none.</summary>
+        private static void DigOasis(WorldGenContext context, Random random, bool[] taken)
+        {
+            int halfWidth = random.Next(15, 23), depth = random.Next(5, 9);
+            for (int distance = 0; distance <= Desert.OasisRadius - halfWidth; distance++)
+            {
+                if (TryDigBasin(context, context.Desert.Center - distance, halfWidth, depth, taken) ||
+                    TryDigBasin(context, context.Desert.Center + distance, halfWidth, depth, taken)) return;
             }
         }
 

@@ -138,6 +138,7 @@ namespace TileMaster.Manager
                     // Grass edges and trees depend on neighbours, including tiles of chunks loaded before this one
                     map.RefreshChunkVisuals(result.index);
                     map.water.WakeChunk(result.index);
+                    map.falling.WakeChunk(result.index);
                     // Newly loaded tiles need lighting
                     map.tileShadeMgr.MarkDirty();
                 }
@@ -294,6 +295,7 @@ namespace TileMaster.Manager
             gameInstance._mainPanel.InitializeLoadProgress("Planting trees");
             var random = new System.Random(seed);
             WorldDecorator.PlantTrees(map, random);
+            WorldDecorator.PlantDesert(map, random);
 
             // After the trees, which need full blocks under them
             gameInstance._mainPanel.InitializeLoadProgress("Smoothing slopes");
@@ -301,6 +303,7 @@ namespace TileMaster.Manager
             // these chunks are only saved; textures are chosen when they are loaded again
             map.ModifiedTiles.Clear();
             map.water.Sleep();
+            map.falling.Sleep();
 
             // Initialize worldData properly for saving
             worldData = new WorldData

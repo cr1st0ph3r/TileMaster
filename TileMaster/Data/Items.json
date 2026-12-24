@@ -183,7 +183,7 @@
     "Name": "Tree Seed",
     "TextureName": "UITreeSeed",
     "UIIcon": "UITreeSeed",
-    "Description": "Plant it on grass and a tree grows after a while.",
+    "Description": "Plant it on grass and a tree grows after a while. On sand it is a palm.",
     "IsPlaceable": true,
     "IsTile": true,
     "TileId": 12,
@@ -344,5 +344,16 @@
     "TextureName": "IronIngot",
     "UIIcon": "UIIronIngot",
     "Description": "Iron smelted from ore in a furnace."
+  },
+  {
+    "Id": 28,
+    "Name": "Sand",
+    "TextureName": "UISand",
+    "UIIcon": "UISand",
+    "Description": "Loose sand from the desert. Falls when there is nothing under it.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 23,
+    "UseTime": 200
   }
 ]

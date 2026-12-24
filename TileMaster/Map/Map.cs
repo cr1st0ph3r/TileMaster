@@ -19,6 +19,7 @@ namespace TileMaster.Map
         public MossManager moss;
         public WaterManager water;
         public SaplingManager saplings;
+        public FallingBlockManager falling;
         public TileShadeManager tileShadeMgr;
         public readonly DayNightCycle dayNight = new DayNightCycle();
         public MapManager mapManager;
@@ -63,6 +64,7 @@ namespace TileMaster.Map
             moss = new MossManager(this);
             water = new WaterManager(this);
             saplings = new SaplingManager(this);
+            falling = new FallingBlockManager(this);
             tileInspector = new TileInspector(this);
             mapManager = new MapManager(this);
             tileShadeMgr = new TileShadeManager(this);
@@ -219,17 +221,19 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Plants a sapling on full grass blocks. Either the grass or the open tile above it can be given.
+        /// Plants a sapling on full grass or sand blocks. Either the block or the open tile above it can be given.
         /// </summary>
         private bool PlantSapling(CollisionTile tile)
         {
-            if (tile.TileId == (int)TileType.DirtWithGrass) tile = GetTileAt(tile.X, tile.Y - 1);
+            if (CanHoldSapling(tile)) tile = GetTileAt(tile.X, tile.Y - 1);
             if (tile == null || !IsOpenForBlock(tile) || tile.Water > 0) return false;
 
             var ground = GetTileAt(tile.X, tile.Y + 1);
-            if (ground == null || ground.TileId != (int)TileType.DirtWithGrass || ground.IsSlope) return false;
+            if (ground == null || !CanHoldSapling(ground) || ground.IsSlope) return false;
             return SetTile(tile.ChunkId, tile.GlobalId, (int)TileType.Sapling);
         }
+
+        private static bool CanHoldSapling(Tile tile) => tile.TileId == (int)TileType.DirtWithGrass || tile.TileId == (int)TileType.Sand;
 
         /// <summary>Whether a block can be placed at a tile. Tall grass and water don't get in the way.</summary>
         private static bool IsOpenForBlock(Tile tile) =>
@@ -515,7 +519,14 @@ namespace TileMaster.Map
                     }
                 }
             }
+            return ClearPlacedItem(tile);
+        }
 
+        /// <summary>Takes away the item at a tile, whatever holds it.</summary>
+        /// <param name="tile">The top left tile of the item.</param>
+        private Item ClearPlacedItem(Tile tile)
+        {
+            var item = tile.PlacedItem;
             for (int x = tile.X; x < tile.X + item.Width; x++)
             {
                 for (int y = tile.Y; y < tile.Y + item.Height; y++)
@@ -674,10 +685,10 @@ namespace TileMaster.Map
         /// <param name="minedId">What the tile was before.</param>
         private void DropUnsupported(CollisionTile mined, int minedId)
         {
-            bool wasTrunk = minedId == (int)TileType.TreeTrunk;
-            if (!wasTrunk && !Global.ReferenceTiles[minedId].IsSolid) return;
+            bool wasPlant = TreeFelling.IsStem(minedId);
+            if (!wasPlant && !Global.ReferenceTiles[minedId].IsSolid) return;
 
-            var unsupported = TreeFelling.FindFalling(this, new Point(mined.X, mined.Y), wasTrunk);
+            var unsupported = TreeFelling.FindFalling(this, new Point(mined.X, mined.Y), minedId);
             var above = GetTileAt(mined.X, mined.Y - 1);
             if (above?.TileId == (int)TileType.Sapling) unsupported.Add(above);
 
@@ -686,6 +697,26 @@ namespace TileMaster.Map
                 foreach (var (item, quantity) in RollDrops(tile.TileId)) _fallen.Add((item, quantity, new Point(tile.X, tile.Y)));
                 SetTileAsAir(tile);
             }
+        }
+
+        /// <summary>
+        /// Moves a block that falls into the tile below it, which must have room. The water or lava there ends up above it,
+        /// and a torch or sapling in the way drops, like the tree that stood on the block. They are returned by the next
+        /// <see cref="UpdateModifiedTiles"/>.
+        /// </summary>
+        internal void DropBlock(CollisionTile tile, CollisionTile below)
+        {
+            var position = new Point(below.X, below.Y);
+            if (below.PlacedItem != null) _fallen.Add((ClearPlacedItem(below), 1, position));
+            foreach (var (item, quantity) in RollDrops(below.TileId)) _fallen.Add((item, quantity, position));
+
+            int blockId = tile.TileId;
+            int liquid = below.Water;
+            bool lava = below.IsLava;
+            SetTile(below, blockId);
+            SetTileAsAir(tile);
+            if (liquid > 0) water.SetWater(tile, tile.Water + liquid, lava);
+            DropUnsupported(tile, blockId);
         }
 
         /// <summary>
@@ -822,6 +853,7 @@ namespace TileMaster.Map
         {
             var wall = GetBackgroundTileByGlobalId(globalId);
             if (wall == null || wall.TileId != (int)TileType.Air || !Global.ReferenceTiles[referenceTileId].IsSolid) return false;
+            if (FallingBlockManager.Falls(referenceTileId)) return false; // nothing would hold it there
             if (HidesBackground(GetTileByGlobalId(globalId))) return false;
 
             SetBackgroundTile(wall, referenceTileId);
@@ -923,6 +955,7 @@ namespace TileMaster.Map
         {
             water.OnTileChanged((CollisionTile)tile);
             saplings.OnTileChanged(tile);
+            falling.OnTileChanged(tile);
             if (!ModifiedTiles.Contains((CollisionTile)tile))
             {
                 ModifiedTiles.Add((CollisionTile)tile);
@@ -1185,7 +1218,7 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Recomputes the textures of the trunks and leaves affected by changes in a rectangle of global tile coordinates (inclusive).
+        /// Recomputes the textures of the trunks, leaves and cacti affected by changes in a rectangle of global tile coordinates (inclusive).
         /// </summary>
         public void RefreshTreeVisuals(int minX, int minY, int maxX, int maxY)
         {
@@ -1199,6 +1232,7 @@ namespace TileMaster.Map
                 for (int x = minX; x <= maxX; x++)
                 {
                     TreeAutotile.Apply(this, GetTileAt(x, y));
+                    CactusAutotile.Apply(this, GetTileAt(x, y));
                 }
             }
         }

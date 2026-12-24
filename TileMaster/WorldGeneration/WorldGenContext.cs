@@ -55,6 +55,8 @@ namespace TileMaster.WorldGeneration
         public List<(int X, int Y)> MossPockets { get; } = new List<(int X, int Y)>();
         /// <summary>Columns where a cave opens to the surface.</summary>
         public List<int> Entrances { get; } = new List<int>();
+        /// <summary>Null if the map is too small to have one.</summary>
+        public Desert Desert { get; set; }
 
         public WorldGenContext(int seed, int width, int height, int groundLevel, int rockLevel)
         {

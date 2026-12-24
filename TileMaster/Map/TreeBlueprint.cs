@@ -18,7 +18,9 @@ namespace TileMaster.Map
         /// <summary>Conifer with stacked, tapering tiers.</summary>
         Pine,
         /// <summary>Tall and narrow, with leaves along the upper trunk.</summary>
-        Slender
+        Slender,
+        /// <summary>Tall, slightly bent trunk with a tuft of drooping fronds. Only grows on sand.</summary>
+        Palm
     }
 
     /// <summary>
@@ -64,6 +66,7 @@ namespace TileMaster.Map
                 case TreeShape.Umbrella: tree.BuildUmbrella(); break;
                 case TreeShape.Pine: tree.BuildPine(); break;
                 case TreeShape.Slender: tree.BuildSlender(); break;
+                case TreeShape.Palm: tree.BuildPalm(); break;
                 default: tree.BuildOak(); break;
             }
             tree.TidyLeaves();
@@ -176,6 +179,27 @@ namespace TileMaster.Map
             var top = Limb(new Point(0, 0), 0, trunk);
             Branch(Clearance, RandomSide(), random.Next(3, 5), 1, Range(1.6, 2.0), Range(1.3, 1.6));
             Crown(new Point(top.X, top.Y - crown / 4), Range(2.0, 2.8), crown / 2.0);
+        }
+
+        private void BuildPalm()
+        {
+            int side = RandomSide();
+            var top = Limb(new Point(0, 0), 0, random.Next(3, 6));
+            for (int bends = random.Next(1, 3); bends > 0; bends--) top = Limb(top, side, random.Next(3, 6));
+
+            leaves.Add(new Point(top.X, top.Y - 1));
+            foreach (int direction in new[] { -1, 1 })
+            {
+                void Leaf(int x, int y) => leaves.Add(new Point(top.X + direction * x, top.Y + y));
+                // one frond rises a little and the other hangs down from its end
+                for (int x = 1; x <= 3; x++) Leaf(x, -1);
+                Leaf(1, -2);
+                Leaf(2, -2);
+                for (int x = 2; x <= 4; x++) Leaf(x, 0);
+                int reach = random.Next(4, 6), droop = random.Next(1, 3);
+                for (int x = 4; x <= reach; x++) Leaf(x, 1);
+                for (int y = 2; y <= droop; y++) Leaf(reach, y);
+            }
         }
         #endregion
 
@@ -303,7 +327,8 @@ namespace TileMaster.Map
         private void TidyLeaves()
         {
             leaves.ExceptWith(wood);
-            if (Shape == TreeShape.Pine) return; // its notches and single-tile top are on purpose
+            // the notches and single-tile top of a pine, and the thin fronds of a palm, are on purpose
+            if (Shape == TreeShape.Pine || Shape == TreeShape.Palm) return;
 
             int Neighbours(Point p) => Sides(p).Count(n => leaves.Contains(n) || wood.Contains(n));
 

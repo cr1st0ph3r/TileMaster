@@ -77,6 +77,44 @@ namespace TileMaster.Test
             Assert.Empty(_map.saplings.TimeLeft);
         }
 
+        [Theory]
+        [InlineData(GroundY)]
+        [InlineData(GroundY - 1)]
+        public void Seed_OnSand_GrowsIntoAPalm(int y)
+        {
+            Set(X, GroundY + 1, TileType.Stone);
+            Set(X, GroundY, TileType.Sand);
+            Assert.True(UseSeed(X, y));
+            Assert.Equal(TileType.Sapling, Get(X, GroundY - 1));
+
+            _map.saplings.Update(SaplingManager.MaxGrowTime);
+
+            // the trunk of a palm has no branches, and its tuft always has the same top
+            var trunk = _map.Chunks.SelectMany(c => c.Tiles).Where(t => t.TileId == (int)TileType.TreeTrunk).ToList();
+            Assert.Contains(trunk, t => t.X == X && t.Y == GroundY - 1);
+            var top = trunk.MinBy(t => t.Y)!;
+            foreach (int side in new[] { -1, 1 })
+            {
+                Assert.Equal(TileType.TreeLeaf, Get(top.X + side * 4, top.Y + 1));
+                Assert.Equal(TileType.Air, Get(top.X + side, top.Y));
+            }
+        }
+
+        [Fact]
+        public void Sapling_DropsItsSeed_WhenTheSandUnderItFalls()
+        {
+            Set(X, GroundY + 1, TileType.Stone);
+            Set(X, GroundY, TileType.Sand);
+            Assert.True(UseSeed(X, GroundY));
+
+            _map.SetTileAsAir(_map.GetTileAt(X, GroundY + 1));
+            _map.falling.Step();
+
+            Assert.Equal(TileType.Air, Get(X, GroundY - 1));
+            Assert.Empty(_map.saplings.TimeLeft);
+            Assert.Equal("Tree Seed", Assert.Single(_map.UpdateModifiedTiles()).Item.Name);
+        }
+
         [Fact]
         public void Sapling_WithoutRoom_WaitsForIt()
         {

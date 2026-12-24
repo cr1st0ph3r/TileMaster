@@ -18,15 +18,23 @@ namespace TileMaster.Map
     /// </remarks>
     public static class TreeFelling
     {
+        /// <summary>Whether a tile is what trees, or cacti, are made of: it needs to reach the ground.</summary>
+        public static bool IsStem(int tileId) => tileId == (int)TileType.TreeTrunk || tileId == (int)TileType.Cactus;
+
         /// <param name="mined">The tile that was mined. It must already be air.</param>
-        /// <param name="wasTrunk">Whether it was a trunk; otherwise it was a solid block.</param>
-        public static List<CollisionTile> FindFalling(Map map, Point mined, bool wasTrunk)
+        /// <param name="minedId">What it was before: a trunk, a cactus or a solid block.</param>
+        public static List<CollisionTile> FindFalling(Map map, Point mined, int minedId)
         {
+            bool wasTrunk = IsStem(minedId);
             var start = wasTrunk ? mined : new Point(mined.X, mined.Y - 1);
             var falling = new List<CollisionTile>();
 
+            // A cactus next to a tree is not part of it
+            int stemId = wasTrunk ? minedId : map.GetTileAt(start.X, start.Y)?.TileId ?? 0;
+            if (!IsStem(stemId)) return falling;
+
             // The tree is looked at as it was before, with the mined tile still in place
-            bool WasWood(Point p) => (wasTrunk && p == mined) || Is(map, p, TileType.TreeTrunk);
+            bool WasWood(Point p) => (wasTrunk && p == mined) || Is(map, p, (TileType)stemId);
             if (!WasWood(start)) return falling;
 
             bool WasSolid(Point p) => (!wasTrunk && p == mined) || map.GetTileAt(p.X, p.Y)?.IsSolid == true;
@@ -52,6 +60,8 @@ namespace TileMaster.Map
             var standingFeet = feet.Where(p => tree.Contains(p) && p != mined && new Point(p.X, p.Y + 1) != mined);
             var standing = Spread(standingFeet, p => tree.Contains(p) && p != mined);
             var fallingWood = tree.Where(p => p != mined && !standing.ContainsKey(p)).ToHashSet();
+
+            if (stemId == (int)TileType.Cactus) return fallingWood.Select(p => map.GetTileAt(p.X, p.Y)).ToList(); // no leaves
 
             var bare = new HashSet<Point>(fallingWood);
             if (wasTrunk) bare.Add(mined);

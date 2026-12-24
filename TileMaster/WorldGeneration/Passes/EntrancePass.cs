@@ -16,6 +16,7 @@ namespace TileMaster.WorldGeneration.Passes
         private const int MinSpacing = 90;
         private const int MaxSpacing = 210;
         private const int EdgeDistance = 40;
+        private const int OasisGap = 10;
 
         private enum Kind { Winding, Chasm, Grotto }
         /// <summary>Repeated kinds are more common.</summary>
@@ -29,6 +30,9 @@ namespace TileMaster.WorldGeneration.Passes
                 int x = context.SpawnX + side * random.Next(MinSpawnDistance, MaxSpawnDistance);
                 while (x >= EdgeDistance && x < context.Width - EdgeDistance)
                 {
+                    // a cave would drain the oasis
+                    if (context.Desert?.IsOasis(x) == true) x = context.Desert.Center + side * (Desert.OasisRadius + OasisGap);
+
                     context.Entrances.Add(x);
                     if (kind == Kind.Grotto) OpenGrotto(context, x, random);
                     else OpenWayDown(context, x, kind == Kind.Chasm, random);

@@ -8,6 +8,11 @@
         public bool IsPlatform { get; set; }
 
         /// <summary>
+        /// Whether it falls when there is nothing under it, like sand. See <see cref="Manager.FallingBlockManager"/>.
+        /// </summary>
+        public bool Falls { get; set; }
+
+        /// <summary>
         /// Name of the item it gives when mined, if that isn't the item that places it (e.g., trunks give "Wood").
         /// </summary>
         public string DropItem { get; set; }

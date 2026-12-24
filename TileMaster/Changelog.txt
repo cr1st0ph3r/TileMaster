@@ -160,3 +160,6 @@
 			Fix a short pause when walking away from an area that changed. Its chunks are now saved together instead of one by one.
 			The command "add item" now adds items that can't be placed, like tools, to the action bar or the inventory.
 			Lava now kills the grass and tall grass near it.
+			Add the desert, a bowl of sand with dunes at one side of each new world. Cacti grow on it, and it may have an oasis with palms.
+			Add sand, which falls when there is nothing under it. It waits above the player and the mobs instead of burying them.
+			Tree seeds can now be planted on sand too, where they grow into palms.
