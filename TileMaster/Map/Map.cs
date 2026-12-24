@@ -1242,7 +1242,7 @@ namespace TileMaster.Map
             }
             foreach (var tile in ModifiedTiles)
             {
-                // a changed tile can change the grass and moss edges of itself and its 8 neighbours
+                // a changed tile can change the grass, moss and material edges of itself and its 8 neighbours
                 RefreshGrassVisuals(tile.X - 1, tile.Y - 1, tile.X + 1, tile.Y + 1);
                 RefreshTreeVisuals(tile.X, tile.Y, tile.X, tile.Y);
 
@@ -1258,7 +1258,7 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Recomputes the texture of the dirt, grass and moss tiles in a rectangle of global tile coordinates (inclusive).
+        /// Recomputes the texture of the dirt, grass and moss tiles, and the edges between materials, in a rectangle of global tile coordinates (inclusive).
         /// </summary>
         public void RefreshGrassVisuals(int minX, int minY, int maxX, int maxY)
         {
@@ -1273,6 +1273,7 @@ namespace TileMaster.Map
                     var tile = GetTileAt(x, y);
                     GrassAutotile.Apply(this, tile);
                     MossAutotile.Apply(this, tile);
+                    BlendAutotile.Apply(this, tile);
                 }
             }
         }

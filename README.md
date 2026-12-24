@@ -172,6 +172,12 @@ Cave moss comes in six colors and grows on stone only: on floors, walls and ceil
 
 - **New moss**: add it to `TileType`, `Data/Tiles.json`, `MossManager.Types` and `ImageHelper.MapColors`, and give it colors in `MossAutotile.GetPalette`, which draws it.
 
+## Blended edges
+
+Where two natural materials meet, the softer one spills over the edge of the harder one: sand over sandstone, sandstone over dirt, and dirt over stone. Granite, iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
+
+- **Blend another block**: give it a rank in `BlendAutotile.CreateRanks`. The ones above stone also need their texture in `Textures`, in the same order.
+
 ## Recipes
 
 Recipes are defined in `Data/Recipes.json`. Items and stations are written with their `Name` from `Items.json`:

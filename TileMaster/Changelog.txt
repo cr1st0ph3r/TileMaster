@@ -170,3 +170,4 @@
 			Slimes no longer go under water. It is solid for them: they land on it and hop across.
 			Add sandstone, a rock as hard as stone. In new worlds it replaces the stone in the sand of the desert.
 			Add the sandstone brick, made from sandstone in the furnace.
+24-12-2026 Blend the edges between sand, sandstone, dirt and stone, instead of a straight line between them.

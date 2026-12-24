@@ -51,6 +51,7 @@ namespace TileMaster.Entity.Tiles
                 }
                 int quarterTurns = Rotation == 0 ? 0 : (int)Math.Round(Rotation / MathHelper.PiOver2);
                 batch.Draw(drawTexture, Rectangle, SourceRectangle, light, quarterTurns);
+                if (BlendIndex != 0) batch.Draw(drawTexture, Rectangle, BlendAutotile.GetRectangle(BlendIndex), light);
             }
 
             if (PlacedItem != null)

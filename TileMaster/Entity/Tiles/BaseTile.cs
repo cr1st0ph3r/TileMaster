@@ -82,6 +82,11 @@ namespace TileMaster.Entity.Tiles
         /// </summary>
         public Rectangle? UnderlaySourceRectangle { get; set; }
         /// <summary>
+        /// The edge of another material drawn over the tile, see <see cref="Map.BlendAutotile"/>. 0 for none.
+        /// Derived from the neighbours, not saved.
+        /// </summary>
+        public ushort BlendIndex { get; set; }
+        /// <summary>
         /// Whether the tile is collectable if mined.
         /// </summary>
         public bool Collectable { get; set; }
