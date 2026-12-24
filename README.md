@@ -250,7 +250,7 @@ It starts with wood, which tree trunks drop: a crafting table is made by hand, a
 
 ## Picking up items
 
-What mined blocks, felled trees and defeated mobs leave falls to the ground and stays there. Once the player is within 2 tiles of it (`PickupManager.PickupRange`, counted from the hitbox) and has room for it, it flies to the inventory. Items on the ground are saved with the player.
+What mined blocks, felled trees and defeated mobs leave falls to the ground and stays there. Once the player is within 2 tiles of it (`PickupManager.PickupRange`, counted from the hitbox) and has room for it, it flies to the inventory. It joins the stacks of the same item in the action bar or the inventory first, and only then takes an empty slot. Items on the ground are saved with the player.
 
 ## Ranged weapons
 

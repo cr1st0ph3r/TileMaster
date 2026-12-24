@@ -49,6 +49,22 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void AddItem_MergesIntoInventoryStackBeforeUsingEmptyActionBarSlot()
+        {
+            TestHelper.Initialize();
+            var player = new Player();
+            var item = Global.ReferenceItems.First(i => i.StackSize > 1);
+            player.Inventory[13] = new InventoryItem(item, item.StackSize - 1);
+
+            // One completes the stack, the other needs a new slot
+            int left = player.AddItem(item, 2);
+
+            Assert.Equal(0, left);
+            Assert.Equal(item.StackSize, player.Inventory[13].Quantity);
+            Assert.Equal(1, player.ActionBar[0].Quantity);
+        }
+
+        [Fact]
         public void AddItem_FillsAllInventorySlots()
         {
             TestHelper.Initialize();

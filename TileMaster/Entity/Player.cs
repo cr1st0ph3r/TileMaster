@@ -261,14 +261,18 @@ namespace TileMaster.Entity
             }
         }
 
-        /// <summary>Adds an item to the action bar, or to the inventory once that is full.</summary>
+        /// <summary>Adds an item to the stacks the player already has, then to empty slots. The action bar goes before the inventory in both.</summary>
         /// <returns>How many didn't fit.</returns>
         public int AddItem(Item itemRef, int quantity)
         {
             if (itemRef == null) return 0;
 
-            quantity = AddTo(ActionBar, ActionBarSlots, true, itemRef, quantity);
-            return AddTo(Inventory, InventorySlots, false, itemRef, quantity);
+            foreach (bool useEmpty in new[] { false, true })
+            {
+                quantity = AddTo(ActionBar, ActionBarSlots, true, itemRef, quantity, useEmpty);
+                quantity = AddTo(Inventory, InventorySlots, false, itemRef, quantity, useEmpty);
+            }
+            return quantity;
         }
 
         /// <summary>How many of an item can still be added.</summary>
@@ -286,25 +290,23 @@ namespace TileMaster.Entity
             return room;
         }
 
-        private int AddTo(Dictionary<int, InventoryItem> slots, int count, bool isActionBar, Item item, int quantity)
+        /// <summary>Adds an item either to the empty slots or to the existing stacks of it.</summary>
+        /// <returns>How many didn't fit.</returns>
+        private int AddTo(Dictionary<int, InventoryItem> slots, int count, bool isActionBar, Item item, int quantity, bool useEmpty)
         {
-            // Existing stacks first, then empty slots
-            foreach (bool useEmpty in new[] { false, true })
+            for (int i = 0; i < count && quantity > 0; i++)
             {
-                for (int i = 0; i < count && quantity > 0; i++)
-                {
-                    var slot = slots.GetValueOrDefault(i);
-                    bool isEmpty = slot?.Item == null;
-                    if (isEmpty != useEmpty || (!isEmpty && slot.Item.Id != item.Id)) continue;
+                var slot = slots.GetValueOrDefault(i);
+                bool isEmpty = slot?.Item == null;
+                if (isEmpty != useEmpty || (!isEmpty && slot.Item.Id != item.Id)) continue;
 
-                    int toAdd = Math.Min(item.StackSize - (isEmpty ? 0 : slot.Quantity), quantity);
-                    if (toAdd <= 0) continue;
+                int toAdd = Math.Min(item.StackSize - (isEmpty ? 0 : slot.Quantity), quantity);
+                if (toAdd <= 0) continue;
 
-                    if (isEmpty) slots[i] = new InventoryItem(item, toAdd);
-                    else slot.Quantity += toAdd;
-                    quantity -= toAdd;
-                    OnInventoryChanged?.Invoke(i, isActionBar);
-                }
+                if (isEmpty) slots[i] = new InventoryItem(item, toAdd);
+                else slot.Quantity += toAdd;
+                quantity -= toAdd;
+                OnInventoryChanged?.Invoke(i, isActionBar);
             }
             return quantity;
         }
