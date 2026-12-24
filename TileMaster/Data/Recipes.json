@@ -92,6 +92,13 @@
     "Time": 0.5
   },
   {
+    "Name": "Sandstone Brick",
+    "Station": "Furnace",
+    "Ingredients": { "Sandstone": 1 },
+    "Output": "Sandstone Brick",
+    "Time": 0.5
+  },
+  {
     "Name": "Iron Ingot",
     "Station": "Furnace",
     "Ingredients": { "Iron Ore": 2 },

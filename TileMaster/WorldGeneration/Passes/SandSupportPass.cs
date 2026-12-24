@@ -4,7 +4,7 @@ using TileMaster.Entity.Enums;
 namespace TileMaster.WorldGeneration.Passes
 {
     /// <summary>
-    /// Turns the sand over caves to stone, or it would fall as soon as the player gets there.
+    /// Turns the sand over caves to sandstone, or it would fall as soon as the player gets there.
     /// Must run after everything else that opens tiles.
     /// </summary>
     public class SandSupportPass : IWorldGenPass
@@ -24,7 +24,7 @@ namespace TileMaster.WorldGeneration.Passes
                     if (context.Tiles[x, y] != (int)TileType.Sand || context.Tiles[x, y + 1] != (int)TileType.Air) continue;
                     for (int i = 0; i < thickness && context.Tiles[x, y - i] == (int)TileType.Sand; i++)
                     {
-                        context.Tiles[x, y - i] = (int)TileType.Stone;
+                        context.Tiles[x, y - i] = (int)TileType.Sandstone;
                     }
                 }
             }

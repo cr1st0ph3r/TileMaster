@@ -26,6 +26,8 @@
         Lava = 21,
         IronOre = 22,
         Sand = 23,
-        Cactus = 24
+        Cactus = 24,
+        Sandstone = 25,
+        SandstoneBrick = 26
     }
 }

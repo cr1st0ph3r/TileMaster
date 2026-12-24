@@ -272,5 +272,27 @@
     "Color": "White",
     "Collectable": true,
     "Hardness": 20
+  },
+  {
+    "Id": 25,
+    "Name": "Sandstone",
+    "TextureName": "Sandstone",
+    "TileId": 25,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 50
+  },
+  {
+    "Id": 26,
+    "Name": "SandstoneBrick",
+    "TextureName": "SandstoneBrick",
+    "TileId": 26,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 60
   }
 ]

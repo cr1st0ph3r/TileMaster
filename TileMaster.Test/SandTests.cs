@@ -158,6 +158,22 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void Sandstone_BehavesLikeStone()
+        {
+            var sandstone = Global.ReferenceItems[(int)Items.Sandstone];
+            Assert.Equal(Global.ReferenceTiles[(int)TileType.Stone].Hardness, Global.ReferenceTiles[(int)TileType.Sandstone].Hardness);
+
+            Assert.True(_map.PlaceTile(At(X, 5).ChunkId, At(X, 5).GlobalId, sandstone.TileId));
+            Set(X, 4, TileType.Sand);
+            Settle();
+            Assert.Equal(TileType.Sandstone, Type(X, 5));
+            Assert.Equal(TileType.Sand, Type(X, 4)); // it holds the sand
+
+            Assert.True(_map.PlaceBackgroundTile(At(X + 2, 5).GlobalId, sandstone.TileId));
+            Assert.Same(sandstone, Assert.Single(Mine(X, 5)));
+        }
+
+        [Fact]
         public void TreesOnSand_ArePalms_AndOnGrassTheyAreNot()
         {
             Assert.False(FeatureGenerator.PlantCactus(_map, X, FloorY - 1, new Random(1)));

@@ -168,3 +168,5 @@
 			Add the green torch, made from torches and cactus.
 			Add the cactus sword, made at the crafting table. Faster than the sword, but weaker.
 			Slimes no longer go under water. It is solid for them: they land on it and hop across.
+			Add sandstone, a rock as hard as stone. In new worlds it replaces the stone in the sand of the desert.
+			Add the sandstone brick, made from sandstone in the furnace.

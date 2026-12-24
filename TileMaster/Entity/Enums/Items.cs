@@ -34,5 +34,7 @@
         Cactus = 29,
         GreenTorch = 30,
         CactusSword = 31,
+        Sandstone = 32,
+        SandstoneBrick = 33,
     }
 }

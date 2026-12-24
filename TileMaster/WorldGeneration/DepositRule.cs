@@ -16,6 +16,8 @@ namespace TileMaster.WorldGeneration
         public required TileType Tile { get; init; }
         /// <summary>Only these blocks are replaced, so deposits never fill caves.</summary>
         public required TileType[] Replaces { get; init; }
+        /// <summary>Used in place of <see cref="Tile"/> where it replaces sand, so rocks match the desert around them.</summary>
+        public TileType? TileInSand { get; init; }
         /// <summary>Where deposits are centered. Several layers can be combined with |.</summary>
         public required WorldLayer Layers { get; init; }
         public DepositShape Shape { get; init; } = DepositShape.Blob;

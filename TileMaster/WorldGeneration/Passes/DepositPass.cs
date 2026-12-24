@@ -52,10 +52,11 @@ namespace TileMaster.WorldGeneration.Passes
         {
             void Paint(int tileX, int tileY)
             {
-                if (context.Contains(tileX, tileY) && rule.Replaces.Contains((TileType)context.Tiles[tileX, tileY]))
-                {
-                    context.Tiles[tileX, tileY] = (int)rule.Tile;
-                }
+                if (!context.Contains(tileX, tileY)) return;
+
+                var replaced = (TileType)context.Tiles[tileX, tileY];
+                if (!rule.Replaces.Contains(replaced)) return;
+                context.Tiles[tileX, tileY] = (int)(replaced == TileType.Sand ? rule.TileInSand ?? rule.Tile : rule.Tile);
             }
 
             // squared, so most are small and a few stand out

@@ -37,6 +37,29 @@ namespace TileMaster.Test
             Assert.True(sand > width * 15, $"{sand} sand");
         }
 
+        [Theory]
+        [InlineData(1)]
+        [InlineData(4321)]
+        [InlineData(73210455)]
+        public void Sandstone_IsTheRockOfTheDesert_AndHoldsTheSandOverCaves(int seed)
+        {
+            var world = Generate(seed);
+            int sandstone = 0, overCaves = 0;
+            for (int x = 0; x < world.Width; x++)
+            {
+                for (int y = 1; y < world.Height - 1; y++)
+                {
+                    if (world.Tiles[x, y] != (int)TileType.Sandstone) continue;
+                    sandstone++;
+                    Assert.InRange(x, world.Desert.Left, world.Desert.Right);
+                    Assert.Equal((int)TileType.Sand, world.Walls[x, y]); // only where there was sand
+                    if (world.Tiles[x, y + 1] == (int)TileType.Air) overCaves++;
+                }
+            }
+            Assert.True(sandstone > 50, $"{sandstone} sandstone");
+            Assert.True(overCaves > 0);
+        }
+
         [Fact]
         public void SomeDeserts_HaveAnOasis_AndNoOtherLakesOnTheSurface()
         {

@@ -103,7 +103,7 @@ Game data is configured through JSON files in the `Data/` directory:
 
 ## World Generation
 
-A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, ores, grass, moss pockets and the stone that holds the sand over caves. The same seed always gives the same blocks, caves and lakes.
+A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, ores, grass, moss pockets and the sandstone that holds the sand over caves. The same seed always gives the same blocks, caves and lakes.
 
 - **New block or ore**: add it to `TileType` and `Data/Tiles.json`, then add a rule to `WorldGenRules` saying which blocks it replaces, in which layers, how often and how large. A color in `ImageHelper.MapColors` makes it show in the debug image `GeneratedMap.png`.
 - **New kind of feature**: implement `IWorldGenPass` and add it to `WorldGenerator.CreateDefaultPasses`. Passes that open caves draw with `WorldGenContext.Carve` and go before the smoothing pass.
@@ -154,7 +154,9 @@ Cacti hurt the player and the mobs that touch them, about once every 0.7 seconds
 
 Sand can't stay in mid-air: `FallingBlockManager` drops it when what is under it goes away, and it waits above players and mobs instead of burying them. It falls through water, leaves and plants, knocks off torches, and rests on blocks, platforms, trunks and furniture. It can't be placed in the background. To make another block fall, set `Falls` in `Tiles.json`.
 
-- **Sprites**: `Tools/GenerateDesertSprites.ps1` draws the sand, its slope, the color of the cactus and both icons. `CactusAutotile` draws the shape of the cactus when the game starts, and `Tools/GenerateCactusSwordSprites.ps1` makes the cactus sword from the sword.
+Sandstone is the rock of the desert: as hard as stone, and it stays where it is placed, also in the background. World generation puts it over caves to hold the sand (`SandSupportPass`), and in place of the stone patches that are in sand (`DepositRule.TileInSand`). Moss doesn't grow on it, and recipes that need stone don't take it. The furnace bakes it into sandstone brick, a harder block for building.
+
+- **Sprites**: `Tools/GenerateDesertSprites.ps1` draws the sand, its slope, the sandstone and its brick, the color of the cactus and their icons. `CactusAutotile` draws the shape of the cactus when the game starts, and `Tools/GenerateCactusSwordSprites.ps1` makes the cactus sword from the sword.
 
 ## Trees
 

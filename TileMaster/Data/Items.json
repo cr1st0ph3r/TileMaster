@@ -397,5 +397,27 @@
     "WeaponKnockback": 1,
     "UseTime": 250,
     "SwingTime": 200
+  },
+  {
+    "Id": 32,
+    "Name": "Sandstone",
+    "TextureName": "UISandstone",
+    "UIIcon": "UISandstone",
+    "Description": "Sand pressed into rock under the desert. As hard as stone, and stays where it is placed.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 25,
+    "UseTime": 200
+  },
+  {
+    "Id": 33,
+    "Name": "Sandstone Brick",
+    "Description": "Sandstone baked in a furnace. Harder than sandstone.",
+    "TextureName": "UISandstoneBrick",
+    "UIIcon": "UISandstoneBrick",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 26,
+    "UseTime": 200
   }
 ]

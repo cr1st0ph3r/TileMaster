@@ -299,6 +299,20 @@ namespace TileMaster.Test
             Assert.Equal("Stone Brick", Assert.Single(map.PerformActionOnTile(1, Id(X, Y), ToolAction.MineBlock)).Name);
         }
 
+        [Fact]
+        public void Sandstone_IsBakedIntoItsBrick_WhichCanBePlacedAndMined()
+        {
+            var map = TestHelper.CreateTestMap();
+            var station = new ProcessingStation("Furnace");
+            station.Inputs[0] = new InventoryItem(Get(Items.Sandstone), 3);
+            station.Update(60, Recipes);
+            Assert.Equal(((int)Items.SandstoneBrick, 3), (station.Outputs[0].ItemId, station.Outputs[0].Quantity));
+
+            Assert.True(map.SetTile(1, Id(X, Y), Get(Items.SandstoneBrick).TileId));
+            Assert.Equal(Global.AtlasMap["SandstoneBrick1"].Rectangle, map.GetTileAt(X, Y).SourceRectangle);
+            Assert.Same(Get(Items.SandstoneBrick), Assert.Single(map.PerformActionOnTile(1, Id(X, Y), ToolAction.MineBlock)));
+        }
+
         #region Slots
         private static ItemSlot CreateSlot(InventoryItem? content, bool takeOnly = false) =>
             new(new Dictionary<int, InventoryItem> { [0] = content! }, 0, takeOnly);
