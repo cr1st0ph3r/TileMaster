@@ -215,7 +215,7 @@ Lights also work in the hand: while one is selected in the action bar, the playe
 A light with an `UprightTextureName` is drawn according to what holds it: upright on the floor, on a background wall or under a ceiling, and with `TextureName` leaning away from a block at its side. That texture is drawn for a block on the left, and mirrored for one on the right. The pose comes from the neighboring tiles (`Map.GetAttachedPose`), so it isn't saved.
 
 - **Sprites**: `Tools/GenerateLanternSprites.ps1` draws the lantern and the granite icon, and `Tools/GenerateTorchSprites.ps1` the upright torch.
-- **Testing**: the command `add item lantern cur` places a lantern at the cursor. It takes the name or id of any placeable item, and `(x,y)` instead of `cur` for another tile.
+- **Testing**: the command `add item lantern cur` places a lantern at the cursor. It takes the name or id of any item, and `(x,y)` instead of `cur` for another tile. Items that can't be placed, like tools, go to the action bar or the inventory instead.
 
 ## Stations
 

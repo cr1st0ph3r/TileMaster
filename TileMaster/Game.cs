@@ -1137,7 +1137,9 @@ namespace TileMaster
             }
             if (!item.IsPlaceable)
             {
-                LogMessage($"{item.Name} can't be placed", Color.Red);
+                // Tools, weapons, materials and so on go to the player instead
+                bool added = player.AddItem(item, 1) == 0;
+                LogMessage(added ? $"Added {item.Name} to the inventory" : $"There is no room for {item.Name} in the inventory", added ? Color.Green : Color.Red);
                 return;
             }
 

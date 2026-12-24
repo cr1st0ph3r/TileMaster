@@ -158,3 +158,4 @@
 			Add the iron bucket, made at the anvil. Used on water or lava it becomes a water or lava bucket, which can be poured out elsewhere.
 			Fix the game slowing down while lava flows. The light of moving lava is now updated 4 times per second instead of 30.
 			Fix a short pause when walking away from an area that changed. Its chunks are now saved together instead of one by one.
+			The command "add item" now adds items that can't be placed, like tools, to the action bar or the inventory.
