@@ -1,5 +1,6 @@
 using Xunit;
 using TileMaster.Entity.Enums;
+using TileMaster.Manager;
 using TileMaster.Map;
 using Q = TileMaster.Map.GrassAutotile.QuadrantState;
 
@@ -196,6 +197,66 @@ namespace TileMaster.Test
             map.grass.GrowGrass(1);
 
             Assert.Equal((int)TileType.Air, Tile(map, 5, 4));
+        }
+
+        [Fact]
+        public void GrowGrass_NearLava_KillsGrassAndTallGrass()
+        {
+            // a row of grass with tall grass on it, and lava in a hole at x=10
+            var map = CreateMap();
+            for (int x = 3; x <= 17; x++)
+            {
+                if (x == 10) continue;
+                Set(map, x, 10, TileType.DirtWithGrass);
+                Set(map, x, 9, TileType.TallGrass);
+            }
+            Set(map, 10, 10, TileType.Lava);
+            map.grass.TallGrassChance = 1.0;
+
+            // More than one tick, as it must not grow back either
+            for (int i = 0; i < 3; i++)
+            {
+                map.grass.GrowGrass(1);
+
+                for (int x = 3; x <= 17; x++)
+                {
+                    if (x == 10) continue;
+                    bool dies = Math.Abs(x - 10) <= GrassManager.LavaRange;
+                    Assert.Equal((int)(dies ? TileType.Dirt : TileType.DirtWithGrass), Tile(map, x, 10));
+                    Assert.Equal((int)(dies ? TileType.Air : TileType.TallGrass), Tile(map, x, 9));
+                }
+            }
+        }
+
+        [Fact]
+        public void GrowGrass_TallGrassNearLava_DiesOnLivingGrass()
+        {
+            var map = CreateMap();
+            map.grass.TallGrassChance = 1.0;
+            Set(map, 5, 10, TileType.DirtWithGrass);
+            Set(map, 5, 9, TileType.TallGrass);
+            Set(map, 5, 9 - GrassManager.LavaRange, TileType.Lava); // the block is one tile further away
+
+            map.grass.GrowGrass(1);
+
+            Assert.Equal((int)TileType.DirtWithGrass, Tile(map, 5, 10));
+            Assert.Equal((int)TileType.Air, Tile(map, 5, 9));
+        }
+
+        [Fact]
+        public void GrowGrass_AfterLavaIsGone_GrowsBack()
+        {
+            var map = CreateMap();
+            Set(map, 5, 10, TileType.DirtWithGrass);
+            Set(map, 6, 10, TileType.Dirt);
+            map.water.SetWater(map.GetTileAt(8, 10), WaterManager.Full, lava: true);
+
+            map.grass.GrowGrass(1);
+            Assert.Equal((int)TileType.Dirt, Tile(map, 6, 10));
+
+            map.water.SetWater(map.GetTileAt(8, 10), 0);
+            map.grass.GrowGrass(1);
+            Assert.Equal((int)TileType.DirtWithGrass, Tile(map, 6, 10));
         }
     }
 

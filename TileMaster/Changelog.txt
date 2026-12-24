@@ -159,3 +159,4 @@
 			Fix the game slowing down while lava flows. The light of moving lava is now updated 4 times per second instead of 30.
 			Fix a short pause when walking away from an area that changed. Its chunks are now saved together instead of one by one.
 			The command "add item" now adds items that can't be placed, like tools, to the action bar or the inventory.
+			Lava now kills the grass and tall grass near it.

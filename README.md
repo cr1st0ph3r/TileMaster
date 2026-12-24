@@ -116,7 +116,7 @@ The iron bucket moves liquids around. It is made at the anvil from 3 iron ingots
 
 ## Lava
 
-Lava works like water: it is the same amount on each tile, with `CollisionTile.IsLava` set, moved by the same `WaterManager`. World generation puts it only in the caves of the depths, below `WorldGenContext.LavaLevel` (`LavaLakePass`). It glows, and burns the player and the mobs that touch it (`Entity.LavaDamage`). Dropped items that fall into it are destroyed, unless they are already flying to the player. Lava that touches water turns to stone. The command `set tile 21 (x,y)` fills a tile with it.
+Lava works like water: it is the same amount on each tile, with `CollisionTile.IsLava` set, moved by the same `WaterManager`. World generation puts it only in the caves of the depths, below `WorldGenContext.LavaLevel` (`LavaLakePass`). It glows, and burns the player and the mobs that touch it (`Entity.LavaDamage`). Dropped items that fall into it are destroyed, unless they are already flying to the player. Grass and tall grass up to 2 tiles away from it die, and don't grow back while it is there (`GrassManager.LavaRange`). Lava that touches water turns to stone. The command `set tile 21 (x,y)` fills a tile with it.
 
 - **Sprites**: `Tools/GenerateLavaSprites.ps1` draws its texture.
 
