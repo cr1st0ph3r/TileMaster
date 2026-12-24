@@ -190,3 +190,7 @@
 			Add debuffs, shown above the health bar. The first one is frozen, from the hits of ice slimes: for 4 seconds the player walks at half speed and jumps half as high.
 			Add a background sound for the caves.
 			Add a landscape of snowy mountains and pines behind the tundra forest, and one of mesas, dunes and cacti behind the desert. They fade in and out when entering and leaving them.
+			Add a background sound for the desert.
+			Add a background sound for the tundra forest.
+			Add a sound for picking up items.
+			Add a sound for when the player is hurt.

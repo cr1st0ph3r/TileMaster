@@ -276,6 +276,8 @@ namespace TileMaster
             soundManager = new SoundManager(Content);
             ApplyVolume();
             mobManager.SoundMade += (mob, sound) => soundManager.PlayAt(sound, mob.GetRectangle().Center.ToVector2(), player.GetRectangle().Center.ToVector2());
+            PickupManager.PickedUp += () => soundManager.Play(Sound.ItemPickup);
+            player.Hurt += () => soundManager.Play(Sound.PlayerHurt);
             map.falling.IsAreaInUse = map.water.IsAreaInUse = area => area.Intersects(player.GetRectangle()) || mobManager.Mobs.Any(mob => area.Intersects(mob.GetRectangle()));
         }
 

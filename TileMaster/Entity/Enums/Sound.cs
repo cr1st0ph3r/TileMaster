@@ -5,6 +5,8 @@ namespace TileMaster.Entity.Enums
     {
         SlimeJump,
         ZombieGrowl,
-        CaveDrop
+        CaveDrop,
+        ItemPickup,
+        PlayerHurt
     }
 }

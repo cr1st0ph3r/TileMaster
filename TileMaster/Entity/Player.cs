@@ -76,6 +76,9 @@ namespace TileMaster.Entity
         public Dictionary<int, InventoryItem> ActionBar { get; set; } = new Dictionary<int, InventoryItem>(ActionBarSlots);
         public event Action<int, bool> OnInventoryChanged;
 
+        /// <summary>Raised each time the player loses health, but not by what they are immune to.</summary>
+        public event Action Hurt;
+
 
         public Player()
         {   //the height of the player in blocks
@@ -92,6 +95,7 @@ namespace TileMaster.Entity
             _regenerationDelayTimer = RegenerationDelay;
             _recoveredHealth = 0f;
             base.TakeDamage(damage, knockback);
+            Hurt?.Invoke();
         }
 
         public override void ApplyKnockback(Vector2 knockback)

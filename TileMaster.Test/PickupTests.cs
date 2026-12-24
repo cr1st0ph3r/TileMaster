@@ -67,6 +67,25 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void PickedUp_IsRaisedOncePerItemThatIsPickedUp()
+        {
+            int count = 0;
+            _pickups.PickedUp += () => count++;
+            Spawn(3);
+            Run();
+            Assert.Equal(0, count); // no room
+
+            _player.Inventory[0] = null!;
+            Run();
+            Assert.Equal(1, count);
+
+            Spawn(1);
+            Spawn(2);
+            Run();
+            Assert.Equal(3, count);
+        }
+
+        [Fact]
         public void ItemOnTheGround_WaitsForThePlayerToComeNear()
         {
             Spawn(1);

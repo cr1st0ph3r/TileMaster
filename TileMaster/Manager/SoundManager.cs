@@ -10,7 +10,7 @@ namespace TileMaster.Manager
 {
     /// <summary>
     /// Plays the sound effects. Those made somewhere in the world are quieter the further they are from the player, and come
-    /// from their side. Also plays the drops that fall now and then in the caves, and the background of the forest and the caves,
+    /// from their side. Also plays the drops that fall now and then in the caves, and the background of each biome and of the caves,
     /// which make up the ambience and have a volume of their own.
     /// </summary>
     /// <remarks>
@@ -37,7 +37,9 @@ namespace TileMaster.Manager
         {
             [Sound.SlimeJump] = new Definition(new[] { "slime_jump" }, 0.5f, 0.15f),
             [Sound.ZombieGrowl] = new Definition(new[] { "zombie_growl_1", "zombie_growl_2", "zombie_growl_3", "zombie_growl_4" }, 1f, 0.08f),
-            [Sound.CaveDrop] = new Definition(new[] { "cave_drop_1", "cave_drop_2", "cave_drop_3", "cave_drop_4", "cave_drop_5", "cave_drop_6" }, 0.6f, 0.05f)
+            [Sound.CaveDrop] = new Definition(new[] { "cave_drop_1", "cave_drop_2", "cave_drop_3", "cave_drop_4", "cave_drop_5", "cave_drop_6" }, 0.6f, 0.05f),
+            [Sound.ItemPickup] = new Definition(new[] { "drop_loot" }, 0.2f, 0.08f),
+            [Sound.PlayerHurt] = new Definition(new[] { "take_damage" }, 0.2f, 0.08f)
         };
 
         /// <summary>Seconds the background of a place takes to fade in or out.</summary>
@@ -62,6 +64,8 @@ namespace TileMaster.Manager
         private static readonly Dictionary<Ambience, Background> Backgrounds = new Dictionary<Ambience, Background>
         {
             [Ambience.Forest] = new Background("forest_day", "forest_night", 0.5f),
+            [Ambience.Desert] = new Background("desert_bg", null, 0.4f),
+            [Ambience.Tundra] = new Background("tundra_bg", null, 1f),
             [Ambience.Caves] = new Background("cave_bg", null, 0.35f)
         };
 
@@ -176,7 +180,13 @@ namespace TileMaster.Manager
         public static Ambience? GetAmbience(Layer layer, Biome? biome)
         {
             if (IsCave(layer)) return Ambience.Caves;
-            return biome == Biome.Forest ? Ambience.Forest : null;
+            return biome switch
+            {
+                Biome.Forest => Ambience.Forest,
+                Biome.Desert => Ambience.Desert,
+                Biome.TundraForest => Ambience.Tundra,
+                _ => null
+            };
         }
 
         /// <summary>

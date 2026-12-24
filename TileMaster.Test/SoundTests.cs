@@ -160,7 +160,8 @@ namespace TileMaster.Test
         [Theory]
         [InlineData(Layer.Sky, null, null)]
         [InlineData(Layer.Surface, Biome.Forest, Ambience.Forest)]
-        [InlineData(Layer.Surface, Biome.Desert, null)]
+        [InlineData(Layer.Surface, Biome.Desert, Ambience.Desert)]
+        [InlineData(Layer.Surface, Biome.TundraForest, Ambience.Tundra)]
         [InlineData(Layer.Surface, null, null)]
         [InlineData(Layer.Caverns, null, Ambience.Caves)]
         [InlineData(Layer.Underground, null, Ambience.Caves)]
@@ -193,26 +194,29 @@ namespace TileMaster.Test
         [InlineData("forest_day")]
         [InlineData("forest_night")]
         [InlineData("cave_bg")]
+        [InlineData("desert_bg")]
+        [InlineData("tundra_bg")]
         public void Backgrounds_RepeatWithoutAGap(string file)
         {
             string path = Path.Combine(AppContext.BaseDirectory, "Content", "Audio", file + ".ogg");
             int frames;
             using (var reader = new NVorbis.VorbisReader(path)) frames = (int)reader.TotalSamples;
             using var ogg = new OggLoop(File.OpenRead(path));
-            Assert.Equal(2, ogg.Channels);
+            int channels = ogg.Channels;
+            Assert.InRange(channels, 1, 2);
 
-            var first = new byte[frames * 4];
+            var first = new byte[frames * channels * 2];
             ogg.Read(first);
             // No jump from the end to the start, which clicks. Encoders fill the end with silence, up to a multiple of 64 samples,
             // so the sound has to be cut to such a length before
-            int Step(int from, int to) => Enumerable.Range(0, 2).Max(channel =>
-                Math.Abs(BitConverter.ToInt16(first, (to * 2 + channel) * 2) - BitConverter.ToInt16(first, (from * 2 + channel) * 2)));
+            int Step(int from, int to) => Enumerable.Range(0, channels).Max(channel =>
+                Math.Abs(BitConverter.ToInt16(first, (to * channels + channel) * 2) - BitConverter.ToInt16(first, (from * channels + channel) * 2)));
             int biggestStep = 0;
             for (int i = 1; i < 44100 * 10; i++) biggestStep = Math.Max(biggestStep, Step(i - 1, i));
             Assert.InRange(Step(frames - 1, 0), 0, biggestStep);
             // In pieces that don't line up with the end of the file, like when it is played
-            var piece = new byte[4410 * 4];
-            for (int start = 0; start < 44100 * 4 * 5; start += piece.Length)
+            var piece = new byte[4410 * channels * 2];
+            for (int start = 0; start < 44100 * channels * 2 * 5; start += piece.Length)
             {
                 ogg.Read(piece);
                 Assert.True(piece.AsSpan().SequenceEqual(first.AsSpan(start, piece.Length)), $"different at byte {start}");

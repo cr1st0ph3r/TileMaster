@@ -220,6 +220,23 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void Hurt_IsRaisedOncePerHitThatLands()
+        {
+            var player = PlayerAt(70, GroundRow - 1);
+            int count = 0;
+            player.Hurt += () => count++;
+
+            player.TakeDamage(10, Vector2.Zero);
+            Assert.Equal(1, count);
+            player.TakeDamage(10, Vector2.Zero); // still immune
+            Assert.Equal(1, count);
+
+            player.Respawn();
+            player.TakeDamage(1000, Vector2.Zero); // the last hit is heard too
+            Assert.Equal(2, count);
+        }
+
+        [Fact]
         public void Respawn_RestoresHealthAndPosition()
         {
             var player = PlayerAt(70, GroundRow - 1);

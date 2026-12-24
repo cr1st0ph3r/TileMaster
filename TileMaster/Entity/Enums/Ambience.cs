@@ -4,6 +4,8 @@ namespace TileMaster.Entity.Enums
     public enum Ambience
     {
         Forest,
+        Desert,
+        Tundra,
         Caves
     }
 }

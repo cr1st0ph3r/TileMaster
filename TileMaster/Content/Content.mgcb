@@ -64,6 +64,15 @@
 #begin Audio/cave_bg.ogg
 /copy:Audio/cave_bg.ogg
 
+#begin Audio/desert_bg.ogg
+/copy:Audio/desert_bg.ogg
+
+#begin Audio/drop_loot.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/drop_loot.ogg
+
 #begin Audio/forest_day.ogg
 /copy:Audio/forest_day.ogg
 
@@ -75,6 +84,15 @@
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Audio/slime_jump.wav
+
+#begin Audio/take_damage.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/take_damage.ogg
+
+#begin Audio/tundra_bg.ogg
+/copy:Audio/tundra_bg.ogg
 
 #begin Audio/zombie_growl_1.wav
 /importer:WavImporter

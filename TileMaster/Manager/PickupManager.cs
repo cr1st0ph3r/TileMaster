@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TileMaster.Entity;
@@ -39,6 +40,9 @@ namespace TileMaster.Manager
         // The game is saved and loaded on other threads
         private readonly object _lock = new object();
         private readonly Game _game;
+
+        /// <summary>Raised each time an item gets to the player and into the inventory.</summary>
+        public event Action PickedUp;
 
         public PickupManager(Game game)
         {
@@ -224,6 +228,7 @@ namespace TileMaster.Manager
             int left = pickup.Target.AddItem(pickup.ItemRef, pickup.Quantity);
             int added = pickup.Quantity - left;
             pickup.Quantity = left;
+            PickedUp?.Invoke();
 
             // Show floating text above the player, e.g. "Dirt (1)"
             if (_game?.DamageNumberManager != null)
