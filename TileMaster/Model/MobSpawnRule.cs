@@ -9,8 +9,8 @@ namespace TileMaster.Model
         public float Chance { get; set; }
 
         /// <summary>
-        /// The brightest spot where it can appear, from 0 to 1. The surface is about 0.48 at night, so 0.5 allows
-        /// the surface at night and dark caves at any time, but not places lit by torches.
+        /// The brightest spot where it can appear, from 0 to 1. The surface is about 0.48 at night, and 0.5 while
+        /// it rains during the day, so 0.5 allows the surface at both and dark caves at any time, but not places lit by torches.
         /// </summary>
         public float MaxLight { get; set; } = 1f;
 

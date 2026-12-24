@@ -123,6 +123,12 @@ A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in
 
 The map (M key) starts black. Tiles are revealed when they are on screen with some light on them, so dark caves have to be lit first, and they keep the look they had when they were last seen (`ExploredMap`). It is saved with the world, in the entry `explored.bin` of `map.tlm`. In worlds from before the map was added, nothing is explored yet.
 
+## Weather
+
+`WeatherCycle` holds the weather of the world: sunny, overcast or rainy. It changes on its own every few minutes, day and night, with clouds always before the rain, and is saved with the world. During the day an overcast sky lets 75% of the light through, and a rainy one 50%; nights are as dark as always. It only rains in the forest: in the other biomes a rainy world is overcast. In caves the last biome of the surface still counts.
+
+Rain lets zombies appear on the surface during the day, because its light is within their `MaxLight` (see [Mobs](#mobs)). The drops (`RainManager`) are only for show: they stop at blocks and water, and leave no water behind. Its sound replaces the one of the forest, but is not heard in caves. The command `set weather <sunny|overcast|rainy>` changes the weather.
+
 ## Water
 
 Water is not a block. Each tile holds an amount of it (`CollisionTile.Water`), so it can share a tile with slopes, plants or placed items. `WaterManager` lets it fall and level out, and only looks at tiles that are awake: water at rest costs nothing until something changes next to it. There is no pressure, so water never rises. Change amounts with `WaterManager.SetWater`; the command `set tile 8 (x,y)` fills a tile (`cur` instead of the coordinates means the one under the cursor).
@@ -282,7 +288,7 @@ Stations are placed items that make things over time, like the furnace: right-cl
 
 ## Mobs
 
-Mobs are defined in `Data/Mobs.json` and owned by `MobManager`, which spawns, updates and removes them. A mob with a `Spawn` rule appears on its own: each second it has `Chance` of being placed just off-screen, on the ground, where the light is at most `MaxLight`. The zombie uses 0.5, which allows the surface at night and dark caves at any time, but not places lit by torches. At most `MobManager.MaxEnemies` are alive at once, and those that stay off-screen for too long are removed.
+Mobs are defined in `Data/Mobs.json` and owned by `MobManager`, which spawns, updates and removes them. A mob with a `Spawn` rule appears on its own: each second it has `Chance` of being placed just off-screen, on the ground, where the light is at most `MaxLight`. The zombie uses 0.5, which allows the surface at night and while it rains, and dark caves at any time, but not places lit by torches. At most `MobManager.MaxEnemies` are alive at once, and those that stay off-screen for too long are removed.
 
 A `Spawn` rule can also have a `Layer`, the only one where the mob appears, and its own `MaxEnemies`, to stop appearing before the limit and leave room for others. Slimes use both: they appear on the surface at any time of the day, but only while fewer than 3 enemies are alive, so there is always room for zombies at night. Water is solid for them (`Hop`): they hop across its surface, and float up if it covers them. Lava is not.
 
@@ -300,7 +306,7 @@ A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `Biom
 
 - **New enemy**: add it to `Mobs.json` with its hitbox size and a `Spawn` rule, and its sprites to `Content/Entities/<Name>`. Enemies with `AttackPower` hurt the player on contact.
 - **New slime color**: add it to `Tools/GenerateSlimeSprites.ps1`, which recolors the blue slime, and run it. Then add the mob to `Mobs.json` and its sprites to `Content.mgcb`.
-- **Leaving at dawn**: mobs with `RetreatsAtDawn` that are on the surface layer at sunrise walk off the screen, and are removed as soon as they are out of sight.
+- **Leaving at dawn**: mobs with `RetreatsAtDawn` that are on the surface layer at sunrise, or when the rain stops during the day, walk off the screen, and are removed as soon as they are out of sight.
 - **Held items**: a mob with a `HeldItem` rule has `Chance` of spawning with that item in its hand, held at `HandX`, `HandY` of its sprite. Light sources light the way as the mob moves; 5% of the zombies carry a torch. The item is in `Mob.HeldItem`, and always drops when the mob is defeated.
 - **Drops**: `Drops` lists what a mob can leave when it is defeated, like `{ "Item": "Pebble", "Chance": 0.5, "Min": 1, "Max": 3 }`. `Item` is a `Name` from `Items.json`. Each line has its own chance, so a mob can leave several items or none. `Chance`, `Min` and `Max` are 1 when left out. Mobs that leave or despawn drop nothing, and mistakes in the file are reported when the game starts.
 - **Debuffs**: `HitDebuff` gives a debuff to the player with each hit, like `{ "Type": "Frozen", "Seconds": 4 }` (see [Debuffs](#debuffs)).

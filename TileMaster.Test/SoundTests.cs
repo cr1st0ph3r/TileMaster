@@ -191,11 +191,24 @@ namespace TileMaster.Test
         }
 
         [Theory]
+        [InlineData(Layer.Surface, Biome.Forest, true, Ambience.Rain)]
+        [InlineData(Layer.Surface, Biome.Forest, false, Ambience.Forest)]
+        [InlineData(Layer.Surface, null, true, Ambience.Rain)]
+        [InlineData(Layer.Sky, null, true, Ambience.Rain)]
+        [InlineData(Layer.Caverns, null, true, Ambience.Caves)]
+        [InlineData(Layer.Underworld, null, true, null)]
+        public void Rain_IsHeardInsteadOfTheForest_ButNotUnderground(Layer layer, Biome? biome, bool isRaining, Ambience? expected)
+        {
+            Assert.Equal(expected, SoundManager.GetAmbience(layer, biome, isRaining));
+        }
+
+        [Theory]
         [InlineData("forest_day")]
         [InlineData("forest_night")]
         [InlineData("cave_bg")]
         [InlineData("desert_bg")]
         [InlineData("tundra_bg")]
+        [InlineData("rain_bg")]
         public void Backgrounds_RepeatWithoutAGap(string file)
         {
             string path = Path.Combine(AppContext.BaseDirectory, "Content", "Audio", file + ".ogg");

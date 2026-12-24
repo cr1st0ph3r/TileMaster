@@ -22,6 +22,7 @@ namespace TileMaster.Map
         public FallingBlockManager falling;
         public TileShadeManager tileShadeMgr;
         public readonly DayNightCycle dayNight = new DayNightCycle();
+        public readonly WeatherCycle weather;
         public MapManager mapManager;
         /// <summary>What the player has seen of the world.</summary>
         public readonly ExploredMap explored = new ExploredMap();
@@ -61,6 +62,7 @@ namespace TileMaster.Map
         public Map()
         {
             Chunks = null; // Will be initialized by MapManager
+            weather = new WeatherCycle(dayNight);
             TileMgr = new TileManager();
             grass = new GrassManager(this);
             moss = new MossManager(this);

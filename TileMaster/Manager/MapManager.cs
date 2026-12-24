@@ -46,6 +46,8 @@ namespace TileMaster.Manager
             }
 
             worldData.TimeOfDay = map.dayNight.TimeOfDay;
+            worldData.Weather = map.weather.Current;
+            worldData.WeatherTimeLeft = map.weather.TimeLeft;
             worldData.Saplings = map.saplings.TimeLeft;
 
             // Save all currently loaded chunks
@@ -80,6 +82,7 @@ namespace TileMaster.Manager
             if (worldData == null) return; // Handle error appropriately
 
             map.dayNight.TimeOfDay = worldData.TimeOfDay;
+            map.weather.Restore(worldData.Weather, worldData.WeatherTimeLeft);
             map.saplings.TimeLeft = worldData.Saplings;
 
             if (player != null)
@@ -220,6 +223,8 @@ namespace TileMaster.Manager
             if (modifiedChunks.Count > 0)
             {
                 worldData.TimeOfDay = map.dayNight.TimeOfDay;
+                worldData.Weather = map.weather.Current;
+                worldData.WeatherTimeLeft = map.weather.TimeLeft;
                 worldData.Saplings = map.saplings.TimeLeft;
                 SaveDataManager.SaveGame(worldData, modifiedChunks);
             }

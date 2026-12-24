@@ -18,7 +18,7 @@ namespace TileMaster.Manager
         private const int SurfaceScale = 2;
 
         private SkyRenderer _sky;
-        private DayNightCycle _dayNight;
+        private WeatherCycle _weather;
 
         private readonly SceneryFade _sceneryFade = new SceneryFade();
         /// <summary>The layers of the surface that belong to a biome. The clouds are the same in all of them.</summary>
@@ -32,11 +32,11 @@ namespace TileMaster.Manager
             (Biome.Desert, "Desert"),
         };
 
-        public void Load(ContentManager Content, GraphicsDevice graphicsDevice, Player player, DayNightCycle dayNight)
+        public void Load(ContentManager Content, GraphicsDevice graphicsDevice, Player player, DayNightCycle dayNight, WeatherCycle weather)
         {
             _player = player;
-            _dayNight = dayNight;
-            _sky = new SkyRenderer(graphicsDevice, dayNight);
+            _weather = weather;
+            _sky = new SkyRenderer(graphicsDevice, dayNight, weather);
             Backgrounds = new Dictionary<Layer, List<ScrollingBackground>>();
 
             // 1. Surface Layer (Detailed)
@@ -109,7 +109,7 @@ namespace TileMaster.Manager
                     bg.Update(gameTime, Game.camera.Position);
                     if (bg.Haze.HasValue)
                     {
-                        bg.Tint = Color.Lerp(_dayNight.Sunlight, _dayNight.Haze, bg.Haze.Value);
+                        bg.Tint = Color.Lerp(_weather.Sunlight, _weather.Haze, bg.Haze.Value);
                     }
                 }
             }

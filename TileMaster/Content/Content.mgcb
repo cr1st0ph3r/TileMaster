@@ -91,6 +91,9 @@
 /processorParam:Quality=Best
 /build:Audio/take_damage.ogg
 
+#begin Audio/rain_bg.ogg
+/copy:Audio/rain_bg.ogg
+
 #begin Audio/tundra_bg.ogg
 /copy:Audio/tundra_bg.ogg
 

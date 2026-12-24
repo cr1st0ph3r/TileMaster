@@ -66,7 +66,8 @@ namespace TileMaster.Manager
             [Ambience.Forest] = new Background("forest_day", "forest_night", 0.5f),
             [Ambience.Desert] = new Background("desert_bg", null, 0.4f),
             [Ambience.Tundra] = new Background("tundra_bg", null, 1f),
-            [Ambience.Caves] = new Background("cave_bg", null, 0.35f)
+            [Ambience.Caves] = new Background("cave_bg", null, 0.35f),
+            [Ambience.Rain] = new Background("rain_bg", null, 1f)
         };
 
         private readonly Random random;
@@ -177,9 +178,11 @@ namespace TileMaster.Manager
 
         /// <summary>The place whose background is heard, or null where there is silence.</summary>
         /// <param name="biome">The biome, which there is only on the surface.</param>
-        public static Ambience? GetAmbience(Layer layer, Biome? biome)
+        /// <param name="isRaining">Whether it rains outside. The animals are quiet meanwhile.</param>
+        public static Ambience? GetAmbience(Layer layer, Biome? biome, bool isRaining = false)
         {
             if (IsCave(layer)) return Ambience.Caves;
+            if (isRaining && layer is (Layer.Surface or Layer.Sky)) return Ambience.Rain;
             return biome switch
             {
                 Biome.Forest => Ambience.Forest,

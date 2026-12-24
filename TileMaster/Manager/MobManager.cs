@@ -50,9 +50,12 @@ namespace TileMaster.Manager
         private readonly Random random;
         private readonly List<Mob> mobs = new List<Mob>();
         private float spawnTimer = InitialSpawnDelay;
-        private bool wasSunUp;
+        private bool wasDaylight;
 
         public IReadOnlyList<Mob> Mobs => mobs;
+
+        /// <summary>Whether it is too bright on the surface for the mobs that fear the day. While it rains it never is.</summary>
+        private bool IsDaylight => map.dayNight.IsSunUp && !map.weather.IsRaining;
 
         /// <summary>Raised when one of the mobs makes a sound.</summary>
         public event Action<Mob, Sound> SoundMade;
@@ -64,7 +67,7 @@ namespace TileMaster.Manager
             this.player = player;
             this.content = content;
             this.random = random ?? new Random();
-            wasSunUp = map.dayNight.IsSunUp;
+            wasDaylight = IsDaylight;
         }
 
         /// <summary>Adds a mob with its top-left corner at a position in world pixels.</summary>
@@ -95,11 +98,11 @@ namespace TileMaster.Manager
         public List<(Item Item, int Quantity, Vector2 Position)> Update(GameTime gameTime, Rectangle visibleArea, Rectangle persistenceArea)
         {
             var drops = new List<(Item Item, int Quantity, Vector2 Position)>();
-            bool isSunUp = map.dayNight.IsSunUp;
-            if (isSunUp != wasSunUp)
+            bool isDaylight = IsDaylight;
+            if (isDaylight != wasDaylight)
             {
-                wasSunUp = isSunUp;
-                UpdateRetreats(isSunUp, visibleArea);
+                wasDaylight = isDaylight;
+                UpdateRetreats(isDaylight, visibleArea);
             }
 
             // A bit larger than the screen, because sprites are wider than their hitboxes
@@ -193,15 +196,15 @@ namespace TileMaster.Manager
         }
 
         /// <summary>
-        /// At sunrise, sends the mobs of the surface layer that fear the day towards the closest side of the screen.
-        /// Those still around at sunset go back to chasing the player.
+        /// At sunrise, or when the rain stops during the day, sends the mobs of the surface layer that fear the day towards the closest side of the screen.
+        /// Those still around at sunset, or when it starts to rain, go back to chasing the player.
         /// </summary>
-        private void UpdateRetreats(bool isSunUp, Rectangle visibleArea)
+        private void UpdateRetreats(bool isDaylight, Rectangle visibleArea)
         {
             foreach (var mob in mobs)
             {
                 Rectangle bounds = mob.GetRectangle();
-                mob.IsRetreating = isSunUp && mob.RetreatsAtDawn
+                mob.IsRetreating = isDaylight && mob.RetreatsAtDawn
                     && Player.GetLayer((bounds.Bottom - 1) / Global.TileSize) == Layer.Surface;
                 if (!mob.IsRetreating) continue;
 

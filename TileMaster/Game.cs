@@ -103,6 +103,7 @@ namespace TileMaster
         public DamageNumberManager DamageNumberManager;
         public PickupManager PickupManager;
         private SoundManager soundManager;
+        private RainManager rainManager;
         #endregion
 
         #endregion
@@ -205,6 +206,8 @@ namespace TileMaster
                 map.mapManager.GenerateMap();
             }
             map.mapManager.LoadMap(player);
+            // Of the last world
+            playerBiome = null;
             // Initial chunk update to load area around player
             map.mapManager.UpdateChunks(player.GetPosition());
             _mainPanel.BuildActionBar(player);
@@ -241,7 +244,7 @@ namespace TileMaster
 
             backgroundManager = new BackgroundManager();
 
-            backgroundManager.Load(Content, GraphicsDevice, player, map.dayNight);
+            backgroundManager.Load(Content, GraphicsDevice, player, map.dayNight, map.weather);
 
             _desktop = new Desktop
             {
@@ -274,6 +277,7 @@ namespace TileMaster
             PickupManager = new PickupManager(this);
             mobManager = new MobManager(map, player, Content);
             soundManager = new SoundManager(Content);
+            rainManager = new RainManager(map);
             ApplyVolume();
             mobManager.SoundMade += (mob, sound) => soundManager.PlayAt(sound, mob.GetRectangle().Center.ToVector2(), player.GetRectangle().Center.ToVector2());
             PickupManager.PickedUp += () => soundManager.Play(Sound.ItemPickup);
@@ -379,6 +383,8 @@ namespace TileMaster
             camera.Update(player.GetPosition(), map.Width, map.Height);
             
             map.dayNight.Update(gameTime);
+            map.weather.Update(gameTime, playerBiome);
+            rainManager.Update(gameTime, camera.VisibleArea, map.weather.RainAmount);
             //update background
             backgroundManager.Update(gameTime, playerBiome);
             //timer
@@ -431,7 +437,7 @@ namespace TileMaster
             _mainPanel.UpdateWorldMap(map.explored, player);
 
             // Lighting runs on a worker thread, only when tiles or the sunlight changed, the view moved, or torches flicker or are carried around
-            map.tileShadeMgr.Update(gameTime, player.Layer, visibleTiles, map.dayNight.Sunlight, carriedLights);
+            map.tileShadeMgr.Update(gameTime, player.Layer, visibleTiles, map.weather.Sunlight, carriedLights);
             map.water.Update(gameTime);
             map.falling.Update(gameTime);
             map.saplings.Update(gameTime.ElapsedGameTime.TotalSeconds);
@@ -442,7 +448,7 @@ namespace TileMaster
                 biomeCheckTimer = BiomeCheckTime;
                 playerBiome = BiomeFinder.GetBiome(map, player.GridX, player.GridY);
             }
-            soundManager.UpdateBackground(gameTime, SoundManager.GetAmbience(player.Layer, playerBiome), !map.dayNight.IsSunUp);
+            soundManager.UpdateBackground(gameTime, SoundManager.GetAmbience(player.Layer, playerBiome, map.weather.IsRaining), !map.dayNight.IsSunUp);
             DamageNumberManager.Update(gameTime);
             PickupManager.Update(gameTime, map);
         }
@@ -550,6 +556,7 @@ namespace TileMaster
                     player.Draw(spriteBatch, GetLight(player));
                 }
                 mobManager.Draw(spriteBatch, GetLight);
+                rainManager.Draw(spriteBatch, map.weather.Sunlight);
 
                 if (hoveredMob != null && _state == GameState.Running)
                 {
@@ -1200,7 +1207,7 @@ namespace TileMaster
         {
             if (commandParts.Length < 2)
             {
-                LogMessage("Usage: set <tile|time> <value>", Color.Red);
+                LogMessage("Usage: set <tile|time|weather> <value>", Color.Red);
                 return;
             }
 
@@ -1218,6 +1225,18 @@ namespace TileMaster
                 else
                 {
                     LogMessage("Usage: set time <dawn|day|noon|dusk|night|midnight|hh:mm>", Color.Red);
+                }
+            }
+            else if (commandParts[0] == "weather")
+            {
+                if (Enum.TryParse(commandParts[1], ignoreCase: true, out Weather weather) && Enum.IsDefined(weather))
+                {
+                    map.weather.Set(weather);
+                    LogMessage($"Weather set to {weather}" + (map.weather.Local != weather ? ", but it only rains in the forest" : ""), Color.Green);
+                }
+                else
+                {
+                    LogMessage("Usage: set weather <sunny|overcast|rainy>", Color.Red);
                 }
             }
         }

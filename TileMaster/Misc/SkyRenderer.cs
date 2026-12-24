@@ -7,7 +7,7 @@ namespace TileMaster.Misc
 {
     /// <summary>
     /// Draws the sky behind the surface scenery: gradient, stars, sun and moon. All of its art is made in
-    /// code, because the colours change with the time of the day.
+    /// code, because the colours change with the time of the day and the weather.
     /// </summary>
     public class SkyRenderer
     {
@@ -44,6 +44,7 @@ namespace TileMaster.Misc
         private readonly record struct Star(float X, float Y, float Brightness, float Phase, int Size);
 
         private readonly DayNightCycle _cycle;
+        private readonly WeatherCycle _weather;
         private readonly GraphicsDevice _device;
         private readonly Texture2D _pixel;
         private Texture2D _gradient;
@@ -55,10 +56,11 @@ namespace TileMaster.Misc
         private readonly Texture2D _glow;
         private readonly Star[] _stars;
 
-        public SkyRenderer(GraphicsDevice device, DayNightCycle cycle)
+        public SkyRenderer(GraphicsDevice device, DayNightCycle cycle, WeatherCycle weather)
         {
             _device = device;
             _cycle = cycle;
+            _weather = weather;
             _pixel = CreateTexture(1, 1, (x, y) => Color.White);
             CreateGradients(device.Viewport.Height);
             _sun = CreateTexture(28, 28, (x, y) => Distance(x, y, 28) <= 13.5f ? Color.White : Color.Transparent);
@@ -75,14 +77,14 @@ namespace TileMaster.Misc
             if (height != _gradientScreenHeight) CreateGradients(height);
 
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp);
-            spriteBatch.Draw(_pixel, new Rectangle(0, 0, width, height), _cycle.SkyHorizon);
+            spriteBatch.Draw(_pixel, new Rectangle(0, 0, width, height), _weather.SkyHorizon);
             spriteBatch.End();
 
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
             DrawGradient(spriteBatch, _gradient, width, 1f - _cycle.HorizonGlow);
             DrawGradient(spriteBatch, _glowGradient, width, _cycle.HorizonGlow);
 
-            if (_cycle.Stars > 0f)
+            if (_weather.Stars > 0f)
             {
                 DrawStars(spriteBatch, width, height, gameTime.TotalGameTime.TotalSeconds);
             }
@@ -96,8 +98,8 @@ namespace TileMaster.Misc
             Color sunColor = Color.Lerp(LowSun, HighSun, MathHelper.Clamp(sun.Y * 2.5f, 0f, 1f));
             // The glow goes away while the sun sinks behind the mountains
             float sunGlow = MathHelper.Clamp(1f + sun.Y * 2.5f, 0f, 1f);
-            DrawBody(spriteBatch, _sun, center + new Vector2(sun.X, -sun.Y) * radius, sunColor, sunColor * (MathHelper.Lerp(0.5f, 0.2f, MathHelper.Clamp(sun.Y * 2f, 0f, 1f)) * sunGlow));
-            DrawBody(spriteBatch, _moon, center + new Vector2(-sun.X, sun.Y) * radius, Color.White, new Color(120, 140, 200) * (0.4f * _cycle.Stars));
+            DrawBody(spriteBatch, _sun, center + new Vector2(sun.X, -sun.Y) * radius, sunColor * _weather.SunOpacity, sunColor * (_weather.SunOpacity * MathHelper.Lerp(0.5f, 0.2f, MathHelper.Clamp(sun.Y * 2f, 0f, 1f)) * sunGlow));
+            DrawBody(spriteBatch, _moon, center + new Vector2(-sun.X, sun.Y) * radius, Color.White * _weather.SunOpacity, new Color(120, 140, 200) * (0.4f * _weather.Stars));
             spriteBatch.End();
         }
 
@@ -106,7 +108,7 @@ namespace TileMaster.Misc
             if (opacity <= 0f) return;
             for (int x = 0; x < width; x += GradientWidth * Scale)
             {
-                spriteBatch.Draw(gradient, new Vector2(x, 0), null, _cycle.SkyTop * opacity, 0f, Vector2.Zero, Scale, SpriteEffects.None, 0f);
+                spriteBatch.Draw(gradient, new Vector2(x, 0), null, _weather.SkyTop * opacity, 0f, Vector2.Zero, Scale, SpriteEffects.None, 0f);
             }
         }
 
@@ -127,7 +129,7 @@ namespace TileMaster.Misc
             {
                 float twinkle = 0.8f + 0.2f * (float)Math.Sin(seconds * 1.5 + star.Phase);
                 var position = new Rectangle((int)(star.X * width) / Scale * Scale, (int)(star.Y * height) / Scale * Scale, star.Size, star.Size);
-                spriteBatch.Draw(_pixel, position, Color.White * (star.Brightness * twinkle * _cycle.Stars));
+                spriteBatch.Draw(_pixel, position, Color.White * (star.Brightness * twinkle * _weather.Stars));
             }
         }
 

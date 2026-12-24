@@ -194,3 +194,8 @@
 			Add a background sound for the tundra forest.
 			Add a sound for picking up items.
 			Add a sound for when the player is hurt.
+			Add the weather: sunny, overcast and rainy. It changes on its own, day and night, and is saved with the world.
+			Overcast days have 75% of the light of a sunny one, and rainy days 50%. It only rains in the forest; elsewhere the sky is overcast meanwhile.
+			Zombies also appear on the surface while it rains, and leave when it stops during the day.
+			Add a background sound for the rain, heard instead of the one of the forest.
+			Add the command "set weather <sunny|overcast|rainy>".

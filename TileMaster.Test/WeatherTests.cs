@@ -1,0 +1,248 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.Xna.Framework;
+using TileMaster.Data;
+using TileMaster.Entity;
+using TileMaster.Entity.Enums;
+using TileMaster.Manager;
+using TileMaster.Map;
+using TileMaster.Model;
+using Xunit;
+
+namespace TileMaster.Test
+{
+    public class WeatherTests : IDisposable
+    {
+        private const int GroundRow = 60;
+        private const int Tile = 16;
+
+        // In the middle of a 6x4 chunk map (192x128 tiles)
+        private static readonly Rectangle Screen = new Rectangle(80 * Tile, 45 * Tile, 32 * Tile, 20 * Tile);
+        private static readonly Rectangle Persistence = new Rectangle(50 * Tile, 25 * Tile, 92 * Tile, 60 * Tile);
+
+        private readonly GameState _previousState = Game._state;
+        private readonly List<ReferenceMob> _previousMobs = Global.ReferenceMobs;
+        private readonly int _previousGroundLevel = Global.GroundLevel;
+
+        public WeatherTests()
+        {
+            Game._state = GameState.Running;
+            Global.ReferenceMobs = DataLoader.LoadMobs(DataLoader.LoadItems(null));
+            foreach (var mob in Global.ReferenceMobs) if (mob != Zombie) mob.Spawn = null;
+        }
+
+        public void Dispose()
+        {
+            Game._state = _previousState;
+            Global.ReferenceMobs = _previousMobs;
+            Global.GroundLevel = _previousGroundLevel;
+        }
+
+        private static ReferenceMob Zombie => Global.ReferenceMobs[(int)Mobs.Zombie];
+
+        private static GameTime Frame(float seconds) => new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(seconds));
+
+        private static WeatherCycle Create(Weather weather, float time = 0.5f)
+        {
+            var cycle = new WeatherCycle(new DayNightCycle { TimeOfDay = time }, new Random(1));
+            cycle.Restore(weather, 1000f);
+            return cycle;
+        }
+
+        private static Map.Map CreateMap()
+        {
+            var map = TestHelper.CreateTestMap(6, 4);
+            for (int y = GroundRow; y < Global.MapHeight; y++)
+                for (int x = 0; x < Global.MapWidth; x++) SetGround(map, x, y);
+            return map;
+        }
+
+        private static void SetGround(Map.Map map, int x, int y)
+        {
+            var tile = map.GetTileAt(x, y);
+            tile.TileId = (int)TileType.Dirt;
+            tile.IsOccupied = tile.IsSolid = true;
+        }
+
+        [Theory]
+        [InlineData(Weather.Sunny, 255)]
+        [InlineData(Weather.Overcast, 191)]
+        [InlineData(Weather.Rainy, 127)]
+        public void Clouds_DimTheDay_ButNotTheNight(Weather weather, int noon)
+        {
+            Assert.Equal(new Color(noon, noon, noon), Create(weather).Sunlight);
+            Assert.Equal(new DayNightCycle { TimeOfDay = 0f }.Sunlight, Create(weather, 0f).Sunlight);
+        }
+
+        [Fact]
+        public void Weather_ChangesOnItsOwn_WithCloudsBeforeTheRain()
+        {
+            var cycle = Create(Weather.Sunny);
+            var seen = new HashSet<Weather>();
+            for (int i = 0; i < 4 * 3600; i++)
+            {
+                var previous = cycle.Current;
+                cycle.Update(Frame(1f), Biome.Forest);
+                seen.Add(cycle.Current);
+                Assert.False(previous == Weather.Sunny && cycle.Current == Weather.Rainy);
+            }
+            Assert.Equal(3, seen.Count);
+        }
+
+        [Fact]
+        public void Changes_FadeIn()
+        {
+            var cycle = Create(Weather.Sunny);
+            cycle.Update(Frame(1f), Biome.Forest);
+            cycle.Set(Weather.Rainy);
+
+            cycle.Update(Frame(WeatherCycle.FadeSeconds * 0.4f), Biome.Forest);
+            Assert.InRange(cycle.RainAmount, 0.39f, 0.41f);
+            Assert.False(cycle.IsRaining);
+
+            cycle.Update(Frame(WeatherCycle.FadeSeconds * 0.7f), Biome.Forest);
+            Assert.Equal(1f, cycle.RainAmount);
+            Assert.Equal(WeatherCycle.RainBrightness, cycle.Brightness);
+        }
+
+        [Theory]
+        [InlineData(Biome.Forest, Weather.Rainy)]
+        [InlineData(Biome.Desert, Weather.Overcast)]
+        [InlineData(Biome.TundraForest, Weather.Overcast)]
+        public void ItOnlyRainsInTheForest(Biome biome, Weather expected)
+        {
+            var cycle = Create(Weather.Rainy);
+            cycle.Update(Frame(1f), biome);
+            Assert.Equal(expected, cycle.Local);
+            Assert.Equal(expected == Weather.Rainy, cycle.IsRaining); // at once after loading, without a fade
+
+            cycle.Update(Frame(1f), null); // in a cave, or up a mountain
+            Assert.Equal(expected, cycle.Local);
+        }
+
+        [Fact]
+        public void Weather_IsSavedWithTheWorld()
+        {
+            var map = TestHelper.CreateTestMap(1, 1);
+            SaveDataManager.SaveGame(new WorldData { WorldWidth = 1, WorldHeight = 1, Weather = Weather.Rainy, WeatherTimeLeft = 42f },
+                new Dictionary<int, Chunk> { { 1, map.Chunks[0] } });
+
+            var data = SaveDataManager.LoadGame();
+            Assert.Equal(Weather.Rainy, data.Weather);
+            Assert.Equal(42f, data.WeatherTimeLeft);
+        }
+
+        [Fact]
+        public void WeatherFromAnOlderOrBrokenSave_IsSunny()
+        {
+            var data = System.Text.Json.JsonSerializer.Deserialize<WorldData>("{\"WorldHeight\":24,\"WorldWidth\":48}")!;
+            foreach (var weather in new[] { data.Weather, (Weather)99 })
+            {
+                var cycle = Create(Weather.Rainy);
+                cycle.Restore(weather, data.WeatherTimeLeft);
+                Assert.Equal(Weather.Sunny, cycle.Current);
+                Assert.Equal(1f, cycle.Brightness);
+                Assert.True(cycle.TimeLeft > 60f);
+            }
+        }
+
+        /// <summary>With the light the game really puts on the tiles, at each moment the sun is up.</summary>
+        [Theory]
+        [InlineData(Weather.Sunny, false)]
+        [InlineData(Weather.Overcast, false)]
+        [InlineData(Weather.Rainy, true)]
+        public void Zombies_AppearOnTheSurfaceDuringTheDay_OnlyWhileItRains(Weather weather, bool expected)
+        {
+            var map = CreateMap();
+            map.weather.Restore(weather, 1000f);
+            foreach (float time in new[] { DayNightCycle.Sunrise, 0.3f, 0.5f, 0.745f })
+            {
+                map.dayNight.TimeOfDay = time;
+                map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Surface, 0, map.weather.Sunlight);
+                var mobs = new MobManager(map, null, null, new Random(1));
+                Assert.Equal(expected, mobs.TryFindSpawnPosition(Zombie, Screen, Persistence, out _));
+            }
+        }
+
+        [Fact]
+        public void Zombies_StayWhileItRains_AndLeaveWhenItStops()
+        {
+            Global.GroundLevel = GroundRow;
+            var map = CreateMap();
+            var player = new Player();
+            player.SetPosition(new Vector2(110 * Tile, (GroundRow - 3) * Tile));
+            map.weather.Restore(Weather.Rainy, 1000f);
+            map.dayNight.TimeOfDay = DayNightCycle.Sunrise - 0.01f;
+            var mobs = new MobManager(map, player, null);
+            var zombie = mobs.Spawn(Zombie, new Vector2(90 * Tile, GroundRow * Tile - Zombie.HitboxHeight));
+
+            void Check(bool isRetreating)
+            {
+                mobs.Update(Frame(1 / 60f), Screen, Persistence);
+                Assert.Equal(isRetreating, zombie.IsRetreating);
+            }
+            Check(false);
+            map.dayNight.TimeOfDay = 0.5f;
+            Check(false);
+            map.weather.Restore(Weather.Overcast, 1000f);
+            Check(true);
+            map.weather.Restore(Weather.Rainy, 1000f);
+            Check(false);
+        }
+
+        [Fact]
+        public void Rain_FallsAtDifferentAngles_UntilItReachesABlock()
+        {
+            var map = CreateMap();
+            for (int x = 90; x < 100; x++) SetGround(map, x, 55); // a roof
+            var rain = new RainManager(map, new Random(1));
+
+            for (int i = 0; i < 180; i++)
+            {
+                rain.Update(Frame(1 / 25f), Screen, 1f); // the longest frames there are
+                Assert.All(rain.Drops, drop => Assert.False(map.GetTileAt((int)(drop.Position.X / Tile), (int)(drop.Position.Y / Tile)).IsSolid));
+            }
+
+            Assert.True(rain.Drops.Count > 50);
+            Assert.True(rain.Drops.Max(drop => drop.Position.Y) > (GroundRow - 2) * Tile, "should reach the ground");
+            var slants = rain.Drops.Select(drop => MathF.Atan2(drop.Velocity.X, drop.Velocity.Y)).ToList();
+            Assert.All(slants, slant => Assert.InRange(slant, -RainManager.MaxAngle, RainManager.MaxAngle));
+            Assert.True(slants.Max() - slants.Min() > 0.1f);
+
+            for (int i = 0; i < 50; i++) rain.Update(Frame(1 / 25f), Screen, 0f);
+            Assert.Empty(rain.Drops);
+        }
+
+        [Fact]
+        public void Rain_StopsAtWater_WithoutAddingAny()
+        {
+            var map = CreateMap();
+            for (int x = 0; x < Global.MapWidth; x++) map.GetTileAt(x, GroundRow - 5).Water = 100;
+            var rain = new RainManager(map, new Random(1));
+
+            for (int i = 0; i < 100; i++) rain.Update(Frame(1 / 60f), Screen, 1f);
+
+            Assert.All(rain.Drops, drop => Assert.True(drop.Position.Y < (GroundRow - 5) * Tile));
+            Assert.All(Enumerable.Range(0, Global.MapWidth), x => Assert.Equal(100, map.GetTileAt(x, GroundRow - 5).Water));
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void ItDoesntRainInCaves(bool hasWall)
+        {
+            var map = CreateMap();
+            for (int x = 0; x < Global.MapWidth; x++)
+            {
+                if (!hasWall) SetGround(map, x, 20); // only a ceiling, far above the screen
+                else for (int y = 0; y < GroundRow; y++) map.GetBackgroundTileAt(x, y).TileId = (int)TileType.Dirt;
+            }
+            var rain = new RainManager(map, new Random(1));
+
+            for (int i = 0; i < 60; i++) rain.Update(Frame(1 / 60f), Screen, 1f);
+
+            Assert.Empty(rain.Drops);
+        }
+    }
+}
