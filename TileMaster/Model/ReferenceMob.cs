@@ -23,6 +23,8 @@ namespace TileMaster.Model
         public int Health { get; set; }
         public int AttackPower { get; set; }
         public int Defense { get; set; }
+        /// <summary>Whether tiles that hurt when touched, like cactus, do nothing to it. Lava still burns it.</summary>
+        public bool ImmuneToContactDamage { get; set; }
         public MobType MobType { get; set; }
         /// <summary>Size of the collision area, for sprites with empty space around the body. 0 means the size of the sprite.</summary>
         public int HitboxWidth { get; set; }

@@ -23,6 +23,7 @@ namespace TileMaster.Entity
         /// <summary>Seconds between hits while touching lava, or a tile that hurts like cactus.</summary>
         private const float TileDamageInterval = 0.7f;
         private float _tileDamageTimer;
+        private bool _immuneToContactDamage;
         private int _hitboxWidth;
         private int _hitboxHeight;
         // From the corner of the hitbox to the corner of the sprite. The hitbox is centered at the bottom of the sprite
@@ -60,6 +61,7 @@ namespace TileMaster.Entity
         protected override int HitboxHeight => _hitboxHeight;
         protected override bool HasHitbox => _hitboxWidth > 0;
         protected override bool IsFacingLeft => _facingLeft;
+        protected override bool IsImmuneToContactDamage => _immuneToContactDamage;
 
         /// <param name="content">Where the sprites are loaded from, or null to run without graphics.</param>
         public void Load(ContentManager content, Vector2 position, ReferenceMob reference)
@@ -89,6 +91,7 @@ Health = reference.Health;
             MaxHealth = reference.Health;
             AttackPower = reference.AttackPower;
             Defense = reference.Defense;
+            _immuneToContactDamage = reference.ImmuneToContactDamage;
             Movement = reference.Movement switch
             {
                 "Hop" => new Hop(reference.HopInterval),
