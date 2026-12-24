@@ -43,23 +43,6 @@ namespace TileMaster.UI
             Grid.SetColumn(spinButton3, 1);
             Grid.SetRow(spinButton3, 2);
 
-            // Framerate cap
-            var capFpsTo60 = new CheckButton
-            {Content = new Label{Text = "Limit FPS to 60"}};
-            Grid.SetColumn(capFpsTo60, 3);
-              capFpsTo60.IsCheckedChanged += (s, a) =>
-                {
-                    var game = Game.GetInstance();
-                    if (capFpsTo60.IsChecked)
-                    {
-                        game.IsFixedTimeStep = true;
-                    }
-                    else
-                    {
-                        game.IsFixedTimeStep = false;
-                    }
-                };
-
             //show chunk boundaries
             var showChunkBoundaries = new CheckButton
             { Content = new Label { Text = "Show Chunk Boundaries" } };
@@ -76,13 +59,6 @@ namespace TileMaster.UI
                     Global.MarkTilesOnTheEdge = false;
                 }
             };
-
-            // VSync
-            var vsync = new CheckButton
-            { Content = new Label { Text = "VSync" }, IsChecked = Game.GetInstance().VSync };
-            Grid.SetColumn(vsync, 3);
-            Grid.SetRow(vsync, 2);
-            vsync.IsCheckedChanged += (s, a) => Game.GetInstance().VSync = vsync.IsChecked;
 
             //button to perform action
             var rndActBtn = new Button();
@@ -108,17 +84,15 @@ namespace TileMaster.UI
             // Row 0: FPS
             grid1.Widgets.Add(label2);
             grid1.Widgets.Add(spinButton1);
-            grid1.Widgets.Add(capFpsTo60);
 
             // Row 1: Player X & Chunk Boundaries
             grid1.Widgets.Add(label3);
             grid1.Widgets.Add(spinButton2);
             grid1.Widgets.Add(showChunkBoundaries);
 
-            // Row 2: Player Y & VSync
+            // Row 2: Player Y
             grid1.Widgets.Add(label4);
             grid1.Widgets.Add(spinButton3);
-            grid1.Widgets.Add(vsync);
 
             // Adding new debug labels
             int row = 3;

@@ -44,7 +44,15 @@ namespace TileMaster.UI
 
             _startButton.Click += (s, e) => StartGame();
             _quitButtonMenu.Click += (s, e) => _quitButton_PressedChanged(s, e);
-            _optionsButton.Click += (s, e) => Game.LogMessage("Options not implemented yet", Color.Yellow);
+            _settingsButton.Click += (s, e) => OpenSettings();
+
+            _resumeButton.Click += (s, e) => Game.GetInstance().Resume();
+            _pauseSettingsButton.Click += (s, e) => OpenSettings();
+            // Leaving the game saves it
+            _saveAndQuitButton.Click += (s, e) => _quitButton_PressedChanged(s, e);
+
+            _settingsMenu.Changed += () => Game.GetInstance().OnSettingsChanged();
+            _settingsMenu.BackClicked += () => CloseSettings();
 
             _debugWindow.Closed += (s, a) =>
             {
@@ -56,15 +64,24 @@ namespace TileMaster.UI
             _containerInventoryWindow = new ContainerInventoryWindow();
             _containerInventoryWindow.Visible = false;
             _craftingWindow.Visible = false;
-            ActionBarPanel = new Panel();
+            ActionBarPanel = new Panel { Width = 510, Height = 60 };
+            UpdateLayout();
+        }
+
+        /// <summary>Puts everything that has a fixed place where it belongs. Call after the size of the screen changes.</summary>
+        public void UpdateLayout()
+        {
+            ActionBarPanel.Left = Global.WindowWidth / 2 - ActionBarPanel.Width.Value / 2;
+            ActionBarPanel.Top = Global.WindowHeight - ActionBarPanel.Height.Value;
+            _backgroundModeToggle.Left = ActionBarPanel.Left + ActionBarPanel.Width.Value + 4;
+            _backgroundModeToggle.Top = ActionBarPanel.Top;
+            HealthBar.UpdateLayout();
+            // The other windows get their place when they open, and none is open while the settings are
+            _craftingWindow.Height = WindowLayout.CraftingHeight(Global.WindowHeight);
         }
 
         public void BuildActionBar(Player player)
         {
-            ActionBarPanel.Height = 60;
-            ActionBarPanel.Width = 510;
-            ActionBarPanel.Left = (Global.WindowWidth / 2 - (ActionBarPanel.Width.Value / 2));
-            ActionBarPanel.Top = (Global.WindowHeight - ActionBarPanel.Height.Value);
             ActionBarPanel.Background = new SolidBrush(CommonComponents.PanelColor);
 
             int buttonWidth = 40;
@@ -124,8 +141,6 @@ namespace TileMaster.UI
 
             Widgets.Add(ActionBarPanel);
 
-            _backgroundModeToggle.Left = ActionBarPanel.Left + ActionBarPanel.Width.Value + 4;
-            _backgroundModeToggle.Top = ActionBarPanel.Top;
             if (!Widgets.Contains(_backgroundModeToggle)) Widgets.Add(_backgroundModeToggle);
 
             //set the first action bar button as selected
@@ -207,20 +222,34 @@ namespace TileMaster.UI
 
         public void UpdateState(GameState state)
         {
-            if (state == GameState.Menu)
-            {
-                _menuContainer.Visible = true;
-                _gameUIContainer.Visible = false;
-                ActionBarPanel.Visible = false;
-                _backgroundModeToggle.Visible = false;
-            }
-            else if (state == GameState.Running)
-            {
-                _menuContainer.Visible = false;
-                _gameUIContainer.Visible = true;
-                ActionBarPanel.Visible = true;
-                _backgroundModeToggle.Visible = true;
-            }
+            // The settings take the place of the menu they were opened from
+            _menuContainer.Visible = state == GameState.Menu && !_settingsMenu.Visible;
+            _pauseOverlay.Visible = state == GameState.Paused;
+            _pauseMenu.Visible = !_settingsMenu.Visible;
+
+            // Also hidden while paused, so that nothing in it can be clicked
+            bool running = state == GameState.Running;
+            _gameUIContainer.Visible = running;
+            ActionBarPanel.Visible = running;
+            _backgroundModeToggle.Visible = running;
+            if (!running) _itemInfoPanel.Visible = false;
+        }
+
+        private void OpenSettings()
+        {
+            _settingsMenu.Visible = true;
+            UpdateState(Game._state);
+        }
+
+        /// <summary>Goes back from the settings to the menu they were opened from.</summary>
+        /// <returns>False if they were not open.</returns>
+        public bool CloseSettings()
+        {
+            if (!_settingsMenu.Visible) return false;
+
+            _settingsMenu.Visible = false;
+            UpdateState(Game._state);
+            return true;
         }
 
         public void ToggleBackgroundMode() => _backgroundModeToggle.Toggle();
@@ -229,8 +258,12 @@ namespace TileMaster.UI
         public void ToggleInventory() => _openInventoryButton.IsPressed = !_openInventoryButton.IsPressed;
 
         /// <summary>Closes every open window, and the command box without running what was typed in it.</summary>
-        public void CloseAll()
+        /// <returns>False if there was nothing to close.</returns>
+        public bool CloseAll()
         {
+            bool anyOpen = _openInventoryButton.IsPressed || _debugButton.IsPressed || _craftingWindow.Visible
+                || _containerInventoryWindow.Visible || _stationWindow.Visible || CommandBox.Visible;
+
             // The windows of these two follow their buttons
             _openInventoryButton.IsPressed = false;
             _debugButton.IsPressed = false;
@@ -245,6 +278,7 @@ namespace TileMaster.UI
                 CommandBox.Visible = false;
                 Desktop.FocusedKeyboardWidget = null;
             }
+            return anyOpen;
         }
 
         public void AddItemToSlot()

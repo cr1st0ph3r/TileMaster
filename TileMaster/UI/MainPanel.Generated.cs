@@ -93,42 +93,39 @@ namespace TileMaster.UI
             _menuContainer.VerticalAlignment = VerticalAlignment.Center;
             _menuContainer.Width = 300;
 
-            _startButton = new Button
-            {
-                Id = "StartButton",
-                Content = new Label { Text = "START" },
-                Padding = new Thickness(10, 20),
-                Background = new SolidBrush("#3a3a3a"),
-                OverBackground = new SolidBrush("#4a4a4a"),
-                PressedBackground = new SolidBrush("#cf5c15")
-            };
-
-            _optionsButton = new Button
-            {
-                Id = "OptionsButton",
-                Content = new Label { Text = "OPTIONS"},
-                Padding = new Thickness(10, 20),
-                Background = new SolidBrush("#3a3a3a"),
-                OverBackground = new SolidBrush("#4a4a4a"),
-                PressedBackground = new SolidBrush("#cf5c15")
-            };
-
-            _quitButtonMenu = new Button
-            {
-                Id = "QuitButton",
-                Content = new Label { Text = "QUIT" },
-                Padding = new Thickness(10, 20),
-                Background = new SolidBrush("#3a3a3a"),
-                OverBackground = new SolidBrush("#4a4a4a"),
-                PressedBackground = new SolidBrush("#cf5c15")
-            };
+            _startButton = CommonComponents.CreateMenuButton("START");
+            _settingsButton = CommonComponents.CreateMenuButton("SETTINGS");
+            _quitButtonMenu = CommonComponents.CreateMenuButton("QUIT");
 
             _menuContainer.Widgets.Add(_startButton);
-            _menuContainer.Widgets.Add(_optionsButton);
+            _menuContainer.Widgets.Add(_settingsButton);
             _menuContainer.Widgets.Add(_quitButtonMenu);
 
             Widgets.Add(_gameUIContainer);
             Widgets.Add(_menuContainer);
+
+            // Pause menu, over the darkened world
+            _pauseMenu = new VerticalStackPanel
+            {
+                Spacing = 15,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Width = 300
+            };
+            _resumeButton = CommonComponents.CreateMenuButton("RESUME");
+            _pauseSettingsButton = CommonComponents.CreateMenuButton("SETTINGS");
+            _saveAndQuitButton = CommonComponents.CreateMenuButton("SAVE AND QUIT");
+            _pauseMenu.Widgets.Add(new Label { Text = "PAUSED", HorizontalAlignment = HorizontalAlignment.Center });
+            _pauseMenu.Widgets.Add(_resumeButton);
+            _pauseMenu.Widgets.Add(_pauseSettingsButton);
+            _pauseMenu.Widgets.Add(_saveAndQuitButton);
+
+            _pauseOverlay = new Panel { Visible = false, Background = new SolidBrush(Microsoft.Xna.Framework.Color.Black * 0.5f) };
+            _pauseOverlay.Widgets.Add(_pauseMenu);
+            Widgets.Add(_pauseOverlay);
+
+            _settingsMenu = new SettingsMenu(Game.GetInstance().Settings) { Visible = false };
+            Widgets.Add(_settingsMenu);
         }
 
         public ToggleButton _debugButton;  
@@ -137,10 +134,16 @@ namespace TileMaster.UI
         public static ToggleButton _openInventoryButton;
         public ToggleButton _quitButtonGameplay;
         public Button _startButton;
-        public Button _optionsButton;
+        public Button _settingsButton;
         public Button _quitButtonMenu;
         public Panel _gameUIContainer;
         public VerticalStackPanel _menuContainer;
+        private Panel _pauseOverlay;
+        private VerticalStackPanel _pauseMenu;
+        private Button _resumeButton;
+        private Button _pauseSettingsButton;
+        private Button _saveAndQuitButton;
+        private SettingsMenu _settingsMenu;
         public Label _progreessLabel;
         public HorizontalProgressBar _loadMapProgressBar;
         public TextBox CommandBox;

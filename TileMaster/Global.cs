@@ -28,11 +28,6 @@ namespace TileMaster
         public static int MapHeightMultiplier = 24;
 
         /// <summary>
-        /// Defines if the game will run in full screen mode
-        /// </summary>
-        public static bool FullScreen = false;
-
-        /// <summary>
         /// defines if the map is loaded or not
         /// </summary>
         public static bool IsMapLoaded = false;
@@ -68,12 +63,12 @@ namespace TileMaster
         public static string FrameRate;
 
         /// <summary>
-        /// Current window width
+        /// Current window width. At the start it is the one used when not in full screen
         /// </summary>
         public static int WindowWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width-100;
 
         /// <summary>
-        /// current window height
+        /// Current window height. At the start it is the one used when not in full screen
         /// </summary>
         public static int WindowHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height-100;
 

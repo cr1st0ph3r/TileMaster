@@ -19,6 +19,12 @@ namespace TileMaster
             position = new Vector2(0,0);
         }
 
+        /// <summary>Call after the size of the screen changes, and <see cref="Update"/> after it.</summary>
+        public void SetViewport(Viewport view)
+        {
+            viewPort = view;
+        }
+
         public Matrix Transform
         {
             get { return transform; }
@@ -85,7 +91,8 @@ namespace TileMaster
             //prevents camera from going beyond boundary x (---->)            
             else if (playerPosition.X > xOffset - (viewPort.Width / 2))
             {
-                //do not move
+                center.X = xOffset - (viewPort.Width / 2);
+                position.X = center.X - (viewPort.Width / 2);
             }
             //segue player
             else
@@ -104,8 +111,8 @@ namespace TileMaster
 
             else if (playerPosition.Y > yOffset - (viewPort.Height / 2))
             {
-                //center.Y = yOffset - (viewPort.Height / 2);
-                //do not move
+                center.Y = yOffset - (viewPort.Height / 2);
+                position.Y = center.Y - (viewPort.Height / 2);
             }
             else
             {

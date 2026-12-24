@@ -1,4 +1,8 @@
-﻿namespace TileMaster.UI
+﻿using Myra.Graphics2D;
+using Myra.Graphics2D.Brushes;
+using Myra.Graphics2D.UI;
+
+namespace TileMaster.UI
 {
     public static class CommonComponents
     {
@@ -6,5 +10,18 @@
         public static readonly string PanelColor = "#545454";
         public static readonly string ActionBarButtonColor = "#808080";
         public static readonly string ButtonPressedColor = "#cf5c15";
+
+        /// <summary>A button of the main menu, the pause menu or the settings.</summary>
+        public static Button CreateMenuButton(string text) => CreateMenuButton(new Label { Text = text });
+
+        public static Button CreateMenuButton(Label label) => new Button
+        {
+            Content = label,
+            Padding = new Thickness(10, 20),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            Background = new SolidBrush("#3a3a3a"),
+            OverBackground = new SolidBrush("#4a4a4a"),
+            PressedBackground = new SolidBrush(ButtonPressedColor)
+        };
     }
 }

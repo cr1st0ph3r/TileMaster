@@ -46,8 +46,10 @@ namespace TileMaster.Misc
         private readonly DayNightCycle _cycle;
         private readonly GraphicsDevice _device;
         private readonly Texture2D _pixel;
-        private readonly Texture2D _gradient;
-        private readonly Texture2D _glowGradient;
+        private Texture2D _gradient;
+        private Texture2D _glowGradient;
+        /// <summary>The height of the screen the gradients were made for.</summary>
+        private int _gradientScreenHeight;
         private readonly Texture2D _sun;
         private readonly Texture2D _moon;
         private readonly Texture2D _glow;
@@ -58,9 +60,7 @@ namespace TileMaster.Misc
             _device = device;
             _cycle = cycle;
             _pixel = CreateTexture(1, 1, (x, y) => Color.White);
-            int gradientHeight = (device.Viewport.Height + Scale - 1) / Scale;
-            _gradient = CreateGradient(gradientHeight);
-            _glowGradient = CreateGradient((int)(gradientHeight * GlowHorizonY));
+            CreateGradients(device.Viewport.Height);
             _sun = CreateTexture(28, 28, (x, y) => Distance(x, y, 28) <= 13.5f ? Color.White : Color.Transparent);
             _moon = CreateTexture(24, 24, MoonPixel);
             _glow = CreateTexture(96, 96, GlowPixel);
@@ -72,6 +72,7 @@ namespace TileMaster.Misc
         {
             int width = _device.Viewport.Width;
             int height = _device.Viewport.Height;
+            if (height != _gradientScreenHeight) CreateGradients(height);
 
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp);
             spriteBatch.Draw(_pixel, new Rectangle(0, 0, width, height), _cycle.SkyHorizon);
@@ -145,6 +146,16 @@ namespace TileMaster.Misc
                     random.Next(8) == 0 ? Scale * 2 : Scale);
             }
             return stars;
+        }
+
+        private void CreateGradients(int screenHeight)
+        {
+            _gradient?.Dispose();
+            _glowGradient?.Dispose();
+            _gradientScreenHeight = screenHeight;
+            int height = (screenHeight + Scale - 1) / Scale;
+            _gradient = CreateGradient(height);
+            _glowGradient = CreateGradient((int)(height * GlowHorizonY));
         }
 
         /// <summary>White that fades out from top to bottom in dithered steps. Tinted with the colour of the top of the sky.</summary>

@@ -87,7 +87,7 @@ The game features standard platformer controls:
 - **Drop through a platform**: S + Spacebar
 - **Select an action bar item**: 1 to 9 and 0 keys (0 is the tenth slot), or the mouse wheel
 - **Inventory**: E key
-- **Close all windows**: Esc key
+- **Close all windows**: Esc key. With none open it pauses the game, and in a menu it goes one step back
 - **Crafting**: C key, for recipes that need no station
 - **Background mode**: B key, or the button next to the action bar
 - **Debug Menu**: F1 key
@@ -100,6 +100,16 @@ Game data is configured through JSON files in the `Data/` directory:
 - **Items.json**: Configure items, their properties, and UI icons
 - **Recipes.json**: Set up crafting recipes and requirements (see [Recipes](#recipes))
 - **Mobs.json**: Define entity types and their characteristics
+
+## Settings
+
+The settings menu opens from the main menu and from the pause menu. Changes apply right away and are kept in `SaveData/settings.json`, apart from the world (`GameSettings`).
+
+- **VSync**: frames wait for the display, up to its refresh rate.
+- **Full screen**: a borderless window over the whole display, at its own resolution.
+- **Framerate cap**: off, 30, 60, 120, 144 or 240 FPS.
+
+To add another one, put it in `GameSettings`, give it a row in `SettingsMenu` and apply it in `Game.ApplySettings`.
 
 ## World Generation
 

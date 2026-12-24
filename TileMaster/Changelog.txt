@@ -171,3 +171,6 @@
 			Add sandstone, a rock as hard as stone. In new worlds it replaces the stone in the sand of the desert.
 			Add the sandstone brick, made from sandstone in the furnace.
 24-12-2026 Blend the edges between sand, sandstone, dirt and stone, instead of a straight line between them.
+			Add the settings menu, opened from the main menu, with VSync, full screen and a framerate cap. They are kept for the next time.
+			The Esc key now pauses the game when no window is open, with a menu to resume, change the settings, or save and quit.
+			Fix the item at the cursor being lost when leaving the game.

@@ -34,8 +34,6 @@ namespace TileMaster.Misc
         {
         }
 
-        private float _baseY;
-
         /// <summary>
         /// Size in pixels of the cells used to find the non-transparent parts of the texture.
         /// </summary>
@@ -60,9 +58,7 @@ namespace TileMaster.Misc
             _constantMove = constantMove;
             _autoMoveSpeed = autoMoveSpeed;
             _autoScrollOffset = 0f;
-            // Initialize BaseY based on the original logic
             Texture2D texture = textures[0];
-            _baseY = Global.WindowHeight - texture.Height + 800;
 
             var pixels = new Color[texture.Width * texture.Height];
             texture.GetData(pixels);
@@ -231,7 +227,8 @@ namespace TileMaster.Misc
             else
             {
                 // 0 follows the camera, 1 is fixed in the world
-                screenY = (_baseY - cameraPosition.Y) * _parallaxFactor;
+                float baseY = Global.WindowHeight - texture.Height + 800;
+                screenY = (baseY - cameraPosition.Y) * _parallaxFactor;
             }
 
             if (Scale > 1)

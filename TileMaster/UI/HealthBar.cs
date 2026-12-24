@@ -23,8 +23,7 @@ namespace TileMaster.UI
         {
             Width = BarWidth;
             Height = BarHeight;
-            Left = Global.WindowWidth / 2 - BarWidth / 2;
-            Top = Global.WindowHeight - ActionBarHeight - Gap - BarHeight;
+            UpdateLayout();
             Background = new SolidBrush(CommonComponents.PanelColor);
 
             _fill = new Panel
@@ -41,6 +40,13 @@ namespace TileMaster.UI
             };
             Widgets.Add(_fill);
             Widgets.Add(_label);
+        }
+
+        /// <summary>Call after the size of the screen changes.</summary>
+        public void UpdateLayout()
+        {
+            Left = Global.WindowWidth / 2 - BarWidth / 2;
+            Top = Global.WindowHeight - ActionBarHeight - Gap - BarHeight;
         }
 
         public void SetHealth(int health, int maxHealth)

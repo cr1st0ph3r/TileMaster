@@ -32,7 +32,13 @@ namespace TileMaster
 
         private static Game _game;
         private readonly GraphicsDeviceManager graphics;
-        private bool _graphicsChanged;
+        /// <summary>What the player chose in the settings menu.</summary>
+        public GameSettings Settings { get; }
+        private bool _settingsChanged;
+        /// <summary>Size of the window when it is not in full screen.</summary>
+        private readonly Point _windowedSize = new Point(Global.WindowWidth, Global.WindowHeight);
+        /// <summary>Distance from the corner of the display to the window when it is not in full screen.</summary>
+        private const int WindowedMargin = 50;
         private SpriteBatch spriteBatch;
         private Map.TileBatch tileBatch;
         private Map.Map map;
@@ -98,19 +104,15 @@ namespace TileMaster
         public Game()
         {
             graphics = new GraphicsDeviceManager(this);
-            graphics.IsFullScreen = Global.FullScreen;
             Content.RootDirectory = "Content";
-            graphics.PreferredBackBufferWidth = Global.WindowWidth;
-            graphics.PreferredBackBufferHeight = Global.WindowHeight;
             _game = this;
-            // No fixed step: the framerate is only limited by VSync, to the refresh rate of the display
-            IsFixedTimeStep = false;
             // After a hitch (e.g. loading chunks) the game slows down instead of catching up in one long step,
             // in which things would fall through the ground
             MaxElapsedTime = TimeSpan.FromMilliseconds(40);
             //show or hide title bar
             Window.IsBorderless = true;
-            Window.Position = new Point(50, 50);
+            Settings = GameSettings.Load(GameSettings.FileLocation);
+            ApplySettings();
             projectiles = new List<Projectile>();
         }
         public static void LogMessage(string message, Color? color, float seconds = 5f)
@@ -127,19 +129,48 @@ namespace TileMaster
             return _game;
         }
 
-        /// <summary>
-        /// Whether frames wait for the display, which limits the framerate to its refresh rate (about 30 Hz over Remote Desktop).
-        /// </summary>
-        public bool VSync
+        public void OnSettingsChanged()
         {
-            get => graphics.SynchronizeWithVerticalRetrace;
-            set
-            {
-                if (value == graphics.SynchronizeWithVerticalRetrace) return;
-                graphics.SynchronizeWithVerticalRetrace = value;
-                // Applied on the next update: the UI handles its input while drawing, when the device can't be reset
-                _graphicsChanged = true;
-            }
+            if (!Settings.Save(GameSettings.FileLocation)) LogMessage("The settings could not be saved", Color.Red);
+            // Applied on the next update: the UI handles its input while drawing, when the device can't be reset
+            _settingsChanged = true;
+        }
+
+        /// <summary>Sets up the window, VSync and the framerate as the settings say. The graphics device follows with ApplyChanges.</summary>
+        private void ApplySettings()
+        {
+            graphics.SynchronizeWithVerticalRetrace = Settings.VSync;
+
+            // Without a cap there is no fixed step: the framerate is only limited by VSync, to the refresh rate of the display
+            IsFixedTimeStep = Settings.FrameRateCap > 0;
+            if (IsFixedTimeStep) TargetElapsedTime = TimeSpan.FromSeconds(1.0 / Settings.FrameRateCap);
+
+            // Full screen is a borderless window that covers the display. It doesn't change the resolution, and switching
+            // to other programs is instant
+            var display = System.Windows.Forms.Screen.FromHandle(Window.Handle).Bounds;
+            var size = Settings.FullScreen ? new Point(display.Width, display.Height) : _windowedSize;
+            int margin = Settings.FullScreen ? 0 : WindowedMargin;
+            Global.WindowWidth = graphics.PreferredBackBufferWidth = size.X;
+            Global.WindowHeight = graphics.PreferredBackBufferHeight = size.Y;
+            Window.Position = new Point(display.X + margin, display.Y + margin);
+        }
+
+        private void OnScreenSizeChanged()
+        {
+            camera.SetViewport(GraphicsDevice.Viewport);
+            // The game can be paused, when the camera doesn't follow the player
+            if (Global.IsMapLoaded) camera.Update(player.GetPosition(), map.Width, map.Height);
+            _mainPanel.UpdateLayout();
+        }
+
+        public void Pause() => SetState(GameState.Paused);
+
+        public void Resume() => SetState(GameState.Running);
+
+        private void SetState(GameState state)
+        {
+            _state = state;
+            _mainPanel.UpdateState(state);
         }
 
         public void LoadMap()
@@ -234,15 +265,23 @@ namespace TileMaster
         /// <param name="gameTime">Provides a snapshot of timing values.</param>
         protected override void Update(GameTime gameTime)
         {
-            if (_graphicsChanged)
+            if (_settingsChanged)
             {
-                _graphicsChanged = false;
+                _settingsChanged = false;
+                ApplySettings();
                 graphics.ApplyChanges();
+                OnScreenSizeChanged();
             }
 
             if (_state == GameState.Menu)
             {
                 updateMenuState(gameTime);
+                HandleMenuInput();
+            }
+
+            else if (_state == GameState.Paused)
+            {
+                HandleMenuInput();
             }
 
             else if (_state == GameState.Running && Global.IsMapLoaded)
@@ -267,6 +306,7 @@ namespace TileMaster
             
             // Input handling
             UpdateInputHandling(gameTime);
+            if (_state == GameState.Paused) return;
             //updates player           
             player.Update(gameTime, map);
             player.HitMobs(mobManager.Mobs, map);
@@ -451,7 +491,7 @@ namespace TileMaster
             {
                 backgroundManager.Draw(gameTime, spriteBatch, camera.Transform);
 
-                bool drawMap = _state == GameState.Running && Global.IsMapLoaded;
+                bool drawMap = Global.IsMapLoaded;
                 Rectangle visibleTiles = camera.GetVisibleTileBounds(DrawMarginTiles);
                 if (drawMap)
                 {
@@ -507,7 +547,7 @@ namespace TileMaster
                     if (mess.SecondsLeft > 0f)
                     {
                         DrawWithShadow(mess.Text, new Vector2(camera.Center.X - (((Global.WindowWidth / 2) - 20)), camera.Center.Y + ((Global.WindowHeight / 2) - 40) - (mess.Id * 20)), mess.Color);
-                        mess.SecondsLeft -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                        if (_state != GameState.Paused) mess.SecondsLeft -= (float)gameTime.ElapsedGameTime.TotalSeconds;
                     }
                     else
                     {
@@ -520,7 +560,7 @@ namespace TileMaster
             _desktop.Render();
 
             // Draw Held Item
-            if (Global.HeldItem != null)
+            if (Global.HeldItem != null && _state != GameState.Paused)
             {
                 spriteBatch.Begin();
                 var heldItem = Global.HeldItem;
@@ -896,8 +936,8 @@ namespace TileMaster
             // Also while a command is being typed, which it cancels
             if (IsActive && _state == GameState.Running && currentKeyboardState.IsKeyDown(Keys.Escape) && _lastKeyboardState.IsKeyUp(Keys.Escape))
             {
-                _mainPanel.CloseAll();
                 player.InterruptInput = false;
+                if (!_mainPanel.CloseAll()) Pause();
             }
             // Only toggle if Enter was JUST pressed this frame
             else if (currentKeyboardState.IsKeyDown(Keys.Enter) && _lastKeyboardState.IsKeyUp(Keys.Enter))
@@ -926,6 +966,19 @@ namespace TileMaster
             _lastKeyboardState = currentKeyboardState;
         }
   
+        /// <summary>In the main menu and while paused, Esc goes one step back: from the settings to the menu, and from the pause menu to the game.</summary>
+        private void HandleMenuInput()
+        {
+            KeyboardState currentKeyboardState = Keyboard.GetState();
+            if (IsActive && currentKeyboardState.IsKeyDown(Keys.Escape) && _lastKeyboardState.IsKeyUp(Keys.Escape))
+            {
+                if (!_mainPanel.CloseSettings() && _state == GameState.Paused) Resume();
+            }
+            _lastKeyboardState = currentKeyboardState;
+            // So that scrolling and clicking in the menus does nothing in the game afterwards
+            current_mouse = Mouse.GetState();
+        }
+
         public void GenericAction()
         {
             //map.GrowGrass(player.onChunk);
@@ -975,10 +1028,22 @@ namespace TileMaster
             if (Global.IsMapLoaded && map?.mapManager != null)
             {
                 System.Diagnostics.Debug.WriteLine("Saving map before exit...");
+                ReturnHeldItem();
                 map.mapManager.SaveMap(player);
             }
         }
         #endregion
+
+        /// <summary>Puts the item at the cursor back in the inventory, or on the ground if it is full. It would not be saved otherwise.</summary>
+        private void ReturnHeldItem()
+        {
+            var held = Global.HeldItem;
+            if (held == null) return;
+
+            Global.HeldItem = null;
+            int left = player.AddItem(held.Item, held.Quantity);
+            if (left > 0) PickupManager.Spawn(player.GetRectangle().Center.ToVector2(), held.Item, left, player);
+        }
 
         /// <summary>The light at the centre of an entity.</summary>
         private Color GetLight(Entity.Entity entity)
