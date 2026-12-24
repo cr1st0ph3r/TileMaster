@@ -152,7 +152,7 @@ namespace TileMaster.Manager
             if (water == tile.Water && lava == tile.IsLava) return;
 
             // Lava glows
-            if (lava != tile.IsLava) map.tileShadeMgr.MarkDirty();
+            if (lava != tile.IsLava) map.tileShadeMgr.MarkLavaMoved();
             tile.Water = water;
             tile.IsLava = lava;
             var chunk = map.GetChunk(tile.ChunkId);

@@ -144,6 +144,41 @@ namespace TileMaster.Test
             Assert.True(near.R > 200 && near.R > near.G && near.G > near.B, $"{near}");
         }
 
+        [Fact]
+        public void MovingLava_IsLitAgainOnlyAFewTimesASecond()
+        {
+            var map = CreateBox();
+            var view = new Rectangle(0, 0, Global.MapWidth, Global.MapHeight);
+            double lastPass = -1;
+            // Whether an update starts a pass, which lights a tile that was painted black before
+            bool IsLit(double seconds)
+            {
+                var tile = map.GetTileAt(7, 5);
+                tile.SetColor(0, 0, 0);
+                map.tileShadeMgr.Update(new GameTime(TimeSpan.FromSeconds(seconds), TimeSpan.Zero), Layer.Underground, view, Color.White);
+                Assert.True(SpinWait.SpinUntil(() => !map.tileShadeMgr.IsUpdating, 5000));
+                if (tile.GetLight().R == 0) return false;
+                lastPass = seconds;
+                return true;
+            }
+            Assert.True(IsLit(10));
+
+            int passes = 0;
+            for (int step = 1; step <= 30; step++)
+            {
+                map.water.SetWater(map.GetTileAt(6, Floor - 1), step % 2 * Full, lava: true);
+                if (IsLit(10 + step / 30.0)) passes++;
+            }
+            Assert.InRange(passes, 3, 4);
+
+            // The last change is never missed, and everything else is lit at once
+            map.water.SetWater(map.GetTileAt(8, Floor - 1), Full, lava: true);
+            Assert.True(IsLit(lastPass + TileShadeManager.LavaIntervalSeconds));
+            Assert.False(IsLit(lastPass + 1));
+            map.tileShadeMgr.MarkDirty();
+            Assert.True(IsLit(lastPass + 0.01));
+        }
+
         [Theory]
         [InlineData(TileType.Lava, true)]
         [InlineData(TileType.Water, false)]

@@ -202,24 +202,25 @@ namespace TileMaster.Manager
             }
 
             // 1. Unload distant chunks
+            var modifiedChunks = new Dictionary<int, Chunk>();
+            var unloadedChunks = new List<int>();
             for (int i = 0; i < map.Chunks.Length; i++)
             {
                 if (map.Chunks[i] != null && !chunksToKeep.Contains(i))
                 {
-                    // Save if modified before unloading
-                    if (map.Chunks[i].HasBeenModified)
-                    {
-                        // Save just this chunk
-                        var dict = new Dictionary<int, Chunk> { { i + 1, map.Chunks[i] } };
-                        worldData.TimeOfDay = map.dayNight.TimeOfDay;
-                        worldData.Saplings = map.saplings.TimeLeft;
-                        SaveDataManager.SaveGame(worldData, dict);
-                    }
-
-                    // Unload
-                    map.Chunks[i] = null;
+                    unloadedChunks.Add(i);
+                    if (map.Chunks[i].HasBeenModified) modifiedChunks.Add(i + 1, map.Chunks[i]);
                 }
             }
+
+            // Save the modified ones before unloading. All at once, because each save rewrites the whole file
+            if (modifiedChunks.Count > 0)
+            {
+                worldData.TimeOfDay = map.dayNight.TimeOfDay;
+                worldData.Saplings = map.saplings.TimeLeft;
+                SaveDataManager.SaveGame(worldData, modifiedChunks);
+            }
+            foreach (int i in unloadedChunks) map.Chunks[i] = null;
 
             // 2. Load missing chunks asynchronously
             foreach (var chunkIndex in chunksToKeep)

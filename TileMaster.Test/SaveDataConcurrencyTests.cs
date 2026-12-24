@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Xna.Framework;
+using TileMaster.Entity.Enums;
 using TileMaster.Manager;
 using TileMaster.Map;
 using Xunit;
@@ -10,6 +12,24 @@ namespace TileMaster.Test
 {
     public class SaveDataConcurrencyTests
     {
+        [Fact]
+        public void ChunksOutOfRange_AreSavedAndUnloaded()
+        {
+            var map = TestHelper.CreateTestMap(10, 1);
+            map.mapManager.SaveMap();
+            foreach (var chunk in map.Chunks) chunk.HasBeenModified = false;
+            for (int i = 0; i < 3; i++) map.SetTile(map.GetTileAt(i * Global.ChunkSize + 5, 5), (int)TileType.Stone);
+
+            map.mapManager.UpdateChunks(new Vector2((9 * Global.ChunkSize + 5) * Global.TileSize, 5 * Global.TileSize));
+
+            for (int i = 0; i < 10; i++) Assert.Equal(i < 6, map.Chunks[i] == null);
+            int local = Map.Map.GlobalToLocalIndex(5, 5);
+            for (int i = 0; i < 6; i++)
+            {
+                Assert.Equal((int)(i < 3 ? TileType.Stone : TileType.Air), SaveDataManager.LoadChunk(i + 1).Tiles[local].TileId);
+            }
+        }
+
         /// <summary>
         /// Chunks load in the background while modified ones are saved as they go out of range. Both use the
         /// same file, so a save must not crash and a load must not come back empty.

@@ -32,6 +32,11 @@ namespace TileMaster.Manager
         /// <summary>Minimum time between passes that are not caused by tile modifications.</summary>
         private const double MinIntervalSeconds = 0.1;
 
+        /// <summary>
+        /// Minimum time between passes caused by moving lava. It can flow for minutes, and would need one on every step.
+        /// </summary>
+        public const double LavaIntervalSeconds = 0.25;
+
         /// <summary>The light lava gives, from every tile that has some.</summary>
         private static readonly Vector3 LavaLight = new Vector3(1f, 0.5f, 0.15f);
 
@@ -40,6 +45,7 @@ namespace TileMaster.Manager
         // State used by the main thread to decide when to run a pass
         private volatile bool isUpdating;
         private volatile bool dirty = true;
+        private volatile bool lavaMoved;
         private volatile bool lastPassHadFlicker;
         private Rectangle lastRegion;
         private Layer lastLayer;
@@ -74,6 +80,12 @@ namespace TileMaster.Manager
             dirty = true;
         }
 
+        /// <summary>Requests a lighting pass because lava moved, which can wait a moment. See <see cref="LavaIntervalSeconds"/>.</summary>
+        public void MarkLavaMoved()
+        {
+            lavaMoved = true;
+        }
+
         /// <summary>
         /// Call every frame. Starts a background lighting pass when one is needed.
         /// </summary>
@@ -91,13 +103,16 @@ namespace TileMaster.Manager
                 || !movingLights.SequenceEqual(lastMovingLights);
             bool due = now - lastRunTime >= MinIntervalSeconds;
 
-            if (!dirty && !(due && (viewChanged || lastPassHadFlicker)))
+            bool lavaDue = lavaMoved && now - lastRunTime >= LavaIntervalSeconds;
+
+            if (!dirty && !lavaDue && !(due && (viewChanged || lastPassHadFlicker)))
             {
                 return;
             }
 
             // Clear before starting so modifications made during the pass trigger another one
             dirty = false;
+            lavaMoved = false;
             lastRegion = region;
             lastLayer = currentLayer;
             lastSunlight = sunlight;
