@@ -52,7 +52,7 @@ namespace TileMaster.Test
         public void EverySlime_SoundsOncePerHop()
         {
             var slimes = Global.ReferenceMobs.Where(mob => mob.Name.EndsWith("Slime")).ToList();
-            Assert.Equal(5, slimes.Count);
+            Assert.Equal(6, slimes.Count);
             foreach (var slime in slimes)
             {
                 var map = CreateMap();
@@ -113,9 +113,9 @@ namespace TileMaster.Test
             else Assert.Equal(0, drops);
         }
 
-        private static void RunBackground(SoundManager sounds, float seconds, Biome? biome, bool isNight)
+        private static void RunBackground(SoundManager sounds, float seconds, Ambience? place, bool isNight)
         {
-            for (int i = 0; i < seconds * 60; i++) sounds.UpdateBackground(Frame(1 / 60f), biome, isNight);
+            for (int i = 0; i < seconds * 60; i++) sounds.UpdateBackground(Frame(1 / 60f), place, isNight);
         }
 
         [Theory]
@@ -126,18 +126,18 @@ namespace TileMaster.Test
             var sounds = new SoundManager(null);
             void CheckLevel(float min, float max)
             {
-                var (day, night) = sounds.GetBackgroundLevels(Biome.Forest);
+                var (day, night) = sounds.GetBackgroundLevels(Ambience.Forest);
                 Assert.InRange(isNight ? night : day, min, max);
                 Assert.Equal(0f, isNight ? day : night); // the right one from the start, without blending
             }
 
             RunBackground(sounds, 5f, null, isNight);
             CheckLevel(0f, 0f);
-            foreach (Biome? elsewhere in new Biome?[] { Biome.Desert, null })
+            foreach (Ambience? elsewhere in new Ambience?[] { Ambience.Caves, null })
             {
-                RunBackground(sounds, SoundManager.BackgroundFadeTime / 2, Biome.Forest, isNight);
+                RunBackground(sounds, SoundManager.BackgroundFadeTime / 2, Ambience.Forest, isNight);
                 CheckLevel(0.45f, 0.55f);
-                RunBackground(sounds, SoundManager.BackgroundFadeTime, Biome.Forest, isNight);
+                RunBackground(sounds, SoundManager.BackgroundFadeTime, Ambience.Forest, isNight);
                 CheckLevel(1f, 1f);
                 RunBackground(sounds, SoundManager.BackgroundFadeTime / 2, elsewhere, isNight);
                 CheckLevel(0.45f, 0.55f);
@@ -147,27 +147,52 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void Caves_SoundTheSame_DayAndNight()
+        {
+            var sounds = new SoundManager(null);
+            foreach (bool isNight in new[] { false, true, false })
+            {
+                RunBackground(sounds, SoundManager.BackgroundFadeTime + 1f, Ambience.Caves, isNight);
+                Assert.Equal((1f, 0f), sounds.GetBackgroundLevels(Ambience.Caves));
+            }
+        }
+
+        [Theory]
+        [InlineData(Layer.Sky, null, null)]
+        [InlineData(Layer.Surface, Biome.Forest, Ambience.Forest)]
+        [InlineData(Layer.Surface, Biome.Desert, null)]
+        [InlineData(Layer.Surface, null, null)]
+        [InlineData(Layer.Caverns, null, Ambience.Caves)]
+        [InlineData(Layer.Underground, null, Ambience.Caves)]
+        [InlineData(Layer.Underworld, null, null)]
+        public void EachPlace_HasItsBackground(Layer layer, Biome? biome, Ambience? expected)
+        {
+            Assert.Equal(expected, SoundManager.GetAmbience(layer, biome));
+        }
+
+        [Fact]
         public void Background_BlendsBetweenDayAndNight()
         {
             var sounds = new SoundManager(null);
-            RunBackground(sounds, SoundManager.BackgroundFadeTime + 1f, Biome.Forest, false);
-            Assert.Equal((1f, 0f), sounds.GetBackgroundLevels(Biome.Forest));
+            RunBackground(sounds, SoundManager.BackgroundFadeTime + 1f, Ambience.Forest, false);
+            Assert.Equal((1f, 0f), sounds.GetBackgroundLevels(Ambience.Forest));
 
             foreach (bool isNight in new[] { true, false })
             {
-                RunBackground(sounds, SoundManager.DayNightFadeTime / 2, Biome.Forest, isNight);
-                var (day, night) = sounds.GetBackgroundLevels(Biome.Forest);
+                RunBackground(sounds, SoundManager.DayNightFadeTime / 2, Ambience.Forest, isNight);
+                var (day, night) = sounds.GetBackgroundLevels(Ambience.Forest);
                 // Both are heard, and together are as loud as one alone
                 Assert.InRange(day, 0.65f, 0.75f);
                 Assert.InRange(night, 0.65f, 0.75f);
-                RunBackground(sounds, SoundManager.DayNightFadeTime / 2 + 1f, Biome.Forest, isNight);
-                Assert.Equal(isNight ? (0f, 1f) : (1f, 0f), sounds.GetBackgroundLevels(Biome.Forest));
+                RunBackground(sounds, SoundManager.DayNightFadeTime / 2 + 1f, Ambience.Forest, isNight);
+                Assert.Equal(isNight ? (0f, 1f) : (1f, 0f), sounds.GetBackgroundLevels(Ambience.Forest));
             }
         }
 
         [Theory]
         [InlineData("forest_day")]
         [InlineData("forest_night")]
+        [InlineData("cave_bg")]
         public void Backgrounds_RepeatWithoutAGap(string file)
         {
             string path = Path.Combine(AppContext.BaseDirectory, "Content", "Audio", file + ".ogg");
@@ -178,6 +203,13 @@ namespace TileMaster.Test
 
             var first = new byte[frames * 4];
             ogg.Read(first);
+            // No jump from the end to the start, which clicks. Encoders fill the end with silence, up to a multiple of 64 samples,
+            // so the sound has to be cut to such a length before
+            int Step(int from, int to) => Enumerable.Range(0, 2).Max(channel =>
+                Math.Abs(BitConverter.ToInt16(first, (to * 2 + channel) * 2) - BitConverter.ToInt16(first, (from * 2 + channel) * 2)));
+            int biggestStep = 0;
+            for (int i = 1; i < 44100 * 10; i++) biggestStep = Math.Max(biggestStep, Step(i - 1, i));
+            Assert.InRange(Step(frames - 1, 0), 0, biggestStep);
             // In pieces that don't line up with the end of the file, like when it is played
             var piece = new byte[4410 * 4];
             for (int start = 0; start < 44100 * 4 * 5; start += piece.Length)

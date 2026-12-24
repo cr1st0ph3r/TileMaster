@@ -10,7 +10,7 @@ namespace TileMaster.Manager
 {
     /// <summary>
     /// Plays the sound effects. Those made somewhere in the world are quieter the further they are from the player, and come
-    /// from their side. Also plays the drops that fall now and then in the caves, and the background of each biome,
+    /// from their side. Also plays the drops that fall now and then in the caves, and the background of the forest and the caves,
     /// which make up the ambience and have a volume of their own.
     /// </summary>
     /// <remarks>
@@ -40,7 +40,7 @@ namespace TileMaster.Manager
             [Sound.CaveDrop] = new Definition(new[] { "cave_drop_1", "cave_drop_2", "cave_drop_3", "cave_drop_4", "cave_drop_5", "cave_drop_6" }, 0.6f, 0.05f)
         };
 
-        /// <summary>Seconds the background of a biome takes to fade in or out.</summary>
+        /// <summary>Seconds the background of a place takes to fade in or out.</summary>
         public const float BackgroundFadeTime = 4f;
 
         /// <summary>Seconds the background takes to change between day and night. Slow, like the light.</summary>
@@ -51,23 +51,24 @@ namespace TileMaster.Manager
         private const int StreamBuffers = 8;
 
         /// <param name="Day">Name in Content/Audio of what is heard while the sun is up. It repeats without a gap.</param>
-        /// <param name="Night">The same for the night.</param>
+        /// <param name="Night">The same for the night, or null where day and night sound the same.</param>
         /// <param name="Volume">How loud they are, from 0 to 1.</param>
         private record Background(string Day, string Night, float Volume);
 
         /// <summary>
-        /// What is heard all the time in each biome. Those not listed are silent. They are long, so they are .ogg files
+        /// What is heard all the time in each place. They are long, so they are .ogg files
         /// that Content.mgcb only copies, and are decoded little by little while they play.
         /// </summary>
-        private static readonly Dictionary<Biome, Background> Backgrounds = new Dictionary<Biome, Background>
+        private static readonly Dictionary<Ambience, Background> Backgrounds = new Dictionary<Ambience, Background>
         {
-            [Biome.Forest] = new Background("forest_day", "forest_night", 0.5f)
+            [Ambience.Forest] = new Background("forest_day", "forest_night", 0.5f),
+            [Ambience.Caves] = new Background("cave_bg", null, 0.35f)
         };
 
         private readonly Random random;
-        private readonly Dictionary<Biome, (SoundEffectInstance Day, SoundEffectInstance Night)> streams = new Dictionary<Biome, (SoundEffectInstance Day, SoundEffectInstance Night)>();
-        /// <summary>How far each biome has faded in, from 0 to 1.</summary>
-        private readonly Dictionary<Biome, float> biomeLevels = new Dictionary<Biome, float>();
+        private readonly Dictionary<Ambience, (SoundEffectInstance Day, SoundEffectInstance Night)> streams = new Dictionary<Ambience, (SoundEffectInstance Day, SoundEffectInstance Night)>();
+        /// <summary>How far each place has faded in, from 0 to 1.</summary>
+        private readonly Dictionary<Ambience, float> placeLevels = new Dictionary<Ambience, float>();
         /// <summary>From 0, when only the sounds of the day are heard, to 1, when only those of the night are.</summary>
         private float nightLevel;
         private float ambienceVolume = 1f;
@@ -88,9 +89,10 @@ namespace TileMaster.Manager
                 {
                     effects[sound] = Array.ConvertAll(definition.Files, file => content.Load<SoundEffect>($"Audio/{file}"));
                 }
-                foreach (var (biome, background) in Backgrounds)
+                foreach (var (place, background) in Backgrounds)
                 {
-                    streams[biome] = (CreateStream($"{content.RootDirectory}/Audio/{background.Day}.ogg"), CreateStream($"{content.RootDirectory}/Audio/{background.Night}.ogg"));
+                    SoundEffectInstance Create(string file) => file == null ? null : CreateStream($"{content.RootDirectory}/Audio/{file}.ogg");
+                    streams[place] = (Create(background.Day), Create(background.Night));
                 }
             }
             catch (NoAudioHardwareException)
@@ -155,7 +157,7 @@ namespace TileMaster.Manager
         /// <returns>Whether a drop fell.</returns>
         public bool UpdateCaveDrops(GameTime gameTime, Layer layer)
         {
-            if (layer != Layer.Caverns && layer != Layer.Underground) return false;
+            if (!IsCave(layer)) return false;
 
             dropTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             if (dropTimer > 0f) return false;
@@ -167,31 +169,43 @@ namespace TileMaster.Manager
             return true;
         }
 
+        private static bool IsCave(Layer layer) => layer == Layer.Caverns || layer == Layer.Underground;
+
+        /// <summary>The place whose background is heard, or null where there is silence.</summary>
+        /// <param name="biome">The biome, which there is only on the surface.</param>
+        public static Ambience? GetAmbience(Layer layer, Biome? biome)
+        {
+            if (IsCave(layer)) return Ambience.Caves;
+            return biome == Biome.Forest ? Ambience.Forest : null;
+        }
+
         /// <summary>
-        /// Fades in the background of the biome the player is in, and fades out the others. At sunrise and sunset, blends
+        /// Fades in the background of the place the player is in, and fades out the others. At sunrise and sunset, blends
         /// between the sounds of the day and those of the night.
         /// </summary>
-        /// <param name="current">The biome, or null where there is none, like in the caves.</param>
-        public void UpdateBackground(GameTime gameTime, Biome? current, bool isNight)
+        /// <param name="current">The place, from <see cref="GetAmbience"/>.</param>
+        public void UpdateBackground(GameTime gameTime, Ambience? current, bool isNight)
         {
             float seconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             bool isSilent = true;
-            foreach (float level in biomeLevels.Values) isSilent &= level == 0f;
-            // Nothing to blend when nothing is heard, like after loading or coming out of a cave
+            foreach (float level in placeLevels.Values) isSilent &= level == 0f;
+            // Nothing to blend when nothing is heard, like after loading
             nightLevel = MoveTowards(nightLevel, isNight ? 1f : 0f, isSilent ? 1f : seconds / DayNightFadeTime);
 
-            foreach (var biome in Backgrounds.Keys)
+            foreach (var place in Backgrounds.Keys)
             {
-                biomeLevels[biome] = MoveTowards(biomeLevels.GetValueOrDefault(biome), biome == current ? 1f : 0f, seconds / BackgroundFadeTime);
+                placeLevels[place] = MoveTowards(placeLevels.GetValueOrDefault(place), place == current ? 1f : 0f, seconds / BackgroundFadeTime);
             }
             ApplyBackgroundVolumes();
         }
 
-        /// <summary>How loud the two backgrounds of a biome are, from 0 to 1, before the volumes are applied.</summary>
-        public (float Day, float Night) GetBackgroundLevels(Biome biome)
+        /// <summary>How loud the two backgrounds of a place are, from 0 to 1, before the volumes are applied.</summary>
+        public (float Day, float Night) GetBackgroundLevels(Ambience place)
         {
-            float level = biomeLevels.GetValueOrDefault(biome);
+            float level = placeLevels.GetValueOrDefault(place);
+            if (Backgrounds[place].Night == null) return (level, 0f);
+
             // Exactly 0 at the ends, so that the one that is not heard stops
             float day = nightLevel >= 1f ? 0f : MathF.Cos(nightLevel * MathHelper.PiOver2);
             float night = nightLevel <= 0f ? 0f : MathF.Sin(nightLevel * MathHelper.PiOver2);
@@ -200,12 +214,12 @@ namespace TileMaster.Manager
 
         private void ApplyBackgroundVolumes()
         {
-            foreach (var (biome, stream) in streams)
+            foreach (var (place, stream) in streams)
             {
-                var (day, night) = GetBackgroundLevels(biome);
-                float volume = Backgrounds[biome].Volume * AmbienceVolume;
+                var (day, night) = GetBackgroundLevels(place);
+                float volume = Backgrounds[place].Volume * AmbienceVolume;
                 SetStreamVolume(stream.Day, day * volume);
-                SetStreamVolume(stream.Night, night * volume);
+                if (stream.Night != null) SetStreamVolume(stream.Night, night * volume);
             }
         }
 

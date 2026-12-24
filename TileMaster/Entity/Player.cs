@@ -49,6 +49,11 @@ namespace TileMaster.Entity
         // Health is a whole number: the fraction recovered so far waits here
         private float _recoveredHealth;
 
+        private readonly Dictionary<Debuff, float> _debuffs = new Dictionary<Debuff, float>();
+
+        /// <summary>The debuffs of the player, with the seconds left of each. They are not saved.</summary>
+        public IReadOnlyDictionary<Debuff, float> Debuffs => _debuffs;
+
         // The character is narrower than its 32x48 sprite frame. The hitbox spans the feet of the idle pose (pixels 7-24)
         // and is centered in the frame, so it also fits when the sprite is flipped. Position is the hitbox's top-left corner.
         private const int SpriteFrameWidth = 32;
@@ -95,6 +100,29 @@ namespace TileMaster.Entity
             velocity = knockback;
         }
 
+        /// <summary>Gives a debuff to the player. One they already have starts over, but never gets shorter.</summary>
+        public void AddDebuff(Debuff debuff, float seconds)
+        {
+            _debuffs[debuff] = Math.Max(seconds, _debuffs.GetValueOrDefault(debuff));
+        }
+
+        private void UpdateDebuffs(float dt)
+        {
+            if (_debuffs.Count == 0) return;
+            foreach (var debuff in _debuffs.Keys.ToList())
+            {
+                _debuffs[debuff] -= dt;
+                if (_debuffs[debuff] <= 0) _debuffs.Remove(debuff);
+            }
+        }
+
+        /// <summary>How fast the player walks compared to normal, with the debuffs they have.</summary>
+        private float SpeedFactor => _debuffs.Keys.Aggregate(1f, (factor, debuff) => factor * DebuffEffect.For(debuff).SpeedFactor);
+
+        /// <summary>Speed of a jump with the debuffs. The height grows with its square.</summary>
+        private float CurrentJumpVelocity =>
+            JumpVelocity * MathF.Sqrt(_debuffs.Keys.Aggregate(1f, (factor, debuff) => factor * DebuffEffect.For(debuff).JumpHeightFactor));
+
         private void Regenerate(float dt)
         {
             if (Health <= 0 || Health >= MaxHealth) return;
@@ -118,12 +146,15 @@ namespace TileMaster.Entity
             velocity = Vector2.Zero;
             hasJumped = false;
             _immunityTimer = 0f;
+            _debuffs.Clear();
             _swing.Cancel();
             SetPosition(SpawnPoint);
         }
 
         public override void Draw(SpriteBatch spriteBatch, Color light)
         {
+            foreach (var debuff in _debuffs.Keys) light = new Color(light.ToVector4() * DebuffEffect.For(debuff).Tint.ToVector4());
+
             // Blinks after a hit, for as long as nothing else can hurt the player
             bool faded = IsImmune && (int)(_immunityTimer / BlinkInterval) % 2 == 0;
             if (faded) light *= 0.35f;
@@ -398,6 +429,7 @@ namespace TileMaster.Entity
 
             _immunityTimer = Math.Max(0f, _immunityTimer - dt);
             Regenerate(dt);
+            UpdateDebuffs(dt);
             // The time it is immune after each hit sets the pace
             int damage = GetDamageFromTiles(map);
             if (damage > 0) TakeDamage(damage, Vector2.Zero);
@@ -732,7 +764,8 @@ namespace TileMaster.Entity
             else
                 _animationManager.Play(_animations["Idle"]);
 
-            _animationManager.Update(gameTime);
+            // The steps slow down with the player
+            _animationManager.Update(_debuffs.Count == 0 ? gameTime : new GameTime(gameTime.TotalGameTime, gameTime.ElapsedGameTime * SpeedFactor));
             _animationManager.Position = position - SpriteOffset;
         }
 
@@ -759,13 +792,13 @@ namespace TileMaster.Entity
             // move right
             if (InputHelper.HandleMovingRight(player, map, keyboardState))
             {
-                velocity.X = MoveSpeed;
+                velocity.X = MoveSpeed * SpeedFactor;
             }
 
             // move left
             else if (InputHelper.HandleMovingLeft(player, map, keyboardState))
             {
-                velocity.X = -MoveSpeed;
+                velocity.X = -MoveSpeed * SpeedFactor;
             }
 
             ApplyFriction(dt);
@@ -780,11 +813,11 @@ namespace TileMaster.Entity
 
                 if (IsInWater && IsHeadUnderwater)
                 {
-                    velocity.Y = -JumpVelocity * 0.7f; // Reduced jump strength in water (swimming up)
+                    velocity.Y = -CurrentJumpVelocity * 0.7f; // Reduced jump strength in water (swimming up)
                 }
                 else
                 {
-                    velocity.Y = -JumpVelocity;
+                    velocity.Y = -CurrentJumpVelocity;
                 }
 
                 hasJumped = true;

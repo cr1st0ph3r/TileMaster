@@ -222,10 +222,12 @@ namespace TileMaster.Manager
 
             Rectangle mobBounds = mob.GetRectangle();
             Rectangle playerBounds = player.GetRectangle();
-            if (!mobBounds.Intersects(playerBounds)) return;
+            // While nothing can hurt the player, mobs give no debuffs either
+            if (!mobBounds.Intersects(playerBounds) || player.IsImmune) return;
 
             int direction = playerBounds.Center.X < mobBounds.Center.X ? -1 : 1;
             player.TakeDamage(mob.AttackPower, new Vector2(ContactKnockback.X * direction, ContactKnockback.Y));
+            if (mob.HitDebuff != null) player.AddDebuff(mob.HitDebuff.Type, mob.HitDebuff.Seconds);
         }
 
         private void SpawnEnemies(Rectangle visibleArea, Rectangle persistenceArea)

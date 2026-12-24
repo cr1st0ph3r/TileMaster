@@ -178,5 +178,35 @@
       { "Item": "Sand", "Chance": 0.75, "Min": 2, "Max": 5 },
       { "Item": "Cactus", "Chance": 0.3, "Min": 1, "Max": 2 }
     ]
+  },
+  {
+    "Id": 7,
+    "Name": "Ice Slime",
+    "Movement": "Hop",
+    "MoveSpeed": 110,
+    "JumpVelocity": 380,
+    "HopInterval": 1.5,
+    "JumpSound": "SlimeJump",
+    "IdleFrames": 4,
+    "WalkFrames": 4,
+    "DamageFrames": 1,
+    "HitboxWidth": 28,
+    "HitboxHeight": 20,
+    "MobType": 0,
+    "Health": 45,
+    "AttackPower": 10,
+    "Defense": 3,
+    "HitDebuff": { "Type": "Frozen", "Seconds": 4 },
+    "Spawn": {
+      "Chance": 0.12,
+      "Layer": "Surface",
+      "Biome": "TundraForest",
+      "MaxEnemies": 3
+    },
+    "Drops": [
+      { "Item": "Gel", "Min": 1, "Max": 3 },
+      { "Item": "Snow", "Chance": 0.75, "Min": 2, "Max": 5 },
+      { "Item": "Ice", "Chance": 0.5, "Min": 1, "Max": 3 }
+    ]
   }
 ]

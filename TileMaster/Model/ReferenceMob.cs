@@ -33,6 +33,8 @@ namespace TileMaster.Model
         public Sound? JumpSound { get; set; }
         /// <summary>Played now and then while it is alive, or null for none.</summary>
         public Sound? IdleSound { get; set; }
+        /// <summary>What it does to the player with each hit besides the damage, or null for nothing.</summary>
+        public MobDebuff HitDebuff { get; set; }
         /// <summary>When it appears on its own, or null when it never does. Needs the hitbox size.</summary>
         public MobSpawnRule Spawn { get; set; }
         /// <summary>What some of them carry, or null when they never carry anything.</summary>

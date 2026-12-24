@@ -25,7 +25,7 @@ namespace TileMaster
         /// <summary>How loud everything is, in percent. 0 is silent.</summary>
         public int MasterVolume { get; set; } = 100;
 
-        /// <summary>How loud the background of the biomes and the drops in the caves are, in percent of the master volume.</summary>
+        /// <summary>How loud the background sounds and the drops in the caves are, in percent of the master volume.</summary>
         public int AmbienceVolume { get; set; } = 100;
 
         /// <summary>Moves on to the next framerate cap. After the last one comes the first.</summary>

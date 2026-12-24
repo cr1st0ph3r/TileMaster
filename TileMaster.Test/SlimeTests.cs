@@ -20,7 +20,7 @@ namespace TileMaster.Test
         private static readonly Rectangle Persistence = new Rectangle(50 * Tile, 25 * Tile, 92 * Tile, 60 * Tile);
         private static readonly Color Night = new Color(64, 76, 122);
         private static readonly Mobs[] Slimes = { Mobs.Slime, Mobs.GreenSlime, Mobs.RedSlime, Mobs.PurpleSlime };
-        private static readonly Mobs[] AllSlimes = Slimes.Append(Mobs.SandSlime).ToArray();
+        private static readonly Mobs[] AllSlimes = Slimes.Append(Mobs.SandSlime).Append(Mobs.IceSlime).ToArray();
 
         private readonly GameState _previousState = Game._state;
         private readonly List<ReferenceMob> _previousMobs = Global.ReferenceMobs;
@@ -155,6 +155,7 @@ namespace TileMaster.Test
         [InlineData(Mobs.RedSlime, 0.8f)]
         [InlineData(Mobs.PurpleSlime, 1.6f)]
         [InlineData(Mobs.SandSlime, 1.5f)]
+        [InlineData(Mobs.IceSlime, 1.5f)]
         public void EachSlime_HopsAtItsOwnPace_AndRestsInBetween(Mobs slime, float interval)
         {
             foreach (int fps in new[] { 30, 60, 240 })

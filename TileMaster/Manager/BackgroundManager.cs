@@ -20,6 +20,18 @@ namespace TileMaster.Manager
         private SkyRenderer _sky;
         private DayNightCycle _dayNight;
 
+        private readonly SceneryFade _sceneryFade = new SceneryFade();
+        /// <summary>The layers of the surface that belong to a biome. The clouds are the same in all of them.</summary>
+        private readonly List<(Biome Biome, ScrollingBackground Background)> _landscapes = new List<(Biome, ScrollingBackground)>();
+
+        /// <summary>The folder with the landscape of each biome, in Content/Layers. All have the same three images.</summary>
+        private static readonly (Biome Biome, string Folder)[] LandscapeFolders =
+        {
+            (Biome.Forest, "Surface"),
+            (Biome.TundraForest, "Tundra"),
+            (Biome.Desert, "Desert"),
+        };
+
         public void Load(ContentManager Content, GraphicsDevice graphicsDevice, Player player, DayNightCycle dayNight)
         {
             _player = player;
@@ -32,7 +44,6 @@ namespace TileMaster.Manager
             // The sky behind it is drawn by SkyRenderer.
             Backgrounds[Layer.Surface] = new List<ScrollingBackground>()
             {
-
                 // Clouds - move on their own
                 new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Clouds_Slow"), player, 0.03f, true, 6f)
                 {
@@ -42,22 +53,24 @@ namespace TileMaster.Manager
                 {
                     Layer = 0.3f, Haze = 1f, Scale = SurfaceScale, GroundAnchor = 0.08f, VerticalParallax = 0.04f,
                 },
-                // Mountains
-                new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Hills_Back"), player, 0.1f)
-                {
-                    Layer = 0.4f, Haze = 0.8f, Scale = SurfaceScale, GroundAnchor = 0.17f, VerticalParallax = 0.05f, ExtendDown = true,
-                },
-                // Green hills
-                new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Hills_Middle"), player, 0.25f)
-                {
-                    Layer = 0.5f, Haze = 0.4f, Scale = SurfaceScale, GroundAnchor = 0.28f, VerticalParallax = 0.09f, ExtendDown = true,
-                },
-                // Forest edge
-                new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Hills_Front"), player, 0.45f)
-                {
-                    Layer = 0.6f, Haze = 0f, Scale = SurfaceScale, GroundAnchor = 0.38f, VerticalParallax = 0.15f, ExtendDown = true,
-                },
             };
+
+            // The same depth of all the landscapes goes together, so one fades into the other in place
+            void AddLandscapes(string texture, float parallax, float depth, float haze, float anchor, float verticalParallax)
+            {
+                foreach (var (biome, folder) in LandscapeFolders)
+                {
+                    var background = new ScrollingBackground(Content.Load<Texture2D>($"Layers/{folder}/{texture}"), player, parallax)
+                    {
+                        Layer = depth, Haze = haze, Scale = SurfaceScale, GroundAnchor = anchor, VerticalParallax = verticalParallax, ExtendDown = true,
+                    };
+                    _landscapes.Add((biome, background));
+                    Backgrounds[Layer.Surface].Add(background);
+                }
+            }
+            AddLandscapes("Hills_Back", 0.1f, 0.4f, 0.8f, 0.17f, 0.05f);
+            AddLandscapes("Hills_Middle", 0.25f, 0.5f, 0.4f, 0.28f, 0.09f);
+            AddLandscapes("Hills_Front", 0.45f, 0.6f, 0f, 0.38f, 0.15f);
 
             // 2. Sky - the same layers, so the landscape stays in view (and sinks) while climbing the mountains
             Backgrounds[Layer.Sky] = Backgrounds[Layer.Surface];
@@ -81,9 +94,13 @@ namespace TileMaster.Manager
             };
         }
 
-        public void Update(GameTime gameTime)
+        /// <param name="biome">The biome the player is in, which picks the landscape of the surface.</param>
+        public void Update(GameTime gameTime, Biome? biome)
         {
             _currentLayer = _player.Layer;
+
+            _sceneryFade.Update(biome, (float)gameTime.ElapsedGameTime.TotalSeconds);
+            foreach (var (landscape, background) in _landscapes) background.Opacity = _sceneryFade.GetOpacity(landscape);
 
             if (Backgrounds.ContainsKey(_currentLayer))
             {

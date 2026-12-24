@@ -356,6 +356,7 @@ namespace TileMaster
                 RespawnPlayer();
             }
             _mainPanel.HealthBar.SetHealth(player.Health, player.MaxHealth);
+            _mainPanel.DebuffBar.SetDebuffs(player.Debuffs);
             //update projectiles
             for (int i = projectiles.Count - 1; i >= 0; i--)
             {
@@ -377,7 +378,7 @@ namespace TileMaster
             
             map.dayNight.Update(gameTime);
             //update background
-            backgroundManager.Update(gameTime);
+            backgroundManager.Update(gameTime, playerBiome);
             //timer
             float elapsed = (float)gameTime.ElapsedGameTime.TotalMilliseconds;
             timer5s -= elapsed;
@@ -439,7 +440,7 @@ namespace TileMaster
                 biomeCheckTimer = BiomeCheckTime;
                 playerBiome = BiomeFinder.GetBiome(map, player.GridX, player.GridY);
             }
-            soundManager.UpdateBackground(gameTime, playerBiome, !map.dayNight.IsSunUp);
+            soundManager.UpdateBackground(gameTime, SoundManager.GetAmbience(player.Layer, playerBiome), !map.dayNight.IsSunUp);
             DamageNumberManager.Update(gameTime);
             PickupManager.Update(gameTime, map);
         }

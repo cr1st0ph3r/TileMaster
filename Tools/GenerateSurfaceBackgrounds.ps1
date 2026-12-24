@@ -1,7 +1,11 @@
-# Generates the low-res, horizontally tiling pixel art of the surface background.
+# Generates the low-res, horizontally tiling pixel art of the surface background, and the landscapes that replace it in the tundra and the desert.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateSurfaceBackgrounds.ps1
-# The images are drawn at 2x by BackgroundManager. Tweak the palettes, seeds and sizes in Generate() below.
-param([string]$OutDir = (Join-Path $PSScriptRoot '..\TileMaster\Content\Layers\Surface'))
+# The images are drawn at 2x by BackgroundManager. Tweak the palettes, seeds and sizes in Generate(), GenerateTundra() and GenerateDesert() below.
+param(
+    [string]$OutDir = (Join-Path $PSScriptRoot '..\TileMaster\Content\Layers\Surface'),
+    [string]$TundraOutDir = (Join-Path $PSScriptRoot '..\TileMaster\Content\Layers\Tundra'),
+    [string]$DesertOutDir = (Join-Path $PSScriptRoot '..\TileMaster\Content\Layers\Desert')
+)
 
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
 using System;
@@ -98,7 +102,7 @@ public static class SurfaceArt
         return b;
     }
 
-    static Bitmap Mountains(int seed, int w, int h, int peaks, Color[] light, Color[] dark, Color snowLight, Color snowDark, Color mist)
+    static Bitmap Mountains(int seed, int w, int h, int peaks, Color[] light, Color[] dark, Color snowLight, Color snowDark, Color mist, double snowDepth)
     {
         Bitmap b = new Bitmap(w, h, PixelFormat.Format32bppArgb);
         Random r = new Random(seed);
@@ -131,7 +135,7 @@ public static class SurfaceArt
                 bool lit = ownDx < ridge;
                 double haze = Math.Pow(y / (h - 1.0), 1.6);
                 Color c = Shade(lit ? light : dark, haze, x, y);
-                double snow = 15 + (h * 0.42 - top[own]) * 0.22 + 3 * Math.Sin(ownDx * 0.5 + own) + (rough.At(x / (double)w) - 0.5) * 12;
+                double snow = snowDepth + (h * 0.42 - top[own]) * 0.22 + 3 * Math.Sin(ownDx * 0.5 + own) + (rough.At(x / (double)w) - 0.5) * 12;
                 if (depth < snow) c = lit ? snowLight : snowDark;
                 if (y > h - 14 && (y - (h - 14)) / 12.0 > Dither(x, y)) c = mist;
                 b.SetPixel(x, y, c);
@@ -194,6 +198,166 @@ public static class SurfaceArt
         }
     }
 
+    // A pine with snow on the top of each tier. p is the green, from lit to dark
+    static void SnowyPine(Bitmap b, Random r, int cx, int ground, int height, Color[] p, Color[] snow, Color trunk)
+    {
+        for (int y = -4; y <= 1; y++) Put(b, cx, ground + y, trunk);
+        int tier = Math.Max(4, height / 5);
+        for (int y = 0; y < height - 3; y++)
+        {
+            int step = y % tier;
+            double inner = 0.4 + (y / tier) * tier * 0.2, half = inner + step * 0.6;
+            int l = (int)(half + r.NextDouble() * 0.9), rr = (int)(half + r.NextDouble() * 0.9);
+            for (int x = -l; x <= rr; x++)
+            {
+                // snow lies along the upper edge of the branches, thinner on the shaded side. The tier above shelters the middle
+                double edge = (Math.Abs(x) - inner) / 0.6;
+                bool snowy = y < 3 || (edge > -1.5 && step - edge < (x > 0 ? 1.3 : 2.3) + (r.NextDouble() - 0.5) * 1.4);
+                double side = 0.4 + x / (half + 1) * 0.5;
+                Color c = snowy ? Shade(snow, side, x + 64, y) : Shade(p, side + step / (double)tier * 0.3, x + 64, y);
+                Put(b, cx + x, ground - height + y, c);
+            }
+        }
+    }
+
+    static void SnowyPines(Bitmap b, Random r, int[] ridge, int minGap, int maxGap, int minHeight, int maxHeight, int sink, Color[] p, Color[] snow, Color trunk)
+    {
+        for (int x = 0; x < b.Width - minGap; x += r.Next(minGap, maxGap))
+            SnowyPine(b, r, x, ridge[x] + sink, r.Next(minHeight, maxHeight + 1), p, snow, trunk);
+    }
+
+    // Flat-topped rocks with a cliff in bands of colour, over a slope of rubble. The later ones are lower and in front
+    static Bitmap Mesas(int seed, int w, int h, int count, Color[] light, Color[] dark, Color[] rubble, Color rim, Color mist)
+    {
+        Bitmap b = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+        Random r = new Random(seed);
+        Noise rough = new Noise(r, w / 4), wide = new Noise(r, w / 17), floor = new Noise(r, 9);
+        for (int i = 0; i < count; i++)
+        {
+            double back = 1 - i / (count - 1.0);
+            // 7 and the count have no common divisor, so neighbours are at different depths
+            double cx = (i * 7 % count + 0.2 + r.NextDouble() * 0.6) * w / count;
+            double top = 6 + (1 - back) * h * 0.26 + r.NextDouble() * h * 0.13;
+            double half = r.NextDouble() < 0.35 ? 7 + r.NextDouble() * 7 : 22 + r.NextDouble() * 38;
+            double cliff = 34 + r.NextDouble() * 22, lightEdge = half * (0.1 + r.NextDouble() * 0.5);
+            int reach = (int)(half + (h - top) * 1.3) + 8;
+            for (int dx = -reach; dx <= reach; dx++)
+            {
+                double u = Mod((int)cx + dx, w) / (double)w;
+                double jag = (rough.At(u) - 0.5) * 5 + (wide.At(u) - 0.5) * 7;
+                for (int y = (int)top; y < h; y++)
+                {
+                    double d = y - top;
+                    // the cliff goes out in steps, and the rubble below in a slope that flattens
+                    double under = Math.Max(0, d - cliff);
+                    double width = half + Math.Floor(d / 13) * 1.8 + under * (0.7 + under * 0.006);
+                    if (Math.Abs(dx) > width + (d < cliff ? jag * 0.5 : jag * 0.2)) continue;
+                    bool lit = dx < lightEdge + jag * 1.5 + under * 0.25;
+                    Color c;
+                    if (d < 2) c = rim;
+                    else if (d < cliff + jag)
+                    {
+                        Color[] p = lit ? light : dark;
+                        int band = (int)((d + (wide.At(u) - 0.5) * 3) / 6);
+                        c = p[(band * 5 + i) % 3 == 0 ? 1 : (band % 4 == 3 ? 2 : 0)];
+                        // cracks down the cliff
+                        if (rough.At(u) < 0.16 && d > 5) c = p[2];
+                    }
+                    else c = Shade(rubble, (lit ? 0.0 : 0.45) + under / 90.0, (int)cx + dx + w, y);
+                    double haze = (y - h * 0.45) / (h * 0.45);
+                    if (haze > Dither(Mod((int)cx + dx, w), y)) c = mist;
+                    Put(b, (int)cx + dx, y, c);
+                }
+            }
+        }
+        // Flat ground between them
+        for (int x = 0; x < w; x++) for (int y = (int)(h * 0.62 + floor.At(x / (double)w) * 10); y < h; y++) b.SetPixel(x, y, mist);
+        return b;
+    }
+
+    // Overlapping dunes with a sharp crest: a long side in the light and a steep one in the shade. Gives back the outline
+    static int[] Dunes(Bitmap b, Random r, int count, int floor, int minHeight, int maxHeight, Color[] lit, Color[] shade, Color crest)
+    {
+        int w = b.Width;
+        int[] outline = new int[w];
+        for (int x = 0; x < w; x++) outline[x] = b.Height;
+        Noise wob = new Noise(r, 13);
+        for (int i = 0; i < count; i++)
+        {
+            double cx = (i * 5 % count + r.NextDouble() * 0.8) * w / count;
+            double height = r.Next(minHeight, maxHeight), foot = floor + i * 14.0 / count;
+            double left = height * (3.2 + r.NextDouble() * 1.4), right = height * (1.7 + r.NextDouble() * 0.6);
+            for (int dx = -w / 2; dx < w - w / 2; dx++)
+            {
+                double u = Math.Abs(dx) / (dx < 0 ? left : right);
+                int edge = (int)(foot - height * Math.Exp(-u * 1.3 - u * u * 0.5));
+                int px = Mod((int)cx + dx, w);
+                outline[px] = Math.Min(outline[px], edge);
+                for (int y = Math.Max(0, edge); y < b.Height; y++)
+                {
+                    double depth = y - (foot - height);
+                    // the crest winds down towards the viewer
+                    double line = depth * 0.55 + (wob.At(depth / 70.0 + i * 0.31) - 0.5) * Math.Min(34, depth * 0.9);
+                    // the shadow and the crest fade out where the dune flattens
+                    double fade = 1 - Math.Max(u / 2.4, depth / (height + 26));
+                    bool dark = dx > line && fade * 3 > Dither(px, y);
+                    // both sides end in the same flat colour
+                    double t = Math.Max(depth / (height + 42.0), 1 - (b.Height - 1 - y) / 24.0);
+                    Color c = Shade(dark ? shade : lit, t, px, y);
+                    if (y - edge < 2 && dx <= line && (1 - u / 1.9) * 2.5 > Dither(px, y)) c = crest;
+                    b.SetPixel(px, y, c);
+                }
+            }
+        }
+        return outline;
+    }
+
+    // p runs from the lit left side to the shaded right one
+    static void Saguaro(Bitmap b, Random r, int cx, int ground, int height, Color[] p)
+    {
+        int thick = Math.Max(1, (height + 2) / 7);
+        Limb(b, cx, ground - height, ground + 1, thick, p);
+        int first = r.Next(2) * 2 - 1, arms = height < 9 ? r.Next(2) : r.Next(1, 3);
+        for (int i = 0; i < arms; i++)
+        {
+            int side = i == 0 ? first : -first;
+            int arm = Math.Max(1, thick - 1), gap = thick / 2 + 2 + height / 14;
+            int joint = ground - (int)(height * (0.35 + r.NextDouble() * 0.25));
+            int ax = side < 0 ? cx - gap - arm / 2 : cx + thick + gap - 1;
+            for (int x = Math.Min(ax, cx); x <= Math.Max(ax, cx); x++) for (int y = 0; y < arm; y++) Put(b, x, joint - y, p[side < 0 ? 0 : p.Length - 1]);
+            Limb(b, ax, joint - (int)(height * (0.2 + r.NextDouble() * 0.2)) - 1, joint, arm, p);
+        }
+    }
+
+    static void Limb(Bitmap b, int x, int top, int bottom, int thick, Color[] p)
+    {
+        for (int y = top; y <= bottom; y++) for (int i = 0; i < thick; i++)
+        {
+            // rounded tip
+            if (y == top && thick > 2 && (i == 0 || i == thick - 1)) continue;
+            Put(b, x + i, y, p[thick == 1 ? 1 : i * (p.Length - 1) / (thick - 1)]);
+        }
+    }
+
+    static void Shrub(Bitmap b, Random r, int cx, int ground, int size, Color[] p)
+    {
+        for (int i = -size; i <= size; i++)
+        {
+            int up = r.Next(1, size + 2 - Math.Abs(i) / 2);
+            for (int y = 0; y < up; y++) Put(b, cx + i * (y + size) / (size * 2), ground - y, p[(i > 0 ? 1 : 0) + (y == 0 ? 1 : 0)]);
+        }
+    }
+
+    static void Cacti(Bitmap b, Random r, int[] ridge, int minGap, int maxGap, int minHeight, int maxHeight, int maxSink, double shrubs, Color[] p, Color[] shrub)
+    {
+        for (int x = r.Next(maxGap); x < b.Width - minGap; x += r.Next(minGap, maxGap))
+        {
+            int ground = ridge[x] + 2 + r.Next(maxSink);
+            if (r.NextDouble() < shrubs) Shrub(b, r, x, ground, r.Next(minHeight, maxHeight + 1) / 5 + 1, shrub);
+            else Saguaro(b, r, x, ground, r.Next(minHeight, maxHeight + 1), p);
+        }
+    }
+
     static void Trees(Bitmap b, Random r, int[] ridge, int minGap, int maxGap, int minSize, int maxSize, double pines, int sink, Color[] p, Color trunk)
     {
         for (int x = 0; x < b.Width - minGap; x += r.Next(minGap, maxGap))
@@ -216,7 +380,7 @@ public static class SurfaceArt
 
         Color mist = C(0xA9D9CF);
         Save(Mountains(23, 960, 220, 11, P(0x8FC3CB, 0x96CBCD, 0xA0D3CE, 0xA9D9CF), P(0x74AEBD, 0x80BAC2, 0x92CAC9, 0xA9D9CF),
-            C(0xEAFBF8), C(0xBFE3E8), mist), dir, "Hills_Back");
+            C(0xEAFBF8), C(0xBFE3E8), mist, 15), dir, "Hills_Back");
 
         // Middle: muted green hills with small, distant woods
         Random r = new Random(7);
@@ -241,7 +405,64 @@ public static class SurfaceArt
         Trees(b, r, row2, 8, 15, 7, 10, 0.25, 3, P(0x5A9853, 0x4C894D, 0x417A48, 0x376C43), C(0x3F4F38));
         Save(b, dir, "Hills_Front");
     }
+
+    // The same three depths as the landscape above, so they fade into each other in place
+    public static void GenerateTundra(string dir)
+    {
+        // Back: jagged mountains with snow far down their sides
+        Save(Mountains(58, 960, 220, 13, P(0x86A9C6, 0x94B7D0, 0xA5C7DA, 0xB6D6E3), P(0x6488AE, 0x769BBC, 0x90B4CD, 0xB6D6E3),
+            C(0xF1F9FE), C(0xB4D0E6), C(0xB6D6E3), 48), dir, "Hills_Back");
+
+        // Middle: open snowfields with thin woods
+        Random r = new Random(19);
+        Bitmap b = new Bitmap(1120, 190, PixelFormat.Format32bppArgb);
+        int[] far = Ridge(r, b.Width, 14, 80, 7);
+        FillHill(b, far, P(0xD3E6F1, 0xC4DBEA, 0xB6D0E3), 60, C(0xE8F4FA));
+        SnowyPines(b, r, far, 6, 38, 9, 15, 2, P(0x85A9B4, 0x769CAA, 0x688E9F), P(0xE4F1F8, 0xCBDFEC), C(0x7F98A8));
+        int[] near = Ridge(r, b.Width, 52, 85, 9);
+        FillHill(b, near, P(0xBDD5E6, 0xABC7DC, 0x9ABAD3), 65, C(0xDCECF6));
+        SnowyPines(b, r, near, 6, 30, 13, 21, 3, P(0x5E8A94, 0x507A88, 0x456C7D), P(0xDDECF5, 0xBCD4E5), C(0x5C6F80));
+        Save(b, dir, "Hills_Middle");
+
+        // Front: dense pine forest, two overlapping rows. The ground is darker than the snow blocks, so they stand out
+        r = new Random(43);
+        b = new Bitmap(1280, 170, PixelFormat.Format32bppArgb);
+        int[] ridge = Ridge(r, b.Width, 42, 40, 8);
+        FillHill(b, ridge, P(0x9BB9D0, 0x86A7C2, 0x7596B4), 60, C(0xB9D1E2));
+        SnowyPines(b, r, ridge, 7, 14, 22, 34, 3, P(0x427272, 0x376366, 0x2F565C), P(0xCFE1ED, 0xA6C2D6), C(0x4A4F58));
+        int[] row2 = Array.ConvertAll(ridge, new Converter<int, int>(delegate(int v) { return v + 16; }));
+        SnowyPines(b, r, row2, 9, 19, 24, 38, 3, P(0x33605F, 0x2A5254, 0x23464B), P(0xDCEAF3, 0xAFC9DB), C(0x3E434C));
+        Save(b, dir, "Hills_Front");
+    }
+
+    public static void GenerateDesert(string dir)
+    {
+        // Back: mesas and buttes in the haze
+        Save(Mesas(12, 960, 220, 13, P(0xDDA583, 0xD39673, 0xC58767), P(0xB98276, 0xAE766C, 0xA16B64), P(0xDDB08B, 0xD0A183, 0xDDBF9C),
+            C(0xEFC7A2), C(0xE6CDA8)), dir, "Hills_Back");
+
+        // Middle: two rows of dunes with a few cacti
+        Random r = new Random(27);
+        Bitmap b = new Bitmap(1120, 190, PixelFormat.Format32bppArgb);
+        int[] far = Dunes(b, r, 7, 78, 26, 58, P(0xEDD6A2, 0xE6CC96, 0xDFC28C), P(0xD0AE80, 0xD6B684, 0xDFC28C), C(0xF6E5BC));
+        Cacti(b, r, far, 14, 70, 6, 10, 4, 0.25, P(0x9DB182, 0x8AA276, 0x7B936D), P(0xB5AC7C, 0xA59A70, 0x958A66));
+        int[] near = Dunes(b, r, 6, 122, 26, 54, P(0xE2C286, 0xDAB77B, 0xD1AC71), P(0xBE9462, 0xC79F68, 0xD1AC71), C(0xF0D8A4));
+        Cacti(b, r, near, 14, 60, 9, 17, 6, 0.3, P(0x84A266, 0x6E8F59, 0x5D7D50), P(0xA39A60, 0x8F8554, 0x7D7349));
+        Save(b, dir, "Hills_Middle");
+
+        // Front: closer dunes with many cacti. The sand is darker than the sand blocks, so they stand out
+        r = new Random(64);
+        b = new Bitmap(1280, 170, PixelFormat.Format32bppArgb);
+        int[] ridge = Dunes(b, r, 7, 84, 20, 46, P(0xCBA064, 0xBF9259, 0xB0834F), P(0x9F7146, 0xA77A4A, 0xB0834F), C(0xDDB87C));
+        Cacti(b, r, ridge, 9, 40, 14, 25, 4, 0.35, P(0x6D9150, 0x537A45, 0x41643B), P(0x94864A, 0x7D7040, 0x685C36));
+        Cacti(b, r, ridge, 14, 52, 20, 34, 24, 0.4, P(0x5F8A49, 0x47703E, 0x365834), P(0x8A7A42, 0x726438, 0x5D5030));
+        Save(b, dir, "Hills_Front");
+    }
 }
 '@
 
 [SurfaceArt]::Generate((Resolve-Path $OutDir).Path)
+New-Item -ItemType Directory -Force $TundraOutDir | Out-Null
+[SurfaceArt]::GenerateTundra((Resolve-Path $TundraOutDir).Path)
+New-Item -ItemType Directory -Force $DesertOutDir | Out-Null
+[SurfaceArt]::GenerateDesert((Resolve-Path $DesertOutDir).Path)

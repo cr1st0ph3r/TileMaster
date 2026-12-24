@@ -44,6 +44,9 @@ namespace TileMaster.Entity
 
         public bool RetreatsAtDawn { get; private set; }
 
+        /// <summary>What it gives to the player with each hit, or null.</summary>
+        public MobDebuff HitDebuff { get; private set; }
+
         /// <summary>What it can leave when it is defeated. See <see cref="ReferenceMob.Drops"/>.</summary>
         public IReadOnlyList<MobDrop> Drops { get; private set; }
 
@@ -72,6 +75,7 @@ namespace TileMaster.Entity
             Name = reference.Name;
             RetreatsAtDawn = reference.RetreatsAtDawn;
             Drops = reference.Drops;
+            HitDebuff = reference.HitDebuff;
             if (reference.HeldItem != null) _hand = new Vector2(reference.HeldItem.HandX, reference.HeldItem.HandY);
             MoveSpeed = reference.MoveSpeed;
             if (reference.JumpVelocity > 0) JumpVelocity = reference.JumpVelocity;

@@ -165,6 +165,8 @@ Veins of iron ore run through the stone of the rock layers, down to the depths (
 
 Every new world has a desert at one side of the spawn: a half ellipse of sand in the ground with dunes on top (`DesertPass`). Most have an oasis in the middle, unless caves are in the way. Cacti grow on the sand, and palms around the water (`WorldDecorator.PlantDesert`). Cacti come down like trees, and each piece gives a cactus item. Used on flat sand, away from other cacti, it plants a segment that grows into a whole cactus in the same time as a sapling (`SaplingManager`); other cacti don't grow. Worlds made before it was added have none.
 
+The landscape behind it is also its own, with mesas, dunes and cacti (see [Landscapes](#landscapes)).
+
 Cacti hurt the player and the mobs that touch them, about once every 0.7 seconds. To make another tile hurt, set `ContactDamage` in `Tiles.json`.
 
 Sand can't stay in mid-air: `FallingBlockManager` drops it when what is under it goes away, and it waits above players and mobs instead of burying them. It falls through water, leaves and plants, knocks off torches, and rests on blocks, platforms, trunks and furniture. It can't be placed in the background. To make another block fall, set `Falls` in `Tiles.json`.
@@ -179,7 +181,16 @@ Every new world has a tundra forest at the other side of the spawn from the dese
 
 Snow is as soft as sand but doesn't fall, and ice is as hard as stone, but recipes that need stone don't take it. Grass doesn't grow on either.
 
+The landscape behind it is also its own, with snowy mountains, snowfields and pines (see [Landscapes](#landscapes)).
+
 - **Sprites**: `Tools/GenerateTundraSprites.ps1` draws the snow, its slope, the ice and their icons.
+
+## Landscapes
+
+The forest, the tundra forest and the desert each have a landscape behind the surface, in three layers: `Hills_Back`, `Hills_Middle` and `Hills_Front`. It fades into the next one when the player changes biome (`SceneryFade`), while the sky and the clouds stay the same. Caves and the sky keep the last one.
+
+- **Images**: `Tools/GenerateSurfaceBackgrounds.ps1` draws them.
+- **New landscape**: put its three images in a folder of `Content/Layers` and in `Content.mgcb`, and add the folder to `BackgroundManager.LandscapeFolders`.
 
 ## Trees
 
@@ -282,8 +293,9 @@ A `Spawn` rule can also have a `Layer`, the only one where the mob appears, and 
 | Red | 4 | 50 | 16 | 4 | 170 | 400 | 0.8 s | 2% |
 | Purple | 5 | 80 | 22 | 6 | 140 | 460 | 1.6 s | 1% |
 | Sand (desert only) | 6 | 40 | 12 | 3 | 120 | 380 | 1.5 s | 12% |
+| Ice (tundra forest only) | 7 | 45 | 10 | 3 | 110 | 380 | 1.5 s | 12% |
 
-A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`. Air doesn't count, and where another block is the most common, or away from the surface layer, there is no biome. The sand slime uses it.
+A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`, snow or ice is `TundraForest`. Air doesn't count, and where another block is the most common, or away from the surface layer, there is no biome. The sand and ice slimes use it.
 
 
 - **New enemy**: add it to `Mobs.json` with its hitbox size and a `Spawn` rule, and its sprites to `Content/Entities/<Name>`. Enemies with `AttackPower` hurt the player on contact.
@@ -291,7 +303,15 @@ A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `Biom
 - **Leaving at dawn**: mobs with `RetreatsAtDawn` that are on the surface layer at sunrise walk off the screen, and are removed as soon as they are out of sight.
 - **Held items**: a mob with a `HeldItem` rule has `Chance` of spawning with that item in its hand, held at `HandX`, `HandY` of its sprite. Light sources light the way as the mob moves; 5% of the zombies carry a torch. The item is in `Mob.HeldItem`, and always drops when the mob is defeated.
 - **Drops**: `Drops` lists what a mob can leave when it is defeated, like `{ "Item": "Pebble", "Chance": 0.5, "Min": 1, "Max": 3 }`. `Item` is a `Name` from `Items.json`. Each line has its own chance, so a mob can leave several items or none. `Chance`, `Min` and `Max` are 1 when left out. Mobs that leave or despawn drop nothing, and mistakes in the file are reported when the game starts.
+- **Debuffs**: `HitDebuff` gives a debuff to the player with each hit, like `{ "Type": "Frozen", "Seconds": 4 }` (see [Debuffs](#debuffs)).
 - **Testing**: the command `add mob 2 cur` places a zombie at the cursor, `add mob 2 cur item` one that always carries its item, and `set time night` brings the night.
+
+## Debuffs
+
+Debuffs hinder the player for a while. They tint the player, and are shown above the health bar with the seconds left. Getting one again starts its time over, but doesn't make it stronger. They are not saved, and end when the player respawns.
+
+- **Frozen**: the player walks at half speed and jumps half as high, which is still enough to get onto a block. The hits of the ice slime give it for 4 seconds.
+- **New debuff**: add it to `Debuff`, and what it does to `DebuffEffect`. Then give it with `HitDebuff` in `Mobs.json`, or with `Player.AddDebuff`.
 
 ## Development
 

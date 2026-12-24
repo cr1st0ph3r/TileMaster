@@ -8,6 +8,7 @@
         GreenSlime = 3,
         RedSlime = 4,
         PurpleSlime = 5,
-        SandSlime = 6
+        SandSlime = 6,
+        IceSlime = 7
     }
 }

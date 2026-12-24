@@ -186,3 +186,7 @@
 			Add the tundra forest, a cone of snow and ice at the other side of each new world from the desert, covered in snowy pines.
 			Add snow and ice, which are found there in place of dirt and stone.
 			Tree seeds can now be planted on snow too, where they grow into pines covered in snow.
+			Add the ice slime, which only appears in the tundra forest. It drops gel, snow and ice.
+			Add debuffs, shown above the health bar. The first one is frozen, from the hits of ice slimes: for 4 seconds the player walks at half speed and jumps half as high.
+			Add a background sound for the caves.
+			Add a landscape of snowy mountains and pines behind the tundra forest, and one of mesas, dunes and cacti behind the desert. They fade in and out when entering and leaving them.

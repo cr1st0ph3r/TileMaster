@@ -79,9 +79,11 @@ namespace TileMaster.UI
             horizontalStackPanel1.Widgets.Add(_quitButtonGameplay);
 
             HealthBar = new HealthBar();
+            DebuffBar = new DebuffBar();
 
             _gameUIContainer.Widgets.Add(horizontalStackPanel1);
             _gameUIContainer.Widgets.Add(HealthBar);
+            _gameUIContainer.Widgets.Add(DebuffBar);
             _gameUIContainer.Widgets.Add(_loadMapProgressBar);
             _gameUIContainer.Widgets.Add(_progreessLabel);            
             _gameUIContainer.Widgets.Add(CommandBox);
@@ -148,6 +150,7 @@ namespace TileMaster.UI
         public HorizontalProgressBar _loadMapProgressBar;
         public TextBox CommandBox;
         public HealthBar HealthBar;
+        public DebuffBar DebuffBar;
 
     }
 }

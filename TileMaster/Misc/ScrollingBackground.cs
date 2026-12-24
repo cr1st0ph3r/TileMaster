@@ -168,6 +168,11 @@ namespace TileMaster.Misc
         public Color Tint { get; set; } = Color.White;
 
         /// <summary>
+        /// From 0, which draws nothing, to 1.
+        /// </summary>
+        public float Opacity { get; set; } = 1f;
+
+        /// <summary>
         /// How much of the haze colour the layer takes instead of plain sunlight: 1 for the farthest scenery,
         /// 0 for the closest. Null for layers that don't change with the time of the day, like caves.
         /// </summary>
@@ -206,6 +211,8 @@ namespace TileMaster.Misc
 
         public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
         {
+            if (Opacity <= 0f) return;
+            Color color = Tint * Opacity;
             Vector2 cameraPosition = Game.camera.Position;
             Rectangle view = Game.camera.VisibleArea;
             Texture2D texture = _textures[0];
@@ -260,13 +267,13 @@ namespace TileMaster.Misc
                     {
                         continue;
                     }
-                    spriteBatch.Draw(texture, new Vector2(rx, ry), region, Tint, 0f, Vector2.Zero, Scale, SpriteEffects.None, _layer);
+                    spriteBatch.Draw(texture, new Vector2(rx, ry), region, color, 0f, Vector2.Zero, Scale, SpriteEffects.None, _layer);
                 }
 
                 if (ExtendDown && bottom < view.Bottom)
                 {
                     var lastRow = new Rectangle(0, texture.Height - 1, texture.Width, 1);
-                    spriteBatch.Draw(texture, new Vector2(x, bottom), lastRow, Tint, 0f, Vector2.Zero, new Vector2(Scale, view.Bottom - bottom), SpriteEffects.None, _layer);
+                    spriteBatch.Draw(texture, new Vector2(x, bottom), lastRow, color, 0f, Vector2.Zero, new Vector2(Scale, view.Bottom - bottom), SpriteEffects.None, _layer);
                 }
             }
         }

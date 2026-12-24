@@ -78,6 +78,7 @@ namespace TileMaster.UI
             _backgroundModeToggle.Left = ActionBarPanel.Left + ActionBarPanel.Width.Value + 4;
             _backgroundModeToggle.Top = ActionBarPanel.Top;
             HealthBar.UpdateLayout();
+            DebuffBar.UpdateLayout();
             // The other windows get their place when they open, and none is open while the settings are
             _craftingWindow.Height = WindowLayout.CraftingHeight(Global.WindowHeight);
         }
