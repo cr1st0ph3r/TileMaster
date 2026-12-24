@@ -67,7 +67,8 @@ namespace TileMaster.Manager
         /// <summary>
         /// Saves the map data. Updates the existing archive with active chunks.
         /// </summary>
-        public static void SaveGame(WorldData worldData, Dictionary<int, Chunk> activeChunks)
+        /// <param name="explored">See <see cref="ExploredMap.GetSaveData"/>. If null, the one in the file stays.</param>
+        public static void SaveGame(WorldData worldData, Dictionary<int, Chunk> activeChunks, byte[] explored = null)
         {
             if (Directory.Exists(Global.SaveDataFolderName) == false)
             {
@@ -127,6 +128,16 @@ namespace TileMaster.Manager
                 using (var entryStream = archive.CreateEntry("stations.json", CompressionLevel.Optimal).Open())
                 {
                     StationManager.Save(entryStream);
+                }
+
+                // 5. Save what the player has explored
+                if (explored != null)
+                {
+                    archive.GetEntry(ExploredEntry)?.Delete();
+                    using (var entryStream = archive.CreateEntry(ExploredEntry, CompressionLevel.Fastest).Open())
+                    {
+                        entryStream.Write(explored, 0, explored.Length);
+                    }
                 }
             }
         }
@@ -292,6 +303,31 @@ namespace TileMaster.Manager
             }
             return null;
         }
+
+        private const string ExploredEntry = "explored.bin";
+
+        /// <summary>What was saved of <see cref="ExploredMap"/>. Null in saves from before it was added.</summary>
+        public static byte[] LoadExplored()
+        {
+            var archivePath = Path.Combine(Global.SaveDataFolderName, "map.tlm");
+            if (!File.Exists(archivePath)) return null;
+
+            using (new ArchiveAccess(write: false))
+            using (var fs = File.OpenRead(archivePath))
+            using (var archive = new ZipArchive(fs, ZipArchiveMode.Read, leaveOpen: false))
+            {
+                var entry = archive.GetEntry(ExploredEntry);
+                if (entry == null) return null;
+
+                using (var stream = entry.Open())
+                using (var bytes = new MemoryStream())
+                {
+                    stream.CopyTo(bytes);
+                    return bytes.ToArray();
+                }
+            }
+        }
+
         #region Player Data
         public static void SavePlayerData(Player player, List<GroundItem> groundItems = null)
         {

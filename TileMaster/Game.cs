@@ -395,8 +395,13 @@ namespace TileMaster
                 if (projectile.GetLight() is LightSource projectileLight) carriedLights.Add(projectileLight);
             }
 
+            // Before the next pass starts, which would change the light while it is read
+            var visibleTiles = camera.GetVisibleTileBounds();
+            if (map.tileShadeMgr.TakeFinishedPass(visibleTiles)) map.explored.Reveal(map, visibleTiles);
+            _mainPanel.UpdateWorldMap(map.explored, player);
+
             // Lighting runs on a worker thread, only when tiles or the sunlight changed, the view moved, or torches flicker or are carried around
-            map.tileShadeMgr.Update(gameTime, player.Layer, camera.GetVisibleTileBounds(), map.dayNight.Sunlight, carriedLights);
+            map.tileShadeMgr.Update(gameTime, player.Layer, visibleTiles, map.dayNight.Sunlight, carriedLights);
             map.water.Update(gameTime);
             map.falling.Update(gameTime);
             map.saplings.Update(gameTime.ElapsedGameTime.TotalSeconds);
@@ -958,6 +963,10 @@ namespace TileMaster
             else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.B) && _lastKeyboardState.IsKeyUp(Keys.B))
             {
                 _mainPanel.ToggleBackgroundMode();
+            }
+            else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.M) && _lastKeyboardState.IsKeyUp(Keys.M))
+            {
+                _mainPanel.ToggleWorldMap();
             }
             else if (IsActive && _state == GameState.Running && !player.InterruptInput && InputHelper.GetPressedActionBarSlot(currentKeyboardState, _lastKeyboardState) is int slot)
             {

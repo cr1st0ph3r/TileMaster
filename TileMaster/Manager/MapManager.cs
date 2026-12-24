@@ -60,7 +60,7 @@ namespace TileMaster.Manager
                     }
                 }
             }
-            SaveDataManager.SaveGame(worldData, loadedChunks);
+            SaveDataManager.SaveGame(worldData, loadedChunks, map.explored.GetSaveData());
 
             if (player != null)
             {
@@ -120,6 +120,8 @@ namespace TileMaster.Manager
 
             map.Width = Global.MapWidth * Global.TileSize;
             map.Height = Global.MapHeight * Global.TileSize;
+
+            map.explored.Reset(SaveDataManager.LoadExplored());
 
             int totalChunks = worldData.WorldWidth * worldData.WorldHeight;
             map.Chunks = new Chunk[totalChunks];
@@ -312,6 +314,7 @@ namespace TileMaster.Manager
                 WorldWidth = Global.MapWidthMultiplier
             };
 
+            map.explored.Reset();
             gameInstance._mainPanel.InitializeLoadProgress("Saving map to file");
             SaveMap();
             gameInstance._mainPanel.HideLoadProgress();

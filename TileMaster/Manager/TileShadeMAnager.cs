@@ -47,6 +47,7 @@ namespace TileMaster.Manager
         private volatile bool dirty = true;
         private volatile bool lavaMoved;
         private volatile bool lastPassHadFlicker;
+        private bool passTaken = true;
         private Rectangle lastRegion;
         private Layer lastLayer;
         private Color lastSunlight;
@@ -87,6 +88,18 @@ namespace TileMaster.Manager
         }
 
         /// <summary>
+        /// Whether a lighting pass finished since the last time this returned true, and it lit all the given tiles.
+        /// No pass is running then, so their light can be read until the next <see cref="Update"/>.
+        /// </summary>
+        public bool TakeFinishedPass(Rectangle tiles)
+        {
+            if (isUpdating || passTaken || !lastRegion.Contains(tiles)) return false;
+
+            passTaken = true;
+            return true;
+        }
+
+        /// <summary>
         /// Call every frame. Starts a background lighting pass when one is needed.
         /// </summary>
         /// <param name="visibleTiles">The tiles visible on screen, in tile coordinates.</param>
@@ -118,6 +131,7 @@ namespace TileMaster.Manager
             lastSunlight = sunlight;
             lastMovingLights = movingLights;
             lastRunTime = now;
+            passTaken = false;
             isUpdating = true;
 
             Task.Run(() =>

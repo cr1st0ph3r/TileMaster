@@ -90,6 +90,7 @@ The game features standard platformer controls:
 - **Close all windows**: Esc key. With none open it pauses the game, and in a menu it goes one step back
 - **Crafting**: C key, for recipes that need no station
 - **Background mode**: B key, or the button next to the action bar
+- **World map**: M key. Shows the explored parts of the world
 - **Debug Menu**: F1 key
 - **Mouse**: Look around and interact with tiles/items
 
@@ -115,8 +116,12 @@ To add another one, put it in `GameSettings`, give it a row in `SettingsMenu` an
 
 A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, ores, grass, moss pockets and the sandstone that holds the sand over caves. The same seed always gives the same blocks, caves and lakes.
 
-- **New block or ore**: add it to `TileType` and `Data/Tiles.json`, then add a rule to `WorldGenRules` saying which blocks it replaces, in which layers, how often and how large. A color in `ImageHelper.MapColors` makes it show in the debug image `GeneratedMap.png`.
+- **New block or ore**: add it to `TileType` and `Data/Tiles.json`, then add a rule to `WorldGenRules` saying which blocks it replaces, in which layers, how often and how large. A color in `ImageHelper.MapColors` makes it show in the debug image `GeneratedMap.png`, and one in `ExploredMap.BlockColors` in the map of the player.
 - **New kind of feature**: implement `IWorldGenPass` and add it to `WorldGenerator.CreateDefaultPasses`. Passes that open caves draw with `WorldGenContext.Carve` and go before the smoothing pass.
+
+## World Map
+
+The map (M key) starts black. Tiles are revealed when they are on screen with some light on them, so dark caves have to be lit first, and they keep the look they had when they were last seen (`ExploredMap`). It is saved with the world, in the entry `explored.bin` of `map.tlm`. In worlds from before the map was added, nothing is explored yet.
 
 ## Water
 

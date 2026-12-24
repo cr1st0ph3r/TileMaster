@@ -30,5 +30,24 @@ namespace TileMaster.Test
                     Assert.False(areas[i].Intersects(areas[j]), $"{areas[i]} covers {areas[j]}");
             }
         }
+
+        [Theory]
+        [InlineData(1266, 668)]
+        [InlineData(1920, 1080)]
+        public void WorldMap_CoversThreeQuartersOfTheScreen_InTheMiddle(int width, int height)
+        {
+            var map = WindowLayout.WorldMap(width, height);
+
+            Assert.Equal(0.75, map.Width * map.Height / (double)(width * height), 2);
+            Assert.InRange(map.Center.X, width / 2 - 1, width / 2 + 1);
+            Assert.InRange(map.Center.Y, height / 2 - 1, height / 2 + 1);
+        }
+
+        [Fact]
+        public void FitInside_KeepsTheProportions()
+        {
+            Assert.Equal(new Rectangle(0, 50, 400, 200), WindowLayout.FitInside(new Point(400, 300), new Point(200, 100)));
+            Assert.Equal(new Rectangle(100, 0, 200, 100), WindowLayout.FitInside(new Point(400, 100), new Point(200, 100)));
+        }
     }
 }

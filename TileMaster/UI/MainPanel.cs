@@ -26,6 +26,7 @@ namespace TileMaster.UI
         /// <summary>Where the placed item is that each window was opened from.</summary>
         private readonly Dictionary<Window, Point> _itemPositions = new Dictionary<Window, Point>();
         private readonly ItemInfoPanel _itemInfoPanel = new ItemInfoPanel();
+        private readonly WorldMapPanel _worldMapPanel = new WorldMapPanel();
         public Panel ActionBarPanel;
         private const int ActionBarSlots = 10;
         public int SelectedItem = 0;
@@ -232,7 +233,11 @@ namespace TileMaster.UI
             _gameUIContainer.Visible = running;
             ActionBarPanel.Visible = running;
             _backgroundModeToggle.Visible = running;
-            if (!running) _itemInfoPanel.Visible = false;
+            if (!running)
+            {
+                _itemInfoPanel.Visible = false;
+                CloseWorldMap();
+            }
         }
 
         private void OpenSettings()
@@ -254,6 +259,29 @@ namespace TileMaster.UI
 
         public void ToggleBackgroundMode() => _backgroundModeToggle.Toggle();
 
+        /// <summary>Opens or closes the map of the explored world.</summary>
+        public void ToggleWorldMap()
+        {
+            if (CloseWorldMap()) return;
+
+            _worldMapPanel.Visible = true;
+            // Added each time it opens, to be over the windows that are already open
+            Desktop.Widgets.Add(_worldMapPanel);
+        }
+
+        /// <returns>False if it was not open.</returns>
+        private bool CloseWorldMap()
+        {
+            if (!_worldMapPanel.Visible) return false;
+
+            _worldMapPanel.Visible = false;
+            Desktop.Widgets.Remove(_worldMapPanel);
+            return true;
+        }
+
+        /// <summary>Call every frame.</summary>
+        public void UpdateWorldMap(Map.ExploredMap explored, Player player) => _worldMapPanel.Update(explored, new Point(player.GridX, player.GridY));
+
         /// <summary>Goes through the button, which opens and closes the window when its state changes.</summary>
         public void ToggleInventory() => _openInventoryButton.IsPressed = !_openInventoryButton.IsPressed;
 
@@ -262,7 +290,7 @@ namespace TileMaster.UI
         public bool CloseAll()
         {
             bool anyOpen = _openInventoryButton.IsPressed || _debugButton.IsPressed || _craftingWindow.Visible
-                || _containerInventoryWindow.Visible || _stationWindow.Visible || CommandBox.Visible;
+                || _containerInventoryWindow.Visible || _stationWindow.Visible || CommandBox.Visible || _worldMapPanel.Visible;
 
             // The windows of these two follow their buttons
             _openInventoryButton.IsPressed = false;
@@ -271,6 +299,7 @@ namespace TileMaster.UI
             if (_craftingWindow.Visible) _craftingWindow.Close();
             if (_containerInventoryWindow.Visible) _containerInventoryWindow.Close();
             if (_stationWindow.Visible) _stationWindow.Close();
+            CloseWorldMap();
 
             if (CommandBox.Visible)
             {

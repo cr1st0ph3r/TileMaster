@@ -35,6 +35,24 @@ namespace TileMaster.UI
         public static int CraftingHeight(int screenHeight) =>
             Math.Min(MaxCraftingHeight, screenHeight - BottomBarsHeight - Top - StationHeight - Gap);
 
+        /// <summary>The map of the world covers 3/4 of the area of the screen, in the middle and with the same shape.</summary>
+        public static Rectangle WorldMap(int screenWidth, int screenHeight)
+        {
+            double scale = Math.Sqrt(0.75);
+            int width = (int)Math.Round(screenWidth * scale);
+            int height = (int)Math.Round(screenHeight * scale);
+            return new Rectangle((screenWidth - width) / 2, (screenHeight - height) / 2, width, height);
+        }
+
+        /// <summary>The largest area with the proportions of <paramref name="content"/> that fits, in the middle of the space.</summary>
+        public static Rectangle FitInside(Point space, Point content)
+        {
+            float scale = Math.Min(space.X / (float)content.X, space.Y / (float)content.Y);
+            int width = (int)(content.X * scale);
+            int height = (int)(content.Y * scale);
+            return new Rectangle((space.X - width) / 2, (space.Y - height) / 2, width, height);
+        }
+
         private static int LeftColumn(int screenWidth) => screenWidth / 2 - PlayerMargin - SlotWindowWidth;
     }
 }

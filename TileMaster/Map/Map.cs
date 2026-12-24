@@ -23,6 +23,8 @@ namespace TileMaster.Map
         public TileShadeManager tileShadeMgr;
         public readonly DayNightCycle dayNight = new DayNightCycle();
         public MapManager mapManager;
+        /// <summary>What the player has seen of the world.</summary>
+        public readonly ExploredMap explored = new ExploredMap();
 
         // Light at the corners of the tiles on screen, for drawing
         private readonly CornerLight cornerLight = new CornerLight();
