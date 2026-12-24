@@ -237,5 +237,16 @@
     "IsSolid": false,
     "Color": "Orange",
     "Hardness": 1
+  },
+  {
+    "Id": 22,
+    "Name": "IronOre",
+    "TextureName": "IronOre",
+    "TileId": 22,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 70
   }
 ]

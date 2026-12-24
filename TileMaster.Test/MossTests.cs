@@ -68,6 +68,7 @@ namespace TileMaster.Test
         [InlineData(TileType.DirtWithGrass)]
         [InlineData(TileType.Granite)]
         [InlineData(TileType.StoneBrick)]
+        [InlineData(TileType.IronOre)]
         [InlineData(TileType.GreenMoss)]
         public void Moss_OnlyReplacesStone(TileType other)
         {

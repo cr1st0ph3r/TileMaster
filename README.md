@@ -112,7 +112,7 @@ A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in
 
 Water is not a block. Each tile holds an amount of it (`CollisionTile.Water`), so it can share a tile with slopes, plants or placed items. `WaterManager` lets it fall and level out, and only looks at tiles that are awake: water at rest costs nothing until something changes next to it. There is no pressure, so water never rises. Change amounts with `WaterManager.SetWater`; the command `set tile 8 (x,y)` fills a tile (`cur` instead of the coordinates means the one under the cursor).
 
-The iron bucket moves liquids around. There is one item per content (`BucketLiquid` in `Items.json`: 0 empty, 1 water, 2 lava), and using a bucket swaps the item in its slot for another. A bucket holds one full tile, taken from the tiles connected to the chosen one, up to 3 away. `Tools/GenerateBucketSprites.ps1` draws the icons.
+The iron bucket moves liquids around. It is made at the anvil from 3 iron ingots (see [Iron ore](#iron-ore)). There is one item per content (`BucketLiquid` in `Items.json`: 0 empty, 1 water, 2 lava), and using a bucket swaps the item in its slot for another. A bucket holds one full tile, taken from the tiles connected to the chosen one, up to 3 away. `Tools/GenerateBucketSprites.ps1` draws the icons.
 
 ## Lava
 
@@ -139,6 +139,12 @@ A solid block for building, made by hand: one wood gives one. Like any other blo
 
 - **Slopes for another block**: add a texture named like its `TileType` plus `Slope` to `atlas.png` and `Data/TileMap.json`, filled at the right and bottom (/). The game turns it for the other three directions. If the pattern must not turn, like these planks, list one texture for each direction in `Alt`, each turned counterclockwise as many times as the game will turn it back.
 - **Sprites**: `Tools/GenerateWoodenBlockSprites.ps1` draws the block, its slopes and its icon.
+
+## Iron ore
+
+Veins of iron ore run through the stone of the rock layers, down to the depths (`WorldGenRules.Ores`). Mining it gives the ore, which can be placed back like any other block. The furnace smelts two of them into an iron ingot, in 2 seconds. Worlds made before it was added have none.
+
+- **Sprites**: `Tools/GenerateIronOreSprites.ps1` draws its three textures and its icon, and `Tools/GenerateIronIngotSprites.ps1` the ingot.
 
 ## Trees
 

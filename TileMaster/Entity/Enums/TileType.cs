@@ -23,6 +23,7 @@
         LavaMoss = 18,
         WoodenPlatform = 19,
         WoodenBlock = 20,
-        Lava = 21
+        Lava = 21,
+        IronOre = 22
     }
 }

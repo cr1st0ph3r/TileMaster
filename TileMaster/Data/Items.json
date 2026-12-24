@@ -326,5 +326,23 @@
     "ToolAction": 4,
     "BucketLiquid": 2,
     "UseTime": 200
+  },
+  {
+    "Id": 26,
+    "Name": "Iron Ore",
+    "TextureName": "UIIronOre",
+    "UIIcon": "UIIronOre",
+    "Description": "Stone with rusty nuggets of iron. Smelt it in a furnace.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 22,
+    "UseTime": 200
+  },
+  {
+    "Id": 27,
+    "Name": "Iron Ingot",
+    "TextureName": "IronIngot",
+    "UIIcon": "UIIronIngot",
+    "Description": "Iron smelted from ore in a furnace."
   }
 ]

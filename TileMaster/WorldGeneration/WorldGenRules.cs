@@ -25,6 +25,9 @@ namespace TileMaster.WorldGeneration
         {
             new() { Tile = TileType.Granite, Replaces = new[] { TileType.Stone, TileType.Dirt }, Layers = WorldLayer.Rock, Shape = DepositShape.Vein, Density = 0.5f, MinRadius = 1.5f, MaxRadius = 3.5f },
             new() { Tile = TileType.Granite, Replaces = new[] { TileType.Stone, TileType.Dirt }, Layers = WorldLayer.Deep, Shape = DepositShape.Vein, Density = 1f, MinRadius = 1.5f, MaxRadius = 4f },
+
+            // more common than granite, but in thinner veins. Only in stone, which its texture shows around the nuggets
+            new() { Tile = TileType.IronOre, Replaces = new[] { TileType.Stone }, Layers = WorldLayer.Rock | WorldLayer.Deep, Shape = DepositShape.Vein, Density = 1.5f, MinRadius = 1f, MaxRadius = 2.5f },
         };
     }
 }

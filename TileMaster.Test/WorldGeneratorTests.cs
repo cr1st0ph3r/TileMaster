@@ -100,6 +100,26 @@ namespace TileMaster.Test
             Assert.True(granite > 200, $"{granite} granite");
         }
 
+        [Theory]
+        [InlineData(1)]
+        [InlineData(4321)]
+        [InlineData(73210455)]
+        public void IronOre_IsFoundInTheRockLayersOnly(int seed)
+        {
+            var world = Generate(seed);
+            int ore = 0, stone = 0;
+            for (int x = 0; x < world.Width; x++)
+                for (int y = 0; y < world.Height; y++)
+                {
+                    if (world.Tiles[x, y] == (int)TileType.Stone) stone++;
+                    if (world.Tiles[x, y] != (int)TileType.IronOre) continue;
+                    ore++;
+                    // veins can wander a little out of the layer they start in
+                    Assert.True(y > world.RockLine[x] - 30, $"ore at ({x}, {y}), rock starts at {world.RockLine[x]}");
+                }
+            Assert.InRange(ore / (double)stone, 0.002, 0.03);
+        }
+
         [Fact]
         public void Deposits_StayInTheirBlocksAndNearTheirLayers()
         {

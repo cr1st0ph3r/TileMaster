@@ -59,7 +59,7 @@ namespace TileMaster.Test
             var crafting = new CraftingManager();
 
             Assert.Equal(new[] { "Anvil", "Furnace" }, crafting.GetAvailableRecipes(player, "Crafting Table").Select(r => r.Name).Order());
-            Assert.Equal(new[] { "Iron Bucket", "Sword" }, crafting.GetAvailableRecipes(player, "Anvil").Select(r => r.Name).Order());
+            Assert.Equal("Sword", Assert.Single(crafting.GetAvailableRecipes(player, "Anvil")).Name);
         }
 
         [Fact]

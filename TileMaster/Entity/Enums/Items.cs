@@ -28,5 +28,7 @@
         IronBucket = 23,
         WaterBucket = 24,
         LavaBucket = 25,
+        IronOre = 26,
+        IronIngot = 27,
     }
 }

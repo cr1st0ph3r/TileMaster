@@ -29,9 +29,10 @@ namespace TileMaster.Test
         [InlineData(Items.Torch, "Light source", "Light: orange, flickering")]
         [InlineData(Items.Chest, "Container", "Size: 2 x 2 blocks")]
         [InlineData(Items.Anvil, "Crafting station", "Size: 2 x 1 blocks", "Makes: Sword, Lantern, Iron Bucket")]
-        [InlineData(Items.Furnace, "Crafting station", "Size: 2 x 3 blocks", "Light: orange, flickering, only while working", "Makes: Stone Brick")]
-        [InlineData(Items.Stone, "Block", "Hardness: 50", "Used to make: Furnace, Anvil, Wooden Arrow, Sword, Iron Bucket, Stone Brick")]
+        [InlineData(Items.Furnace, "Crafting station", "Size: 2 x 3 blocks", "Light: orange, flickering, only while working", "Makes: Stone Brick, Iron Ingot")]
+        [InlineData(Items.Stone, "Block", "Hardness: 50", "Used to make: Furnace, Anvil, Wooden Arrow, Sword, Stone Brick")]
         [InlineData(Items.IronBucket, "Tool", "Use time: 0.2 s")]
+        [InlineData(Items.IronIngot, "Material", "Used to make: Iron Bucket")]
         [InlineData(Items.Gel, "Material", "Used to make: Torch, Fire Arrow")]
         public void For_OnlyHasWhatMattersForTheItem(Items item, string kind, params string[] stats)
         {

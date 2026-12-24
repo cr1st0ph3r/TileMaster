@@ -69,7 +69,7 @@
   {
     "Name": "Iron Bucket",
     "Station": "Anvil",
-    "Ingredients": { "Stone": 10 },
+    "Ingredients": { "Iron Ingot": 3 },
     "Output": "Iron Bucket"
   },
   {
@@ -78,5 +78,12 @@
     "Ingredients": { "Stone": 1 },
     "Output": "Stone Brick",
     "Time": 0.5
+  },
+  {
+    "Name": "Iron Ingot",
+    "Station": "Furnace",
+    "Ingredients": { "Iron Ore": 2 },
+    "Output": "Iron Ingot",
+    "Time": 2
   }
 ]
