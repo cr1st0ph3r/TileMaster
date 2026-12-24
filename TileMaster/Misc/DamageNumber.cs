@@ -11,6 +11,8 @@ namespace TileMaster.Misc
         public Vector2 Velocity { get; set; }
         public float LifeTime { get; set; } // in seconds
         public float MaxLifeTime { get; private set; }
+        /// <summary>Whether it moves up to make room for newer labels, instead of being drawn under them.</summary>
+        public bool IsLabel { get; set; }
 
         public DamageNumber(Vector2 position, string text, Color color, float lifeTime)
         {

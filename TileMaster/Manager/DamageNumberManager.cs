@@ -1,13 +1,19 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
+using System.Linq;
 using TileMaster.Misc;
 
 namespace TileMaster.Manager
 {
     public class DamageNumberManager
     {
+        /// <summary>Vertical distance between stacked labels, in world pixels.</summary>
+        public const float LabelSpacing = 18f;
+
         private List<DamageNumber> _damageNumbers = new List<DamageNumber>();
+
+        public IReadOnlyList<DamageNumber> Labels => _damageNumbers.Where(dn => dn.IsLabel).ToList();
 
         public void Add(Vector2 position, int damage)
         {
@@ -20,9 +26,21 @@ namespace TileMaster.Manager
             _damageNumbers.Add(new DamageNumber(position, damage.ToString(), color, 1.2f));
         }
 
+        /// <summary>Adds a label, pushing up the older ones it would overlap.</summary>
         public void Add(Vector2 position, string text, Color color)
         {
-            _damageNumbers.Add(new DamageNumber(position, text, color, 1.2f));
+            float top = position.Y;
+            // From the lowest to the highest, as each one pushed can reach the next
+            foreach (var label in Labels.OrderByDescending(dn => dn.Position.Y))
+            {
+                if (label.Position.Y >= top + LabelSpacing) continue; // Below the new one
+                if (label.Position.Y <= top - LabelSpacing) break; // There is already room
+
+                top -= LabelSpacing;
+                label.Position = new Vector2(label.Position.X, top);
+            }
+
+            _damageNumbers.Add(new DamageNumber(position, text, color, 1.2f) { IsLabel = true });
         }
 
         public void Update(GameTime gameTime)
