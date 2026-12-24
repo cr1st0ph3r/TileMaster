@@ -183,7 +183,7 @@
     "Name": "Tree Seed",
     "TextureName": "UITreeSeed",
     "UIIcon": "UITreeSeed",
-    "Description": "Plant it on grass and a tree grows after a while. On sand it is a palm.",
+    "Description": "Plant it on grass and a tree grows after a while. On sand it is a palm, and on snow a pine covered in snow.",
     "IsPlaceable": true,
     "IsTile": true,
     "TileId": 12,
@@ -462,6 +462,28 @@
     "IsPlaceable": true,
     "IsTile": true,
     "TileId": 35,
+    "UseTime": 200
+  },
+  {
+    "Id": 38,
+    "Name": "Snow",
+    "TextureName": "UISnow",
+    "UIIcon": "UISnow",
+    "Description": "Packed snow from the tundra forest. Tree seeds planted on it grow into snowy pines.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 36,
+    "UseTime": 200
+  },
+  {
+    "Id": 39,
+    "Name": "Ice",
+    "TextureName": "UIIce",
+    "UIIcon": "UIIce",
+    "Description": "The rock of the tundra forest, frozen for ages. As hard as stone.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 37,
     "UseTime": 200
   }
 ]

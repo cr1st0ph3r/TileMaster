@@ -50,6 +50,8 @@ namespace TileMaster.Test
         [InlineData(TileType.DirtWithGrass, Biome.Forest)]
         [InlineData(TileType.Sand, Biome.Desert)]
         [InlineData(TileType.Sandstone, Biome.Desert)]
+        [InlineData(TileType.Snow, Biome.TundraForest)]
+        [InlineData(TileType.Ice, Biome.TundraForest)]
         [InlineData(TileType.Stone, null)]
         public void Biome_ComesFromTheMostCommonBlock(TileType most, Biome? expected)
         {
@@ -106,7 +108,7 @@ namespace TileMaster.Test
         [InlineData(1)]
         [InlineData(4321)]
         [InlineData(73210455)]
-        public void GeneratedWorlds_AreDesertWhereTheDesertIs_AndNowhereElse(int seed)
+        public void GeneratedWorlds_HaveEachBiomeWhereItWasPut_AndNowhereElse(int seed)
         {
             const int WidthChunks = 48, HeightChunks = 24;
             int height = HeightChunks * Global.ChunkSize;
@@ -124,23 +126,34 @@ namespace TileMaster.Test
                     tile.IsOccupied = tile.TileId != (int)TileType.Air;
                 }
 
-            int desert = 0, forest = 0, columns = 0;
+            int desert = 0, forest = 0, tundra = 0, columns = 0, tundraColumns = 0, others = 0;
             for (int x = 0; x < world.Width; x++)
             {
                 var biome = BiomeFinder.GetBiome(map, x, world.Surface[x] - 1);
+                // The tops of the mountains are in the sky, where there are no biomes
+                bool hasBiome = Entity.Player.GetLayer(world.Surface[x] - 1) == Layer.Surface;
                 if (x >= world.Desert.Left && x <= world.Desert.Right)
                 {
                     columns++;
                     if (biome == Biome.Desert) desert++;
                 }
+                else if (x >= world.Tundra.Left && x <= world.Tundra.Right)
+                {
+                    if (hasBiome) tundraColumns++;
+                    if (biome == Biome.TundraForest) tundra++;
+                }
                 else
                 {
+                    if (x < world.Tundra.Left - BiomeFinder.HalfWidth || x > world.Tundra.Right + BiomeFinder.HalfWidth) Assert.NotEqual(Biome.TundraForest, biome);
                     if (x < world.Desert.Left - BiomeFinder.HalfWidth || x > world.Desert.Right + BiomeFinder.HalfWidth) Assert.NotEqual(Biome.Desert, biome);
+                    if (hasBiome) others++;
                     if (biome == Biome.Forest) forest++;
                 }
             }
             Assert.True(desert > columns * 0.8, $"{desert} of {columns} columns of the desert");
-            Assert.True(forest > (world.Width - columns) * 0.8, $"{forest} of {world.Width - columns} other columns");
+            Assert.True(tundra > tundraColumns * 0.8, $"{tundra} of {tundraColumns} columns of the tundra");
+            Assert.True(tundraColumns > (world.Tundra.Right - world.Tundra.Left) / 2, $"only {tundraColumns} columns of the tundra are on the surface layer");
+            Assert.True(forest > others * 0.8, $"{forest} of {others} other columns");
         }
     }
 }

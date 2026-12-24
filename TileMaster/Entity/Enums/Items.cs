@@ -40,5 +40,7 @@
         PinkIpeSeed = 35,
         PurpleIpeSeed = 36,
         WhiteIpeSeed = 37,
+        Snow = 38,
+        Ice = 39,
     }
 }

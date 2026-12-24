@@ -11,8 +11,13 @@ namespace TileMaster.UI
         private readonly GameSettings _settings;
         private readonly Label _frameRateCapLabel = new Label();
 
-        /// <summary>Raised after the player changes a setting.</summary>
+        /// <summary>The volumes move in steps of this many percent.</summary>
+        private const int VolumeStep = 5;
+
+        /// <summary>Raised after the player changes a setting other than the volumes.</summary>
         public event Action Changed;
+        /// <summary>Raised for each step while the player drags a volume.</summary>
+        public event Action VolumeChanged;
         public event Action BackClicked;
 
         public SettingsMenu(GameSettings settings)
@@ -39,6 +44,8 @@ namespace TileMaster.UI
             };
             UpdateFrameRateCapLabel();
             Widgets.Add(frameRateCap);
+            AddVolume("Master volume", settings.MasterVolume, volume => _settings.MasterVolume = volume);
+            AddVolume("Ambience volume", settings.AmbienceVolume, volume => _settings.AmbienceVolume = volume);
 
             var back = CommonComponents.CreateMenuButton("BACK");
             back.Click += (sender, args) => BackClicked?.Invoke();
@@ -54,6 +61,30 @@ namespace TileMaster.UI
                 Changed?.Invoke();
             };
             Widgets.Add(check);
+        }
+
+        private void AddVolume(string name, int current, Action<int> set)
+        {
+            var label = new Label();
+            void UpdateLabel() => label.Text = $"{name}: " + (current == 0 ? "Off" : $"{current}%");
+            UpdateLabel();
+
+            var slider = new HorizontalSlider { Minimum = 0, Maximum = 100, Value = current, HorizontalAlignment = HorizontalAlignment.Stretch };
+            slider.ValueChanged += (sender, args) =>
+            {
+                int volume = (int)Math.Round(slider.Value / VolumeStep) * VolumeStep;
+                if (volume == current) return;
+
+                current = volume;
+                set(volume);
+                UpdateLabel();
+                VolumeChanged?.Invoke();
+            };
+
+            var volumePanel = new VerticalStackPanel { Spacing = 5 };
+            volumePanel.Widgets.Add(label);
+            volumePanel.Widgets.Add(slider);
+            Widgets.Add(volumePanel);
         }
 
         private void UpdateFrameRateCapLabel()

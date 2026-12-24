@@ -53,6 +53,7 @@ namespace TileMaster.UI
             _saveAndQuitButton.Click += (s, e) => _quitButton_PressedChanged(s, e);
 
             _settingsMenu.Changed += () => Game.GetInstance().OnSettingsChanged();
+            _settingsMenu.VolumeChanged += () => Game.GetInstance().OnVolumeChanged();
             _settingsMenu.BackClicked += () => CloseSettings();
 
             _debugWindow.Closed += (s, a) =>
@@ -425,12 +426,12 @@ namespace TileMaster.UI
 
         public void UpdateDebugInfo(
             string cameraPos, string mapSize, string playerGrid, string cursorGrid,
-            string isMoving, string velocity, string insideBlock, string layer,
+            string isMoving, string velocity, string insideBlock, string layer, string biome,
             string steppingOn, string onChunk, string solidGround, string mouseChunk,
             string mousePos, string mouseBlock,
             TileMaster.Entity.Tiles.Tile block)
         {
-            _debugWindow.UpdateDebugInfo(cameraPos, mapSize, playerGrid, cursorGrid, isMoving, velocity, insideBlock, layer, steppingOn, onChunk, solidGround, mouseChunk, mousePos, mouseBlock, block);
+            _debugWindow.UpdateDebugInfo(cameraPos, mapSize, playerGrid, cursorGrid, isMoving, velocity, insideBlock, layer, biome, steppingOn, onChunk, solidGround, mouseChunk, mousePos, mouseBlock, block);
         }
         #endregion
 

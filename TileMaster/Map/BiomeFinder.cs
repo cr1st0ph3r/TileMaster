@@ -45,15 +45,17 @@ namespace TileMaster.Map
             {
                 TileType.Dirt => Biome.Forest,
                 TileType.Sand => Biome.Desert,
+                TileType.Snow => Biome.TundraForest,
                 _ => null
             };
         }
 
-        /// <summary>Counts grass as the dirt it grows on, and sandstone as the sand it is found in.</summary>
+        /// <summary>Counts grass as the dirt it grows on, and sandstone and ice as the sand and snow they are found in.</summary>
         private static TileType GetGround(TileType tile) => tile switch
         {
             TileType.DirtWithGrass => TileType.Dirt,
             TileType.Sandstone => TileType.Sand,
+            TileType.Ice => TileType.Snow,
             _ => tile
         };
     }

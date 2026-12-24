@@ -114,7 +114,7 @@ To add another one, put it in `GameSettings`, give it a row in `SettingsMenu` an
 
 ## World Generation
 
-A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, ores, grass, moss pockets and the sandstone that holds the sand over caves. The same seed always gives the same blocks, caves and lakes.
+A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, tundra forest, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, ores, grass, moss pockets and the sandstone that holds the sand over caves. The same seed always gives the same blocks, caves and lakes.
 
 - **New block or ore**: add it to `TileType` and `Data/Tiles.json`, then add a rule to `WorldGenRules` saying which blocks it replaces, in which layers, how often and how large. A color in `ImageHelper.MapColors` makes it show in the debug image `GeneratedMap.png`, and one in `ExploredMap.BlockColors` in the map of the player.
 - **New kind of feature**: implement `IWorldGenPass` and add it to `WorldGenerator.CreateDefaultPasses`. Passes that open caves draw with `WorldGenContext.Carve` and go before the smoothing pass.
@@ -173,16 +173,24 @@ Sandstone is the rock of the desert: as hard as stone, and it stays where it is 
 
 - **Sprites**: `Tools/GenerateDesertSprites.ps1` draws the sand, its slope, the sandstone and its brick, the color of the cactus and their icons. `CactusAutotile` draws the shape of the cactus when the game starts, and `Tools/GenerateCactusSwordSprites.ps1` makes the cactus sword from the sword.
 
+## Tundra forest
+
+Every new world has a tundra forest at the other side of the spawn from the desert: a cone of frozen ground, wide at the surface and with its tip deep in the rock (`TundraPass`). Everything that would be dirt in it is snow, and everything that would be stone is ice, also in the patches of one inside the other. Hills, caves and lakes are the same as elsewhere, but it has no ores and no moss. A dense wood of snowy pines covers it (`WorldDecorator.PlantTundra`). Worlds made before it was added have none.
+
+Snow is as soft as sand but doesn't fall, and ice is as hard as stone, but recipes that need stone don't take it. Grass doesn't grow on either.
+
+- **Sprites**: `Tools/GenerateTundraSprites.ps1` draws the snow, its slope, the ice and their icons.
+
 ## Trees
 
 Mining the base of a trunk, or the ground under it, brings down the whole tree; mining higher up brings down what is above. Wide trunks stand until both halves are cut. Each piece of trunk gives 1 to 3 wood and has a 10% chance of a tree seed (see `TreeTrunk` in `Tiles.json`); leaves give nothing. `TreeFelling` decides what falls.
 
-A tree seed used on flat grass or sand becomes a sapling, which `SaplingManager` turns into a tree after 5 to 10 minutes of play (`MinGrowTime`, `MaxGrowTime`), also while the player is far away. On sand the tree is a palm. Without enough room it waits. Mining a sapling gives the seed back.
+A tree seed used on flat grass, sand or snow becomes a sapling, which `SaplingManager` turns into a tree after 5 to 10 minutes of play (`MinGrowTime`, `MaxGrowTime`), also while the player is far away. On sand the tree is a palm, and on snow a pine covered in snow (`TreeSpecies.SnowyPine`). Without enough room it waits. Mining a sapling gives the seed back.
 
 Some of the trees on grass are ipes (`WorldDecorator.IpeChance`), of the genus Handroanthus: yellow (*H. albus*), pink (*H. heptaphyllus*), purple (*H. impetiginosus*) and white (*H. roseoalbus*). They are always in bloom. Each blossom has a 3% chance of the seed of its color, whether it is mined on its own or comes down with the tree; the trunks give wood but no seeds. Ipe seeds are planted like tree seeds, but only on grass, and always grow into an ipe of the same color.
 
 - **Sprites**: `Tools/GenerateTreeSeedSprites.ps1` draws the seed and the sapling, and `Tools/GenerateIpeSprites.ps1` those of the ipes. `TreeAutotile` draws the trees when the game starts.
-- **New ipe color**: add its blossom and sapling to `TileType`, `Data/Tiles.json` and `ImageHelper.MapColors`, its seed to `Items` and `Data/Items.json`, and the sapling to the atlas and `Data/TileMap.json`. Then add it to `TreeSpecies.Ipes`, `TreeSpecies.IsLeaf`, and `TreeAutotile.LeafTypes` and `BlossomPalette`.
+- **New ipe color**: add its blossom and sapling to `TileType`, `Data/Tiles.json` and `ImageHelper.MapColors`, its seed to `Items` and `Data/Items.json`, and the sapling to the atlas and `Data/TileMap.json`. Then add it to `TreeSpecies.Ipes`, `TreeSpecies.IsLeaf`, and `TreeAutotile.LeafTypes` and `GetPalette`.
 
 ## Moss
 
@@ -192,7 +200,7 @@ Cave moss comes in six colors and grows on stone only: on floors, walls and ceil
 
 ## Blended edges
 
-Where two natural materials meet, the softer one spills over the edge of the harder one: sand over sandstone, sandstone over dirt, and dirt over stone. Granite, iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
+Where two natural materials meet, the softer one spills over the edge of the harder one: snow over sand, sand over sandstone, sandstone over dirt, dirt over ice, and ice over stone. Granite, iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
 
 - **Blend another block**: give it a rank in `BlendAutotile.CreateRanks`. The ones above stone also need their texture in `Textures`, in the same order.
 

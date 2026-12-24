@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 using System.Collections.Generic;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.MobMovement;
@@ -29,6 +30,15 @@ namespace TileMaster.Entity
         // Remembered so the mob keeps facing the same way after stopping
         private bool _facingLeft;
         private Vector2 _hand;
+        /// <summary>Seconds between the sounds it makes on its own.</summary>
+        public const float MinIdleSoundInterval = 6f;
+        public const float MaxIdleSoundInterval = 18f;
+        private Sound? _jumpSound;
+        private Sound? _idleSound;
+        private float _idleSoundTimer;
+
+        /// <summary>Raised when the mob makes a sound.</summary>
+        public event Action<Mob, Sound> SoundMade;
 
         public string Name { get; private set; }
 
@@ -65,6 +75,10 @@ namespace TileMaster.Entity
             if (reference.HeldItem != null) _hand = new Vector2(reference.HeldItem.HandX, reference.HeldItem.HandY);
             MoveSpeed = reference.MoveSpeed;
             if (reference.JumpVelocity > 0) JumpVelocity = reference.JumpVelocity;
+            _jumpSound = reference.JumpSound;
+            _idleSound = reference.IdleSound;
+            // Anywhere in the interval, so that mobs that appear together don't sound together
+            _idleSoundTimer = Random.Shared.NextSingle() * MaxIdleSoundInterval;
             WalkFrames = reference.WalkFrames;
             MobType = reference.MobType;
 Health = reference.Health;
@@ -108,9 +122,29 @@ Health = reference.Health;
                 Movement.Move(gameTime, this, map);
                 base.Update(gameTime, map);
                 HurtByTiles(gameTime, map);
+                UpdateIdleSound(gameTime);
             }
             if (velocity.X != 0) _facingLeft = velocity.X < 0;
             if (_animationManager != null) UpdateAnimation(gameTime);
+        }
+
+        /// <summary>Leaves the ground, with the sound of its jumps.</summary>
+        public void Jump()
+        {
+            velocity.Y = -JumpVelocity;
+            IsOnSolidBlock = false;
+            if (_jumpSound is Sound sound) SoundMade?.Invoke(this, sound);
+        }
+
+        private void UpdateIdleSound(GameTime gameTime)
+        {
+            if (_idleSound is not Sound sound) return;
+
+            _idleSoundTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (_idleSoundTimer > 0) return;
+
+            _idleSoundTimer = MathHelper.Lerp(MinIdleSoundInterval, MaxIdleSoundInterval, Random.Shared.NextSingle());
+            SoundMade?.Invoke(this, sound);
         }
 
         private void HurtByTiles(GameTime gameTime, Map.Map map)

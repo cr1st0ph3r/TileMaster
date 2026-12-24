@@ -154,8 +154,21 @@ namespace TileMaster.Map
         }
 
         /// <summary>
+        /// Covers the snow with a dense wood of snowy pines.
+        /// Must be called at the same time as <see cref="PlantTrees"/>.
+        /// </summary>
+        public static void PlantTundra(Map map, Random random)
+        {
+            for (int x = random.Next(5, 15); x < Global.MapWidth; x++)
+            {
+                if (!CanPlantTree(map, x, out int groundY, TileType.Snow)) continue;
+                if (FeatureGenerator.PlantTree(map, x, groundY - 1, random)) x += random.Next(6, 14);
+            }
+        }
+
+        /// <summary>
         /// Turns one-tile steps of the surface into slopes. Smooth stretches alternate with others that keep
-        /// their blocky steps, except sand, which is always smooth. Higher steps always stay as cliffs.
+        /// their blocky steps, except sand and snow, which are always smooth. Higher steps always stay as cliffs.
         /// Must be called after planting the trees and before the map is saved.
         /// </summary>
         /// <returns>The number of slopes made.</returns>
@@ -174,7 +187,8 @@ namespace TileMaster.Map
                     smooth = !smooth;
                     stretchEnd = x + random.Next(MinSlopeStretch, MaxSlopeStretch);
                 }
-                if (!smooth && map.GetTileAt(x, surface[x])?.TileId != (int)TileType.Sand) continue;
+                bool isLoose = (TileType?)map.GetTileAt(x, surface[x])?.TileId is TileType.Sand or TileType.Snow;
+                if (!smooth && !isLoose) continue;
 
                 bool risesRight = surface[x - 1] == surface[x] + 1;
                 bool risesLeft = surface[x + 1] == surface[x] + 1;

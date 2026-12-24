@@ -54,6 +54,9 @@ namespace TileMaster.Manager
 
         public IReadOnlyList<Mob> Mobs => mobs;
 
+        /// <summary>Raised when one of the mobs makes a sound.</summary>
+        public event Action<Mob, Sound> SoundMade;
+
         /// <param name="content">Where the sprites are loaded from, or null to run without graphics.</param>
         public MobManager(Map.Map map, Player player, ContentManager content, Random random = null)
         {
@@ -70,6 +73,7 @@ namespace TileMaster.Manager
         {
             var mob = new Mob();
             mob.Load(content, position, reference);
+            mob.SoundMade += (source, sound) => SoundMade?.Invoke(source, sound);
             if (reference.HeldItem != null && (holdsItem ?? random.NextDouble() < reference.HeldItem.Chance))
             {
                 mob.HeldItem = Global.ReferenceItems[reference.HeldItem.ItemId];

@@ -224,7 +224,7 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Plants a sapling on a full block where its species grows: grass, and sand for the common trees. Either the block or the open tile above it can be given.
+        /// Plants a sapling on a full block where its species grows: grass, and also sand and snow for the common trees. Either the block or the open tile above it can be given.
         /// </summary>
         private bool PlantSapling(CollisionTile tile, TreeSpecies species)
         {

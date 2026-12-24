@@ -4,6 +4,7 @@ namespace TileMaster.Entity.Enums
     public enum Biome
     {
         Forest = 0,
-        Desert = 1
+        Desert = 1,
+        TundraForest = 2
     }
 }

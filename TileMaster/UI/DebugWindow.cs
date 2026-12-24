@@ -16,6 +16,7 @@ namespace TileMaster.UI
         public Label LblPlayerVelocity = new Label();
         public Label LblPlayerInsideBlock = new Label();
         public Label LblPlayerLayer = new Label();
+        public Label LblPlayerBiome = new Label();
         public Label LblPlayerSteppingOn = new Label();
         public Label LblPlayerOnChunk = new Label();
         public Label LblPlayerOnSolidGround = new Label();
@@ -39,7 +40,7 @@ namespace TileMaster.UI
 
         public void UpdateDebugInfo(
             string cameraPos, string mapSize, string playerGrid, string cursorGrid,
-            string isMoving, string velocity, string insideBlock, string layer,
+            string isMoving, string velocity, string insideBlock, string layer, string biome,
             string steppingOn, string onChunk, string solidGround, string mouseChunk,
             string mousePos, string mouseBlock,
             TileMaster.Entity.Tiles.Tile block)
@@ -52,6 +53,7 @@ namespace TileMaster.UI
             LblPlayerVelocity.Text = velocity;
             LblPlayerInsideBlock.Text = insideBlock;
             LblPlayerLayer.Text = layer;
+            LblPlayerBiome.Text = biome;
             LblPlayerSteppingOn.Text = steppingOn;
             LblPlayerOnChunk.Text = onChunk;
             LblPlayerOnSolidGround.Text = solidGround;

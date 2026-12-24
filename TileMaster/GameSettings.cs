@@ -22,6 +22,12 @@ namespace TileMaster
         /// <summary>The most frames per second, or 0 for no cap. One of <see cref="FrameRateCaps"/>.</summary>
         public int FrameRateCap { get; set; }
 
+        /// <summary>How loud everything is, in percent. 0 is silent.</summary>
+        public int MasterVolume { get; set; } = 100;
+
+        /// <summary>How loud the background of the biomes and the drops in the caves are, in percent of the master volume.</summary>
+        public int AmbienceVolume { get; set; } = 100;
+
         /// <summary>Moves on to the next framerate cap. After the last one comes the first.</summary>
         public void SelectNextFrameRateCap()
         {
@@ -37,6 +43,8 @@ namespace TileMaster
 
                 var settings = JsonSerializer.Deserialize<GameSettings>(File.ReadAllText(path)) ?? new GameSettings();
                 if (Array.IndexOf(FrameRateCaps, settings.FrameRateCap) < 0) settings.FrameRateCap = 0;
+                if (settings.MasterVolume < 0 || settings.MasterVolume > 100) settings.MasterVolume = 100;
+                if (settings.AmbienceVolume < 0 || settings.AmbienceVolume > 100) settings.AmbienceVolume = 100;
                 return settings;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)

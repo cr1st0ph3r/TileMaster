@@ -17,6 +17,7 @@ namespace TileMaster.WorldGeneration
             new RockLayerPass(),
             new DesertPass(),
             new DepositPass("Mixing dirt and rocks", WorldGenRules.Patches),
+            new TundraPass(),
 
             // caves, drawn on WorldGenContext.Caves
             new CavernPass(),

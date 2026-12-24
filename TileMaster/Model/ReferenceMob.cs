@@ -29,6 +29,10 @@ namespace TileMaster.Model
         public int HitboxHeight { get; set; }
         /// <summary>Whether it leaves when the sun rises, if it is on the surface layer.</summary>
         public bool RetreatsAtDawn { get; set; }
+        /// <summary>Played each time it jumps, or null for none.</summary>
+        public Sound? JumpSound { get; set; }
+        /// <summary>Played now and then while it is alive, or null for none.</summary>
+        public Sound? IdleSound { get; set; }
         /// <summary>When it appears on its own, or null when it never does. Needs the hitbox size.</summary>
         public MobSpawnRule Spawn { get; set; }
         /// <summary>What some of them carry, or null when they never carry anything.</summary>

@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Myra;
@@ -71,6 +72,10 @@ namespace TileMaster
         const float TIMER2S = 2500;
         float timer100ms = 0;
         const float TIMER_100MS = 100;
+        /// <summary>Milliseconds between checks of the biome the player is in, which counts the blocks around.</summary>
+        const float BiomeCheckTime = 500;
+        float biomeCheckTimer = 0;
+        private Biome? playerBiome;
         // Extra tiles drawn around the screen so multi-tile items whose master tile is just off-screen still show
         const int DrawMarginTiles = 4;
 
@@ -97,6 +102,7 @@ namespace TileMaster
         /// </summary>
         public DamageNumberManager DamageNumberManager;
         public PickupManager PickupManager;
+        private SoundManager soundManager;
         #endregion
 
         #endregion
@@ -131,9 +137,27 @@ namespace TileMaster
 
         public void OnSettingsChanged()
         {
-            if (!Settings.Save(GameSettings.FileLocation)) LogMessage("The settings could not be saved", Color.Red);
+            SaveSettings();
             // Applied on the next update: the UI handles its input while drawing, when the device can't be reset
             _settingsChanged = true;
+        }
+
+        /// <summary>Apart from the other settings, because those reset the graphics device.</summary>
+        public void OnVolumeChanged()
+        {
+            SaveSettings();
+            ApplyVolume();
+        }
+
+        private void SaveSettings()
+        {
+            if (!Settings.Save(GameSettings.FileLocation)) LogMessage("The settings could not be saved", Color.Red);
+        }
+
+        private void ApplyVolume()
+        {
+            SoundEffect.MasterVolume = Settings.MasterVolume / 100f;
+            soundManager.AmbienceVolume = Settings.AmbienceVolume / 100f;
         }
 
         /// <summary>Sets up the window, VSync and the framerate as the settings say. The graphics device follows with ApplyChanges.</summary>
@@ -249,6 +273,9 @@ namespace TileMaster
             DamageNumberManager = new DamageNumberManager();
             PickupManager = new PickupManager(this);
             mobManager = new MobManager(map, player, Content);
+            soundManager = new SoundManager(Content);
+            ApplyVolume();
+            mobManager.SoundMade += (mob, sound) => soundManager.PlayAt(sound, mob.GetRectangle().Center.ToVector2(), player.GetRectangle().Center.ToVector2());
             map.falling.IsAreaInUse = map.water.IsAreaInUse = area => area.Intersects(player.GetRectangle()) || mobManager.Mobs.Any(mob => area.Intersects(mob.GetRectangle()));
         }
 
@@ -405,6 +432,14 @@ namespace TileMaster
             map.water.Update(gameTime);
             map.falling.Update(gameTime);
             map.saplings.Update(gameTime.ElapsedGameTime.TotalSeconds);
+            soundManager.UpdateCaveDrops(gameTime, player.Layer);
+            biomeCheckTimer -= elapsed;
+            if (biomeCheckTimer <= 0)
+            {
+                biomeCheckTimer = BiomeCheckTime;
+                playerBiome = BiomeFinder.GetBiome(map, player.GridX, player.GridY);
+            }
+            soundManager.UpdateBackground(gameTime, playerBiome, !map.dayNight.IsSunUp);
             DamageNumberManager.Update(gameTime);
             PickupManager.Update(gameTime, map);
         }
@@ -755,7 +790,7 @@ namespace TileMaster
             }
             else if (TreeSpecies.FromSapling(item.TileId) is TreeSpecies species)
             {
-                string soil = species.GrowsOn((int)TileType.Sand) ? "grass or sand" : "grass";
+                string soil = species.GrowsOn((int)TileType.Sand) ? "grass, sand or snow" : "grass";
                 LogMessage($"{(species == TreeSpecies.Common ? "Tree" : "Ipe")} seeds can only be planted on flat {soil} with nothing above it.", Color.Yellow, 1.7f);
             }
             else if (item.TileId == (int)TileType.Cactus)
@@ -1075,6 +1110,7 @@ namespace TileMaster
             string velocity = "x:" + player.velocity.X + " y:" + player.velocity.Y;
             string playerInside = player.OnBlock.ToString();
             string playerOnLayer = player.Layer.ToString();
+            string playerBiome = BiomeFinder.GetBiome(map, player.GridX, player.GridY)?.ToString() ?? "None";
             string playerSteppingOn = player.SteppingOn.ToString();
             string playerOnChunk = player.OnChunk.ToString();
             string playerOnSolidGround = player.IsOnSolidBlock.ToString();
@@ -1090,7 +1126,7 @@ namespace TileMaster
 
             _mainPanel.UpdateDebugInfo(
                 cameraPosition, mapSize, playerGrid, cursorGrid,
-                isMoving, velocity, playerInside, playerOnLayer,
+                isMoving, velocity, playerInside, playerOnLayer, playerBiome,
                 playerSteppingOn, playerOnChunk, playerOnSolidGround, mouseOnChunk,
                 mousePos, mouseBlockIn, block);
         }

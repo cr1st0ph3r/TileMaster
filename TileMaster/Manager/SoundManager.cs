@@ -1,0 +1,252 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Audio;
+using Microsoft.Xna.Framework.Content;
+using TileMaster.Entity.Enums;
+using TileMaster.Misc;
+
+namespace TileMaster.Manager
+{
+    /// <summary>
+    /// Plays the sound effects. Those made somewhere in the world are quieter the further they are from the player, and come
+    /// from their side. Also plays the drops that fall now and then in the caves, and the background of each biome,
+    /// which make up the ambience and have a volume of their own.
+    /// </summary>
+    /// <remarks>
+    /// To add a sound: put its files in Content/Audio and Content.mgcb, and add it to <see cref="Sound"/> and <see cref="Definitions"/>.
+    /// </remarks>
+    public class SoundManager
+    {
+        /// <summary>Distance from the player, in world pixels, from which nothing is heard.</summary>
+        public const float HearingDistance = 1100f;
+
+        /// <summary>The most a sound goes to one side, from 0 to 1. Not all the way, which is unpleasant with headphones.</summary>
+        private const float MaxPan = 0.7f;
+
+        /// <summary>Seconds between the drops in the caves.</summary>
+        public const float MinDropInterval = 6f;
+        public const float MaxDropInterval = 20f;
+
+        /// <param name="Files">Names in Content/Audio. One of them is picked each time.</param>
+        /// <param name="Volume">How loud it is right next to the player, from 0 to 1. Evens out how loud the files are.</param>
+        /// <param name="PitchVariation">How much higher or lower it can be each time, in octaves, so that it doesn't get repetitive.</param>
+        private record Definition(string[] Files, float Volume, float PitchVariation);
+
+        private static readonly Dictionary<Sound, Definition> Definitions = new Dictionary<Sound, Definition>
+        {
+            [Sound.SlimeJump] = new Definition(new[] { "slime_jump" }, 0.5f, 0.15f),
+            [Sound.ZombieGrowl] = new Definition(new[] { "zombie_growl_1", "zombie_growl_2", "zombie_growl_3", "zombie_growl_4" }, 1f, 0.08f),
+            [Sound.CaveDrop] = new Definition(new[] { "cave_drop_1", "cave_drop_2", "cave_drop_3", "cave_drop_4", "cave_drop_5", "cave_drop_6" }, 0.6f, 0.05f)
+        };
+
+        /// <summary>Seconds the background of a biome takes to fade in or out.</summary>
+        public const float BackgroundFadeTime = 4f;
+
+        /// <summary>Seconds the background takes to change between day and night. Slow, like the light.</summary>
+        public const float DayNightFadeTime = 20f;
+
+        /// <summary>The background is decoded this much at a time, and this many times ahead, so that it goes on through slow frames.</summary>
+        private static readonly TimeSpan StreamBufferTime = TimeSpan.FromMilliseconds(100);
+        private const int StreamBuffers = 8;
+
+        /// <param name="Day">Name in Content/Audio of what is heard while the sun is up. It repeats without a gap.</param>
+        /// <param name="Night">The same for the night.</param>
+        /// <param name="Volume">How loud they are, from 0 to 1.</param>
+        private record Background(string Day, string Night, float Volume);
+
+        /// <summary>
+        /// What is heard all the time in each biome. Those not listed are silent. They are long, so they are .ogg files
+        /// that Content.mgcb only copies, and are decoded little by little while they play.
+        /// </summary>
+        private static readonly Dictionary<Biome, Background> Backgrounds = new Dictionary<Biome, Background>
+        {
+            [Biome.Forest] = new Background("forest_day", "forest_night", 0.5f)
+        };
+
+        private readonly Random random;
+        private readonly Dictionary<Biome, (SoundEffectInstance Day, SoundEffectInstance Night)> streams = new Dictionary<Biome, (SoundEffectInstance Day, SoundEffectInstance Night)>();
+        /// <summary>How far each biome has faded in, from 0 to 1.</summary>
+        private readonly Dictionary<Biome, float> biomeLevels = new Dictionary<Biome, float>();
+        /// <summary>From 0, when only the sounds of the day are heard, to 1, when only those of the night are.</summary>
+        private float nightLevel;
+        private float ambienceVolume = 1f;
+        private readonly Dictionary<Sound, SoundEffect[]> effects = new Dictionary<Sound, SoundEffect[]>();
+        private readonly Dictionary<Sound, int> lastPlayed = new Dictionary<Sound, int>();
+        private float dropTimer;
+
+        /// <param name="content">Where the sounds are loaded from, or null to run without audio.</param>
+        public SoundManager(ContentManager content, Random random = null)
+        {
+            this.random = random ?? new Random();
+            dropTimer = NextDropInterval();
+            if (content == null) return;
+
+            try
+            {
+                foreach (var (sound, definition) in Definitions)
+                {
+                    effects[sound] = Array.ConvertAll(definition.Files, file => content.Load<SoundEffect>($"Audio/{file}"));
+                }
+                foreach (var (biome, background) in Backgrounds)
+                {
+                    streams[biome] = (CreateStream($"{content.RootDirectory}/Audio/{background.Day}.ogg"), CreateStream($"{content.RootDirectory}/Audio/{background.Night}.ogg"));
+                }
+            }
+            catch (NoAudioHardwareException)
+            {
+                // Without speakers or headphones the game stays silent
+                effects.Clear();
+                streams.Clear();
+            }
+        }
+
+        /// <summary>Volume of the backgrounds and the drops in the caves, from 0 to 1. The other sounds don't change.</summary>
+        public float AmbienceVolume
+        {
+            get => ambienceVolume;
+            set
+            {
+                ambienceVolume = MathHelper.Clamp(value, 0f, 1f);
+                // Also while the game is paused, when the backgrounds are not updated
+                ApplyBackgroundVolumes();
+            }
+        }
+
+        /// <summary>Prepares an .ogg file to be played without end, reading it as it is needed.</summary>
+        private static SoundEffectInstance CreateStream(string path)
+        {
+            var ogg = new OggLoop(TitleContainer.OpenStream(path));
+            var channels = ogg.Channels == 1 ? AudioChannels.Mono : AudioChannels.Stereo;
+            var instance = new DynamicSoundEffectInstance(ogg.SampleRate, channels);
+            var buffer = new byte[instance.GetSampleSizeInBytes(StreamBufferTime)];
+            // Raised on the main thread, between updates
+            instance.BufferNeeded += (sender, args) =>
+            {
+                while (instance.PendingBufferCount < StreamBuffers)
+                {
+                    ogg.Read(buffer);
+                    instance.SubmitBuffer(buffer);
+                }
+            };
+            return instance;
+        }
+
+        /// <summary>Plays a sound made at a place in the world, in world pixels, as heard by the player.</summary>
+        public void PlayAt(Sound sound, Vector2 source, Vector2 listener)
+        {
+            var (volume, pan) = GetVolumeAndPan(source, listener);
+            Play(sound, volume, pan);
+        }
+
+        /// <param name="volume">From 0 to 1, on top of the volume of the sound itself.</param>
+        /// <param name="pan">From -1, only on the left, to 1, only on the right.</param>
+        public void Play(Sound sound, float volume = 1f, float pan = 0f)
+        {
+            if (volume <= 0f || !effects.TryGetValue(sound, out var variants)) return;
+
+            var definition = Definitions[sound];
+            float pitch = ((float)random.NextDouble() * 2f - 1f) * definition.PitchVariation;
+            // Does nothing when too many sounds are already playing
+            variants[PickVariant(sound)].Play(definition.Volume * volume, pitch, pan);
+        }
+
+        /// <summary>Plays a drop now and then while the player is in the caves, from anywhere around.</summary>
+        /// <returns>Whether a drop fell.</returns>
+        public bool UpdateCaveDrops(GameTime gameTime, Layer layer)
+        {
+            if (layer != Layer.Caverns && layer != Layer.Underground) return false;
+
+            dropTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (dropTimer > 0f) return false;
+
+            dropTimer = NextDropInterval();
+            float volume = 0.4f + 0.6f * (float)random.NextDouble();
+            float pan = ((float)random.NextDouble() * 2f - 1f) * MaxPan;
+            Play(Sound.CaveDrop, volume * AmbienceVolume, pan);
+            return true;
+        }
+
+        /// <summary>
+        /// Fades in the background of the biome the player is in, and fades out the others. At sunrise and sunset, blends
+        /// between the sounds of the day and those of the night.
+        /// </summary>
+        /// <param name="current">The biome, or null where there is none, like in the caves.</param>
+        public void UpdateBackground(GameTime gameTime, Biome? current, bool isNight)
+        {
+            float seconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+            bool isSilent = true;
+            foreach (float level in biomeLevels.Values) isSilent &= level == 0f;
+            // Nothing to blend when nothing is heard, like after loading or coming out of a cave
+            nightLevel = MoveTowards(nightLevel, isNight ? 1f : 0f, isSilent ? 1f : seconds / DayNightFadeTime);
+
+            foreach (var biome in Backgrounds.Keys)
+            {
+                biomeLevels[biome] = MoveTowards(biomeLevels.GetValueOrDefault(biome), biome == current ? 1f : 0f, seconds / BackgroundFadeTime);
+            }
+            ApplyBackgroundVolumes();
+        }
+
+        /// <summary>How loud the two backgrounds of a biome are, from 0 to 1, before the volumes are applied.</summary>
+        public (float Day, float Night) GetBackgroundLevels(Biome biome)
+        {
+            float level = biomeLevels.GetValueOrDefault(biome);
+            // Exactly 0 at the ends, so that the one that is not heard stops
+            float day = nightLevel >= 1f ? 0f : MathF.Cos(nightLevel * MathHelper.PiOver2);
+            float night = nightLevel <= 0f ? 0f : MathF.Sin(nightLevel * MathHelper.PiOver2);
+            return (level * day, level * night);
+        }
+
+        private void ApplyBackgroundVolumes()
+        {
+            foreach (var (biome, stream) in streams)
+            {
+                var (day, night) = GetBackgroundLevels(biome);
+                float volume = Backgrounds[biome].Volume * AmbienceVolume;
+                SetStreamVolume(stream.Day, day * volume);
+                SetStreamVolume(stream.Night, night * volume);
+            }
+        }
+
+        /// <summary>Plays the stream, or stops it when it can't be heard, so that it is not decoded for nothing.</summary>
+        private static void SetStreamVolume(SoundEffectInstance stream, float volume)
+        {
+            bool isPlaying = stream.State == SoundState.Playing;
+            if (volume <= 0f)
+            {
+                if (isPlaying) stream.Stop();
+                return;
+            }
+            if (stream.Volume != volume) stream.Volume = volume;
+            if (!isPlaying) stream.Play();
+        }
+
+        private static float MoveTowards(float value, float target, float step)
+        {
+            return value < target ? Math.Min(target, value + step) : Math.Max(target, value - step);
+        }
+
+        /// <summary>How loud a sound is, from 0 to 1, and from which side it comes, from -1 (left) to 1 (right).</summary>
+        public static (float Volume, float Pan) GetVolumeAndPan(Vector2 source, Vector2 listener)
+        {
+            Vector2 offset = source - listener;
+            float volume = Math.Max(0f, 1f - offset.Length() / HearingDistance);
+            float pan = MathHelper.Clamp(offset.X / HearingDistance, -1f, 1f) * MaxPan;
+            return (volume, pan);
+        }
+
+        /// <summary>Picks one of the files of a sound, never the same one twice in a row unless it is the only one.</summary>
+        public int PickVariant(Sound sound)
+        {
+            int count = Definitions[sound].Files.Length;
+            int variant = lastPlayed.TryGetValue(sound, out int last) && count > 1
+                ? (last + random.Next(1, count)) % count
+                : random.Next(count);
+            lastPlayed[sound] = variant;
+            return variant;
+        }
+
+        private float NextDropInterval() => MathHelper.Lerp(MinDropInterval, MaxDropInterval, (float)random.NextDouble());
+    }
+}

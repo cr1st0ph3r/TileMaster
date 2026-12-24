@@ -37,6 +37,9 @@
         YellowIpeSapling = 32,
         PinkIpeSapling = 33,
         PurpleIpeSapling = 34,
-        WhiteIpeSapling = 35
+        WhiteIpeSapling = 35,
+        Snow = 36,
+        Ice = 37,
+        SnowyPineLeaf = 38
     }
 }

@@ -396,5 +396,37 @@
     "IsSolid": false,
     "Color": "White",
     "Hardness": 5
+  },
+  {
+    "Id": 36,
+    "Name": "Snow",
+    "TextureName": "Snow",
+    "TileId": 36,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 20
+  },
+  {
+    "Id": 37,
+    "Name": "Ice",
+    "TextureName": "Ice",
+    "TileId": 37,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 50
+  },
+  {
+    "Id": 38,
+    "Name": "SnowyPineLeaf",
+    "TextureName": "TreeLeaf",
+    "TileId": 38,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 10
   }
 ]

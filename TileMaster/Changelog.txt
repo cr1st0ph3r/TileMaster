@@ -180,3 +180,9 @@
 			Add the sand slime, which only appears in the desert. It drops gel, sand and sometimes cactus.
 			Redraw the slimes, larger and with more detail. They now wobble at rest, stretch when they hop, and are a bit bigger to hit.
 			Redraw the gel to match the slimes.
+			Add the first sounds: slimes when they hop, zombies that growl now and then, and drops of water in the caves.
+			Sounds are quieter the further away they are, and come from their side. The settings menu has a master volume, and another for the ambience.
+			Add the background sounds of the forest, one for the day and one for the night, which fade in and out when entering and leaving it.
+			Add the tundra forest, a cone of snow and ice at the other side of each new world from the desert, covered in snowy pines.
+			Add snow and ice, which are found there in place of dirt and stone.
+			Tree seeds can now be planted on snow too, where they grow into pines covered in snow.

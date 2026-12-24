@@ -1,0 +1,219 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Microsoft.Xna.Framework;
+using TileMaster.Data;
+using TileMaster.Entity;
+using TileMaster.Entity.Enums;
+using TileMaster.Manager;
+using TileMaster.Misc;
+using TileMaster.Model;
+using Xunit;
+
+namespace TileMaster.Test
+{
+    public class SoundTests : IDisposable
+    {
+        private const int GroundRow = 60;
+        private const int Tile = 16;
+
+        private readonly GameState _previousState = Game._state;
+        private readonly List<ReferenceMob> _previousMobs = Global.ReferenceMobs;
+
+        public SoundTests()
+        {
+            Game._state = GameState.Running;
+            Global.ReferenceMobs = DataLoader.LoadMobs(DataLoader.LoadItems(null));
+        }
+
+        public void Dispose()
+        {
+            Game._state = _previousState;
+            Global.ReferenceMobs = _previousMobs;
+        }
+
+        private static GameTime Frame(float seconds) => new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(seconds));
+
+        private static Map.Map CreateMap()
+        {
+            var map = TestHelper.CreateTestMap(6, 4);
+            for (int y = GroundRow; y < Global.MapHeight; y++)
+                for (int x = 0; x < Global.MapWidth; x++)
+                {
+                    var tile = map.GetTileAt(x, y);
+                    tile.TileId = (int)TileType.Dirt;
+                    tile.IsOccupied = tile.IsSolid = true;
+                }
+            return map;
+        }
+
+        [Fact]
+        public void EverySlime_SoundsOncePerHop()
+        {
+            var slimes = Global.ReferenceMobs.Where(mob => mob.Name.EndsWith("Slime")).ToList();
+            Assert.Equal(5, slimes.Count);
+            foreach (var slime in slimes)
+            {
+                var map = CreateMap();
+                var mobs = new MobManager(map, null, null);
+                var sounds = new List<Sound>();
+                mobs.SoundMade += (_, sound) => sounds.Add(sound);
+                var mob = mobs.Spawn(slime, new Vector2(30 * Tile, GroundRow * Tile - slime.HitboxHeight));
+                mob.Target = new Entity.Entity();
+                mob.Target.SetPosition(new Vector2(180 * Tile, GroundRow * Tile));
+
+                int hops = 0;
+                for (int i = 0; i < 60 * 8; i++)
+                {
+                    float before = mob.velocity.Y;
+                    mob.Update(Frame(1 / 60f), map);
+                    if (mob.velocity.Y < -100f && before >= 0f) hops++;
+                }
+                Assert.True(hops >= 4);
+                Assert.Equal(Enumerable.Repeat(Sound.SlimeJump, hops), sounds);
+            }
+        }
+
+        [Fact]
+        public void Zombie_GrowlsNowAndThen()
+        {
+            var map = CreateMap();
+            var mobs = new MobManager(map, null, null);
+            var times = new List<float>();
+            float time = 0f;
+            mobs.SoundMade += (_, sound) =>
+            {
+                Assert.Equal(Sound.ZombieGrowl, sound);
+                times.Add(time);
+            };
+            var zombie = mobs.Spawn(Global.ReferenceMobs[(int)Mobs.Zombie], new Vector2(30 * Tile, GroundRow * Tile - 48));
+            for (int i = 0; i < 30 * 300; i++, time += 1 / 30f) zombie.Update(Frame(1 / 30f), map);
+
+            Assert.InRange(times[0], 0f, Mob.MaxIdleSoundInterval + 0.1f);
+            foreach (var (last, next) in times.Zip(times.Skip(1)))
+            {
+                Assert.InRange(next - last, Mob.MinIdleSoundInterval - 0.1f, Mob.MaxIdleSoundInterval + 0.1f);
+            }
+        }
+
+        [Theory]
+        [InlineData(Layer.Sky, false)]
+        [InlineData(Layer.Surface, false)]
+        [InlineData(Layer.Caverns, true)]
+        [InlineData(Layer.Underground, true)]
+        [InlineData(Layer.Underworld, false)]
+        public void Drops_FallOnlyInTheCaves(Layer layer, bool expected)
+        {
+            var sounds = new SoundManager(null, new Random(1));
+            int drops = 0;
+            for (int i = 0; i < 300; i++) if (sounds.UpdateCaveDrops(Frame(1f), layer)) drops++;
+
+            if (expected) Assert.InRange(drops, 300 / (int)(SoundManager.MaxDropInterval + 1), 300 / (int)SoundManager.MinDropInterval);
+            else Assert.Equal(0, drops);
+        }
+
+        private static void RunBackground(SoundManager sounds, float seconds, Biome? biome, bool isNight)
+        {
+            for (int i = 0; i < seconds * 60; i++) sounds.UpdateBackground(Frame(1 / 60f), biome, isNight);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void Background_FadesIn_InItsBiome_AndOutElsewhere(bool isNight)
+        {
+            var sounds = new SoundManager(null);
+            void CheckLevel(float min, float max)
+            {
+                var (day, night) = sounds.GetBackgroundLevels(Biome.Forest);
+                Assert.InRange(isNight ? night : day, min, max);
+                Assert.Equal(0f, isNight ? day : night); // the right one from the start, without blending
+            }
+
+            RunBackground(sounds, 5f, null, isNight);
+            CheckLevel(0f, 0f);
+            foreach (Biome? elsewhere in new Biome?[] { Biome.Desert, null })
+            {
+                RunBackground(sounds, SoundManager.BackgroundFadeTime / 2, Biome.Forest, isNight);
+                CheckLevel(0.45f, 0.55f);
+                RunBackground(sounds, SoundManager.BackgroundFadeTime, Biome.Forest, isNight);
+                CheckLevel(1f, 1f);
+                RunBackground(sounds, SoundManager.BackgroundFadeTime / 2, elsewhere, isNight);
+                CheckLevel(0.45f, 0.55f);
+                RunBackground(sounds, SoundManager.BackgroundFadeTime, elsewhere, isNight);
+                CheckLevel(0f, 0f);
+            }
+        }
+
+        [Fact]
+        public void Background_BlendsBetweenDayAndNight()
+        {
+            var sounds = new SoundManager(null);
+            RunBackground(sounds, SoundManager.BackgroundFadeTime + 1f, Biome.Forest, false);
+            Assert.Equal((1f, 0f), sounds.GetBackgroundLevels(Biome.Forest));
+
+            foreach (bool isNight in new[] { true, false })
+            {
+                RunBackground(sounds, SoundManager.DayNightFadeTime / 2, Biome.Forest, isNight);
+                var (day, night) = sounds.GetBackgroundLevels(Biome.Forest);
+                // Both are heard, and together are as loud as one alone
+                Assert.InRange(day, 0.65f, 0.75f);
+                Assert.InRange(night, 0.65f, 0.75f);
+                RunBackground(sounds, SoundManager.DayNightFadeTime / 2 + 1f, Biome.Forest, isNight);
+                Assert.Equal(isNight ? (0f, 1f) : (1f, 0f), sounds.GetBackgroundLevels(Biome.Forest));
+            }
+        }
+
+        [Theory]
+        [InlineData("forest_day")]
+        [InlineData("forest_night")]
+        public void Backgrounds_RepeatWithoutAGap(string file)
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "Content", "Audio", file + ".ogg");
+            int frames;
+            using (var reader = new NVorbis.VorbisReader(path)) frames = (int)reader.TotalSamples;
+            using var ogg = new OggLoop(File.OpenRead(path));
+            Assert.Equal(2, ogg.Channels);
+
+            var first = new byte[frames * 4];
+            ogg.Read(first);
+            // In pieces that don't line up with the end of the file, like when it is played
+            var piece = new byte[4410 * 4];
+            for (int start = 0; start < 44100 * 4 * 5; start += piece.Length)
+            {
+                ogg.Read(piece);
+                Assert.True(piece.AsSpan().SequenceEqual(first.AsSpan(start, piece.Length)), $"different at byte {start}");
+            }
+        }
+
+        [Fact]
+        public void Sounds_FadeWithDistance_AndComeFromTheirSide()
+        {
+            var listener = new Vector2(5000, 3000);
+            Assert.Equal((1f, 0f), SoundManager.GetVolumeAndPan(listener, listener));
+
+            var near = SoundManager.GetVolumeAndPan(listener + new Vector2(200, 0), listener);
+            var far = SoundManager.GetVolumeAndPan(listener + new Vector2(600, 0), listener);
+            var left = SoundManager.GetVolumeAndPan(listener - new Vector2(200, 0), listener);
+            Assert.True(near.Volume > far.Volume && far.Volume > 0f);
+            Assert.True(near.Pan > 0f);
+            Assert.Equal((near.Volume, -near.Pan), left);
+
+            Assert.Equal(0f, SoundManager.GetVolumeAndPan(listener + new Vector2(0, SoundManager.HearingDistance), listener).Volume);
+            Assert.InRange(SoundManager.GetVolumeAndPan(listener + new Vector2(1e6f, 0), listener).Pan, 0f, 1f);
+        }
+
+        [Fact]
+        public void EveryFileOfASound_IsUsed_ButNotTwiceInARow()
+        {
+            var sounds = new SoundManager(null, new Random(1));
+            var picked = Enumerable.Range(0, 200).Select(_ => sounds.PickVariant(Sound.ZombieGrowl)).ToList();
+
+            Assert.Equal(new[] { 0, 1, 2, 3 }, picked.Distinct().OrderBy(i => i));
+            Assert.All(picked.Zip(picked.Skip(1)), pair => Assert.NotEqual(pair.First, pair.Second));
+            Assert.Equal(0, sounds.PickVariant(Sound.SlimeJump));
+            Assert.Equal(0, sounds.PickVariant(Sound.SlimeJump));
+        }
+    }
+}

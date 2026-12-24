@@ -25,6 +25,78 @@
 /processorParam:TextureFormat=Color
 /build:atlas.png
 
+#begin Audio/cave_drop_1.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/cave_drop_1.wav
+
+#begin Audio/cave_drop_2.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/cave_drop_2.wav
+
+#begin Audio/cave_drop_3.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/cave_drop_3.wav
+
+#begin Audio/cave_drop_4.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/cave_drop_4.wav
+
+#begin Audio/cave_drop_5.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/cave_drop_5.wav
+
+#begin Audio/cave_drop_6.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/cave_drop_6.wav
+
+#begin Audio/forest_day.ogg
+/copy:Audio/forest_day.ogg
+
+#begin Audio/forest_night.ogg
+/copy:Audio/forest_night.ogg
+
+#begin Audio/slime_jump.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/slime_jump.wav
+
+#begin Audio/zombie_growl_1.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/zombie_growl_1.wav
+
+#begin Audio/zombie_growl_2.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/zombie_growl_2.wav
+
+#begin Audio/zombie_growl_3.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/zombie_growl_3.wav
+
+#begin Audio/zombie_growl_4.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/zombie_growl_4.wav
+
 #begin Entities/Green Slime/Damage.png
 /importer:TextureImporter
 /processor:TextureProcessor

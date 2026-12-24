@@ -47,7 +47,8 @@ namespace TileMaster.Map
         private static readonly TileType[] Trunks = { TileType.TreeTrunk, TileType.IpeTrunk };
         private static readonly TileType[] LeafTypes =
         {
-            TileType.TreeLeaf, TileType.YellowIpeBlossom, TileType.PinkIpeBlossom, TileType.PurpleIpeBlossom, TileType.WhiteIpeBlossom
+            TileType.TreeLeaf, TileType.YellowIpeBlossom, TileType.PinkIpeBlossom, TileType.PurpleIpeBlossom, TileType.WhiteIpeBlossom,
+            TileType.SnowyPineLeaf
         };
         private static readonly int TileCount = WoodKeyCount * Trunks.Length + LeafTileCount * LeafTypes.Length;
 
@@ -99,6 +100,8 @@ namespace TileMaster.Map
             hash ^= hash >> 13;
             int shade = 0;
             while (shade < LeafShades - 1 && IsFoliage(map, tile.X, tile.Y - shade - 1)) shade++;
+            // Snow also lies in the middle of the crown, where the leaves would be dark
+            if (leaf == TileType.SnowyPineLeaf) shade = (hash >> 8) % 5 < 2 ? 0 : Math.Min(shade, 1);
             return GetLeafRectangle(leaf, ComputeLeafKey(map, tile.X, tile.Y), (int)(hash % LeafVariants), shade);
         }
 
@@ -219,7 +222,7 @@ namespace TileMaster.Map
                 for (int key = 0; key < WoodKeyCount; key++) Write(GetWoodRectangle(trunk, key), DrawWood(key, bark));
             }
 
-            var palettes = LeafTypes.Select(leaf => BlossomPalette(leaf) ?? LeafPalette(ReadTile(source, width, "TreeLeaf1"))).ToArray();
+            var palettes = LeafTypes.Select(leaf => GetPalette(leaf) ?? LeafPalette(ReadTile(source, width, "TreeLeaf1"))).ToArray();
             for (int shade = 0; shade < LeafShades; shade++)
             {
                 for (int variant = 0; variant < LeafVariants; variant++)
@@ -455,8 +458,17 @@ namespace TileMaster.Map
             };
         }
 
-        /// <summary>The tones of the blossoms of an ipe, from shadow to highlight, or null for other leaves.</summary>
-        private static Color[] BlossomPalette(TileType leaf)
+        /// <summary>
+        /// The needles of the snowy pine, from shadow to highlight. The highlights are the snow, which is thickest at the top of each tier.
+        /// </summary>
+        private static readonly Color[] SnowyPinePalette =
+        {
+            new Color(14, 40, 44), new Color(22, 58, 56), new Color(36, 82, 72), new Color(96, 138, 134),
+            new Color(204, 222, 234), new Color(232, 241, 249), new Color(250, 253, 255)
+        };
+
+        /// <summary>The tones of the leaves or blossoms of a tree, from shadow to highlight, or null for those of the common trees.</summary>
+        private static Color[] GetPalette(TileType leaf)
         {
             (Color Shadow, Color Middle, Color Highlight) colors;
             switch (leaf)
@@ -465,6 +477,7 @@ namespace TileMaster.Map
                 case TileType.PinkIpeBlossom: colors = (new Color(112, 34, 74), new Color(230, 112, 164), new Color(255, 200, 222)); break;
                 case TileType.PurpleIpeBlossom: colors = (new Color(62, 22, 88), new Color(158, 68, 176), new Color(224, 150, 232)); break;
                 case TileType.WhiteIpeBlossom: colors = (new Color(112, 104, 134), new Color(222, 214, 226), new Color(255, 253, 248)); break;
+                case TileType.SnowyPineLeaf: return SnowyPinePalette;
                 default: return null;
             }
 

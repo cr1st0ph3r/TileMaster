@@ -60,8 +60,7 @@ namespace TileMaster.Entity.MobMovement
                 if (mob.IsOnSolidBlock && !isHopping && hopTimer >= hopInterval && targetVelX != 0)
                 {
                     mob.velocity.X = targetVelX;
-                    mob.velocity.Y = -mob.JumpVelocity;
-                    mob.IsOnSolidBlock = false;
+                    mob.Jump();
                     isHopping = true;
                     hopTimer = 0f;
                 }

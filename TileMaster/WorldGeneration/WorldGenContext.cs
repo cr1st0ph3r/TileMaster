@@ -57,6 +57,8 @@ namespace TileMaster.WorldGeneration
         public List<int> Entrances { get; } = new List<int>();
         /// <summary>Null if the map is too small to have one.</summary>
         public Desert Desert { get; set; }
+        /// <summary>Null if the map is too small to have one.</summary>
+        public Tundra Tundra { get; set; }
 
         public WorldGenContext(int seed, int width, int height, int groundLevel, int rockLevel)
         {

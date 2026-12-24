@@ -18,13 +18,15 @@ namespace TileMaster.Test
         public void Load_GivesWhatWasSaved()
         {
             // Also makes the folder, which is not there before the first world
-            Assert.True(new GameSettings { VSync = false, FullScreen = true, FrameRateCap = 120 }.Save(FilePath));
+            Assert.True(new GameSettings { VSync = false, FullScreen = true, FrameRateCap = 120, MasterVolume = 35, AmbienceVolume = 60 }.Save(FilePath));
 
             var loaded = GameSettings.Load(FilePath);
 
             Assert.False(loaded.VSync);
             Assert.True(loaded.FullScreen);
             Assert.Equal(120, loaded.FrameRateCap);
+            Assert.Equal(35, loaded.MasterVolume);
+            Assert.Equal(60, loaded.AmbienceVolume);
         }
 
         [Theory]
@@ -34,6 +36,8 @@ namespace TileMaster.Test
         [InlineData("{ \"VSync\": ")]
         [InlineData("{ \"FrameRateCap\": -5 }")]
         [InlineData("{ \"FrameRateCap\": 1 }")]
+        [InlineData("{ \"MasterVolume\": -5 }")]
+        [InlineData("{ \"AmbienceVolume\": 101 }")]
         public void Load_GivesTheDefaults_WithoutAUsableFile(string? content)
         {
             Directory.CreateDirectory(_folder);
@@ -44,6 +48,8 @@ namespace TileMaster.Test
             Assert.True(loaded.VSync);
             Assert.False(loaded.FullScreen);
             Assert.Equal(0, loaded.FrameRateCap);
+            Assert.Equal(100, loaded.MasterVolume);
+            Assert.Equal(100, loaded.AmbienceVolume);
         }
 
         [Fact]

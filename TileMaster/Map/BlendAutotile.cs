@@ -16,7 +16,7 @@ namespace TileMaster.Map
     public static class BlendAutotile
     {
         /// <summary>The materials that spill, from the weakest to the strongest. Each one covers those before it, and stone.</summary>
-        private static readonly string[] Textures = { "Dirt1", "Sandstone1", "Sand1" };
+        private static readonly string[] Textures = { "Ice1", "Dirt1", "Sandstone1", "Sand1", "Snow1" };
 
         // Key: bits 0-3 sides with the other material (up, right, down, left), bits 4-7 diagonals (up-right, down-right,
         // down-left, up-left). A diagonal is only set when both sides next to it are not.
@@ -61,9 +61,11 @@ namespace TileMaster.Map
             // These are drawn with stone around them, so nothing is needed between them
             ranks[(int)TileType.Stone] = ranks[(int)TileType.Granite] = ranks[(int)TileType.IronOre] = 1;
             foreach (var moss in Manager.MossManager.Types) ranks[(int)moss] = 1;
-            ranks[(int)TileType.Dirt] = ranks[(int)TileType.DirtWithGrass] = 2;
-            ranks[(int)TileType.Sandstone] = 3;
-            ranks[(int)TileType.Sand] = 4;
+            ranks[(int)TileType.Ice] = 2;
+            ranks[(int)TileType.Dirt] = ranks[(int)TileType.DirtWithGrass] = 3;
+            ranks[(int)TileType.Sandstone] = 4;
+            ranks[(int)TileType.Sand] = 5;
+            ranks[(int)TileType.Snow] = 6;
             return ranks;
         }
 

@@ -13,7 +13,7 @@ namespace TileMaster.WorldGeneration.Passes
     {
         public string Name => "Growing moss";
 
-        /// <summary>Solid tiles left between a pocket and any other open tile.</summary>
+        /// <summary>Solid tiles left between a pocket and any other open tile, and between it and the snow and ice, where moss does not grow.</summary>
         public const int Seal = 5;
 
         /// <summary>There is one pocket for every so many tiles of the map.</summary>
@@ -48,7 +48,8 @@ namespace TileMaster.WorldGeneration.Passes
             {
                 for (int nearY = y - Seal; nearY <= y + Seal; nearY++)
                 {
-                    if (!context.IsGround(nearX, nearY) || context.Tiles[nearX, nearY] == (int)TileType.Air) return false;
+                    if (!context.IsGround(nearX, nearY) ||
+                        (TileType)context.Tiles[nearX, nearY] is TileType.Air or TileType.Snow or TileType.Ice) return false;
                 }
             }
             return true;

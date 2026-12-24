@@ -114,6 +114,7 @@ namespace TileMaster.UI
             AddDebugLabel("Velocity:", LblPlayerVelocity);
             AddDebugLabel("Inside Block:", LblPlayerInsideBlock);
             AddDebugLabel("Layer:", LblPlayerLayer);
+            AddDebugLabel("Biome:", LblPlayerBiome);
             AddDebugLabel("Stepping On:", LblPlayerSteppingOn);
             AddDebugLabel("On Chunk:", LblPlayerOnChunk);
             AddDebugLabel("Solid Ground:", LblPlayerOnSolidGround);

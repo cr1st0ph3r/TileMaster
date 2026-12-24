@@ -15,7 +15,7 @@ namespace TileMaster.Map
         Grand,
         /// <summary>Bent trunk with flat pads of leaves at different heights.</summary>
         Umbrella,
-        /// <summary>Conifer with stacked, tapering tiers.</summary>
+        /// <summary>Conifer with stacked, tapering tiers. The only shape that grows on snow.</summary>
         Pine,
         /// <summary>Tall and narrow, with leaves along the upper trunk.</summary>
         Slender,

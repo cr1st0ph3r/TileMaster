@@ -83,6 +83,8 @@ namespace TileMaster.Test
         [InlineData(TileType.SandstoneBrick, "Sandstone Brick")]
         [InlineData(TileType.IronOre, "Iron Ore")]
         [InlineData(TileType.Sand, "Sand")]
+        [InlineData(TileType.Snow, "Snow")]
+        [InlineData(TileType.Ice, "Ice")]
         [InlineData(TileType.WoodenBlock, "Wooden Block")]
         public void RemovedBlock_IsGivenBackOnce(TileType type, string item)
         {

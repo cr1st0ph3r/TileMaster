@@ -21,7 +21,7 @@ namespace TileMaster.Map
         private const int MaxAttempts = 12;
 
         /// <summary>
-        /// Grows a random tree near a tile, on the closest dirt, grass or sand surface (see <see cref="TreeBlueprint"/>).
+        /// Grows a random tree near a tile, on the closest dirt, grass, sand or snow surface (see <see cref="TreeBlueprint"/>).
         /// Only air, tall grass and saplings are replaced, and only in chunks that are loaded.
         /// </summary>
         /// <param name="chunkId">1-based chunk ID</param>
@@ -37,17 +37,20 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Plants a random tree, a palm if it is on sand, whose trunk starts at (<paramref name="x"/>, <paramref name="y"/>), the free tile above the soil.
+        /// Plants a random tree, a palm if it is on sand and a pine covered in snow if it is on snow, whose trunk starts at (<paramref name="x"/>, <paramref name="y"/>), the free tile above the soil.
         /// </summary>
         /// <param name="species">One of the <see cref="TreeSpecies.Ipes"/>, or null for the common trees.</param>
         public static bool PlantTree(Map map, int x, int y, Random random, TreeSpecies species = null)
         {
             species ??= TreeSpecies.Common;
-            bool onSand = map.GetTileAt(x, y + 1)?.TileId == (int)TileType.Sand;
+            int? soil = map.GetTileAt(x, y + 1)?.TileId;
+            if (species == TreeSpecies.Common && soil == (int)TileType.Snow) species = TreeSpecies.SnowyPine;
+            TreeShape? shape = species == TreeSpecies.SnowyPine ? TreeShape.Pine
+                : species != TreeSpecies.Common ? TreeShape.Ipe
+                : soil == (int)TileType.Sand ? TreeShape.Palm : null;
             for (int attempt = 0; attempt < MaxAttempts; attempt++)
             {
-                var tree = species != TreeSpecies.Common ? TreeBlueprint.Create(TreeShape.Ipe, random)
-                    : onSand ? TreeBlueprint.Create(TreeShape.Palm, random) : TreeBlueprint.Create(random);
+                var tree = shape.HasValue ? TreeBlueprint.Create(shape.Value, random) : TreeBlueprint.Create(random);
                 if (TryPlant(map, x, y, tree, species)) return true;
             }
             return false;
@@ -157,6 +160,6 @@ namespace TileMaster.Map
 
         private static bool IsSoil(Tile tile) =>
             tile != null && (tile.TileId == (int)TileType.Dirt || tile.TileId == (int)TileType.DirtWithGrass ||
-                             tile.TileId == (int)TileType.Sand);
+                             tile.TileId == (int)TileType.Sand || tile.TileId == (int)TileType.Snow);
     }
 }

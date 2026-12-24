@@ -73,8 +73,7 @@ namespace TileMaster.Entity.MobMovement
         {
             if (!CanJump || !mob.IsOnSolidBlock || _jumpCooldown > 0) return;
 
-            mob.velocity.Y = -mob.JumpVelocity;
-            mob.IsOnSolidBlock = false;
+            mob.Jump();
             _jumpCooldown = JumpInterval;
         }
 

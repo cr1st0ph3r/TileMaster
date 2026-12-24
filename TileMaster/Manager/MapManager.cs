@@ -298,6 +298,7 @@ namespace TileMaster.Manager
             var random = new System.Random(seed);
             WorldDecorator.PlantTrees(map, random);
             WorldDecorator.PlantDesert(map, random);
+            WorldDecorator.PlantTundra(map, random);
 
             // After the trees, which need full blocks under them
             gameInstance._mainPanel.InitializeLoadProgress("Smoothing slopes");
