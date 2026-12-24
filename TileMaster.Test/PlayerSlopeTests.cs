@@ -194,6 +194,43 @@ namespace TileMaster.Test
             Assert.True(failures.Count == 0, $"{failures.Count} unstable positions:\n{string.Join("\n", failures)}");
         }
 
+        /// <summary>However little of the feet is on the block, it must hold the player, not let it sink and push it back.</summary>
+        [Theory]
+        [InlineData(30f)]
+        [InlineData(60f)]
+        [InlineData(144f)]
+        [InlineData(1000f)]
+        public void PlayerStandingAtTheEdgeOfABlock_StaysStill(float fps)
+        {
+            const int Column = 12;
+            var map = TestHelper.CreateTestMap(2, 2);
+            SetGround(map, Column, GroundRow);
+            float standingY = GroundRow * Global.TileSize - PlayerHeight;
+            var time = new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1 / fps));
+            var failures = new List<string>();
+
+            for (float overlap = 1f; overlap <= 4f; overlap += 0.25f)
+            {
+                foreach (float x in new[] { Column * Global.TileSize - PlayerWidth + overlap, (Column + 1) * Global.TileSize - overlap })
+                {
+                    var player = new TestPlayer(new Vector2(x, standingY));
+                    float min = float.MaxValue, max = float.MinValue;
+                    int airborne = 0;
+                    for (int i = 0; i < 200; i++)
+                    {
+                        player.Update(time, map, new KeyboardState());
+                        min = Math.Min(min, player.GetPosition().Y);
+                        max = Math.Max(max, player.GetPosition().Y);
+                        if (!player.IsOnSolidBlock) airborne++;
+                    }
+                    if (min != standingY || max != standingY || airborne > 0)
+                        failures.Add($"X {x:0.00} overlap {overlap:0.00}: Y {min:0.00} to {max:0.00}, airborne {airborne}/200");
+                }
+            }
+
+            Assert.True(failures.Count == 0, $"{failures.Count} unstable positions:\n{string.Join("\n", failures)}");
+        }
+
         /// <summary>On the bottom of a lake the player must rest on the ground like on land, not sink and snap back.</summary>
         [Theory]
         [InlineData(30f)]

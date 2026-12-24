@@ -51,7 +51,8 @@ namespace TileMaster.Helper
             UpdatePlayerChunk(player, map);
 
             // Use a small physics-aware test instead of only grid occupancy.
-            // Sample a few points under the player's feet (left, center, right).
+            // Sample points under the feet: the outermost pixels and the center. The edges must be exact: collisions count
+            // any overlap, so a foot that is barely on a tile would sink and be pushed back every few frames.
             // Only treat a tile as "supporting" if:
             //  - it's occupied
             //  - the tile top is within a small vertical tolerance from the player's bottom
@@ -65,9 +66,9 @@ namespace TileMaster.Helper
 
             int[] sampleXs = new int[]
             {
-                pr.Left + 2,
+                pr.Left,
                 pr.Left + pr.Width / 2,
-                pr.Right - 2
+                pr.Right - 1
             };
 
             const int supportTolerancePx = 4;    // max gap allowed between feet and tile top to count as supported
