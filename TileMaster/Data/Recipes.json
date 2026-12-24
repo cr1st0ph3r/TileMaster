@@ -11,6 +11,12 @@
     "OutputQuantity": 3
   },
   {
+    "Name": "Green Torch",
+    "Ingredients": { "Torch": 3, "Cactus": 1 },
+    "Output": "Green Torch",
+    "OutputQuantity": 3
+  },
+  {
     "Name": "Wooden Platform",
     "Ingredients": { "Wood": 1 },
     "Output": "Wooden Platform",
@@ -53,6 +59,12 @@
     "Ingredients": { "Wooden Arrow": 5, "Gel": 1 },
     "Output": "Fire Arrow",
     "OutputQuantity": 5
+  },
+  {
+    "Name": "Cactus Sword",
+    "Station": "Crafting Table",
+    "Ingredients": { "Cactus": 8 },
+    "Output": "Cactus Sword"
   },
   {
     "Name": "Sword",

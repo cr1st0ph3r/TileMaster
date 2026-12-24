@@ -355,5 +355,47 @@
     "IsTile": true,
     "TileId": 23,
     "UseTime": 200
+  },
+  {
+    "Id": 29,
+    "Name": "Cactus",
+    "TextureName": "UICactus",
+    "UIIcon": "UICactus",
+    "Description": "A segment of cactus. Plant it on sand and it grows into a whole one after a while.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 24,
+    "UseTime": 200
+  },
+  {
+    "Id": 30,
+    "Name": "Green Torch",
+    "TextureName": "GreenTorch",
+    "UprightTextureName": "GreenTorchUpright",
+    "UIIcon": "UIGreenTorch",
+    "Description": "A torch dyed with cactus. Burns with a green light.",
+    "IsPlaceable": true,
+    "PlaceableOnBackground": true,
+    "AttachesToBlocks": true,
+    "IsLightSource": true,
+    "IsFlickeringLight": true,
+    "LightColorName": "LightGreen",
+    "LightIntensity": 1.0,
+    "LightRadius": 0
+  },
+  {
+    "Id": 31,
+    "Name": "Cactus Sword",
+    "TextureName": "CactusSword",
+    "StackSize": 1,
+    "UIIcon": "UICactusSword",
+    "Description": "Light and full of spines. Swings faster than a sword, but each hit is weaker.",
+    "IsTool": true,
+    "IsWeapon": true,
+    "ToolAction": 3,
+    "WeaponDamage": 8,
+    "WeaponKnockback": 1,
+    "UseTime": 250,
+    "SwingTime": 200
   }
 ]

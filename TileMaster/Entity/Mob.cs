@@ -19,9 +19,9 @@ namespace TileMaster.Entity
         public int DamageFrames { get; set; }
         private float _damageTimer;
         private const float DamageAnimationDuration = 0.5f; // half a second animation
-        /// <summary>Seconds between burns while touching lava.</summary>
-        private const float BurnInterval = 0.7f;
-        private float _burnTimer;
+        /// <summary>Seconds between hits while touching lava, or a tile that hurts like cactus.</summary>
+        private const float TileDamageInterval = 0.7f;
+        private float _tileDamageTimer;
         private int _hitboxWidth;
         private int _hitboxHeight;
         // From the corner of the hitbox to the corner of the sprite. The hitbox is centered at the bottom of the sprite
@@ -106,19 +106,21 @@ Health = reference.Health;
             {
                 Movement.Move(gameTime, this, map);
                 base.Update(gameTime, map);
-                Burn(gameTime, map);
+                HurtByTiles(gameTime, map);
             }
             if (velocity.X != 0) _facingLeft = velocity.X < 0;
             if (_animationManager != null) UpdateAnimation(gameTime);
         }
 
-        private void Burn(GameTime gameTime, Map.Map map)
+        private void HurtByTiles(GameTime gameTime, Map.Map map)
         {
-            if (_burnTimer > 0) _burnTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (_burnTimer > 0 || !map.IsTouchingLava(GetRectangle())) return;
+            if (_tileDamageTimer > 0) _tileDamageTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (_tileDamageTimer > 0) return;
 
-            _burnTimer = BurnInterval;
-            TakeDamage(LavaDamage, Vector2.Zero);
+            int damage = GetDamageFromTiles(map);
+            if (damage == 0) return;
+            _tileDamageTimer = TileDamageInterval;
+            TakeDamage(damage, Vector2.Zero);
         }
 
         private void UpdateAnimation(GameTime gameTime)

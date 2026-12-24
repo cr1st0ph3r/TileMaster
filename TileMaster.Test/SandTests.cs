@@ -134,7 +134,7 @@ namespace TileMaster.Test
             Settle();
 
             Assert.Equal(0, Count(TileType.Cactus));
-            Assert.Equal(cactus, _map.UpdateModifiedTiles().Where(f => f.Item.Name == "Wood").Sum(f => f.Quantity));
+            Assert.Equal(cactus, _map.UpdateModifiedTiles().Where(f => f.Item.Name == "Cactus").Sum(f => f.Quantity));
         }
 
         [Fact]
@@ -143,7 +143,7 @@ namespace TileMaster.Test
             Set(X, FloorY - 1, TileType.Sand);
             Assert.True(FeatureGenerator.PlantCactus(_map, X, FloorY - 2, new Random(1)));
 
-            Assert.Equal("Wood", Assert.Single(Mine(X, FloorY - 2)).Name);
+            Assert.Equal("Cactus", Assert.Single(Mine(X, FloorY - 2)).Name);
             Assert.Equal(0, Count(TileType.Cactus));
         }
 

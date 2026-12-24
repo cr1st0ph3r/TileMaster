@@ -265,7 +265,7 @@
     "Id": 24,
     "Name": "Cactus",
     "TextureName": "Cactus",
-    "DropItem": "Wood",
+    "ContactDamage": 5,
     "TileId": 24,
     "IsOccupied": false,
     "IsSolid": false,

@@ -712,6 +712,10 @@ namespace TileMaster
             {
                 LogMessage("Seeds can only be planted on flat grass or sand with nothing above it.", Color.Yellow, 1.7f);
             }
+            else if (item.TileId == (int)TileType.Cactus)
+            {
+                LogMessage("Cacti can only be planted on flat sand, with nothing above it and no other cactus next to it.", Color.Yellow, 1.7f);
+            }
         }
 
         private void PlaceItem(Item item, int actionBarIndex)

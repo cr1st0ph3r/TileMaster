@@ -148,11 +148,13 @@ Veins of iron ore run through the stone of the rock layers, down to the depths (
 
 ## Desert
 
-Every new world has a desert at one side of the spawn: a half ellipse of sand in the ground with dunes on top (`DesertPass`). Most have an oasis in the middle, unless caves are in the way. Cacti grow on the sand, and palms around the water (`WorldDecorator.PlantDesert`). Cacti come down like trees, and each piece gives a wood. Worlds made before it was added have none.
+Every new world has a desert at one side of the spawn: a half ellipse of sand in the ground with dunes on top (`DesertPass`). Most have an oasis in the middle, unless caves are in the way. Cacti grow on the sand, and palms around the water (`WorldDecorator.PlantDesert`). Cacti come down like trees, and each piece gives a cactus item. Used on flat sand, away from other cacti, it plants a segment that grows into a whole cactus in the same time as a sapling (`SaplingManager`); other cacti don't grow. Worlds made before it was added have none.
+
+Cacti hurt the player and the mobs that touch them, about once every 0.7 seconds. To make another tile hurt, set `ContactDamage` in `Tiles.json`.
 
 Sand can't stay in mid-air: `FallingBlockManager` drops it when what is under it goes away, and it waits above players and mobs instead of burying them. It falls through water, leaves and plants, knocks off torches, and rests on blocks, platforms, trunks and furniture. It can't be placed in the background. To make another block fall, set `Falls` in `Tiles.json`.
 
-- **Sprites**: `Tools/GenerateDesertSprites.ps1` draws the sand, its slope, its icon and the color of the cactus. `CactusAutotile` draws the shape of the cactus when the game starts.
+- **Sprites**: `Tools/GenerateDesertSprites.ps1` draws the sand, its slope, the color of the cactus and both icons. `CactusAutotile` draws the shape of the cactus when the game starts, and `Tools/GenerateCactusSwordSprites.ps1` makes the cactus sword from the sword.
 
 ## Trees
 
@@ -190,7 +192,7 @@ Recipes are defined in `Data/Recipes.json`. Items and stations are written with 
 
 A mistake, like an item that doesn't exist, stops the game at startup with a message that says which recipe is wrong.
 
-It starts with wood, which tree trunks drop: a crafting table is made by hand, and so are torches, from wood and the gel that slimes drop; the furnace and the anvil at the crafting table, the bow and its arrows also at the crafting table, and the sword at the anvil. A tile drops the item that places it, unless `DropItem` in `Tiles.json` names another one. `DropMin` and `DropMax` say how many, and `BonusDropItem` with `BonusDropChance` adds another item now and then.
+It starts with wood, which tree trunks drop: a crafting table is made by hand, and so are torches, from wood and the gel that slimes drop; the furnace and the anvil at the crafting table, the bow and its arrows also at the crafting table, and the sword at the anvil. Cactus dyes torches green by hand, and makes the cactus sword at the crafting table: weaker than the sword, but faster. A tile drops the item that places it, unless `DropItem` in `Tiles.json` names another one. `DropMin` and `DropMax` say how many, and `BonusDropItem` with `BonusDropChance` adds another item now and then.
 
 - **New crafting station**: add a placeable item with `"IsInteractive": true` and `"InteractionType": 0` to `Items.json`, and use its name as the `Station` of its recipes.
 - **Sprites**: `Tools/GenerateCraftingTableSprites.ps1` draws the crafting table and the wood, `Tools/GenerateAnvilSprites.ps1` the anvil, and `Tools/GenerateGelSprites.ps1` the gel.
@@ -222,7 +224,7 @@ Lights also work in the hand: while one is selected in the action bar, the playe
 
 A light with an `UprightTextureName` is drawn according to what holds it: upright on the floor, on a background wall or under a ceiling, and with `TextureName` leaning away from a block at its side. That texture is drawn for a block on the left, and mirrored for one on the right. The pose comes from the neighboring tiles (`Map.GetAttachedPose`), so it isn't saved.
 
-- **Sprites**: `Tools/GenerateLanternSprites.ps1` draws the lantern and the granite icon, and `Tools/GenerateTorchSprites.ps1` the upright torch.
+- **Sprites**: `Tools/GenerateLanternSprites.ps1` draws the lantern and the granite icon, and `Tools/GenerateTorchSprites.ps1` the upright torch and the green one.
 - **Testing**: the command `add item lantern cur` places a lantern at the cursor. It takes the name or id of any item, and `(x,y)` instead of `cur` for another tile. Items that can't be placed, like tools, go to the action bar or the inventory instead.
 
 ## Stations

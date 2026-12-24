@@ -399,7 +399,8 @@ namespace TileMaster.Entity
             _immunityTimer = Math.Max(0f, _immunityTimer - dt);
             Regenerate(dt);
             // The time it is immune after each hit sets the pace
-            if (map.IsTouchingLava(GetRectangle())) TakeDamage(LavaDamage, Vector2.Zero);
+            int damage = GetDamageFromTiles(map);
+            if (damage > 0) TakeDamage(damage, Vector2.Zero);
             IsInWater = CheckIfInWater(map);
             IsHeadUnderwater = map.IsUnderwater(position + new Vector2(HitboxWidth / 2f, 0));
 

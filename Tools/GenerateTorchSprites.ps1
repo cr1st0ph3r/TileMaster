@@ -1,7 +1,8 @@
-# Generates the sprite of a torch that stands upright, with the colors of Torch1.png (the one that leans away from a wall).
+# Generates the sprite of a torch that stands upright and those of the green torch, with the colors of Torch1.png (the one that leans away from a wall).
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateTorchSprites.ps1
 #
 # TorchUpright.png  fills the height of the tile, so it touches both the floor and the ceiling
+# GreenTorch*.png, UIGreenTorch.png  the sprites of the torch with a green flame
 param(
     [string]$ContentDir = (Join-Path $PSScriptRoot '..\TileMaster\Content'))
 
@@ -46,3 +47,26 @@ for ($y = 0; $y -lt 16; $y++) {
 }
 $bitmap.Save((Join-Path $ContentDir 'Items\Torch\TorchUpright.png'))
 $bitmap.Dispose()
+
+# The flame has much more saturated colors than the wood. Swapping its red and green turns it green.
+New-Item -ItemType Directory -Force (Join-Path $ContentDir 'Items\Green Torch') | Out-Null
+$sprites = @{
+    'Items\Torch\Torch1.png' = 'Items\Green Torch\GreenTorch.png'
+    'Items\Torch\TorchUpright.png' = 'Items\Green Torch\GreenTorchUpright.png'
+    'UI\UITorch.png' = 'UI\UIGreenTorch.png'
+}
+foreach ($source in $sprites.Keys) {
+    $bitmap = [System.Drawing.Bitmap]::new((Join-Path $ContentDir $source))
+    $green = [System.Drawing.Bitmap]::new($bitmap.Width, $bitmap.Height)
+    for ($y = 0; $y -lt $bitmap.Height; $y++) {
+        for ($x = 0; $x -lt $bitmap.Width; $x++) {
+            $c = $bitmap.GetPixel($x, $y)
+            $isFlame = $c.R -gt 100 -and ($c.R - $c.B) / $c.R -gt 0.6
+            if ($isFlame) { $c = [System.Drawing.Color]::FromArgb($c.A, [int]($c.G * 0.8), $c.R, $c.B) }
+            $green.SetPixel($x, $y, $c)
+        }
+    }
+    $green.Save((Join-Path $ContentDir $sprites[$source]))
+    $green.Dispose()
+    $bitmap.Dispose()
+}

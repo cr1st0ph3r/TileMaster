@@ -31,5 +31,8 @@
         IronOre = 26,
         IronIngot = 27,
         Sand = 28,
+        Cactus = 29,
+        GreenTorch = 30,
+        CactusSword = 31,
     }
 }

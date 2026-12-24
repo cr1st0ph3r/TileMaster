@@ -8,7 +8,8 @@ using TileMaster.Map;
 namespace TileMaster.Manager
 {
     /// <summary>
-    /// Turns saplings into trees once enough time has passed. The time also passes for saplings in chunks that are
+    /// Turns saplings into trees, and planted segments of cactus into whole ones, once enough time has passed. The time also
+    /// passes for those in chunks that are
     /// not loaded; those grow as soon as the player comes back.
     /// </summary>
     public class SaplingManager
@@ -29,7 +30,7 @@ namespace TileMaster.Manager
         private readonly Random random;
         private double elapsed;
 
-        /// <summary>Seconds left for each sapling, by the global id of its tile.</summary>
+        /// <summary>Seconds left for each sapling or planted cactus, by the global id of its tile.</summary>
         public Dictionary<int, double> TimeLeft { get; set; } = new Dictionary<int, double>();
 
         public SaplingManager(Map.Map map, Random random = null)
@@ -41,9 +42,14 @@ namespace TileMaster.Manager
         /// <summary>Starts or stops counting the time of a tile. Must be called for every tile that changes.</summary>
         public void OnTileChanged(Tile tile)
         {
-            if (tile.TileId != (int)TileType.Sapling) TimeLeft.Remove(tile.GlobalId);
-            else TimeLeft.TryAdd(tile.GlobalId, MinGrowTime + random.NextDouble() * (MaxGrowTime - MinGrowTime));
+            if (tile.TileId == (int)TileType.Sapling) Plant(tile);
+            // Other cacti don't grow, so the planted ones are added with Plant
+            else if (tile.TileId != (int)TileType.Cactus) TimeLeft.Remove(tile.GlobalId);
         }
+
+        /// <summary>Starts counting the time of a sapling or a segment of cactus, unless it already is.</summary>
+        public void Plant(Tile tile) =>
+            TimeLeft.TryAdd(tile.GlobalId, MinGrowTime + random.NextDouble() * (MaxGrowTime - MinGrowTime));
 
         public void Update(double seconds)
         {
@@ -59,7 +65,13 @@ namespace TileMaster.Manager
                 if (!IsAreaLoaded(x, y)) continue;
 
                 // A planted tree replaces the sapling, which removes it from the list
-                if (map.GetTileAt(x, y).TileId != (int)TileType.Sapling) TimeLeft.Remove(id);
+                int tileId = map.GetTileAt(x, y).TileId;
+                if (tileId == (int)TileType.Cactus)
+                {
+                    if (FeatureGenerator.PlantCactus(map, x, y, random)) TimeLeft.Remove(id);
+                    else TimeLeft[id] = RetryTime;
+                }
+                else if (tileId != (int)TileType.Sapling) TimeLeft.Remove(id);
                 else if (!FeatureGenerator.PlantTree(map, x, y, random)) TimeLeft[id] = RetryTime;
             }
             elapsed = 0;

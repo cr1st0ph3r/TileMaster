@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Model;
@@ -72,7 +73,7 @@ namespace TileMaster.UI
 
         private static string DescribeLight(Item item)
         {
-            string light = string.IsNullOrEmpty(item.LightColorName) ? "white" : item.LightColorName.ToLowerInvariant();
+            string light = string.IsNullOrEmpty(item.LightColorName) ? "white" : Regex.Replace(item.LightColorName, "(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant();
             if (item.IsFlickeringLight) light += ", flickering";
             if (item.LightsOnlyWhenActive) light += ", only while working";
             return "Light: " + light;

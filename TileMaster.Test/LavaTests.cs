@@ -34,7 +34,7 @@ namespace TileMaster.Test
         private static void Put(Map.Map map, int x, int y, TileType type) => map.SetTile(map.GetTileAt(x, y), (int)type);
 
         /// <summary>A player that can be updated without graphics.</summary>
-        private class TestPlayer : Player
+        internal class TestPlayer : Player
         {
             public TestPlayer()
             {

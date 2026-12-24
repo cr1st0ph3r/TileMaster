@@ -283,7 +283,7 @@ namespace TileMaster.Manager
             return false;
         }
 
-        /// <summary>Whether a mob fits in <paramref name="bounds"/> (world pixels), standing on a block, out of the water and in the dark.</summary>
+        /// <summary>Whether a mob fits in <paramref name="bounds"/> (world pixels), standing on a block, out of the water and of cacti, and in the dark.</summary>
         public bool CanSpawnAt(Rectangle bounds, float maxLight)
         {
             int left = bounds.Left / Global.TileSize;
@@ -292,7 +292,7 @@ namespace TileMaster.Manager
             int bottom = (bounds.Bottom - 1) / Global.TileSize;
 
             var ground = map.GetTileAt(left, bottom + 1);
-            if (ground == null || !ground.IsOccupied || ground.IsSlope) return false;
+            if (ground == null || !ground.IsOccupied || ground.IsSlope || map.GetContactDamage(bounds) > 0) return false;
 
             for (int y = top; y <= bottom; y++)
             {

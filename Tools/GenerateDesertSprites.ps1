@@ -1,8 +1,9 @@
 # Generates the sprites of the desert: sand and cactus.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateDesertSprites.ps1
 #
-# UISand.png  the icon
-# atlas.png   gets the 9th row, which is added if missing; nothing else in it changes:
+# UISand.png    the icon of the sand
+# UICactus.png  the icon of the cactus
+# atlas.png     gets the 9th row, which is added if missing; nothing else in it changes:
 #             three variants of the sand, its slope, and the cactus, from which the game only takes the color
 #
 # Grains are placed at random, but always the same ones. The pattern has no direction, so one slope is enough for
@@ -81,4 +82,41 @@ for ($y = 0; $y -lt 2 * $Tile; $y++) {
     }
 }
 $icon.Save((Join-Path $ContentDir 'UI\UISand.png'))
+$icon.Dispose()
+
+# Each letter is a color, a dot is transparent
+$colors = @{
+    'o' = New-Color 28 58 32       # outline
+    'l' = New-Color 122 186 88     # ribs, lit from the left
+    'g' = New-Color 74 138 62
+    'd' = New-Color 50 102 50
+    'w' = New-Color 226 224 178    # spines
+    'p' = New-Color 196 214 140    # cut end
+}
+$segment = @(
+    '................',
+    '......oooo......',
+    '....oolggdoo....',
+    '...olgdlggdgo...',
+    '..wolgdlggdgow..',
+    '...olwdlgwdgo...',
+    '...olgdlggdgo...',
+    '..wolgdlggdgow..',
+    '...olgdwggdwo...',
+    '...olgdlggdgo...',
+    '..wolwdlgwdgow..',
+    '...olgdlggdgo...',
+    '...olgdlggdgo...',
+    '...oppppppppo...',
+    '....oooooooo....',
+    '................')
+$icon = [System.Drawing.Bitmap]::new(2 * $Tile, 2 * $Tile)
+for ($y = 0; $y -lt 2 * $Tile; $y++) {
+    for ($x = 0; $x -lt 2 * $Tile; $x++) {
+        $letter = [string]$segment[[Math]::Floor($y / 2)][[Math]::Floor($x / 2)]
+        $color = if ($letter -eq '.') { [System.Drawing.Color]::Transparent } else { $colors[$letter] }
+        $icon.SetPixel($x, $y, $color)
+    }
+}
+$icon.Save((Join-Path $ContentDir 'UI\UICactus.png'))
 $icon.Dispose()

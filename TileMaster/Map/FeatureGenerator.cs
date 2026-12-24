@@ -83,7 +83,7 @@ namespace TileMaster.Map
 
         /// <summary>
         /// Plants a cactus with up to two arms on sand. Its stem starts at (<paramref name="x"/>, <paramref name="y"/>),
-        /// the free tile above it.
+        /// the tile above it, which must be free or a single segment of cactus.
         /// </summary>
         /// <returns>False, without changing anything, if there is no sand or not enough room.</returns>
         public static bool PlantCactus(Map map, int x, int y, Random random)
@@ -101,7 +101,13 @@ namespace TileMaster.Map
                 for (int row = arm; row <= tip; row++) tiles.Add(new Point(x + side * 2, y - row));
             }
 
-            if (!tiles.TrueForAll(p => IsFree(map.GetTileAt(p.X, p.Y)))) return false;
+            bool IsOpen(Point p)
+            {
+                var tile = map.GetTileAt(p.X, p.Y);
+                bool isSegment = p == tiles[0] && tile?.TileId == (int)TileType.Cactus;
+                return isSegment || (IsFree(tile) && tile.TileId != (int)TileType.Sapling);
+            }
+            if (!tiles.TrueForAll(IsOpen)) return false;
             foreach (var p in tiles) Place(map, p.X, p.Y, TileType.Cactus);
             return true;
         }

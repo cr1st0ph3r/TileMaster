@@ -216,6 +216,7 @@ namespace TileMaster.Map
             var targetTile = GetTileByGlobalId(globalId);
             if (targetTile == null) return false;
             if (referenceTileId == (int)TileType.Sapling) return PlantSapling(targetTile);
+            if (referenceTileId == (int)TileType.Cactus) return PlantCactus(targetTile);
             if (!IsOpenForBlock(targetTile)) return false;
             return SetTile(chunkId, globalId, referenceTileId);
         }
@@ -231,6 +232,26 @@ namespace TileMaster.Map
             var ground = GetTileAt(tile.X, tile.Y + 1);
             if (ground == null || !CanHoldSapling(ground) || ground.IsSlope) return false;
             return SetTile(tile.ChunkId, tile.GlobalId, (int)TileType.Sapling);
+        }
+
+        /// <summary>
+        /// Plants a segment of cactus on a full block of sand, which grows like a sapling. Either the sand or the open tile
+        /// above it can be given.
+        /// </summary>
+        private bool PlantCactus(CollisionTile tile)
+        {
+            if (tile.TileId == (int)TileType.Sand) tile = GetTileAt(tile.X, tile.Y - 1);
+            if (tile == null || !IsOpenForBlock(tile) || tile.Water > 0) return false;
+
+            var ground = GetTileAt(tile.X, tile.Y + 1);
+            if (ground == null || ground.TileId != (int)TileType.Sand || ground.IsSlope) return false;
+
+            // Side by side they would join into a single cactus
+            if (GetTileAt(tile.X - 1, tile.Y)?.TileId == (int)TileType.Cactus || GetTileAt(tile.X + 1, tile.Y)?.TileId == (int)TileType.Cactus) return false;
+
+            if (!SetTile(tile.ChunkId, tile.GlobalId, (int)TileType.Cactus)) return false;
+            saplings.Plant(tile);
+            return true;
         }
 
         private static bool CanHoldSapling(Tile tile) => tile.TileId == (int)TileType.DirtWithGrass || tile.TileId == (int)TileType.Sand;
@@ -1092,6 +1113,25 @@ namespace TileMaster.Map
                 }
             }
             return false;
+        }
+
+        // The spines are drawn a bit inside of their tiles
+        private const int ContactMargin = 3;
+
+        /// <summary>The largest <see cref="ReferenceTile.ContactDamage"/> of the tiles touched by an area in world pixels, or 0.</summary>
+        public int GetContactDamage(Rectangle area)
+        {
+            int damage = 0;
+            area.Inflate(-ContactMargin, -ContactMargin);
+            for (int y = area.Top / Global.TileSize; y <= (area.Bottom - 1) / Global.TileSize; y++)
+            {
+                for (int x = area.Left / Global.TileSize; x <= (area.Right - 1) / Global.TileSize; x++)
+                {
+                    var tile = GetTileAt(x, y);
+                    if (tile != null) damage = Math.Max(damage, Global.ReferenceTiles[tile.TileId].ContactDamage);
+                }
+            }
+            return damage;
         }
 
         /// <summary>Whether a position in world pixels is below the surface of any water or lava.</summary>

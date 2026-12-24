@@ -236,6 +236,10 @@ public int Health { get; protected set; }
         /// <summary>Health lost with each burn while touching lava.</summary>
         public const int LavaDamage = 20;
 
+        /// <summary>What it loses for where it is: burnt by lava, or hurt by tiles like cactus. 0 if nothing hurts.</summary>
+        protected int GetDamageFromTiles(Map.Map map) =>
+            map.IsTouchingLava(GetRectangle()) ? LavaDamage : map.GetContactDamage(GetRectangle());
+
         public virtual void TakeDamage(int damage, Vector2 knockback)
         {
             int actualDamage = System.Math.Max(0, damage - Defense);
