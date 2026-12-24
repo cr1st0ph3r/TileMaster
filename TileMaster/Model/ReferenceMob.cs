@@ -13,6 +13,9 @@ namespace TileMaster.Model
         public int JumpVelocity { get; set; }
         /// <summary>Seconds from the start of a hop to the next, for mobs that hop. It never hops again before landing.</summary>
         public float HopInterval { get; set; } = 0.8f;
+        /// <summary>Frames shown while it rests.</summary>
+        public int IdleFrames { get; set; } = 1;
+        /// <summary>Frames shown while it moves. Mobs that hop show them once per hop, while they are in the air.</summary>
         public int WalkFrames { get; set; }
         /// <summary>Seconds each walk frame is shown.</summary>
         public float WalkFrameSpeed { get; set; } = 0.2f;

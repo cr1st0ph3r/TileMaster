@@ -56,7 +56,7 @@ namespace TileMaster.Entity
             // Keep reference for base entity logic if needed, though AnimationManager handles drawing now
             Texture = idleTexture;
 
-            _hitboxWidth = reference.HitboxWidth > 0 ? reference.HitboxWidth : idleTexture?.Width ?? 0;
+            _hitboxWidth = reference.HitboxWidth > 0 ? reference.HitboxWidth : idleTexture?.Width / reference.IdleFrames ?? 0;
             _hitboxHeight = reference.HitboxHeight > 0 ? reference.HitboxHeight : idleTexture?.Height ?? 0;
             SetPosition(position);
             Name = reference.Name;
@@ -85,12 +85,13 @@ Health = reference.Health;
 
             if (idleTexture == null) return;
 
-            _spriteOffset = new Vector2((_hitboxWidth - idleTexture.Width) / 2, _hitboxHeight - idleTexture.Height);
+            var idle = new Animation(idleTexture, reference.IdleFrames);
+            _spriteOffset = new Vector2((_hitboxWidth - idle.FrameWidth) / 2, _hitboxHeight - idle.FrameHeight);
             _animations = new Dictionary<string, Animation>();
-            _animations.Add("Idle", new Animation(idleTexture, 1)); // Assuming 1 frame for now
+            _animations.Add("Idle", idle);
             if (WalkFrames > 1)
             {
-                _animations.Add("Walk", new Animation(content.Load<Texture2D>($"Entities/{reference.Name}/Walk"), WalkFrames, reference.WalkFrameSpeed));
+                _animations.Add("Walk", new Animation(content.Load<Texture2D>($"Entities/{reference.Name}/Walk"), WalkFrames, reference.WalkFrameSpeed, isLooping: Movement is not Hop));
             }
             if (reference.DamageFrames > 0)
             {
@@ -135,7 +136,9 @@ Health = reference.Health;
             }
             else
             {
-                if (velocity.X != 0)
+                // Mobs that hop still slide a bit after landing, but only the air counts as moving
+                bool isMoving = Movement is Hop ? !IsOnSolidBlock : velocity.X != 0;
+                if (isMoving)
                     _animationManager.Play(_animations.ContainsKey("Walk") ? _animations["Walk"] : _animations["Idle"]);
                 else
                     _animationManager.Play(_animations["Idle"]);

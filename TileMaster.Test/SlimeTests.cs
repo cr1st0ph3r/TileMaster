@@ -258,7 +258,7 @@ namespace TileMaster.Test
                 for (int height = 1; height < 40; height++)
                 {
                     var map = CreateLake();
-                    var mob = new MobManager(map, null, null).Spawn(Reference(Mobs.Slime), new Vector2(80 * Tile, (GroundRow - height) * Tile - 18));
+                    var mob = new MobManager(map, null, null).Spawn(Reference(Mobs.Slime), new Vector2(80 * Tile, (GroundRow - height) * Tile - Reference(Mobs.Slime).HitboxHeight));
                     for (int i = 0; i < fps * 4; i++) mob.Update(Frame(1f / fps), map);
 
                     Assert.Equal(GroundRow * Tile + 4, mob.GetRectangle().Bottom);
@@ -270,7 +270,7 @@ namespace TileMaster.Test
         public void Slime_CoveredByWater_FloatsUp()
         {
             var map = CreateLake();
-            var mob = new MobManager(map, null, null).Spawn(Reference(Mobs.Slime), new Vector2(80 * Tile, (GroundRow + 5) * Tile - 18));
+            var mob = new MobManager(map, null, null).Spawn(Reference(Mobs.Slime), new Vector2(80 * Tile, (GroundRow + 5) * Tile - Reference(Mobs.Slime).HitboxHeight));
             for (int i = 0; i < 60 * 2; i++) mob.Update(Frame(1 / 60f), map);
 
             Assert.Equal(GroundRow * Tile + 4, mob.GetRectangle().Bottom);
@@ -281,7 +281,7 @@ namespace TileMaster.Test
         public void Slime_FallsWithTheWater_WhenItIsGone()
         {
             var map = CreateLake();
-            var mob = new MobManager(map, null, null).Spawn(Reference(Mobs.Slime), new Vector2(80 * Tile, GroundRow * Tile + 4 - 18));
+            var mob = new MobManager(map, null, null).Spawn(Reference(Mobs.Slime), new Vector2(80 * Tile, GroundRow * Tile + 4 - Reference(Mobs.Slime).HitboxHeight));
             for (int i = 0; i < 30; i++) mob.Update(Frame(1 / 60f), map);
             Assert.Equal(GroundRow * Tile + 4, mob.GetRectangle().Bottom);
 
