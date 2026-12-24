@@ -3,8 +3,14 @@ using TileMaster.Helper;
 
 namespace TileMaster.Entity.MobMovement
 {
+    /// <summary>Hops towards the target. Water is solid for it: it lands on the surface and hops across, but never goes under.</summary>
     public class Hop : Movement
     {
+        /// <summary>Steps in the water up to this high (pixels) don't stop it: the surface is uneven while it flows.</summary>
+        private const int WaterStep = 4;
+        /// <summary>How fast it comes up when water covers it, in pixels per second.</summary>
+        private const float FloatSpeed = 100f;
+
         private float hopTimer = 0f; // Timer for hop interval
         private readonly float hopInterval; // Seconds from the start of a hop to the next
         private bool isHopping = false; // Whether the mob is currently hopping
@@ -21,6 +27,13 @@ namespace TileMaster.Entity.MobMovement
 
             // Update hop timer
             hopTimer += dt;
+
+            bool isUnderwater = FloatUp(mob, map, dt);
+            if (isUnderwater)
+            {
+                mob.IsOnSolidBlock = false;
+                mob.velocity.Y = 0f;
+            }
 
             float targetVelX = 0;
             if (mob.Target != null)
@@ -69,10 +82,10 @@ namespace TileMaster.Entity.MobMovement
             // 1.5 Check Ground (Prevent floating over pits)
             DropTowardsTarget(mob);
             bool shouldFall = InputHelper.HandleMovingDown(mob, map);
-            mob.IsOnSolidBlock = !shouldFall;
+            mob.IsOnSolidBlock = !isUnderwater && (!shouldFall || IsOnWater(mob, map));
 
             // 2. Apply Gravity/Vertical Velocity
-            if (!mob.IsOnSolidBlock && mob.velocity.Y < mob.MaxFallSpeed)
+            if (!mob.IsOnSolidBlock && !isUnderwater && mob.velocity.Y < mob.MaxFallSpeed)
             {
                 mob.velocity.Y += Entity.Gravity * dt;
             }
@@ -98,6 +111,19 @@ namespace TileMaster.Entity.MobMovement
                 // Obstacles need no jump of their own: the next hop goes over them
                 mob.velocity.X = 0f;
             }
+            else if (!isUnderwater && map.IsTouchingWater(testRectX, out int waterTop))
+            {
+                // The side of the water: over it if it is low, or else it is a wall
+                testRectX.Y = waterTop - rectangle.Height;
+                if (rectangle.Bottom - waterTop <= WaterStep && !mob.IsRectCollidingWithMap(testRectX, map, out _, out _))
+                {
+                    mob.SetPosition(new Vector2(newX, testRectX.Y));
+                }
+                else
+                {
+                    mob.velocity.X = 0f;
+                }
+            }
             else
             {
                 mob.SetPosition(new Vector2(newX, position.Y));
@@ -110,7 +136,14 @@ namespace TileMaster.Entity.MobMovement
             float newY = position.Y + mob.velocity.Y * dt;
             Rectangle testRectY = new Rectangle((int)position.X, (int)newY, rectangle.Width, rectangle.Height);
 
-            if (mob.IsVerticalMoveBlocked(mob.GetRectangle(), testRectY, map, out hitTileX, out hitTileY))
+            bool isBlocked = mob.IsVerticalMoveBlocked(mob.GetRectangle(), testRectY, map, out hitTileX, out hitTileY);
+            if (!isUnderwater && TryLandOnWater(mob, map, testRectY.Bottom, out int surface) && (!isBlocked || surface <= hitTileY * Global.TileSize))
+            {
+                mob.SetPosition(new Vector2(position.X, surface - rectangle.Height));
+                mob.IsOnSolidBlock = true;
+                mob.velocity.Y = 0f;
+            }
+            else if (isBlocked)
             {
                 if (mob.velocity.Y > 0)
                 {
@@ -133,6 +166,40 @@ namespace TileMaster.Entity.MobMovement
 
             // 5. Update Grid status
             mob.UpdateGridPosition();             
+        }
+
+        /// <summary>Brings the mob up when water has covered it, like when it is poured over it.</summary>
+        /// <returns>Whether it is still under water.</returns>
+        private static bool FloatUp(Mob mob, Map.Map map, float dt)
+        {
+            Rectangle bounds = mob.GetRectangle();
+            if (!map.IsTouchingWater(bounds, out int surface)) return false;
+
+            Vector2 position = mob.GetPosition();
+            float restY = surface - bounds.Height;
+            float newY = position.Y - restY <= WaterStep ? restY : MathHelper.Max(restY, position.Y - FloatSpeed * dt);
+            bounds.Y = (int)newY;
+            // Under a ceiling it has to get out sideways
+            if (mob.IsRectCollidingWithMap(bounds, map, out _, out _)) return true;
+
+            mob.SetPosition(new Vector2(position.X, newY));
+            return map.IsTouchingWater(bounds, out _);
+        }
+
+        /// <summary>Whether the feet of the mob are right on the surface.</summary>
+        private static bool IsOnWater(Mob mob, Map.Map map)
+        {
+            Rectangle bounds = mob.GetRectangle();
+            return map.IsTouchingWater(new Rectangle(bounds.X, bounds.Bottom, bounds.Width, 1), out _);
+        }
+
+        /// <summary>Looks for water between the feet of a falling mob and where they would be after the move.</summary>
+        private static bool TryLandOnWater(Mob mob, Map.Map map, int newBottom, out int surface)
+        {
+            surface = 0;
+            Rectangle bounds = mob.GetRectangle();
+            return mob.velocity.Y > 0 && newBottom > bounds.Bottom
+                && map.IsTouchingWater(new Rectangle(bounds.X, bounds.Bottom, bounds.Width, newBottom - bounds.Bottom), out surface);
         }
 
         private static void Rest(Mob mob, float dt)

@@ -167,3 +167,4 @@
 			Cacti now hurt the player and the mobs that touch them.
 			Add the green torch, made from torches and cactus.
 			Add the cactus sword, made at the crafting table. Faster than the sword, but weaker.
+			Slimes no longer go under water. It is solid for them: they land on it and hop across.

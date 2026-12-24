@@ -196,6 +196,87 @@ namespace TileMaster.Test
                     }
         }
 
+        /// <summary>A lake 20 tiles wide and 5 deep, with its surface 4 pixels under the ground around it.</summary>
+        private static Map.Map CreateLake()
+        {
+            var map = CreateMap(Color.White);
+            for (int y = GroundRow; y < GroundRow + 5; y++)
+                for (int x = 70; x < 90; x++)
+                {
+                    var tile = map.GetTileAt(x, y);
+                    tile.TileId = (int)TileType.Air;
+                    tile.IsOccupied = tile.IsSolid = false;
+                    tile.Water = (ushort)(y == GroundRow ? WaterManager.Full * 3 / 4 : WaterManager.Full);
+                }
+            return map;
+        }
+
+        [Fact]
+        public void EverySlime_HopsAcrossWater_WithoutGoingUnder()
+        {
+            foreach (Mobs slime in Slimes)
+                foreach (int fps in new[] { 20, 60, 240 })
+                    foreach (var (from, to) in new[] { (64, 94), (94, 64) })
+                    {
+                        var map = CreateLake();
+                        var reference = Reference(slime);
+                        var player = PlayerAt(to);
+                        var mob = new MobManager(map, null, null).Spawn(reference, new Vector2(from * Tile, GroundRow * Tile - reference.HitboxHeight));
+                        mob.Target = player;
+
+                        bool reached = false, stood = false;
+                        for (int i = 0; i < fps * 40 && !reached; i++)
+                        {
+                            mob.Update(Frame(1f / fps), map);
+                            Assert.False(map.IsTouchingWater(mob.GetRectangle(), out _), $"{slime} at {fps} fps went under at {mob.GetPosition()}");
+                            stood |= mob.IsOnSolidBlock && mob.GetRectangle().Bottom == GroundRow * Tile + 4;
+                            reached = mob.GetRectangle().Intersects(player.GetRectangle());
+                        }
+                        Assert.True(stood, $"{slime} at {fps} fps never stood on the water");
+                        Assert.True(reached, $"{slime} at {fps} fps, from {from}: stuck at {mob.GetPosition()}");
+                    }
+        }
+
+        [Fact]
+        public void Slime_LandsOnWater_FromAnyHeight()
+        {
+            foreach (int fps in new[] { 20, 60 })
+                for (int height = 1; height < 40; height++)
+                {
+                    var map = CreateLake();
+                    var mob = new MobManager(map, null, null).Spawn(Reference(Mobs.Slime), new Vector2(80 * Tile, (GroundRow - height) * Tile - 18));
+                    for (int i = 0; i < fps * 4; i++) mob.Update(Frame(1f / fps), map);
+
+                    Assert.Equal(GroundRow * Tile + 4, mob.GetRectangle().Bottom);
+                    Assert.True(mob.IsOnSolidBlock);
+                }
+        }
+
+        [Fact]
+        public void Slime_CoveredByWater_FloatsUp()
+        {
+            var map = CreateLake();
+            var mob = new MobManager(map, null, null).Spawn(Reference(Mobs.Slime), new Vector2(80 * Tile, (GroundRow + 5) * Tile - 18));
+            for (int i = 0; i < 60 * 2; i++) mob.Update(Frame(1 / 60f), map);
+
+            Assert.Equal(GroundRow * Tile + 4, mob.GetRectangle().Bottom);
+            Assert.True(mob.IsOnSolidBlock);
+        }
+
+        [Fact]
+        public void Slime_FallsWithTheWater_WhenItIsGone()
+        {
+            var map = CreateLake();
+            var mob = new MobManager(map, null, null).Spawn(Reference(Mobs.Slime), new Vector2(80 * Tile, GroundRow * Tile + 4 - 18));
+            for (int i = 0; i < 30; i++) mob.Update(Frame(1 / 60f), map);
+            Assert.Equal(GroundRow * Tile + 4, mob.GetRectangle().Bottom);
+
+            for (int y = GroundRow; y < GroundRow + 5; y++)
+                for (int x = 70; x < 90; x++) map.GetTileAt(x, y).Water = 0;
+            for (int i = 0; i < 60 * 2; i++) mob.Update(Frame(1 / 60f), map);
+            Assert.Equal((GroundRow + 5) * Tile, mob.GetRectangle().Bottom);
+        }
+
         [Fact]
         public void EverySlime_HopsToThePlayer_AndHurtsThem()
         {

@@ -1143,6 +1143,26 @@ namespace TileMaster.Map
                    position.Y >= (y + 1) * Global.TileSize - WaterRenderer.GetDepth(tile, GetTileAt(x, y - 1));
         }
 
+        /// <summary>Whether an area reaches into water. Lava doesn't count.</summary>
+        /// <param name="area">In world pixels.</param>
+        /// <param name="surface">Top of the highest water in the tiles of the area, in world pixels. It may go on above them.</param>
+        public bool IsTouchingWater(Rectangle area, out int surface)
+        {
+            surface = int.MaxValue;
+            for (int y = area.Top / Global.TileSize; y <= (area.Bottom - 1) / Global.TileSize; y++)
+            {
+                for (int x = area.Left / Global.TileSize; x <= (area.Right - 1) / Global.TileSize; x++)
+                {
+                    var tile = GetTileAt(x, y);
+                    if (tile == null || tile.Water == 0 || tile.IsLava) continue;
+
+                    int top = (y + 1) * Global.TileSize - WaterRenderer.GetDepth(tile, GetTileAt(x, y - 1));
+                    if (top < area.Bottom) surface = Math.Min(surface, top);
+                }
+            }
+            return surface != int.MaxValue;
+        }
+
         /// <summary>
         /// The light at a position in world pixels, blended between the closest open tiles so things that move
         /// through the world don't change colour abruptly. Never fully dark, so they can still be seen in caves.
