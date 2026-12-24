@@ -13,7 +13,8 @@ $EntitiesDir = Join-Path (Resolve-Path $ContentDir).Path 'Entities'
 $variants = @(
     @{ Name = 'Green Slime';  Hue = 115; Saturation = 0.75; Light = 0.9 },
     @{ Name = 'Red Slime';    Hue = 0;   Saturation = 0.85; Light = 0.95 },
-    @{ Name = 'Purple Slime'; Hue = 280; Saturation = 0.8;  Light = 0.8 })
+    @{ Name = 'Purple Slime'; Hue = 280; Saturation = 0.8;  Light = 0.8 },
+    @{ Name = 'Sand Slime';   Hue = 42;  Saturation = 0.6;  Light = 1.1 })
 
 function Get-Channel([double]$p, [double]$q, [double]$t) {
     if ($t -lt 0) { $t += 1 }

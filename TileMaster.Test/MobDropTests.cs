@@ -118,7 +118,7 @@ namespace TileMaster.Test
         {
             var slimes = DataLoader.LoadMobs(Global.ReferenceItems).Where(m => m.Name.EndsWith("Slime")).ToList();
 
-            Assert.Equal(4, slimes.Count);
+            Assert.Equal(5, slimes.Count);
             Assert.All(slimes, s => Assert.Contains(Defeat(s, CreateManager()), d => d.Item.Name == "Gel"));
         }
 

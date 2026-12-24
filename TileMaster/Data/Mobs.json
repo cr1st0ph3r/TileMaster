@@ -140,5 +140,32 @@
       { "Item": "Granite", "Chance": 0.75, "Min": 2, "Max": 5 },
       { "Item": "Lantern", "Chance": 0.05 }
     ]
+  },
+  {
+    "Id": 6,
+    "Name": "Sand Slime",
+    "Movement": "Hop",
+    "MoveSpeed": 120,
+    "JumpVelocity": 380,
+    "HopInterval": 1.5,
+    "WalkFrames": 3,
+    "DamageFrames": 1,
+    "HitboxWidth": 22,
+    "HitboxHeight": 18,
+    "MobType": 0,
+    "Health": 40,
+    "AttackPower": 12,
+    "Defense": 3,
+    "Spawn": {
+      "Chance": 0.12,
+      "Layer": "Surface",
+      "Biome": "Desert",
+      "MaxEnemies": 3
+    },
+    "Drops": [
+      { "Item": "Gel", "Min": 1, "Max": 3 },
+      { "Item": "Sand", "Chance": 0.75, "Min": 2, "Max": 5 },
+      { "Item": "Cactus", "Chance": 0.3, "Min": 1, "Max": 2 }
+    ]
   }
 ]

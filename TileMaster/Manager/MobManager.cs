@@ -274,7 +274,8 @@ namespace TileMaster.Manager
                 if (!spawnArea.Contains(bounds) || bounds.Intersects(screen)) continue;
                 if (reference.Spawn.Layer is Layer layer && Player.GetLayer(y) != layer) continue;
 
-                if (CanSpawnAt(bounds, reference.Spawn.MaxLight))
+                if (CanSpawnAt(bounds, reference.Spawn.MaxLight)
+                    && (reference.Spawn.Biome is not Biome biome || Map.BiomeFinder.GetBiome(map, x, y) == biome))
                 {
                     position = new Vector2(bounds.X, bounds.Y);
                     return true;

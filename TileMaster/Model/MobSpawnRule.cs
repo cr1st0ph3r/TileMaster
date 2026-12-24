@@ -17,6 +17,9 @@ namespace TileMaster.Model
         /// <summary>The only layer where it can appear, or null for all of them.</summary>
         public Layer? Layer { get; set; }
 
+        /// <summary>The only biome where it can appear, or null for anywhere. Biomes are only on the surface layer.</summary>
+        public Biome? Biome { get; set; }
+
         /// <summary>
         /// It doesn't appear while this many enemies are alive, of any kind. Below <see cref="Manager.MobManager.MaxEnemies"/>,
         /// it leaves room for the others.

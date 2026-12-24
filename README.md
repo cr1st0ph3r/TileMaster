@@ -273,6 +273,9 @@ A `Spawn` rule can also have a `Layer`, the only one where the mob appears, and 
 | Green | 3 | 35 | 10 | 2 | 130 | 350 | 1.1 s | 4% |
 | Red | 4 | 50 | 16 | 4 | 170 | 400 | 0.8 s | 2% |
 | Purple | 5 | 80 | 22 | 6 | 140 | 460 | 1.6 s | 1% |
+| Sand (desert only) | 6 | 40 | 12 | 3 | 120 | 380 | 1.5 s | 12% |
+
+A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`. Air doesn't count, and where another block is the most common, or away from the surface layer, there is no biome. The sand slime uses it.
 
 
 - **New enemy**: add it to `Mobs.json` with its hitbox size and a `Spawn` rule, and its sprites to `Content/Entities/<Name>`. Enemies with `AttackPower` hurt the player on contact.

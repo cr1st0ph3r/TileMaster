@@ -177,3 +177,4 @@
 			Add ipes, trees that bloom in yellow, pink, purple or white. They grow among the other trees of new worlds.
 			Their blossoms sometimes drop a seed, which grows into an ipe of the same color when planted on grass.
 			Add the world map, opened with the M key. It starts black, and shows the places the player has seen with some light. It is saved with the world.
+			Add the sand slime, which only appears in the desert. It drops gel, sand and sometimes cactus.

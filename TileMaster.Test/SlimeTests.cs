@@ -20,6 +20,7 @@ namespace TileMaster.Test
         private static readonly Rectangle Persistence = new Rectangle(50 * Tile, 25 * Tile, 92 * Tile, 60 * Tile);
         private static readonly Color Night = new Color(64, 76, 122);
         private static readonly Mobs[] Slimes = { Mobs.Slime, Mobs.GreenSlime, Mobs.RedSlime, Mobs.PurpleSlime };
+        private static readonly Mobs[] AllSlimes = Slimes.Append(Mobs.SandSlime).ToArray();
 
         private readonly GameState _previousState = Game._state;
         private readonly List<ReferenceMob> _previousMobs = Global.ReferenceMobs;
@@ -111,17 +112,29 @@ namespace TileMaster.Test
             var map = CreateMap(Color.White);
             var mobs = new MobManager(map, PlayerAt(96), null, new Random(1));
 
-            for (int i = 0; i < 300; i++) mobs.Update(Frame(1f), Screen, everywhere);
-            int slimes = mobs.Mobs.Count;
-            Assert.Equal(Reference(Mobs.Slime).Spawn.MaxEnemies, slimes);
-            Assert.True(slimes < MobManager.MaxEnemies);
-            Assert.All(mobs.Mobs, mob => Assert.EndsWith("Slime", mob.Name));
+            // Mobs come and go, so this looks at the most there were at once
+            int most = 0;
+            for (int i = 0; i < 300; i++)
+            {
+                mobs.Update(Frame(1f), Screen, everywhere);
+                most = Math.Max(most, mobs.Mobs.Count);
+                Assert.All(mobs.Mobs, mob => Assert.EndsWith("Slime", mob.Name));
+            }
+            Assert.Equal(Reference(Mobs.Slime).Spawn.MaxEnemies, most);
+            Assert.True(most < MobManager.MaxEnemies);
 
             for (int y = 0; y < GroundRow; y++)
                 for (int x = 0; x < Global.MapWidth; x++) map.GetTileAt(x, y).SetColor(Night.R, Night.G, Night.B);
-            for (int i = 0; i < 300; i++) mobs.Update(Frame(1f), Screen, everywhere);
-            Assert.Equal(MobManager.MaxEnemies, mobs.Mobs.Count);
-            Assert.Contains(mobs.Mobs, mob => mob.Name == "Zombie");
+            most = 0;
+            bool zombies = false;
+            for (int i = 0; i < 300; i++)
+            {
+                mobs.Update(Frame(1f), Screen, everywhere);
+                most = Math.Max(most, mobs.Mobs.Count);
+                zombies |= mobs.Mobs.Any(mob => mob.Name == "Zombie");
+            }
+            Assert.Equal(MobManager.MaxEnemies, most);
+            Assert.True(zombies);
         }
 
         [Fact]
@@ -141,6 +154,7 @@ namespace TileMaster.Test
         [InlineData(Mobs.GreenSlime, 1.1f)]
         [InlineData(Mobs.RedSlime, 0.8f)]
         [InlineData(Mobs.PurpleSlime, 1.6f)]
+        [InlineData(Mobs.SandSlime, 1.5f)]
         public void EachSlime_HopsAtItsOwnPace_AndRestsInBetween(Mobs slime, float interval)
         {
             foreach (int fps in new[] { 30, 60, 240 })
@@ -170,7 +184,7 @@ namespace TileMaster.Test
         [Fact]
         public void EverySlime_GetsOverWalls_FromBothSides()
         {
-            foreach (Mobs slime in Slimes)
+            foreach (Mobs slime in AllSlimes)
                 foreach (int height in new[] { 1, 2, 3 })
                     foreach (var (from, to) in new[] { (64, 78), (78, 64) })
                     {
@@ -214,7 +228,7 @@ namespace TileMaster.Test
         [Fact]
         public void EverySlime_HopsAcrossWater_WithoutGoingUnder()
         {
-            foreach (Mobs slime in Slimes)
+            foreach (Mobs slime in AllSlimes)
                 foreach (int fps in new[] { 20, 60, 240 })
                     foreach (var (from, to) in new[] { (64, 94), (94, 64) })
                     {
@@ -280,7 +294,7 @@ namespace TileMaster.Test
         [Fact]
         public void EverySlime_HopsToThePlayer_AndHurtsThem()
         {
-            foreach (Mobs slime in Slimes)
+            foreach (Mobs slime in AllSlimes)
             {
                 var reference = Reference(slime);
                 var player = PlayerAt(96);
