@@ -8,7 +8,6 @@ using TileMaster.Map;
 
 namespace TileMaster.Entity.Tiles
 {
-    [Serializable]
     public abstract class Tile : BaseTile
     {
         public Texture2D Texture { get; set; }

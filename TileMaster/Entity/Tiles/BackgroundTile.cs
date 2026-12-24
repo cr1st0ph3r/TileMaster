@@ -3,7 +3,6 @@ using Microsoft.Xna.Framework;
 
 namespace TileMaster.Entity.Tiles
 {
-    [Serializable]
     public class BackgroundTile : Tile
     {
         public BackgroundTile()

@@ -5,7 +5,6 @@ using TileMaster.Entity.Enums;
 
 namespace TileMaster.Entity
 {
-    [Serializable]
     public class Item
     {
         public int Id { get; set; }

@@ -4,7 +4,6 @@ using TileMaster.Entity.Tiles;
 
 namespace TileMaster.Entity
 {
-    [Serializable]
     public class Container
     {
         public Guid Id { get; set; }

@@ -4,7 +4,6 @@ using TileMaster.Entity.Tiles;
 
 namespace TileMaster.Map
 {
-    [Serializable]
     public class Chunk
     {
         public int PositionOnscreen;
