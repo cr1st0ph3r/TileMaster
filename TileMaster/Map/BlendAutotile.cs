@@ -15,8 +15,8 @@ namespace TileMaster.Map
     /// </remarks>
     public static class BlendAutotile
     {
-        /// <summary>The materials that spill, from the weakest to the strongest. Each one covers those before it, and stone.</summary>
-        private static readonly string[] Textures = { "Ice1", "Dirt1", "Sandstone1", "Sand1", "Snow1" };
+        /// <summary>The materials that spill, from the weakest to the strongest. Each one covers those before it, and granite.</summary>
+        private static readonly string[] Textures = { "Stone1", "Ice1", "Dirt1", "Sandstone1", "Sand1", "Snow1" };
 
         // Key: bits 0-3 sides with the other material (up, right, down, left), bits 4-7 diagonals (up-right, down-right,
         // down-left, up-left). A diagonal is only set when both sides next to it are not.
@@ -34,7 +34,7 @@ namespace TileMaster.Map
         private static readonly int[] KeyPositions = new int[1 << KeyBits];
         private static readonly int KeyCount = FindKeys();
 
-        /// <summary>By <see cref="TileType"/>. 0 for what doesn't blend, 1 for stone, and from 2 the <see cref="Textures"/>.</summary>
+        /// <summary>By <see cref="TileType"/>. 0 for what doesn't blend, 1 for granite, and from 2 the <see cref="Textures"/>.</summary>
         private static readonly byte[] Ranks = CreateRanks();
 
         private static int atlasOriginY;
@@ -58,14 +58,15 @@ namespace TileMaster.Map
         private static byte[] CreateRanks()
         {
             var ranks = new byte[256];
+            ranks[(int)TileType.Granite] = 1;
             // These are drawn with stone around them, so nothing is needed between them
-            ranks[(int)TileType.Stone] = ranks[(int)TileType.Granite] = ranks[(int)TileType.IronOre] = 1;
-            foreach (var moss in Manager.MossManager.Types) ranks[(int)moss] = 1;
-            ranks[(int)TileType.Ice] = 2;
-            ranks[(int)TileType.Dirt] = ranks[(int)TileType.DirtWithGrass] = 3;
-            ranks[(int)TileType.Sandstone] = 4;
-            ranks[(int)TileType.Sand] = 5;
-            ranks[(int)TileType.Snow] = 6;
+            ranks[(int)TileType.Stone] = ranks[(int)TileType.IronOre] = 2;
+            foreach (var moss in Manager.MossManager.Types) ranks[(int)moss] = 2;
+            ranks[(int)TileType.Ice] = 3;
+            ranks[(int)TileType.Dirt] = ranks[(int)TileType.DirtWithGrass] = 4;
+            ranks[(int)TileType.Sandstone] = 5;
+            ranks[(int)TileType.Sand] = 6;
+            ranks[(int)TileType.Snow] = 7;
             return ranks;
         }
 

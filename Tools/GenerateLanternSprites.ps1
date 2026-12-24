@@ -1,9 +1,8 @@
-# Generates the sprites of the lantern, and the icon of the granite it is made of.
+# Generates the sprites of the lantern.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateLanternSprites.ps1
 #
 # Lantern.png    the placed lantern, one tile
 # UILantern.png  the same at twice the size
-# UIGranite.png  2x2 tiles of the granite in atlas.png, which is only read
 param(
     [string]$ContentDir = (Join-Path $PSScriptRoot '..\TileMaster\Content'))
 
@@ -12,8 +11,6 @@ $ContentDir = (Resolve-Path $ContentDir).Path
 $ItemDir = Join-Path $ContentDir 'Items\Lantern'
 New-Item -ItemType Directory -Force $ItemDir | Out-Null
 $Tile = 16
-$GraniteColumn = 3
-$GraniteRow = 2
 
 function New-Color([int]$r, [int]$g, [int]$b) { return [System.Drawing.Color]::FromArgb(255, $r, $g, $b) }
 
@@ -63,15 +60,3 @@ $sprite.Dispose()
 $icon = New-Sprite $lantern 2
 $icon.Save((Join-Path $ContentDir 'UI\UILantern.png'))
 $icon.Dispose()
-
-$bytes = [System.IO.File]::ReadAllBytes((Join-Path $ContentDir 'atlas.png'))  # a bitmap opened by path would lock the file
-$atlas = [System.Drawing.Bitmap]::new([System.IO.MemoryStream]::new($bytes))
-$granite = [System.Drawing.Bitmap]::new(2 * $Tile, 2 * $Tile)
-for ($y = 0; $y -lt 2 * $Tile; $y++) {
-    for ($x = 0; $x -lt 2 * $Tile; $x++) {
-        $granite.SetPixel($x, $y, $atlas.GetPixel($GraniteColumn * $Tile + $x % $Tile, $GraniteRow * $Tile + $y % $Tile))
-    }
-}
-$granite.Save((Join-Path $ContentDir 'UI\UIGranite.png'))
-$granite.Dispose()
-$atlas.Dispose()

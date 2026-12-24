@@ -24,6 +24,9 @@ namespace TileMaster.Test
         }
 
         [Theory]
+        [InlineData(TileType.Granite, TileType.Stone)]
+        [InlineData(TileType.Granite, TileType.IronOre)]
+        [InlineData(TileType.Granite, TileType.Dirt)]
         [InlineData(TileType.Stone, TileType.Dirt)]
         [InlineData(TileType.Stone, TileType.Sand)]
         [InlineData(TileType.IronOre, TileType.Dirt)]
@@ -49,7 +52,6 @@ namespace TileMaster.Test
 
         [Theory]
         [InlineData(TileType.Stone, TileType.IronOre)]
-        [InlineData(TileType.Stone, TileType.Granite)]
         [InlineData(TileType.Dirt, TileType.DirtWithGrass)]
         [InlineData(TileType.Dirt, TileType.StoneBrick)]
         [InlineData(TileType.WoodenBlock, TileType.Sand)]

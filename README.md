@@ -211,9 +211,9 @@ Cave moss comes in six colors and grows on stone only: on floors, walls and ceil
 
 ## Blended edges
 
-Where two natural materials meet, the softer one spills over the edge of the harder one: snow over sand, sand over sandstone, sandstone over dirt, dirt over ice, and ice over stone. Granite, iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
+Where two natural materials meet, the softer one spills over the edge of the harder one: snow over sand, sand over sandstone, sandstone over dirt, dirt over ice, ice over stone, and stone over granite. Iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
 
-- **Blend another block**: give it a rank in `BlendAutotile.CreateRanks`. The ones above stone also need their texture in `Textures`, in the same order.
+- **Blend another block**: give it a rank in `BlendAutotile.CreateRanks`. The ones above granite also need their texture in `Textures`, in the same order.
 
 ## Recipes
 
@@ -269,7 +269,7 @@ Lights also work in the hand: while one is selected in the action bar, the playe
 
 A light with an `UprightTextureName` is drawn according to what holds it: upright on the floor, on a background wall or under a ceiling, and with `TextureName` leaning away from a block at its side. That texture is drawn for a block on the left, and mirrored for one on the right. The pose comes from the neighboring tiles (`Map.GetAttachedPose`), so it isn't saved.
 
-- **Sprites**: `Tools/GenerateLanternSprites.ps1` draws the lantern and the granite icon, and `Tools/GenerateTorchSprites.ps1` the upright torch and the green one.
+- **Sprites**: `Tools/GenerateLanternSprites.ps1` draws the lantern, `Tools/GenerateGraniteSprites.ps1` the three textures of the granite and its icon, and `Tools/GenerateTorchSprites.ps1` the upright torch and the green one.
 - **Testing**: the command `add item lantern cur` places a lantern at the cursor. It takes the name or id of any item, and `(x,y)` instead of `cur` for another tile. Items that can't be placed, like tools, go to the action bar or the inventory instead.
 
 ## Stations
