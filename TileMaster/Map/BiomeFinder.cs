@@ -17,14 +17,22 @@ namespace TileMaster.Map
         public const int Above = 10;
         public const int Below = 15;
 
-        /// <returns>The biome, or null below or above the surface layer, or where another block is the most common.</returns>
+        /// <summary>The least fungal grass around a place that makes it the fungal biome. Mud alone is found anywhere.</summary>
+        public const int MinFungalGrass = 10;
+
+        /// <summary>The same as <see cref="GetBiome"/>, but null in the caves, also in the fungal biome.</summary>
+        public static Biome? GetSurfaceBiome(Map map, int x, int y) => Player.GetLayer(y) == Layer.Surface ? GetBiome(map, x, y) : null;
+
+        /// <returns>The biome, or null in the sky or where another block is the most common. The one of the caves is only below the surface layer, and the others only on it.</returns>
         public static Biome? GetBiome(Map map, int x, int y)
         {
-            if (Player.GetLayer(y) != Layer.Surface) return null;
+            var layer = Player.GetLayer(y);
+            if (layer == Layer.Sky) return null;
+            bool isCave = layer != Layer.Surface;
 
             var counts = new Dictionary<TileType, int>();
             var mostCommon = TileType.Air;
-            int most = 0;
+            int most = 0, fungalGrass = 0;
             for (int tileY = y - Above; tileY <= y + Below; tileY++)
             {
                 for (int tileX = x - HalfWidth; tileX <= x + HalfWidth; tileX++)
@@ -33,8 +41,10 @@ namespace TileMaster.Map
                     var tile = map.GetTileAt(tileX, tileY);
                     if (tile == null || !tile.IsOccupied) continue;
 
-                    // Found in every biome, mostly under lakes, so they say nothing about this one
-                    if ((TileType)tile.TileId is TileType.Clay or TileType.Mud) continue;
+                    if (tile.TileId == (int)TileType.FungalGrass) fungalGrass++;
+
+                    // Found in every biome of the surface, mostly under lakes, so they say nothing about this one
+                    if (!isCave && (TileType)tile.TileId is (TileType.Clay or TileType.Mud)) continue;
 
                     var ground = GetGround((TileType)tile.TileId);
                     int count = counts[ground] = counts.GetValueOrDefault(ground) + 1;
@@ -44,6 +54,7 @@ namespace TileMaster.Map
                 }
             }
 
+            if (isCave) return mostCommon == TileType.Mud && fungalGrass >= MinFungalGrass ? Biome.Fungal : null;
             return mostCommon switch
             {
                 TileType.Dirt => Biome.Forest,
@@ -53,10 +64,11 @@ namespace TileMaster.Map
             };
         }
 
-        /// <summary>Counts grass as the dirt it grows on, and sandstone and ice as the sand and snow they are found in.</summary>
+        /// <summary>Counts grass as the dirt or mud it grows on, and sandstone and ice as the sand and snow they are found in.</summary>
         private static TileType GetGround(TileType tile) => tile switch
         {
             TileType.DirtWithGrass => TileType.Dirt,
+            TileType.FungalGrass => TileType.Mud,
             TileType.Sandstone => TileType.Sand,
             TileType.Ice => TileType.Snow,
             _ => tile

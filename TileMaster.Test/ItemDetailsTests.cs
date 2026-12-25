@@ -31,6 +31,7 @@ namespace TileMaster.Test
         [InlineData(Items.MudBrick, "Block", "Hardness: 40")]
         [InlineData(Items.RoofTiles, "Block", "Hardness: 40")]
         [InlineData(Items.TreeSeed, "Plant")]
+        [InlineData(Items.Fungus, "Plant", "Used to make: Fungus Lamp")]
         [InlineData(Items.YellowIpeSeed, "Plant")]
         [InlineData(Items.Sandstone, "Block", "Hardness: 50", "Used to make: Sandstone Brick")]
         [InlineData(Items.SandstoneBrick, "Block", "Hardness: 70")]

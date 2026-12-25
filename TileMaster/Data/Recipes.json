@@ -85,6 +85,12 @@
     "Output": "Mud Brick"
   },
   {
+    "Name": "Fungus Lamp",
+    "Station": "Crafting Table",
+    "Ingredients": { "Fungus": 5, "Wood": 2 },
+    "Output": "Fungus Lamp"
+  },
+  {
     "Name": "Lantern",
     "Station": "Anvil",
     "Ingredients": { "Granite": 10, "Stone Brick": 5 },

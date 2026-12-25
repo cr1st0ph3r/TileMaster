@@ -73,7 +73,12 @@ namespace TileMaster.Map
             [TileType.Mud] = new Color(76, 56, 48),
             [TileType.ClayBrick] = new Color(174, 106, 84),
             [TileType.MudBrick] = new Color(118, 90, 68),
-            [TileType.Glass] = new Color(186, 224, 234)
+            [TileType.Glass] = new Color(186, 224, 234),
+            [TileType.FungalGrass] = new Color(72, 208, 150),
+            [TileType.TallFungalGrass] = new Color(110, 226, 170),
+            [TileType.FungalTrunk] = new Color(196, 200, 176),
+            [TileType.FungalCap] = new Color(44, 168, 140),
+            [TileType.FungalSapling] = new Color(110, 226, 170)
         };
 
         /// <summary>The color of every possible cell.</summary>

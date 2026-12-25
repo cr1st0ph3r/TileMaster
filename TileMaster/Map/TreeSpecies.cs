@@ -37,7 +37,10 @@ namespace TileMaster.Map
             new TreeSpecies(TileType.IpeTrunk, TileType.WhiteIpeBlossom, TileType.WhiteIpeSapling)
         };
 
-        private static readonly TreeSpecies[] All = Ipes.Prepend(Common).ToArray(); // without the snowy pine, whose sapling is the common one
+        /// <summary>The giant mushrooms of the fungal biome, whose caps count as leaves. They only grow on fungal grass, from the fungus they give.</summary>
+        public static readonly TreeSpecies Fungal = new TreeSpecies(TileType.FungalTrunk, TileType.FungalCap, TileType.FungalSapling);
+
+        private static readonly TreeSpecies[] All = Ipes.Prepend(Common).Append(Fungal).ToArray(); // those with their own sapling
 
         /// <summary>The species that a sapling grows into, or null if the tile is not a sapling.</summary>
         public static TreeSpecies FromSapling(int tileId)
@@ -49,17 +52,23 @@ namespace TileMaster.Map
             return null;
         }
 
-        public static bool IsTrunk(int? tileId) => tileId == (int)TileType.TreeTrunk || tileId == (int)TileType.IpeTrunk;
+        public static bool IsTrunk(int? tileId) => tileId == (int)TileType.TreeTrunk || tileId == (int)TileType.IpeTrunk || tileId == (int)TileType.FungalTrunk;
 
-        /// <summary>Whether a tile is part of a crown: leaves or blossoms.</summary>
+        /// <summary>Whether a tile is part of a crown: leaves, blossoms or the cap of a mushroom.</summary>
         public static bool IsLeaf(int? tileId) =>
-            tileId == (int)TileType.TreeLeaf || tileId == (int)TileType.SnowyPineLeaf ||
+            tileId == (int)TileType.TreeLeaf || tileId == (int)TileType.SnowyPineLeaf || tileId == (int)TileType.FungalCap ||
             (tileId >= (int)TileType.YellowIpeBlossom && tileId <= (int)TileType.WhiteIpeBlossom);
 
         public static bool IsSapling(int? tileId) => tileId.HasValue && FromSapling(tileId.Value) != null;
 
+        /// <summary>Whether the foot of a grown tree can stand on a block, including the bare soil that grass left.</summary>
+        public bool StandsOn(int soilId) => this == Fungal
+            ? (TileType)soilId is TileType.Mud or TileType.FungalGrass
+            : (TileType)soilId is TileType.Dirt or TileType.DirtWithGrass or TileType.Sand or TileType.Snow;
+
         /// <summary>Whether the sapling can be planted on a block. Only the common trees have kinds that grow on sand and on snow.</summary>
-        public bool GrowsOn(int soilId) =>
-            soilId == (int)TileType.DirtWithGrass || (this == Common && (soilId == (int)TileType.Sand || soilId == (int)TileType.Snow));
+        public bool GrowsOn(int soilId) => this == Fungal
+            ? soilId == (int)TileType.FungalGrass
+            : soilId == (int)TileType.DirtWithGrass || (this == Common && (soilId == (int)TileType.Sand || soilId == (int)TileType.Snow));
     }
 }

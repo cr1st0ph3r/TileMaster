@@ -11,7 +11,7 @@ using TileMaster.Model;
 namespace TileMaster.Manager
 {
     /// <summary>
-    /// Computes tile lighting (sunlight, sky holes, lava, placed and carried light sources) for the area around the camera.
+    /// Computes tile lighting (sunlight, sky holes, lava, glowing tiles, placed and carried light sources) for the area around the camera.
     /// </summary>
     /// <remarks>
     /// Lighting is only computed for the visible tiles plus <see cref="LightMarginTiles"/> on every side.
@@ -200,6 +200,15 @@ namespace TileMaster.Manager
                         lightQueue.Enqueue(i);
                         backgroundLight[i] = LavaLight;
                         backgroundLightQueue.Enqueue(i);
+                    }
+                    if (tile != null)
+                    {
+                        Vector3 glow = Global.ReferenceTiles[tile.TileId].Light;
+                        if (glow != Vector3.Zero)
+                        {
+                            if (RaiseTo(ref light[i], glow)) lightQueue.Enqueue(i);
+                            if (RaiseTo(ref backgroundLight[i], glow)) backgroundLightQueue.Enqueue(i);
+                        }
                     }
                     if (tile?.PlacedItem != null && tile.PlacedItem.IsLightSource)
                     {

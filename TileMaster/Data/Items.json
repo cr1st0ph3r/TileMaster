@@ -880,5 +880,32 @@
     "IsTile": true,
     "TileId": 46,
     "UseTime": 200
+  },
+  {
+    "Id": 74,
+    "Name": "Fungus",
+    "TextureName": "UIFungus",
+    "UIIcon": "UIFungus",
+    "Description": "A glowing fungus from the depths. Found in fungal trees, and in the creatures that live among them. Plant it on fungal grass and a new tree grows after a while.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 51,
+    "UseTime": 200
+  },
+  {
+    "Id": 75,
+    "Name": "Fungus Lamp",
+    "TextureName": "FungusLamp",
+    "UIIcon": "UIFungusLamp",
+    "Description": "Gives off a steady green light, like the caves where its fungus grows.",
+    "IsPlaceable": true,
+    "PlaceableOnBackground": true,
+    "AttachesToBlocks": true,
+    "IsLightSource": true,
+    "GripX": 8,
+    "GripY": 1,
+    "LightColorName": "LightGreen",
+    "LightIntensity": 1.0,
+    "Hardness": 10
   }
 ]

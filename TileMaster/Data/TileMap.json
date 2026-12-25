@@ -566,5 +566,36 @@
     "Name": "Glass1",
     "X": 5,
     "Y": 8
+  },
+  {
+    "Id": 92,
+    "Name": "FungalGrassSlope",
+    "X": 3,
+    "Y": 12
+  },
+  {
+    "Id": 93,
+    "Name": "TallFungalGrass1",
+    "X": 5,
+    "Y": 13,
+    "Alt": [ 93, 94, 95 ]
+  },
+  {
+    "Id": 94,
+    "Name": "TallFungalGrass2",
+    "X": 5,
+    "Y": 14
+  },
+  {
+    "Id": 95,
+    "Name": "TallFungalGrass3",
+    "X": 5,
+    "Y": 15
+  },
+  {
+    "Id": 96,
+    "Name": "FungalSapling1",
+    "X": 0,
+    "Y": 16
   }
 ]

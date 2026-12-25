@@ -89,6 +89,7 @@ The game features standard platformer controls:
 - **Select an action bar item**: 1 to 9 and 0 keys (0 is the tenth slot), or the mouse wheel
 - **Inventory and equipment**: E key
 - **Close all windows**: Esc key. With none open it pauses the game, from where you can save and exit to the main menu. In a menu it goes one step back
+- **Move a stack to or from a chest**: Shift + left click on it, in the chest, the inventory or the action bar, while the chest is open
 - **Crafting**: C key, for recipes that need no station
 - **Background mode**: B key, or the button next to the action bar
 - **World map**: M key. Shows the explored parts of the world
@@ -131,7 +132,7 @@ The surface is at the same height in all of them, so what larger worlds add is w
 
 ## World Generation
 
-A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, tundra forest, clay and mud patches, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, the beds of the ones under the open sky, ores, grass, moss pockets, the sandstone that holds the sand over caves and the openings in the walls of large caverns. The same seed always gives the same blocks, caves and lakes.
+A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, tundra forest, clay and mud patches, fungal chambers, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, the beds of the ones under the open sky, fungal caves, ores, grass, moss pockets, the sandstone that holds the sand over caves and the openings in the walls of large caverns. The same seed always gives the same blocks, caves and lakes.
 
 - **New block or ore**: add it to `TileType` and `Data/Tiles.json`, then add a rule to `WorldGenRules` saying which blocks it replaces, in which layers, how often and how large. A color in `ImageHelper.MapColors` makes it show in the debug image `GeneratedMap.png`, and one in `ExploredMap.BlockColors` in the map of the player.
 - **New kind of feature**: implement `IWorldGenPass` and add it to `WorldGenerator.CreateDefaultPasses`. Passes that open caves draw with `WorldGenContext.Carve` and go before the smoothing pass.
@@ -225,7 +226,7 @@ The steel sword is the best one, with a damage of 24. It takes twice the iron of
 
 ## Clay and mud
 
-Soft materials for recipes. Patches of both are scattered in the dirt, from the surface down, and fewer in the rock below (`WorldGenRules.Soils`). All water that reaches the open sky has a bed of them two to four blocks thick, also in the desert and the tundra forest (`LakeBedPass`); lakes that are only in caves don't. The furnace bakes clay into [roof tiles](#roof-tiles), and dries two mud into one clay. At the crafting table, one of either makes one clay brick or mud brick, harder blocks for building; not in the furnace, which only makes the first recipe that its input allows. Both can be placed back, also in the background, and the hammer turns them into slopes. Grass and trees don't grow on them, and they don't count when `BiomeFinder` looks for the biome of a place. Worlds made before they were added have none.
+Soft materials for recipes. Patches of both are scattered in the dirt, from the surface down, and fewer in the rock below (`WorldGenRules.Soils`). All water that reaches the open sky has a bed of them two to four blocks thick, also in the desert and the tundra forest (`LakeBedPass`); lakes that are only in caves don't. The furnace bakes clay into [roof tiles](#roof-tiles), and dries two mud into one clay. At the crafting table, one of either makes one clay brick or mud brick, harder blocks for building; not in the furnace, which only makes the first recipe that its input allows. Both can be placed back, also in the background, and the hammer turns them into slopes. Only [fungal grass](#fungal-caves) grows on mud, and nothing on clay. On the surface they don't count when `BiomeFinder` looks for the biome of a place. Worlds made before they were added have none.
 
 - **Sprites**: `Tools/GenerateClaySprites.ps1` draws both blocks, their slopes, their bricks and the icons.
 
@@ -254,6 +255,16 @@ Snow is as soft as sand but doesn't fall, and ice is as hard as stone, but recip
 The landscape behind it is also its own, with snowy mountains, snowfields and pines (see [Landscapes](#landscapes)).
 
 - **Sprites**: `Tools/GenerateTundraSprites.ps1` draws the snow, its slope, the ice and their icons.
+
+## Fungal caves
+
+The fungal biome is a stretch of the caves of every new world, far below the surface: at least one, and more in bigger worlds. In the middle there is a huge chamber, more than 100 tiles wide unless there is no room for it, with hills on its floor, sometimes a small lake, and ledges in mid-air (`FungalChamberPass`). Tunnels link it to at least five of the caverns around it. `FungalPass` follows them for 50 to 80 steps from its sides, and turns the stone, dirt and clay around them into mud. Worlds made before it was added have none.
+
+Fungal grass covers the mud that touches the air, also on ceilings and under blocks, where other grass doesn't grow. It grows, spreads and is scraped off like the grass of the surface, but only on mud (`GrassManager.GetGrassOf`), and it gives off green light. So do its small plants and the caps of the fungal trees.
+
+Fungal trees are giant mushrooms (`TreeShape.Mushroom`), planted when the world is made (`WorldDecorator.PlantFungalTrees`). They come down like the other trees, and each piece of stem gives 1 or 2 fungus. Fungus is also their seed: planted on flat fungal grass, it grows into a new one in the same time as a [sapling](#trees), if there is room for it. The fungal zombie and the fungal slime only appear here, and leave fungus too. At the crafting table, 5 fungus and 2 wood make a fungus lamp: a steady green light at full brightness, placed or in the hand like the [lantern](#light-sources).
+
+- **Sprites**: `Tools/GenerateFungalSprites.ps1` draws the grass slope, the plants, the fungus, also planted, its lamp and the zombie, and `Tools/GenerateSlimeSprites.ps1` the slime. `GrassAutotile` recolors the grass and `TreeAutotile` draws the trees when the game starts.
 
 ## Landscapes
 
@@ -294,13 +305,13 @@ Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which brea
 | Blows | Hardness | Blocks |
 | --- | --- | --- |
 | 1 | up to 20 | Leaves, plants, torches and lanterns |
-| 2 | up to 40 | Dirt, clay, mud, sand, snow, glass, wooden blocks and platforms, cactus, roof tiles, mud bricks |
+| 2 | up to 40 | Dirt, clay, mud, sand, snow, glass, wooden blocks and platforms, cactus, roof tiles, mud bricks, fungal stems |
 | 3 | up to 60 | Stone, ice, sandstone, clay bricks, copper and tin ore, tree trunks, stations and chests |
 | 4 | up to 80 | Granite, stone and sandstone bricks, iron ore, ipe trunks |
 
 Grass and moss take one more, which scrapes them off. Placed items have their `Hardness` in `Items.json`.
 
-- **Sounds**: `Map.BlockHit` is raised by every blow to a block, and `SoundManager.GetHitSound` says what is heard. Dirt, clay and mud share the `dig_dirt` files; the other blocks have no sound yet.
+- **Sounds**: `Map.BlockHit` is raised by every blow to a block, and `SoundManager.GetHitSound` says what is heard. Dirt, clay, mud and fungal grass share the `dig_dirt` files; the other blocks have no sound yet.
 
 ## Blended edges
 
@@ -390,6 +401,8 @@ Ammunition with `SticksToBlocks`, like the arrows, stays in the block it hits fo
 
 Any placeable item with `"IsLightSource": true` in `Items.json` lights its surroundings. `LightColorName` is the name of an XNA color, `LightIntensity` goes up to 1 (full brightness) and `IsFlickeringLight` makes it flicker. A tile only shows the colors that are in the light: the orange of the torch has no blue in it, so caves look dull. The lantern is the upgrade: steady, white and at full brightness. It is made at the anvil from stone bricks and granite, which is only found in the rock layers.
 
+Blocks can shine too: `LightColorName` and `LightIntensity` in `Tiles.json` do the same for a tile, like the [fungal grass](#fungal-caves).
+
 Lights also work in the hand: while one is selected in the action bar, the player carries it and it lights the way. `GripX` and `GripY` say which pixel of the texture is held.
 
 A light with an `UprightTextureName` is drawn according to what holds it: upright on the floor, on a background wall or under a ceiling, and with `TextureName` leaning away from a block at its side. That texture is drawn for a block on the left, and mirrored for one on the right. The pose comes from the neighboring tiles (`Map.GetAttachedPose`), so it isn't saved.
@@ -419,10 +432,11 @@ A `Spawn` rule can also have a `Layer`, the only one where the mob appears, and 
 | Purple | 5 | 80 | 22 | 6 | 140 | 460 | 1.6 s | 1% |
 | Sand (desert only) | 6 | 40 | 12 | 3 | 120 | 380 | 1.5 s | 12% |
 | Ice (tundra forest only) | 7 | 45 | 10 | 3 | 110 | 380 | 1.5 s | 12% |
+| Fungal (fungal caves only) | 10 | 45 | 12 | 3 | 120 | 400 | 1.3 s | 12% |
 
 `TopLayer` is the highest layer where a mob appears; it also appears in those below. The miner zombie uses `Underground`, so it only appears below the caverns, down to the depths.
 
-A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`, snow or ice is `TundraForest`. Air doesn't count, and where another block is the most common, or away from the surface layer, there is no biome. The sand and ice slimes use it.
+A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`, snow or ice is `TundraForest`. Air doesn't count, and where another block is the most common, there is no biome. These three are only on the surface layer. Below it the only one is `Fungal`, where mud is the most common and there are at least 10 blocks of fungal grass (`MinFungalGrass`). The sand, ice and fungal slimes and the fungal zombie use it. The last two have a `MaxLight` of 0.8, because the grass of their caves shines.
 
 
 - **New enemy**: add it to `Mobs.json` with its hitbox size and a `Spawn` rule, and its sprites to `Content/Entities/<Name>`. Enemies with `AttackPower` hurt the player on contact.

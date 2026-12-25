@@ -52,7 +52,7 @@ namespace TileMaster.Test
         public void EverySlime_SoundsOncePerHop()
         {
             var slimes = Global.ReferenceMobs.Where(mob => mob.Name.EndsWith("Slime")).ToList();
-            Assert.Equal(6, slimes.Count);
+            Assert.Equal(7, slimes.Count);
             foreach (var slime in slimes)
             {
                 var map = CreateMap();

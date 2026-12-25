@@ -1,3 +1,4 @@
+using Microsoft.Xna.Framework.Input;
 using Myra;
 using Myra.Graphics2D;
 using Myra.Graphics2D.Brushes;
@@ -119,6 +120,31 @@ namespace TileMaster.UI
             if (_container == null) return;
 
             _player.TakeAll(_container);
+            RefreshSlots();
+        }
+
+        /// <summary>Moves the stack of a clicked slot of the player into the container, if it is open and shift is held.</summary>
+        /// <returns>False if it is a normal click.</returns>
+        public bool TryQuickStore(ItemButton button)
+        {
+            if (!Visible || _container == null || !IsQuickMove(button)) return false;
+
+            _container.Store(button.SourceInventory, button.Index);
+            button.RefreshSlot();
+            RefreshSlots();
+            return true;
+        }
+
+        /// <summary>Whether a click moves the stack to the other side. With an item in the hand it is a normal click, to put that down.</summary>
+        private static bool IsQuickMove(ItemButton button)
+        {
+            var keyboard = Keyboard.GetState();
+            return Global.HeldItem == null && button.Item != null
+                && (keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.RightShift));
+        }
+
+        private void RefreshSlots()
+        {
             foreach (var widget in InventoryPanel.Widgets)
             {
                 if (widget is ItemButton button) button.RefreshSlot();
@@ -129,6 +155,13 @@ namespace TileMaster.UI
         {
             var butt = sender as ItemButton;
             if (butt == null) return;
+
+            if (IsQuickMove(butt))
+            {
+                _player.TakeFrom(_container, butt.Index);
+                butt.RefreshSlot();
+                return;
+            }
 
             var inventory = butt.SourceInventory;
             int index = butt.Index;

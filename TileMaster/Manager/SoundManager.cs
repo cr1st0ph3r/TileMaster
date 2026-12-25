@@ -144,7 +144,7 @@ namespace TileMaster.Manager
         /// <summary>What is heard with each blow to a block, or null for those that have no sound yet.</summary>
         public static Sound? GetHitSound(int tileId) => (TileType)tileId switch
         {
-            TileType.Dirt or TileType.DirtWithGrass or TileType.Clay or TileType.Mud => Sound.DigDirt,
+            TileType.Dirt or TileType.DirtWithGrass or TileType.Clay or TileType.Mud or TileType.FungalGrass => Sound.DigDirt,
             _ => null
         };
 
@@ -186,7 +186,7 @@ namespace TileMaster.Manager
         private static bool IsCave(Layer layer) => layer == Layer.Caverns || layer == Layer.Underground;
 
         /// <summary>The place whose background is heard, or null where there is silence.</summary>
-        /// <param name="biome">The biome, which there is only on the surface.</param>
+        /// <param name="biome">The biome of the surface. Those of the caves sound like the rest of them.</param>
         /// <param name="isRaining">Whether it rains outside. The animals are quiet meanwhile.</param>
         public static Ambience? GetAmbience(Layer layer, Biome? biome, bool isRaining = false)
         {

@@ -76,5 +76,7 @@
         IronSword = 71,
         IronPickaxe = 72,
         Glass = 73,
+        Fungus = 74,
+        FungusLamp = 75,
     }
 }

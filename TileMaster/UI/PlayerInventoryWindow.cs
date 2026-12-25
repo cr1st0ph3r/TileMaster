@@ -2,6 +2,7 @@ using Myra;
 using Myra.Graphics2D;
 using Myra.Graphics2D.Brushes;
 using Myra.Graphics2D.UI;
+using System;
 using TileMaster.Entity;
 
 namespace TileMaster.UI
@@ -9,6 +10,9 @@ namespace TileMaster.UI
     public partial class PlayerInventoryWindow : Window
     {
         public Panel InventoryPanel;
+
+        /// <summary>Gets each clicked slot first. Returns true if it handled the click.</summary>
+        public Func<ItemButton, bool> QuickMove { get; set; }
 
         public PlayerInventoryWindow()
         {
@@ -101,7 +105,7 @@ namespace TileMaster.UI
         private void inventoryItem_Click(object sender, System.EventArgs e)
         {
             var butt = sender as ItemButton;
-            if (butt == null) return;
+            if (butt == null || QuickMove?.Invoke(butt) == true) return;
 
             var inventory = butt.SourceInventory;
             int index = butt.Index;

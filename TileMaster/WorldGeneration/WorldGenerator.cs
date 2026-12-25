@@ -21,6 +21,7 @@ namespace TileMaster.WorldGeneration
             new DepositPass("Mixing clay and mud", WorldGenRules.Soils),
 
             // caves, drawn on WorldGenContext.Caves
+            new FungalChamberPass(), // before the caverns, which leave it room
             new CavernPass(),
             new TunnelPass(),
             new FissurePass(),
@@ -34,6 +35,8 @@ namespace TileMaster.WorldGeneration
             new LavaLakePass(), // before the water, which takes what is left of the depths
             new CaveLakePass(),
             new LakeBedPass(), // cave lakes can also rise into the open
+
+            new FungalPass(), // on the shores of the lakes, but not in them
 
             // things that belong on the walls of finished caves and on the finished surface
             new DepositPass("Placing ores", WorldGenRules.Ores),

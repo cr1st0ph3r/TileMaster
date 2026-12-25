@@ -300,6 +300,7 @@ namespace TileMaster.Manager
             WorldDecorator.PlantTrees(map, random, reserved);
             WorldDecorator.PlantDesert(map, random, reserved);
             WorldDecorator.PlantTundra(map, random, reserved);
+            WorldDecorator.PlantFungalTrees(map, random);
 
             // After the trees, which need full blocks under them
             reportProgress?.Invoke("Smoothing slopes");

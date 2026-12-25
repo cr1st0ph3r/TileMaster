@@ -89,7 +89,7 @@ namespace TileMaster.Test
             _player.Age = age;
             var mobs = new MobManager(_map, _player, null, new Random(1));
             var references = DataLoader.LoadMobs(Global.ReferenceItems).Where(m => m.MobType == MobType.Enemy).ToList();
-            Assert.Equal(8, references.Count);
+            Assert.Equal(10, references.Count);
 
             foreach (var reference in references)
             {

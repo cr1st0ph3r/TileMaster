@@ -575,7 +575,7 @@ namespace TileMaster
             if (biomeCheckTimer <= 0)
             {
                 biomeCheckTimer = BiomeCheckTime;
-                playerBiome = BiomeFinder.GetBiome(map, player.GridX, player.GridY);
+                playerBiome = BiomeFinder.GetSurfaceBiome(map, player.GridX, player.GridY); // for the landscape, the weather and the sounds
             }
             soundManager.UpdateBackground(gameTime, SoundManager.GetAmbience(player.Layer, playerBiome, map.weather.IsRaining), !map.dayNight.IsSunUp);
             DamageNumberManager.Update(gameTime);
@@ -928,8 +928,9 @@ namespace TileMaster
             }
             else if (TreeSpecies.FromSapling(item.TileId) is TreeSpecies species)
             {
-                string soil = species.GrowsOn((int)TileType.Sand) ? "grass, sand or snow" : "grass";
-                LogMessage($"{(species == TreeSpecies.Common ? "Tree" : "Ipe")} seeds can only be planted on flat {soil} with nothing above it.", Color.Yellow, 1.7f);
+                string soil = species == TreeSpecies.Fungal ? "fungal grass" : species.GrowsOn((int)TileType.Sand) ? "grass, sand or snow" : "grass";
+                string seed = species == TreeSpecies.Fungal ? "Fungus" : species == TreeSpecies.Common ? "Tree seeds" : "Ipe seeds";
+                LogMessage($"{seed} can only be planted on flat {soil} with nothing above it.", Color.Yellow, 1.7f);
             }
             else if (item.TileId == (int)TileType.Cactus)
             {

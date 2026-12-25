@@ -18,6 +18,12 @@ namespace TileMaster.WorldGeneration.Passes
             foreach (var cavern in context.Caverns)
             {
                 if (random.NextDouble() >= CavernChance) continue;
+                if (context.FungalCaverns.Contains(cavern))
+                {
+                    // Only in a hollow of the floor, as fungi don't grow in the water
+                    Fill(context, cavern.X, cavern.Y, maxDepth: random.Next(3, 7), maxSize: cavern.RadiusX * 3);
+                    continue;
+                }
                 Fill(context, cavern.X, cavern.Y, maxDepth: random.Next(3, Math.Max(5, cavern.RadiusY)), maxSize: cavern.RadiusX * cavern.RadiusY * 3 / 2);
             }
 

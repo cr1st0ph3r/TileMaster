@@ -82,6 +82,34 @@ namespace TileMaster.Map
             }
         }
 
+        /// <summary>The least distance between fungal trees, sideways and up and down.</summary>
+        private const int FungalTreeGapX = 5;
+        private const int FungalTreeGapY = 4;
+
+        /// <summary>
+        /// Plants giant mushrooms on the fungal grass of the caves.
+        /// Must be called at the same time as <see cref="PlantTrees"/>.
+        /// </summary>
+        /// <returns>The number of trees planted.</returns>
+        public static int PlantFungalTrees(Map map, Random random)
+        {
+            var feet = new List<(int X, int Y)>();
+            for (int y = 1; y < Global.MapHeight; y++)
+            {
+                for (int x = 0; x < Global.MapWidth; x++)
+                {
+                    if (map.GetTileAt(x, y)?.TileId != (int)TileType.FungalGrass) continue;
+                    if (map.GetTileAt(x, y - 1) is not CollisionTile foot || foot.TileId != (int)TileType.Air || foot.Water > 0) continue;
+
+                    // Some of the places stay empty, or they would be in rows
+                    if (random.Next(3) == 0) continue;
+                    if (feet.Exists(other => Math.Abs(other.X - x) < FungalTreeGapX && Math.Abs(other.Y - y) < FungalTreeGapY)) continue;
+                    if (FeatureGenerator.PlantTree(map, x, y - 1, random, TreeSpecies.Fungal)) feet.Add((x, y));
+                }
+            }
+            return feet.Count;
+        }
+
         /// <summary>Tiles kept free of trees on each side of the middle of the map, where new players appear.</summary>
         private const int SpawnClearing = 20;
 
@@ -272,7 +300,10 @@ namespace TileMaster.Map
                        tile.TileId != (int)TileType.Water && 
                        tile.TileId != (int)TileType.TallGrass &&
                        tile.TileId != (int)TileType.Stalactite && 
-                       tile.TileId != (int)TileType.Stalagmite;
+                       tile.TileId != (int)TileType.Stalagmite &&
+                       // They are made of stone, and would be in the way of the fungal trees
+                       tile.TileId != (int)TileType.Mud &&
+                       tile.TileId != (int)TileType.FungalGrass;
             }
             return false; // Out of bounds is not solid for attachment purposes usually
         }

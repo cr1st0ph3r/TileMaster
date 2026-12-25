@@ -39,7 +39,9 @@ namespace TileMaster.Test
                 Assert.NotEmpty(tree.Leaves);
                 Assert.All(all, p => Assert.True(p.Y <= 0));
                 Assert.All(tree.Leaves, p => Assert.True(p.Y <= -TreeBlueprint.Clearance));
-                Assert.InRange(tree.Height, 8, 30);
+                // Mushrooms are lower: they have to fit in the caves
+                if (shape == TreeShape.Mushroom) Assert.InRange(tree.Height, 5, 14);
+                else Assert.InRange(tree.Height, 8, 30);
 
                 var reached = new HashSet<Point> { new Point(0, 0) };
                 var queue = new Queue<Point>(reached);

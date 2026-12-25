@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
+using TileMaster.Manager;
 
 namespace TileMaster.Map
 {
@@ -39,13 +41,14 @@ namespace TileMaster.Map
         /// <summary>
         /// Plants a random tree, a palm if it is on sand and a pine covered in snow if it is on snow, whose trunk starts at (<paramref name="x"/>, <paramref name="y"/>), the free tile above the soil.
         /// </summary>
-        /// <param name="species">One of the <see cref="TreeSpecies.Ipes"/>, or null for the common trees.</param>
+        /// <param name="species">One of the <see cref="TreeSpecies.Ipes"/>, <see cref="TreeSpecies.Fungal"/>, or null for the common trees.</param>
         public static bool PlantTree(Map map, int x, int y, Random random, TreeSpecies species = null)
         {
             species ??= TreeSpecies.Common;
             int? soil = map.GetTileAt(x, y + 1)?.TileId;
             if (species == TreeSpecies.Common && soil == (int)TileType.Snow) species = TreeSpecies.SnowyPine;
             TreeShape? shape = species == TreeSpecies.SnowyPine ? TreeShape.Pine
+                : species == TreeSpecies.Fungal ? TreeShape.Mushroom
                 : species != TreeSpecies.Common ? TreeShape.Ipe
                 : soil == (int)TileType.Sand ? TreeShape.Palm : null;
             for (int attempt = 0; attempt < MaxAttempts; attempt++)
@@ -64,7 +67,7 @@ namespace TileMaster.Map
             species ??= TreeSpecies.Common;
             for (int column = 0; column < tree.TrunkWidth; column++)
             {
-                if (!HasGroundBelow(map, x + column, y)) return false;
+                if (!HasGroundBelow(map, x + column, y, species)) return false;
                 for (int row = 0; row < tree.Height; row++)
                 {
                     var tile = map.GetTileAt(x + column, y - row);
@@ -77,6 +80,9 @@ namespace TileMaster.Map
             {
                 return false;
             }
+
+            // A ceiling may cut off some leaves, but half a cap looks broken
+            if (species == TreeSpecies.Fungal && !tree.Leaves.Concat(tree.Wood).All(p => IsFree(map.GetTileAt(x + p.X, y + p.Y)))) return false;
 
             foreach (var p in tree.Wood) Place(map, x + p.X, y + p.Y, species.Trunk);
             for (int column = 0; column < tree.TrunkWidth; column++)
@@ -136,12 +142,12 @@ namespace TileMaster.Map
             return false;
         }
 
-        private static bool HasGroundBelow(Map map, int x, int y)
+        private static bool HasGroundBelow(Map map, int x, int y, TreeSpecies species)
         {
             for (int depth = 1; depth <= MaxFoundationDepth; depth++)
             {
                 var tile = map.GetTileAt(x, y + depth);
-                if (IsSoil(tile)) return true;
+                if (tile != null && species.StandsOn(tile.TileId)) return true;
                 if (!IsFree(tile)) return false;
             }
             return false;
@@ -156,10 +162,8 @@ namespace TileMaster.Map
 
         private static bool IsFree(Tile tile) =>
             tile != null && tile.PlacedItem == null && tile.MultiTileOffset == Point.Zero &&
-            (tile.TileId == (int)TileType.Air || tile.TileId == (int)TileType.TallGrass || TreeSpecies.IsSapling(tile.TileId));
+            (tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId) || TreeSpecies.IsSapling(tile.TileId));
 
-        private static bool IsSoil(Tile tile) =>
-            tile != null && (tile.TileId == (int)TileType.Dirt || tile.TileId == (int)TileType.DirtWithGrass ||
-                             tile.TileId == (int)TileType.Sand || tile.TileId == (int)TileType.Snow);
+        private static bool IsSoil(Tile tile) => tile != null && TreeSpecies.Common.StandsOn(tile.TileId);
     }
 }

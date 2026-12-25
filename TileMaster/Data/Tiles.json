@@ -517,5 +517,67 @@
     "Color": "White",
     "Collectable": true,
     "Hardness": 30
+  },
+  {
+    "Id": 47,
+    "Name": "FungalGrass",
+    "TextureName": "Mud",
+    "LightColorName": "LightGreen",
+    "LightIntensity": 0.75,
+    "TileId": 47,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 30
+  },
+  {
+    "Id": 48,
+    "Name": "TallFungalGrass",
+    "TextureName": "TallFungalGrass",
+    "LightColorName": "LightGreen",
+    "LightIntensity": 0.75,
+    "TileId": 48,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 49,
+    "Name": "FungalTrunk",
+    "TextureName": "TreeTrunk",
+    "DropItem": "Fungus",
+    "DropMin": 1,
+    "DropMax": 2,
+    "TileId": 49,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 40
+  },
+  {
+    "Id": 50,
+    "Name": "FungalCap",
+    "TextureName": "TreeLeaf",
+    "LightColorName": "LightGreen",
+    "LightIntensity": 0.75,
+    "TileId": 50,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 10
+  },
+  {
+    "Id": 51,
+    "Name": "FungalSapling",
+    "TextureName": "FungalSapling",
+    "LightColorName": "LightGreen",
+    "LightIntensity": 0.75,
+    "TileId": 51,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
   }
 ]

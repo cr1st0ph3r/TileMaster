@@ -1,4 +1,8 @@
-﻿namespace TileMaster.Entity.Tiles
+﻿using Microsoft.Xna.Framework;
+using Newtonsoft.Json;
+using System.IO;
+
+namespace TileMaster.Entity.Tiles
 {
     public class ReferenceTile : Tile
     {
@@ -36,5 +40,26 @@
         /// </summary>
         public string BonusDropItem { get; set; }
         public double BonusDropChance { get; set; }
+
+        /// <summary>
+        /// Name of the XNA color of the light it gives off, like fungal grass, or null if it gives none. <see cref="LightIntensity"/> goes up to 1.
+        /// </summary>
+        public string LightColorName { get; set; }
+        public float LightIntensity { get; set; } = 1f;
+
+        private Vector3? _light;
+
+        /// <summary>The light it gives off, zero for most tiles.</summary>
+        [JsonIgnore]
+        public Vector3 Light => _light ??= ReadLight();
+
+        private Vector3 ReadLight()
+        {
+            if (string.IsNullOrEmpty(LightColorName)) return Vector3.Zero;
+
+            var color = typeof(Color).GetProperty(LightColorName)
+                ?? throw new InvalidDataException($"The tile {Name} has an unknown LightColorName: {LightColorName}");
+            return ((Color)color.GetValue(null)).ToVector3() * LightIntensity;
+        }
     }
 }

@@ -69,6 +69,7 @@ namespace TileMaster.UI
             _craftingWindow = new CraftingWindow();
             _containerInventoryWindow = new ContainerInventoryWindow();
             _containerInventoryWindow.Visible = false;
+            inventoryWindow.QuickMove = _containerInventoryWindow.TryQuickStore;
             _craftingWindow.Visible = false;
             ActionBarPanel = new Panel { Width = 510, Height = 60 };
             UpdateLayout();
@@ -464,7 +465,7 @@ namespace TileMaster.UI
         private void _actionBarButtonClick(object sender, EventArgs e)
         {
             var butt = sender as ItemButton;
-            if (butt == null) return;
+            if (butt == null || _containerInventoryWindow.TryQuickStore(butt)) return;
 
             var inventory = butt.SourceInventory;
             int index = butt.Index;

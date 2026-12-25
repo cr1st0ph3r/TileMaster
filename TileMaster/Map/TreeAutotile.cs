@@ -16,7 +16,8 @@ namespace TileMaster.Map
     /// Leaves are split into quadrants; the sides without foliage get a ragged edge and the corners are rounded.
     /// Wood that touches leaves also gets a darker leaf tile behind it (<see cref="Tile.UnderlaySourceRectangle"/>),
     /// which makes branches look like they go into the crown.
-    /// Every species has the same shapes, with its own colors for the bark and the leaves or blossoms.
+    /// Every species has the same shapes, with its own colors for the bark and the leaves or blossoms. Only the caps of the
+    /// fungal trees are different: smooth, with spots on top and gills below, and the stem ends right under them.
     /// Everything derives from the tile types, so nothing extra has to be saved.
     /// </remarks>
     public static class TreeAutotile
@@ -44,11 +45,11 @@ namespace TileMaster.Map
         private const int LeafTileCount = LeafKeyCount * LeafVariants * LeafShades;
 
         // The tiles of each trunk come first in the atlas, and then those of each kind of leaves, in this order
-        private static readonly TileType[] Trunks = { TileType.TreeTrunk, TileType.IpeTrunk };
+        private static readonly TileType[] Trunks = { TileType.TreeTrunk, TileType.IpeTrunk, TileType.FungalTrunk };
         private static readonly TileType[] LeafTypes =
         {
             TileType.TreeLeaf, TileType.YellowIpeBlossom, TileType.PinkIpeBlossom, TileType.PurpleIpeBlossom, TileType.WhiteIpeBlossom,
-            TileType.SnowyPineLeaf
+            TileType.SnowyPineLeaf, TileType.FungalCap
         };
         private static readonly int TileCount = WoodKeyCount * Trunks.Length + LeafTileCount * LeafTypes.Length;
 
@@ -84,7 +85,7 @@ namespace TileMaster.Map
             {
                 tile.TextureName = WoodTextureName;
                 tile.SourceRectangle = GetWoodRectangle((TileType)tile.TileId, ComputeWoodKey(map, tile.X, tile.Y));
-                if (FindTouchingLeaf(map, tile.X, tile.Y) is TileType leaf) tile.UnderlaySourceRectangle = LeafRectangleAt(map, tile, leaf);
+                if (tile.TileId != (int)TileType.FungalTrunk && FindTouchingLeaf(map, tile.X, tile.Y) is TileType leaf) tile.UnderlaySourceRectangle = LeafRectangleAt(map, tile, leaf);
             }
             else if (TreeSpecies.IsLeaf(tile.TileId))
             {
@@ -108,13 +109,15 @@ namespace TileMaster.Map
         public static int ComputeWoodKey(Map map, int x, int y)
         {
             int joined = 0, leafSides = 0, count = 0;
+            bool isStem = map.GetTileAt(x, y)?.TileId == (int)TileType.FungalTrunk;
             bool onGround = false;
             for (int i = 0; i < 4; i++)
             {
                 var neighbour = map.GetTileAt(x + Sides[i].X, y + Sides[i].Y);
                 if (neighbour == null) continue;
                 bool ground = Sides[i].Y > 0 && neighbour.IsSolid;
-                if (TreeSpecies.IsTrunk(neighbour.TileId) || ground)
+                bool underCap = isStem && Sides[i].Y < 0 && neighbour.TileId == (int)TileType.FungalCap;
+                if (TreeSpecies.IsTrunk(neighbour.TileId) || ground || underCap)
                 {
                     joined |= 1 << i;
                     count++;
@@ -186,7 +189,7 @@ namespace TileMaster.Map
 
         /// <summary>Whether leaves are drawn at a position: a leaf tile, or wood touching one.</summary>
         private static bool IsFoliage(Map map, int x, int y) =>
-            IsLeaf(map, x, y) || (IsWood(map, x, y) && Sides.Any(s => IsLeaf(map, x + s.X, y + s.Y)));
+            IsLeaf(map, x, y) || (IsWood(map, x, y) && map.GetTileAt(x, y).TileId != (int)TileType.FungalTrunk && Sides.Any(s => IsLeaf(map, x + s.X, y + s.Y)));
 
         /// <summary>Whether a crown ends towards this position. Blocks and chunks that are not loaded count as covered.</summary>
         private static bool IsOpen(Map map, int x, int y)
@@ -218,7 +221,12 @@ namespace TileMaster.Map
 
             foreach (var trunk in Trunks)
             {
-                var bark = trunk == TileType.IpeTrunk ? new Color(122, 104, 92) : Average(ReadTile(source, width, "TreeTrunk1"));
+                var bark = trunk switch
+                {
+                    TileType.IpeTrunk => new Color(122, 104, 92),
+                    TileType.FungalTrunk => new Color(198, 202, 178),
+                    _ => Average(ReadTile(source, width, "TreeTrunk1"))
+                };
                 for (int key = 0; key < WoodKeyCount; key++) Write(GetWoodRectangle(trunk, key), DrawWood(key, bark));
             }
 
@@ -228,12 +236,14 @@ namespace TileMaster.Map
                 for (int variant = 0; variant < LeafVariants; variant++)
                 {
                     var texture = DrawLeafTexture(variant, shade);
+                    var capTexture = DrawCapTexture(variant, shade);
                     for (int key = 0; key < LeafKeyCount; key++)
                     {
-                        var tones = DrawLeaves(key, variant, texture);
+                        var leafTones = DrawLeaves(key, variant, texture);
+                        var capTones = DrawLeaves(key, variant, capTexture, isCap: true);
                         for (int i = 0; i < LeafTypes.Length; i++)
                         {
-                            var pixels = Array.ConvertAll(tones, tone => tone < 0 ? Color.Transparent : palettes[i][tone]);
+                            var pixels = Array.ConvertAll(LeafTypes[i] == TileType.FungalCap ? capTones : leafTones, tone => tone < 0 ? Color.Transparent : palettes[i][tone]);
                             Write(GetLeafRectangle(LeafTypes[i], key, variant, shade), pixels);
                         }
                     }
@@ -345,13 +355,13 @@ namespace TileMaster.Map
         };
 
         /// <summary>The leaves as palette indices, -1 where there are none.</summary>
-        private static int[] DrawLeaves(int key, int variant, int[] texture)
+        private static int[] DrawLeaves(int key, int variant, int[] texture, bool isCap = false)
         {
             int size = Global.TileSize;
             var covered = new bool[size * size];
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
-                    covered[y * size + x] = IsLeafPixel(key, variant, x, y);
+                    covered[y * size + x] = IsLeafPixel(key, variant, x, y, isCap);
 
             // whether the crown continues at a pixel; outside the tile it continues where the closest pixel does,
             // except across an open side
@@ -371,6 +381,11 @@ namespace TileMaster.Map
                 for (int x = 0; x < size; x++)
                 {
                     if (!covered[y * size + x]) continue;
+                    if (isCap && (key & Down) != 0 && y >= size - GillHeight)
+                    {
+                        tones[y * size + x] = x % 3 == 0 ? 0 : 1;
+                        continue;
+                    }
                     int tone = texture[y * size + x];
                     if (!Continues(x, y - 1) || !Continues(x, y - 2)) tone += 2;                    // lit from above
                     else if (!Continues(x, y - 4)) tone += 1;
@@ -383,7 +398,7 @@ namespace TileMaster.Map
             return tones;
         }
 
-        private static bool IsLeafPixel(int key, int variant, int x, int y)
+        private static bool IsLeafPixel(int key, int variant, int x, int y, bool isCap)
         {
             const float CornerRadius = 8f;
             int size = Global.TileSize;
@@ -397,6 +412,8 @@ namespace TileMaster.Map
             int fromY = bottom ? size - 1 - y : y;
             int insetX = EdgeProfiles[(variant + (right ? 1 : 0)) % EdgeProfiles.Length][y];
             int insetY = EdgeProfiles[(variant + (bottom ? 2 : 0)) % EdgeProfiles.Length][x];
+
+            if (isCap) insetX = insetY = 0; // smooth
 
             if (openX && openY)
             {
@@ -440,6 +457,31 @@ namespace TileMaster.Map
             return tones;
         }
 
+        /// <summary>Rows of pixels with gills at the bottom of a cap.</summary>
+        private const int GillHeight = 4;
+
+        /// <summary>The top of a cap as palette indices: plain, with round spots, and darker towards the bottom.</summary>
+        private static int[] DrawCapTexture(int variant, int shade)
+        {
+            int size = Global.TileSize;
+            var spots = variant == 0 ? new[] { (X: 5f, Y: 6f, Radius: 2.6f), (X: 12.5f, Y: 11.5f, Radius: 1.6f) } : new[] { (X: 10.5f, Y: 7.5f, Radius: 2.2f) };
+            var tones = new int[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    int tone = shade == 0 ? 3 : 2;
+                    foreach (var spot in spots)
+                    {
+                        float dx = x + 0.5f - spot.X, dy = y + 0.5f - spot.Y;
+                        if (dx * dx + dy * dy <= spot.Radius * spot.Radius) tone = LeafTones - 1 - shade / 2;
+                    }
+                    tones[y * size + x] = tone;
+                }
+            }
+            return tones;
+        }
+
         private const int LeafTones = 7;
 
         /// <summary>
@@ -477,6 +519,7 @@ namespace TileMaster.Map
                 case TileType.PinkIpeBlossom: colors = (new Color(112, 34, 74), new Color(230, 112, 164), new Color(255, 200, 222)); break;
                 case TileType.PurpleIpeBlossom: colors = (new Color(62, 22, 88), new Color(158, 68, 176), new Color(224, 150, 232)); break;
                 case TileType.WhiteIpeBlossom: colors = (new Color(112, 104, 134), new Color(222, 214, 226), new Color(255, 253, 248)); break;
+                case TileType.FungalCap: colors = (new Color(10, 58, 66), new Color(36, 158, 134), new Color(206, 255, 214)); break;
                 case TileType.SnowyPineLeaf: return SnowyPinePalette;
                 default: return null;
             }

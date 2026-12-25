@@ -24,7 +24,7 @@ namespace TileMaster.WorldGeneration.Passes
                 // Smaller than the cavern, to leave a frame of wall around
                 Brush.Blob(cavern.X, cavern.Y, cavern.RadiusX * 0.75f, cavern.RadiusY * 0.8f, 0.3f, random.Next(), (x, y) =>
                 {
-                    // The frozen walls of the tundra stay
+                    // The frozen walls of the tundra and those of mud of the fungal biome stay
                     if (y >= top && context.Contains(x, y) && context.Walls[x, y] == (int)TileType.Dirt) context.Walls[x, y] = (int)TileType.Air;
                 }, floor: 0.7f);
             }

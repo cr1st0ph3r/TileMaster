@@ -320,8 +320,8 @@ namespace TileMaster.Entity
 
             foreach (bool useEmpty in new[] { false, true })
             {
-                quantity = AddTo(ActionBar, ActionBarSlots, true, itemRef, quantity, useEmpty);
-                quantity = AddTo(Inventory, InventorySlots, false, itemRef, quantity, useEmpty);
+                quantity = AddTo(ActionBar, ActionBarSlots, itemRef, quantity, useEmpty, i => OnInventoryChanged?.Invoke(i, true));
+                quantity = AddTo(Inventory, InventorySlots, itemRef, quantity, useEmpty, i => OnInventoryChanged?.Invoke(i, false));
             }
             return quantity;
         }
@@ -329,14 +329,17 @@ namespace TileMaster.Entity
         /// <summary>Takes everything that fits out of a container. The rest stays in its slots.</summary>
         public void TakeAll(Container container)
         {
-            foreach (int index in container.Items.Keys.ToList())
-            {
-                var stack = container.Items[index];
-                if (stack?.Item == null) continue;
+            foreach (int index in container.Items.Keys.ToList()) TakeFrom(container, index);
+        }
 
-                stack.Quantity = AddItem(stack.Item, stack.Quantity);
-                if (stack.Quantity <= 0) container.Items[index] = null;
-            }
+        /// <summary>Takes one stack out of a container. What doesn't fit stays in its slot.</summary>
+        public void TakeFrom(Container container, int index)
+        {
+            var stack = container.Items.GetValueOrDefault(index);
+            if (stack?.Item == null) return;
+
+            stack.Quantity = AddItem(stack.Item, stack.Quantity);
+            if (stack.Quantity <= 0) container.Items[index] = null;
         }
 
         /// <summary>How many of an item can still be added.</summary>
@@ -355,8 +358,9 @@ namespace TileMaster.Entity
         }
 
         /// <summary>Adds an item either to the empty slots or to the existing stacks of it.</summary>
+        /// <param name="onChanged">Called with the index of each slot that changes.</param>
         /// <returns>How many didn't fit.</returns>
-        private int AddTo(Dictionary<int, InventoryItem> slots, int count, bool isActionBar, Item item, int quantity, bool useEmpty)
+        internal static int AddTo(Dictionary<int, InventoryItem> slots, int count, Item item, int quantity, bool useEmpty, Action<int> onChanged = null)
         {
             for (int i = 0; i < count && quantity > 0; i++)
             {
@@ -370,7 +374,7 @@ namespace TileMaster.Entity
                 if (isEmpty) slots[i] = new InventoryItem(item, toAdd);
                 else slot.Quantity += toAdd;
                 quantity -= toAdd;
-                OnInventoryChanged?.Invoke(i, isActionBar);
+                onChanged?.Invoke(i);
             }
             return quantity;
         }

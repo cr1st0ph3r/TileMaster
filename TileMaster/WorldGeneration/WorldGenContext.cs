@@ -51,6 +51,8 @@ namespace TileMaster.WorldGeneration
         /// </summary>
         public bool[,] Caves { get; }
         public List<Cavern> Caverns { get; } = new List<Cavern>();
+        /// <summary>The huge chambers in the middle of the fungal biome, which also covers part of the caves around them. They are in <see cref="Caverns"/> too.</summary>
+        public List<Cavern> FungalCaverns { get; } = new List<Cavern>();
         /// <summary>Middle of each sealed air pocket with moss.</summary>
         public List<(int X, int Y)> MossPockets { get; } = new List<(int X, int Y)>();
         /// <summary>Columns where a cave opens to the surface.</summary>

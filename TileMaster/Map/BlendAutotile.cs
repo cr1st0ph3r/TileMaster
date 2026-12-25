@@ -65,7 +65,7 @@ namespace TileMaster.Map
             ranks[(int)TileType.Ice] = 3;
             ranks[(int)TileType.Clay] = 4;
             ranks[(int)TileType.Dirt] = ranks[(int)TileType.DirtWithGrass] = 5;
-            ranks[(int)TileType.Mud] = 6;
+            ranks[(int)TileType.Mud] = ranks[(int)TileType.FungalGrass] = 6;
             ranks[(int)TileType.Sandstone] = 7;
             ranks[(int)TileType.Sand] = 8;
             ranks[(int)TileType.Snow] = 9;

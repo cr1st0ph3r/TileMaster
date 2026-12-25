@@ -218,7 +218,7 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Plants a sapling on a full block where its species grows: grass, and also sand and snow for the common trees. Either the block or the open tile above it can be given.
+        /// Plants a sapling on a full block where its species grows: grass, also sand and snow for the common trees, and fungal grass for the mushrooms. Either the block or the open tile above it can be given.
         /// </summary>
         private bool PlantSapling(CollisionTile tile, TreeSpecies species)
         {
@@ -252,7 +252,7 @@ namespace TileMaster.Map
 
         /// <summary>Whether a block can be placed at a tile. Tall grass and water don't get in the way.</summary>
         private static bool IsOpenForBlock(Tile tile) =>
-            tile.TileId == (int)TileType.Air || tile.TileId == (int)TileType.TallGrass || tile.TileId == (int)TileType.Water;
+            tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId) || tile.TileId == (int)TileType.Water;
 
         /// <summary>
         /// Sets a tile at a given global ID
@@ -523,7 +523,7 @@ namespace TileMaster.Map
         private static bool IsOpenForAttachedItem(CollisionTile tile)
         {
             if (tile.Water > 0) return false;
-            return tile.TileId == (int)TileType.Air || tile.TileId == (int)TileType.TallGrass;
+            return tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId);
         }
 
         /// <summary>Whether items like torches can hang from a tile: full blocks (not slopes) and tree trunks.</summary>
@@ -690,8 +690,8 @@ namespace TileMaster.Map
                     BlockHit?.Invoke(masterTile.TileId, new Point(masterTile.X, masterTile.Y));
                 }
 
-                // Special Case: DirtWithGrass transforms to Dirt on first action
-                if (masterTile != null && masterTile.TileId == (int)TileType.DirtWithGrass)
+                // Special Case: grass transforms to the dirt or mud under it on first action
+                if (masterTile != null && GrassManager.IsGrass(masterTile.TileId))
                 {
                     grass.SetGrass(masterTile, false); // keeps slopes
                     return droppedItems;
@@ -1381,7 +1381,7 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Recomputes the texture of the dirt, grass and moss tiles, and the edges between materials, in a rectangle of global tile coordinates (inclusive).
+        /// Recomputes the texture of the dirt, mud, grass and moss tiles, and the edges between materials, in a rectangle of global tile coordinates (inclusive).
         /// </summary>
         public void RefreshGrassVisuals(int minX, int minY, int maxX, int maxY)
         {

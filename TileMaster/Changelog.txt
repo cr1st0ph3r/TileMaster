@@ -240,3 +240,8 @@
 			Large caverns deep in new worlds have openings in their walls, which show the caves in the distance. They are dark until they are lit. Without a wall it is now also dark deep in worlds from before.
 			The backgrounds of the caves fade into each other.
 			The main menu shows the landscape of the game, moving, instead of an image.
+			With a chest open, shift + click moves a stack between it and the inventory or the action bar.
+			Add the fungal biome to new worlds: a huge chamber deep in the caves, and the tunnels around it, where the stone is mud, covered with fungal grass that gives off green light. It also grows on ceilings.
+			Add fungal trees, giant mushrooms that give fungus, a new material. Planted on fungal grass, it grows into a new tree.
+			Add the fungus lamp, made from fungus and wood at the crafting table. It gives a steady green light.
+			Add the fungal zombie and the fungal slime, which only appear in the fungal biome and leave fungus.

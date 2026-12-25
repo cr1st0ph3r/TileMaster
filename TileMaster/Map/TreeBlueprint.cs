@@ -22,7 +22,9 @@ namespace TileMaster.Map
         /// <summary>Tall, slightly bent trunk with a tuft of drooping fronds. Only grows on sand.</summary>
         Palm,
         /// <summary>Straight trunk that opens into three limbs with round crowns, like a vase. The shape of the ipes.</summary>
-        Ipe
+        Ipe,
+        /// <summary>A giant mushroom, sometimes with a small one on its side. The shape of the fungal trees.</summary>
+        Mushroom
     }
 
     /// <summary>
@@ -70,6 +72,7 @@ namespace TileMaster.Map
                 case TreeShape.Slender: tree.BuildSlender(); break;
                 case TreeShape.Palm: tree.BuildPalm(); break;
                 case TreeShape.Ipe: tree.BuildIpe(); break;
+                case TreeShape.Mushroom: tree.BuildMushroom(); break;
                 default: tree.BuildOak(); break;
             }
             tree.TidyLeaves();
@@ -216,6 +219,34 @@ namespace TileMaster.Map
             Crown(high, Range(2.8, 3.8), Range(2.0, 2.8));
             Crown(middle, Range(3.8, 5.0), Range(2.8, 3.6));
         }
+
+        private void BuildMushroom()
+        {
+            int height = random.Next(Clearance, 11);
+            var top = Limb(new Point(0, 0), 0, height - 1);
+            int radius = Math.Clamp(height / 2 + random.Next(0, 2), 2, 5);
+            Cap(top, radius, radius < 4 ? 2 : 3);
+
+            // a small one that fits below the cap
+            if (height >= 9 && random.Next(3) > 0)
+            {
+                int side = RandomSide();
+                var path = LimbPath(new Point(0, -random.Next(2, 4)), side * random.Next(2, 4), 1, 2);
+                wood.UnionWith(path);
+                Cap(path[path.Count - 1], 1, 2);
+            }
+        }
+
+        /// <summary>Adds the domed cap of a mushroom, flat at the bottom, on top of a stem.</summary>
+        private void Cap(Point top, int radius, int rows)
+        {
+            for (int row = 0; row < rows; row++)
+            {
+                int half = (int)Math.Round(radius * Math.Sqrt(1 - Math.Pow(row / (double)rows, 2)));
+                if (row == rows - 1) half = Math.Min(half, radius - 1);
+                for (int x = -half; x <= half; x++) leaves.Add(new Point(top.X + x, top.Y - 1 - row));
+            }
+        }
         #endregion
 
         #region Building blocks
@@ -342,8 +373,8 @@ namespace TileMaster.Map
         private void TidyLeaves()
         {
             leaves.ExceptWith(wood);
-            // the notches and single-tile top of a pine, and the thin fronds of a palm, are on purpose
-            if (Shape == TreeShape.Pine || Shape == TreeShape.Palm) return;
+            // the notches and single-tile top of a pine, the thin fronds of a palm, and the caps are on purpose
+            if (Shape is TreeShape.Pine or TreeShape.Palm or TreeShape.Mushroom) return;
 
             int Neighbours(Point p) => Sides(p).Count(n => leaves.Contains(n) || wood.Contains(n));
 

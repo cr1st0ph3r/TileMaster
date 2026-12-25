@@ -13,12 +13,14 @@ namespace TileMaster.WorldGeneration.Passes
         public string Name => "Digging tunnels";
 
         private const double ExtraLinkChance = 0.35;
+        /// <summary>Caverns around each fungal chamber that are linked to it, so tunnels leave it in several directions.</summary>
+        private const int ChamberLinks = 5;
         /// <summary>Makes climbing count as longer than walking, so most tunnels go sideways.</summary>
         private const float ClimbCost = 1.7f;
 
         public void Apply(WorldGenContext context, Random random)
         {
-            foreach (var (a, b) in CreateLinks(context.Caverns, random))
+            foreach (var (a, b) in CreateLinks(context.Caverns, context.FungalCaverns, random))
             {
                 float maxRadius = 2.5f + 1.7f * random.NextSingle();
                 Brush.Tunnel(context, a.X, a.Y, b.X, b.Y, 1.7f, maxRadius, random.Next(), context.Carve);
@@ -31,7 +33,7 @@ namespace TileMaster.WorldGeneration.Passes
             return MathF.Sqrt(dx * dx + dy * dy);
         }
 
-        private static List<(Cavern, Cavern)> CreateLinks(List<Cavern> caverns, Random random)
+        private static List<(Cavern, Cavern)> CreateLinks(List<Cavern> caverns, List<Cavern> chambers, Random random)
         {
             var links = new List<(Cavern, Cavern)>();
             if (caverns.Count < 2) return links;
@@ -61,6 +63,14 @@ namespace TileMaster.WorldGeneration.Passes
                         distance[i] = toNext;
                         closest[i] = next;
                     }
+                }
+            }
+
+            foreach (var chamber in chambers)
+            {
+                foreach (var other in caverns.Where(other => other != chamber).OrderBy(other => DistanceBetween(chamber, other)).Take(ChamberLinks))
+                {
+                    if (!links.Contains((chamber, other)) && !links.Contains((other, chamber))) links.Add((chamber, other));
                 }
             }
 

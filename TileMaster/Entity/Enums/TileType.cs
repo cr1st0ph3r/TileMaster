@@ -48,6 +48,11 @@
         MudBrick = 43,
         CopperOre = 44,
         TinOre = 45,
-        Glass = 46
+        Glass = 46,
+        FungalGrass = 47,
+        TallFungalGrass = 48,
+        FungalTrunk = 49,
+        FungalCap = 50,
+        FungalSapling = 51
     }
 }
