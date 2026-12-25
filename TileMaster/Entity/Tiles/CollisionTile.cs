@@ -19,11 +19,7 @@ namespace TileMaster.Entity.Tiles
         public bool IsSubmerged => Water >= Manager.WaterManager.Full / 2;
 
         //needed by deserialization
-        public CollisionTile()
-        {
-            Rectangle = new Rectangle(X * Global.TileSize, Y * Global.TileSize, Global.TileSize, Global.TileSize);
-        }
-
+        public CollisionTile() { }
 
         //constructor for map generation
         public CollisionTile(Tile refTile, int x, int y, int positionOnChunk, int blockId)
@@ -38,10 +34,7 @@ namespace TileMaster.Entity.Tiles
             TextureName = refTile.TextureName;
             LocalId = positionOnChunk;
             Color = refTile.Color;
-            Rectangle = new Rectangle(x * Global.TileSize, y * Global.TileSize, Global.TileSize, Global.TileSize);
             X = x;
-            Height = Global.TileSize;
-            Width = Global.TileSize;
             Y = y;
         }
 
@@ -58,7 +51,6 @@ namespace TileMaster.Entity.Tiles
             bgTile.TileId = TileId;
             bgTile.TextureId = TextureId;
             bgTile.TextureName = TextureName;
-            bgTile.Rectangle = new Rectangle(X * Global.TileSize, Y * Global.TileSize, Global.TileSize, Global.TileSize);
             bgTile.Color = Color;
             return bgTile;
         }

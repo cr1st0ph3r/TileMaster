@@ -11,7 +11,8 @@ namespace TileMaster.Entity.Tiles
     public abstract class Tile : BaseTile
     {
         public Texture2D Texture { get; set; }
-        public Rectangle Rectangle { get; set; }
+        /// <summary>The area it covers, in world pixels.</summary>
+        public Rectangle Rectangle => new Rectangle(X * Global.TileSize, Y * Global.TileSize, Global.TileSize, Global.TileSize);
         public Item PlacedItem { get; set; }
 
         /// <summary>Whether the item placed here is working, like a furnace that is making something.</summary>

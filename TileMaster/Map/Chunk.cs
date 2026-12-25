@@ -53,20 +53,6 @@ namespace TileMaster.Map
             return baseTiles;
         }
 
-        public void SetRectangles()
-        {
-            foreach (var tile in Tiles)
-            {
-                if (tile != null)
-                    tile.Rectangle = new Microsoft.Xna.Framework.Rectangle(tile.X * Global.TileSize, tile.Y * Global.TileSize, Global.TileSize, Global.TileSize);
-            }
-            foreach (var bgTile in BackgroundTiles)
-            {
-                if (bgTile != null)
-                    bgTile.Rectangle = new Microsoft.Xna.Framework.Rectangle(bgTile.X * Global.TileSize, bgTile.Y * Global.TileSize, Global.TileSize, Global.TileSize);
-            }
-        }
-
         public void InitializeTextures()
         {
             foreach (var tile in Tiles)

@@ -237,9 +237,9 @@ namespace TileMaster.Manager
                 Directory.CreateDirectory(Global.SaveDataFolderName);
                 string unfinishedPath = path + ".tmp";
                 bool exists = File.Exists(path);
-                if (exists) File.Copy(path, unfinishedPath, overwrite: true);
+                if (exists) WaitWhileBusy(() => File.Copy(path, unfinishedPath, overwrite: true));
 
-                using (var file = File.Open(unfinishedPath, exists ? FileMode.Open : FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                using (var file = WaitWhileBusy(() => File.Open(unfinishedPath, exists ? FileMode.Open : FileMode.Create, FileAccess.ReadWrite, FileShare.None)))
                 {
                     // Create mode writes each entry straight to the file, while Update would hold a whole new world in memory
                     using (var archive = new ZipArchive(file, exists ? ZipArchiveMode.Update : ZipArchiveMode.Create, leaveOpen: true))
@@ -254,9 +254,37 @@ namespace TileMaster.Manager
                     file.Flush(flushToDisk: true);
                 }
 
-                using (new ArchiveAccess(write: true)) File.Move(unfinishedPath, path, overwrite: true);
+                WaitWhileBusy(() =>
+                {
+                    using (new ArchiveAccess(write: true)) File.Move(unfinishedPath, path, overwrite: true);
+                });
             }
         }
+
+        /// <summary>How long a save waits for another program that is using the file, in milliseconds.</summary>
+        private const int MaxBusyTime = 3000;
+
+        /// <summary>
+        /// Other programs, like an antivirus, open the files that were just written for a moment, and Windows doesn't let anyone
+        /// replace them meanwhile. Tries again until they are done.
+        /// </summary>
+        private static T WaitWhileBusy<T>(System.Func<T> useFile)
+        {
+            var waited = System.Diagnostics.Stopwatch.StartNew();
+            while (true)
+            {
+                try
+                {
+                    return useFile();
+                }
+                catch (System.Exception e) when (e is IOException or System.UnauthorizedAccessException && waited.ElapsedMilliseconds < MaxBusyTime)
+                {
+                    System.Threading.Thread.Sleep(10);
+                }
+            }
+        }
+
+        private static void WaitWhileBusy(System.Action useFile) => WaitWhileBusy(() => { useFile(); return true; });
 
         /// <summary>The bytes that are saved for a chunk. <see cref="DeserializeChunk"/> turns them back into one.</summary>
         public static byte[] SerializeChunk(Chunk chunk)
@@ -602,7 +630,6 @@ namespace TileMaster.Manager
             ReadWater(reader, chunk);
             ReadClosedDoors(reader, chunk);
 
-            chunk.SetRectangles();
             chunk.InitializeTextures();
 
             return chunk;
@@ -648,9 +675,7 @@ namespace TileMaster.Manager
                             GlobalId = globalId,
                             X = globalX,
                             Y = globalY,
-                            ChunkId = chunkId,
-                            Width = Global.TileSize,
-                            Height = Global.TileSize
+                            ChunkId = chunkId
                         };
                     }
                     else
@@ -668,9 +693,7 @@ namespace TileMaster.Manager
                             GlobalId = globalId,
                             X = globalX,
                             Y = globalY,
-                            ChunkId = chunkId,
-                            Width = Global.TileSize,
-                            Height = Global.TileSize
+                            ChunkId = chunkId
                         };
                     }
                     continue;
@@ -728,9 +751,7 @@ namespace TileMaster.Manager
                             GlobalId = globalId,
                             X = globalX,
                             Y = globalY,
-                            ChunkId = chunkId,
-                            Width = Global.TileSize,
-                            Height = Global.TileSize
+                            ChunkId = chunkId
                         };
                     }
                     else
@@ -748,9 +769,7 @@ namespace TileMaster.Manager
                             GlobalId = globalId,
                             X = globalX,
                             Y = globalY,
-                            ChunkId = chunkId,
-                            Width = Global.TileSize,
-                            Height = Global.TileSize
+                            ChunkId = chunkId
                         };
                     }
                     continue;
@@ -777,8 +796,6 @@ namespace TileMaster.Manager
                         X = globalX,
                         Y = globalY,
                         ChunkId = chunkId,
-                        Width = Global.TileSize,
-                        Height = Global.TileSize,
                         MultiTileOffset = new Point(multiTileOffsetX, multiTileOffsetY),
                         ContainerId = containerId
                     };
@@ -812,8 +829,6 @@ namespace TileMaster.Manager
                         X = globalX,
                         Y = globalY,
                         ChunkId = chunkId,
-                        Width = Global.TileSize,
-                        Height = Global.TileSize,
                         MultiTileOffset = new Point(multiTileOffsetX, multiTileOffsetY),
                         ContainerId = containerId
                     };

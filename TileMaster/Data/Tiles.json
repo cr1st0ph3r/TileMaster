@@ -17,7 +17,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 30
   },
   {
@@ -28,7 +27,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 50
   },
   {
@@ -37,24 +35,20 @@
     "TextureName": "DirtWithGrass1",
     "Atlas": "Atlas",
     "TextureId": 1,
-    "ParentTileId": 0,
     "TileId": 3,
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 30
   },
   {
     "Id": 4,
     "Name": "Granite",
     "TextureName": "Granite",
-    "ParentTileId": 0,
     "TileId": 4,
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 70
   },
   {
@@ -66,12 +60,10 @@
     "DropMax": 3,
     "BonusDropItem": "Tree Seed",
     "BonusDropChance": 0.1,
-    "ParentTileId": 0,
     "TileId": 5,
     "IsOccupied": false,
     "IsSolid": false,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 50
   },
   {
@@ -132,7 +124,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 70
   },
   {
@@ -214,7 +205,6 @@
     "IsSolid": false,
     "IsPlatform": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 30
   },
   {
@@ -225,7 +215,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 30
   },
   {
@@ -246,7 +235,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 70
   },
   {
@@ -258,7 +246,6 @@
     "IsSolid": true,
     "Falls": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 30
   },
   {
@@ -270,7 +257,6 @@
     "IsOccupied": false,
     "IsSolid": false,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 30
   },
   {
@@ -281,7 +267,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 50
   },
   {
@@ -292,7 +277,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 70
   },
   {
@@ -306,7 +290,6 @@
     "IsOccupied": false,
     "IsSolid": false,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 70
   },
   {
@@ -405,7 +388,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 30
   },
   {
@@ -416,7 +398,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 50
   },
   {
@@ -437,7 +418,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 40
   },
   {
@@ -448,7 +428,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 30
   },
   {
@@ -459,7 +438,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 30
   },
   {
@@ -470,7 +448,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 50
   },
   {
@@ -481,7 +458,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 40
   },
   {
@@ -492,7 +468,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 60
   },
   {
@@ -503,7 +478,6 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 60
   },
   {
@@ -515,7 +489,6 @@
     "IsSolid": true,
     "IsTransparent": true,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 30
   },
   {
@@ -553,7 +526,6 @@
     "IsOccupied": false,
     "IsSolid": false,
     "Color": "White",
-    "Collectable": true,
     "Hardness": 40
   },
   {

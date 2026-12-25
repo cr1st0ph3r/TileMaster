@@ -70,5 +70,28 @@ namespace TileMaster.Test
 
             Assert.True(loads > 0);
         }
+
+        /// <summary>An antivirus opens the file for a moment after each save, and Windows doesn't let anyone replace it meanwhile.</summary>
+        [Fact]
+        public async Task SavingWhileAnotherProgramReadsTheFile_WaitsForIt()
+        {
+            var map = TestHelper.CreateTestMap(2, 2);
+            var worldData = new WorldData { WorldWidth = 2, WorldHeight = 2 };
+            SaveDataManager.SaveGame(worldData, new Dictionary<int, Chunk> { { 1, map.Chunks[0] } });
+
+            var tile = map.Chunks[0].Tiles[0];
+            tile.TileId = (int)TileType.Stone;
+            tile.IsOccupied = true;
+            Task saving;
+            using (File.Open(Path.Combine(Global.SaveDataFolderName, SaveDataManager.CurrentWorld + ".tlm"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                saving = Task.Run(() => SaveDataManager.SaveGame(worldData, new Dictionary<int, Chunk> { { 1, map.Chunks[0] } }));
+                await Task.Delay(300);
+                Assert.False(saving.IsCompleted);
+            }
+            await saving;
+
+            Assert.Equal((int)TileType.Stone, SaveDataManager.LoadChunk(1).Tiles[0].TileId);
+        }
     }
 }
