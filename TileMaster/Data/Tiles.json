@@ -428,5 +428,60 @@
     "IsSolid": false,
     "Color": "White",
     "Hardness": 10
+  },
+  {
+    "Id": 39,
+    "Name": "RoofTiles",
+    "TextureName": "RoofTiles",
+    "TileId": 39,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 40
+  },
+  {
+    "Id": 40,
+    "Name": "Clay",
+    "TextureName": "Clay",
+    "TileId": 40,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 30
+  },
+  {
+    "Id": 41,
+    "Name": "Mud",
+    "TextureName": "Mud",
+    "TileId": 41,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 20
+  },
+  {
+    "Id": 42,
+    "Name": "ClayBrick",
+    "TextureName": "ClayBrick",
+    "TileId": 42,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 50
+  },
+  {
+    "Id": 43,
+    "Name": "MudBrick",
+    "TextureName": "MudBrick",
+    "TileId": 43,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 40
   }
 ]

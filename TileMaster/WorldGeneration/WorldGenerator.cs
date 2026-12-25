@@ -18,6 +18,7 @@ namespace TileMaster.WorldGeneration
             new DesertPass(),
             new DepositPass("Mixing dirt and rocks", WorldGenRules.Patches),
             new TundraPass(),
+            new DepositPass("Mixing clay and mud", WorldGenRules.Soils),
 
             // caves, drawn on WorldGenContext.Caves
             new CavernPass(),
@@ -32,6 +33,7 @@ namespace TileMaster.WorldGeneration
             new SurfaceLakePass(),
             new LavaLakePass(), // before the water, which takes what is left of the depths
             new CaveLakePass(),
+            new LakeBedPass(), // cave lakes can also rise into the open
 
             // things that belong on the walls of finished caves and on the finished surface
             new DepositPass("Placing ores", WorldGenRules.Ores),

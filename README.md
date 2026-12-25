@@ -92,7 +92,7 @@ The game features standard platformer controls:
 - **Background mode**: B key, or the button next to the action bar
 - **World map**: M key. Shows the explored parts of the world
 - **Debug Menu**: F1 key
-- **Mouse**: Look around and interact with tiles/items
+- **Mouse**: Look around and interact with tiles/items. While the cursor carries an item taken from a slot, clicking the world uses that one instead of the selected one
 
 ## Configuration
 
@@ -114,7 +114,7 @@ To add another one, put it in `GameSettings`, give it a row in `SettingsMenu` an
 
 ## World Generation
 
-A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, tundra forest, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, ores, grass, moss pockets and the sandstone that holds the sand over caves. The same seed always gives the same blocks, caves and lakes.
+A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, tundra forest, clay and mud patches, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, the beds of the ones under the open sky, ores, grass, moss pockets and the sandstone that holds the sand over caves. The same seed always gives the same blocks, caves and lakes.
 
 - **New block or ore**: add it to `TileType` and `Data/Tiles.json`, then add a rule to `WorldGenRules` saying which blocks it replaces, in which layers, how often and how large. A color in `ImageHelper.MapColors` makes it show in the debug image `GeneratedMap.png`, and one in `ExploredMap.BlockColors` in the map of the player.
 - **New kind of feature**: implement `IWorldGenPass` and add it to `WorldGenerator.CreateDefaultPasses`. Passes that open caves draw with `WorldGenContext.Carve` and go before the smoothing pass.
@@ -161,11 +161,23 @@ A solid block for building, made by hand: one wood gives one. Like any other blo
 - **Slopes for another block**: add a texture named like its `TileType` plus `Slope` to `atlas.png` and `Data/TileMap.json`, filled at the right and bottom (/). The game turns it for the other three directions. If the pattern must not turn, like these planks, list one texture for each direction in `Alt`, each turned counterclockwise as many times as the game will turn it back.
 - **Sprites**: `Tools/GenerateWoodenBlockSprites.ps1` draws the block, its slopes and its icon.
 
+## Roof tiles
+
+A block of red clay tiles for decoration, baked from [clay](#clay-and-mud) in the furnace: one clay gives one, in half a second. It can also be placed in the background, and the hammer turns it into slopes whose tiles stay in line with the blocks around.
+
+- **Sprites**: `Tools/GenerateRoofTilesSprites.ps1` draws the block, its slopes and its icon.
+
 ## Iron ore
 
 Veins of iron ore run through the stone of the rock layers, down to the depths (`WorldGenRules.Ores`). Mining it gives the ore, which can be placed back like any other block. The furnace smelts two of them into an iron ingot, in 2 seconds. Worlds made before it was added have none.
 
 - **Sprites**: `Tools/GenerateIronOreSprites.ps1` draws its three textures and its icon, and `Tools/GenerateIronIngotSprites.ps1` the ingot.
+
+## Clay and mud
+
+Soft materials for recipes. Patches of both are scattered in the dirt, from the surface down, and fewer in the rock below (`WorldGenRules.Soils`). All water that reaches the open sky has a bed of them two to four blocks thick, also in the desert and the tundra forest (`LakeBedPass`); lakes that are only in caves don't. The furnace bakes clay into [roof tiles](#roof-tiles), and dries two mud into one clay. At the crafting table, one of either makes one clay brick or mud brick, harder blocks for building; not in the furnace, which only makes the first recipe that its input allows. Both can be placed back, also in the background, and the hammer turns them into slopes. Grass and trees don't grow on them, and they don't count when `BiomeFinder` looks for the biome of a place. Worlds made before they were added have none.
+
+- **Sprites**: `Tools/GenerateClaySprites.ps1` draws both blocks, their slopes, their bricks and the icons.
 
 ## Desert
 
@@ -217,7 +229,7 @@ Cave moss comes in six colors and grows on stone only: on floors, walls and ceil
 
 ## Blended edges
 
-Where two natural materials meet, the softer one spills over the edge of the harder one: snow over sand, sand over sandstone, sandstone over dirt, dirt over ice, ice over stone, and stone over granite. Iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
+Where two natural materials meet, the softer one spills over the edge of the harder one: snow over sand, sand over sandstone, sandstone over mud, mud over dirt, dirt over clay, clay over ice, ice over stone, and stone over granite. Iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
 
 - **Blend another block**: give it a rank in `BlendAutotile.CreateRanks`. The ones above granite also need their texture in `Textures`, in the same order.
 

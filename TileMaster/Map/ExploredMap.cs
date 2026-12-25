@@ -65,7 +65,12 @@ namespace TileMaster.Map
             [TileType.WhiteIpeSapling] = new Color(63, 99, 44),
             [TileType.Snow] = new Color(232, 240, 248),
             [TileType.Ice] = new Color(138, 192, 228),
-            [TileType.SnowyPineLeaf] = new Color(150, 184, 184)
+            [TileType.SnowyPineLeaf] = new Color(150, 184, 184),
+            [TileType.RoofTiles] = new Color(160, 68, 49),
+            [TileType.Clay] = new Color(177, 112, 83),
+            [TileType.Mud] = new Color(76, 56, 48),
+            [TileType.ClayBrick] = new Color(174, 106, 84),
+            [TileType.MudBrick] = new Color(118, 90, 68)
         };
 
         /// <summary>The color of every possible cell.</summary>

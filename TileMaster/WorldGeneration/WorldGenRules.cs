@@ -20,6 +20,22 @@ namespace TileMaster.WorldGeneration
             new() { Tile = TileType.Dirt, Replaces = new[] { TileType.Stone }, Layers = WorldLayer.Deep, Density = 2f, MinRadius = 3, MaxRadius = 14 },
         };
 
+        /// <summary>
+        /// Placed after the tundra, which has none because all of its dirt is frozen by then, and before the caves.
+        /// The beds of the lakes under the open sky have more, see <see cref="Passes.LakeBedPass"/>.
+        /// </summary>
+        public static readonly DepositRule[] Soils =
+        {
+            new() { Tile = TileType.Clay, Replaces = new[] { TileType.Dirt }, Layers = WorldLayer.Surface, Density = 14f, MinRadius = 2, MaxRadius = 9 },
+            new() { Tile = TileType.Mud, Replaces = new[] { TileType.Dirt }, Layers = WorldLayer.Surface, Density = 14f, MinRadius = 2, MaxRadius = 8 },
+            new() { Tile = TileType.Clay, Replaces = new[] { TileType.Dirt }, Layers = WorldLayer.Dirt, Density = 6f, MinRadius = 2, MaxRadius = 9 },
+            new() { Tile = TileType.Mud, Replaces = new[] { TileType.Dirt }, Layers = WorldLayer.Dirt, Density = 6f, MinRadius = 2, MaxRadius = 8 },
+
+            // rarer in the rock, where clay is also found in the stone and mud only in what dirt there is
+            new() { Tile = TileType.Clay, Replaces = new[] { TileType.Dirt, TileType.Stone }, Layers = WorldLayer.Rock, Density = 1f, MinRadius = 2, MaxRadius = 7 },
+            new() { Tile = TileType.Mud, Replaces = new[] { TileType.Dirt }, Layers = WorldLayer.Rock, Density = 2f, MinRadius = 2, MaxRadius = 7 },
+        };
+
         /// <summary>Placed after the caves, so none are lost to them.</summary>
         public static readonly DepositRule[] Ores =
         {

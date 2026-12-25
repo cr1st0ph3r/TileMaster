@@ -42,5 +42,10 @@
         WhiteIpeSeed = 37,
         Snow = 38,
         Ice = 39,
+        RoofTiles = 40,
+        Clay = 41,
+        Mud = 42,
+        ClayBrick = 43,
+        MudBrick = 44,
     }
 }

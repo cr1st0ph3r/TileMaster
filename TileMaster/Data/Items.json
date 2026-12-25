@@ -485,5 +485,60 @@
     "IsTile": true,
     "TileId": 37,
     "UseTime": 200
+  },
+  {
+    "Id": 40,
+    "Name": "Roof Tiles",
+    "TextureName": "UIRoofTiles",
+    "UIIcon": "UIRoofTiles",
+    "Description": "Clay tiles baked in a furnace, for decoration. The hammer turns them into the slopes of a roof.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 39,
+    "UseTime": 200
+  },
+  {
+    "Id": 41,
+    "Name": "Clay",
+    "TextureName": "UIClay",
+    "UIIcon": "UIClay",
+    "Description": "Smooth earth from the ground and the beds of lakes. A furnace bakes it into roof tiles.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 40,
+    "UseTime": 200
+  },
+  {
+    "Id": 42,
+    "Name": "Mud",
+    "TextureName": "UIMud",
+    "UIIcon": "UIMud",
+    "Description": "Wet earth from the ground and the beds of lakes. Dry it in a furnace to get clay.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 41,
+    "UseTime": 200
+  },
+  {
+    "Id": 43,
+    "Name": "Clay Brick",
+    "Description": "Clay pressed into bricks, for building. Harder than clay.",
+    "TextureName": "UIClayBrick",
+    "UIIcon": "UIClayBrick",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 42,
+    "UseTime": 200
+  },
+  {
+    "Id": 44,
+    "Name": "Mud Brick",
+    "Description": "Mud mixed with straw and pressed into bricks, for building. Harder than mud.",
+    "TextureName": "UIMudBrick",
+    "UIIcon": "UIMudBrick",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 43,
+    "UseTime": 200
   }
 ]

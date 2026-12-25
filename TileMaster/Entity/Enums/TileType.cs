@@ -40,6 +40,11 @@
         WhiteIpeSapling = 35,
         Snow = 36,
         Ice = 37,
-        SnowyPineLeaf = 38
+        SnowyPineLeaf = 38,
+        RoofTiles = 39,
+        Clay = 40,
+        Mud = 41,
+        ClayBrick = 42,
+        MudBrick = 43
     }
 }

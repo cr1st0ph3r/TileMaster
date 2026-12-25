@@ -199,3 +199,7 @@
 			Zombies also appear on the surface while it rains, and leave when it stops during the day.
 			Add a background sound for the rain, heard instead of the one of the forest.
 			Add the command "set weather <sunny|overcast|rainy>".
+			Items taken from a slot can be used straight from the cursor, without putting them in the action bar first.
+			Add roof tiles, a decorative block made from clay in the furnace. The hammer turns them into slopes.
+			Add clay and mud, found in patches in the ground and in the beds of the lakes on the surface of new worlds. The furnace dries mud into clay.
+			Add the clay brick and the mud brick, made at the crafting table.

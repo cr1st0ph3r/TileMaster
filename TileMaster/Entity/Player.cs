@@ -72,6 +72,8 @@ namespace TileMaster.Entity
         /// <summary>How many slots the inventory has, besides those of the action bar.</summary>
         public const int InventorySlots = 40;
         public const int ActionBarSlots = 10;
+        /// <summary>Stands for the stack at the cursor, <see cref="Global.HeldItem"/>, where a slot of the action bar is expected.</summary>
+        public const int CursorSlot = -1;
         public Dictionary<int, InventoryItem> Inventory { get; set; } = new Dictionary<int, InventoryItem>(InventorySlots);
         public Dictionary<int, InventoryItem> ActionBar { get; set; } = new Dictionary<int, InventoryItem>(ActionBarSlots);
         public event Action<int, bool> OnInventoryChanged;
@@ -344,11 +346,23 @@ namespace TileMaster.Entity
             }
         }
 
-        /// <summary>Turns one item of an action bar slot into another, in the same slot unless it holds more of them.</summary>
+        /// <summary>The slot whose item is used: the cursor while it carries something, otherwise the selected one of the action bar.</summary>
+        public static int GetSlotInUse(int selectedSlot) => Global.HeldItem != null ? CursorSlot : selectedSlot;
+
+        /// <summary>The stack in a slot of the action bar or in <see cref="CursorSlot"/>, or null if it is empty.</summary>
+        public InventoryItem GetItemInSlot(int slotIndex) => slotIndex == CursorSlot ? Global.HeldItem : ActionBar.GetValueOrDefault(slotIndex);
+
+        /// <summary>Turns one item of an action bar slot, or of <see cref="CursorSlot"/>, into another, in the same slot unless it holds more of them.</summary>
         /// <returns>False if there was no room for the new item, which is then lost unless the caller drops it.</returns>
         public bool ReplaceItemInSlot(int slotIndex, Item newItem)
         {
             if (RemoveItemFromSlot(slotIndex, 1) > 0) return AddItem(newItem, 1) == 0;
+
+            if (slotIndex == CursorSlot)
+            {
+                Global.HeldItem = new InventoryItem(newItem, 1);
+                return true;
+            }
 
             ActionBar[slotIndex] = new InventoryItem(newItem, 1);
             OnInventoryChanged?.Invoke(slotIndex, true);
@@ -357,6 +371,16 @@ namespace TileMaster.Entity
 
         public int RemoveItemFromSlot(int slotIndex, int quantity, bool fromActionBar = true)
         {
+            if (slotIndex == CursorSlot)
+            {
+                var held = Global.HeldItem;
+                if (held == null) return 0;
+                held.Quantity -= quantity;
+                if (held.Quantity > 0) return held.Quantity;
+                Global.HeldItem = null;
+                return 0;
+            }
+
             var targetDict = fromActionBar ? ActionBar : Inventory;
             if (targetDict.TryGetValue(slotIndex, out var item) && item != null)
             {

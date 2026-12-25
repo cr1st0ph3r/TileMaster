@@ -44,7 +44,12 @@ namespace TileMaster.Helper
             [TileType.WhiteIpeBlossom] = Color.Lavender,
             [TileType.Snow] = Color.LightSeaGreen, // white is air
             [TileType.Ice] = Color.SteelBlue,
-            [TileType.SnowyPineLeaf] = Color.DarkSlateGray
+            [TileType.SnowyPineLeaf] = Color.DarkSlateGray,
+            [TileType.RoofTiles] = Color.IndianRed,
+            [TileType.Clay] = Color.Coral,
+            [TileType.Mud] = Color.Maroon,
+            [TileType.ClayBrick] = Color.Tomato,
+            [TileType.MudBrick] = Color.Tan
         };
 
         private static Color GetMapColor(CollisionTile tile) => GetMapColor(tile.IsLava ? (int)TileType.Lava : tile.Water > 0 ? (int)TileType.Water : tile.TileId);

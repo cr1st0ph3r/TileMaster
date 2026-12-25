@@ -37,6 +37,11 @@ namespace TileMaster.Test
         [InlineData(TileType.Ice, TileType.Dirt)]
         [InlineData(TileType.Ice, TileType.Snow)]
         [InlineData(TileType.Dirt, TileType.Snow)]
+        [InlineData(TileType.Stone, TileType.Clay)]
+        [InlineData(TileType.Clay, TileType.Dirt)]
+        [InlineData(TileType.Dirt, TileType.Mud)]
+        [InlineData(TileType.Clay, TileType.Mud)]
+        [InlineData(TileType.Mud, TileType.Sand)]
         public void OnlyTheHarderMaterial_IsCovered(TileType harder, TileType softer)
         {
             Fill(harder);
@@ -124,7 +129,7 @@ namespace TileMaster.Test
         [Fact]
         public void Edge_CoversOnlyTheSideOfTheOtherMaterial()
         {
-            const int width = 400, height = 208;
+            const int width = 400, height = 256;
             Fill(TileType.Dirt);
             for (int x = X - 3; x <= X + 3; x++) Set(x, Y - 1, TileType.Sand);
             _map.UpdateModifiedTiles();

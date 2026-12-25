@@ -63,6 +63,15 @@ namespace TileMaster.Test
             }
         }
 
+        [Theory]
+        [InlineData(TileType.Clay)]
+        [InlineData(TileType.Mud)]
+        public void ClayAndMud_DoNotChangeTheBiome(TileType soil)
+        {
+            var map = CreateMap((x, y) => (x + y) % 3 == 0 ? TileType.Sand : soil);
+            Assert.Equal(Biome.Desert, BiomeFinder.GetBiome(map, 90, GroundRow - 1));
+        }
+
         [Fact]
         public void Biome_IsOnlyOnTheSurface()
         {

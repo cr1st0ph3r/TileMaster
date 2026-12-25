@@ -86,6 +86,11 @@ namespace TileMaster.Test
         [InlineData(TileType.Snow, "Snow")]
         [InlineData(TileType.Ice, "Ice")]
         [InlineData(TileType.WoodenBlock, "Wooden Block")]
+        [InlineData(TileType.RoofTiles, "Roof Tiles")]
+        [InlineData(TileType.Clay, "Clay")]
+        [InlineData(TileType.Mud, "Mud")]
+        [InlineData(TileType.ClayBrick, "Clay Brick")]
+        [InlineData(TileType.MudBrick, "Mud Brick")]
         public void RemovedBlock_IsGivenBackOnce(TileType type, string item)
         {
             var map = CreateMap(type);

@@ -168,7 +168,7 @@ namespace TileMaster.Map
 
         /// <summary>
         /// Turns one-tile steps of the surface into slopes. Smooth stretches alternate with others that keep
-        /// their blocky steps, except sand and snow, which are always smooth. Higher steps always stay as cliffs.
+        /// their blocky steps, except sand, snow, clay and mud, which are always smooth. Higher steps always stay as cliffs.
         /// Must be called after planting the trees and before the map is saved.
         /// </summary>
         /// <returns>The number of slopes made.</returns>
@@ -187,7 +187,7 @@ namespace TileMaster.Map
                     smooth = !smooth;
                     stretchEnd = x + random.Next(MinSlopeStretch, MaxSlopeStretch);
                 }
-                bool isLoose = (TileType?)map.GetTileAt(x, surface[x])?.TileId is TileType.Sand or TileType.Snow;
+                bool isLoose = (TileType?)map.GetTileAt(x, surface[x])?.TileId is TileType.Sand or TileType.Snow or TileType.Clay or TileType.Mud;
                 if (!smooth && !isLoose) continue;
 
                 bool risesRight = surface[x - 1] == surface[x] + 1;

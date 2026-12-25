@@ -429,5 +429,98 @@
     "Name": "Granite3",
     "X": 5,
     "Y": 9
+  },
+  {
+    "Id": 70,
+    "Name": "RoofTiles1",
+    "X": 0,
+    "Y": 13
+  },
+  {
+    "Id": 71,
+    "Name": "RoofTilesSlope",
+    "X": 1,
+    "Y": 13,
+    "Alt": [ 71, 72, 73, 74 ]
+  },
+  {
+    "Id": 72,
+    "Name": "RoofTilesSlope1",
+    "X": 2,
+    "Y": 13
+  },
+  {
+    "Id": 73,
+    "Name": "RoofTilesSlope2",
+    "X": 3,
+    "Y": 13
+  },
+  {
+    "Id": 74,
+    "Name": "RoofTilesSlope3",
+    "X": 4,
+    "Y": 13
+  },
+  {
+    "Id": 75,
+    "Name": "Clay1",
+    "X": 0,
+    "Y": 14,
+    "Alt": [ 75, 76, 77 ]
+  },
+  {
+    "Id": 76,
+    "Name": "Clay2",
+    "X": 1,
+    "Y": 14
+  },
+  {
+    "Id": 77,
+    "Name": "Clay3",
+    "X": 2,
+    "Y": 14
+  },
+  {
+    "Id": 78,
+    "Name": "ClaySlope",
+    "X": 3,
+    "Y": 14
+  },
+  {
+    "Id": 79,
+    "Name": "Mud1",
+    "X": 0,
+    "Y": 15,
+    "Alt": [ 79, 80, 81 ]
+  },
+  {
+    "Id": 80,
+    "Name": "Mud2",
+    "X": 1,
+    "Y": 15
+  },
+  {
+    "Id": 81,
+    "Name": "Mud3",
+    "X": 2,
+    "Y": 15
+  },
+  {
+    "Id": 82,
+    "Name": "MudSlope",
+    "X": 3,
+    "Y": 15
+  },
+  {
+    "Id": 83,
+    "Name": "ClayBrick1",
+    "X": 4,
+    "Y": 14
+  },
+  {
+    "Id": 84,
+    "Name": "MudBrick1",
+    "X": 4,
+    "Y": 15
   }
 ]

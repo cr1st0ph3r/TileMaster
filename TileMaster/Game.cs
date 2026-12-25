@@ -48,6 +48,8 @@ namespace TileMaster
         private Desktop _desktop;
         private MouseState current_mouse;
         private MouseState previous_mouse;
+        // The stack at the cursor ran out with the button still down
+        private bool _waitForLeftRelease;
         private KeyboardState _lastKeyboardState;
         private int cursorOnChunk = 0;
         private int lastPlayerChunk = 0;
@@ -422,8 +424,8 @@ namespace TileMaster
                 // Felled trees and torches whose block was removed drop as items, like mined blocks
                 PickupManager.Spawn(new Vector2((tile.X + 0.5f) * Global.TileSize, (tile.Y + 0.5f) * Global.TileSize), item, quantity, player);
             }
-            // The selected item is in the hand of the player, and lights the way if it is a torch or a lantern
-            player.HeldItem = player.ActionBar.TryGetValue(_mainPanel.SelectedItem, out var selected) ? selected?.Item : null;
+            // The item at the cursor or else the selected one is in the hand of the player, and lights the way if it is a torch or a lantern
+            player.HeldItem = player.GetItemInSlot(Player.GetSlotInUse(_mainPanel.SelectedItem))?.Item;
             var carriedLights = mobManager.GetLights();
             if (player.GetLight() is LightSource playerLight) carriedLights.Add(playerLight);
             foreach (var projectile in projectiles)
@@ -668,11 +670,13 @@ namespace TileMaster
         {
             if (IsActive)
             {
+                if (current_mouse.LeftButton == ButtonState.Released) _waitForLeftRelease = false;
+
                 //temporary handlers for the buttons
-                if (current_mouse.LeftButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false)
+                if (!_waitForLeftRelease && current_mouse.LeftButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false)
                 {
-                    int actionBarIndex = _mainPanel.SelectedItem;
-                    var inventoryItem = player.ActionBar[actionBarIndex];
+                    int slotIndex = Player.GetSlotInUse(_mainPanel.SelectedItem);
+                    var inventoryItem = player.GetItemInSlot(slotIndex);
                     if (inventoryItem is null)
                     {
                         //no item selected
@@ -688,7 +692,7 @@ namespace TileMaster
                             bool onBackground = _mainPanel.IsBackgroundMode;
                             if (onBackground && item.IsTile && Global.ReferenceTiles[item.TileId].IsSolid)
                             {
-                                PlaceBackgroundTile(item, actionBarIndex);
+                                PlaceBackgroundTile(item, slotIndex);
                             }
                             else if (onBackground && item.IsTool && item.ToolAction == ToolAction.TransformBlock)
                             {
@@ -696,23 +700,25 @@ namespace TileMaster
                             }
                             else if (item.IsTile)
                             {
-                                PlaceTile(item, actionBarIndex);
+                                PlaceTile(item, slotIndex);
                             }
                             else if (item.IsPlaceable)
                             {
-                                PlaceItem(item, actionBarIndex);
+                                PlaceItem(item, slotIndex);
                             }
                             else if (item.IsTool)
                             {
                                 if (item.ToolAction != ToolAction.Bucket) UseTool(item);
                                 // Once per click, or holding the button would fill and empty it over and over
-                                else if (previous_mouse.LeftButton == ButtonState.Released) UseBucket(item, actionBarIndex);
+                                else if (previous_mouse.LeftButton == ButtonState.Released) UseBucket(item, slotIndex);
                             }
                         }
                         catch (Exception e)
                         {
                             LogMessage($"Error using item:{e.Message}", Color.Red);
                         }
+                        // Or the selected item would be used next, like a pickaxe on what was just placed
+                        if (slotIndex == Player.CursorSlot && Global.HeldItem == null) _waitForLeftRelease = true;
                     }
                 }
                 else if (current_mouse.RightButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false && previous_mouse.RightButton == ButtonState.Released)
@@ -766,11 +772,11 @@ namespace TileMaster
             }
         }
 
-        private void PlaceBackgroundTile(Item item, int actionBarIndex)
+        private void PlaceBackgroundTile(Item item, int slotIndex)
         {
             if (map.PlaceBackgroundTile(mouseIsOverBlock, item.TileId))
             {
-                player.RemoveItemFromSlot(actionBarIndex, 1);
+                player.RemoveItemFromSlot(slotIndex, 1);
                 player.UseCooldown = item.UseTime;
             }
             else if (FallingBlockManager.Falls(item.TileId))
@@ -790,11 +796,11 @@ namespace TileMaster
             player.UseCooldown = BackgroundHammerTime;
         }
 
-        private void PlaceTile(Item item, int actionBarIndex)
+        private void PlaceTile(Item item, int slotIndex)
         {
             if (map.PlaceTile(cursorOnChunk, mouseIsOverBlock, item.TileId))
             {
-                player.RemoveItemFromSlot(actionBarIndex, 1);
+                player.RemoveItemFromSlot(slotIndex, 1);
                 map.tileShadeMgr.MarkDirty();
                 player.UseCooldown = item.UseTime;
             }
@@ -809,11 +815,11 @@ namespace TileMaster
             }
         }
 
-        private void PlaceItem(Item item, int actionBarIndex)
+        private void PlaceItem(Item item, int slotIndex)
         {
             if (map.PlaceItem(cursorOnChunk, mouseIsOverBlock, item))
             {
-                player.RemoveItemFromSlot(actionBarIndex, 1);
+                player.RemoveItemFromSlot(slotIndex, 1);
                 map.tileShadeMgr.MarkDirty();
             }
             // Also after a failed attempt, so holding the button doesn't flood the log
@@ -821,7 +827,7 @@ namespace TileMaster
         }
 
         /// <summary>Fills an empty bucket with the liquid under the cursor, or pours a full one there.</summary>
-        private void UseBucket(Item bucket, int actionBarIndex)
+        private void UseBucket(Item bucket, int slotIndex)
         {
             var tile = map.GetTileAt(cursorGridX, cursorGridY);
             if (tile == null) return;
@@ -851,7 +857,7 @@ namespace TileMaster
             }
 
             var newBucket = Global.ReferenceItems.First(i => i.ToolAction == ToolAction.Bucket && i.BucketLiquid == content);
-            if (!player.ReplaceItemInSlot(actionBarIndex, newBucket)) PickupManager.Spawn(player.GetRectangle().Center.ToVector2(), newBucket, 1, player);
+            if (!player.ReplaceItemInSlot(slotIndex, newBucket)) PickupManager.Spawn(player.GetRectangle().Center.ToVector2(), newBucket, 1, player);
             player.UseCooldown = bucket.UseTime;
         }
 

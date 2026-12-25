@@ -33,6 +33,9 @@ namespace TileMaster.Map
                     var tile = map.GetTileAt(tileX, tileY);
                     if (tile == null || !tile.IsOccupied) continue;
 
+                    // Found in every biome, mostly under lakes, so they say nothing about this one
+                    if ((TileType)tile.TileId is TileType.Clay or TileType.Mud) continue;
+
                     var ground = GetGround((TileType)tile.TileId);
                     int count = counts[ground] = counts.GetValueOrDefault(ground) + 1;
                     if (count <= most) continue;

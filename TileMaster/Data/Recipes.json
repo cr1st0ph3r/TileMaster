@@ -67,6 +67,18 @@
     "Output": "Cactus Sword"
   },
   {
+    "Name": "Clay Brick",
+    "Station": "Crafting Table",
+    "Ingredients": { "Clay": 1 },
+    "Output": "Clay Brick"
+  },
+  {
+    "Name": "Mud Brick",
+    "Station": "Crafting Table",
+    "Ingredients": { "Mud": 1 },
+    "Output": "Mud Brick"
+  },
+  {
     "Name": "Sword",
     "Station": "Anvil",
     "Ingredients": { "Stone": 15 },
@@ -96,6 +108,20 @@
     "Station": "Furnace",
     "Ingredients": { "Sandstone": 1 },
     "Output": "Sandstone Brick",
+    "Time": 0.5
+  },
+  {
+    "Name": "Clay",
+    "Station": "Furnace",
+    "Ingredients": { "Mud": 2 },
+    "Output": "Clay",
+    "Time": 0.5
+  },
+  {
+    "Name": "Roof Tiles",
+    "Station": "Furnace",
+    "Ingredients": { "Clay": 1 },
+    "Output": "Roof Tiles",
     "Time": 0.5
   },
   {
