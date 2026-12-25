@@ -54,6 +54,13 @@ namespace TileMaster.Entity
         /// <summary>What it gives to the player with each hit, or null.</summary>
         public MobDebuff HitDebuff { get; private set; }
 
+        private Item _wornItem;
+
+        protected override IEnumerable<Item> WornItems
+        {
+            get { if (_wornItem != null) yield return _wornItem; }
+        }
+
         /// <summary>What it can leave when it is defeated. See <see cref="ReferenceMob.Drops"/>.</summary>
         public IReadOnlyList<MobDrop> Drops { get; private set; }
 
@@ -85,6 +92,7 @@ namespace TileMaster.Entity
             DoorDamage = reference.DoorDamage;
             Drops = reference.Drops;
             HitDebuff = reference.HitDebuff;
+            _wornItem = reference.WornItem == null ? null : Global.ReferenceItems[reference.WornItemId];
             if (reference.HeldItem != null) _hand = new Vector2(reference.HeldItem.HandX, reference.HeldItem.HandY);
             MoveSpeed = reference.MoveSpeed;
             if (reference.JumpVelocity > 0) JumpVelocity = reference.JumpVelocity;

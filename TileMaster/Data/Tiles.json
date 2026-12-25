@@ -483,5 +483,27 @@
     "Color": "White",
     "Collectable": true,
     "Hardness": 40
+  },
+  {
+    "Id": 44,
+    "Name": "CopperOre",
+    "TextureName": "CopperOre",
+    "TileId": 44,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 60
+  },
+  {
+    "Id": 45,
+    "Name": "TinOre",
+    "TextureName": "TinOre",
+    "TileId": 45,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 60
   }
 ]

@@ -9,6 +9,7 @@
         RedSlime = 4,
         PurpleSlime = 5,
         SandSlime = 6,
-        IceSlime = 7
+        IceSlime = 7,
+        MinerZombie = 8
     }
 }

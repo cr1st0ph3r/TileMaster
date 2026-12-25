@@ -97,7 +97,7 @@ namespace TileMaster.Test
                 SetPlatform(GroundRow - height);
                 var player = new TestPlayer(Column, GroundRow);
                 Run(player, fps, 0.1f);
-                Run(player, fps, 0f, Keys.Space);
+                Run(player, fps, 0.3f, Keys.Space); // held for a full jump
                 Run(player, fps, 1.5f);
                 AssertStandsOn(GroundRow - height, player);
                 for (int x = 0; x < Global.MapWidth; x++) _map.SetTileAsAir(_map.GetTileAt(x, GroundRow - height));

@@ -65,6 +65,7 @@ TileMaster 2/
 ├── TileMaster/              # Main game project
 │   ├── Data/              # JSON configuration files
 │   │   ├── Items.json     # Item definitions
+│   │   ├── ItemSets.json  # Bonuses for wearing items together
 │   │   ├── Recipes.json   # Crafting recipes
 │   │   ├── Tiles.json     # Tile types and properties
 │   │   └── Mobs.json      # Entity definitions
@@ -83,10 +84,10 @@ TileMaster 2/
 
 The game features standard platformer controls:
 - **Movement**: Arrow keys or WASD
-- **Jump**: Spacebar
+- **Jump**: Spacebar. The longer it is held, the higher the jump
 - **Drop through a platform**: S + Spacebar
 - **Select an action bar item**: 1 to 9 and 0 keys (0 is the tenth slot), or the mouse wheel
-- **Inventory**: E key
+- **Inventory and equipment**: E key
 - **Close all windows**: Esc key. With none open it pauses the game, from where you can save and exit to the main menu. In a menu it goes one step back
 - **Crafting**: C key, for recipes that need no station
 - **Background mode**: B key, or the button next to the action bar
@@ -99,6 +100,7 @@ The game features standard platformer controls:
 Game data is configured through JSON files in the `Data/` directory:
 - **Tiles.json**: Define tile properties, textures, and behaviors
 - **Items.json**: Configure items, their properties, and UI icons
+- **ItemSets.json**: Define the bonuses for wearing certain items together (see [Equipment](#equipment))
 - **Recipes.json**: Set up crafting recipes and requirements (see [Recipes](#recipes))
 - **Mobs.json**: Define entity types and their characteristics
 
@@ -193,9 +195,23 @@ A block of red clay tiles for decoration, baked from [clay](#clay-and-mud) in th
 
 ## Iron ore
 
-Veins of iron ore run through the stone of the rock layers, down to the depths (`WorldGenRules.Ores`). Mining it gives the ore, which can be placed back like any other block. The furnace smelts two of them into an iron ingot, in 2 seconds. Worlds made before it was added have none.
+Veins of iron ore run through the stone of the rock layers, few near the top and more in the depths (`WorldGenRules.Ores`). Mining it gives the ore, which can be placed back like any other block. The furnace smelts two of them into an iron ingot, in 2 seconds. Worlds made before it was added have none.
 
 - **Sprites**: `Tools/GenerateIronOreSprites.ps1` draws its three textures and its icon, and `Tools/GenerateIronIngotSprites.ps1` the ingot.
+
+## Copper, tin and bronze
+
+Copper is the first metal: it is found in the rocks of the dirt layer and in the upper rock. Tin starts in the upper rock. The furnace smelts two ores into an ingot in 2 seconds, and melts 3 copper and 1 tin ingot into 4 of bronze in 3 seconds. Worlds made before they were added have none.
+
+The anvil makes armor (see [Equipment](#equipment)), a sword and a pickaxe of copper, bronze and iron (see [Iron ore](#iron-ore)). Tin is only good for bronze.
+
+| | Ingots | Wood | Stone, for comparison | Copper | Bronze | Iron |
+|---|---|---|---|---|---|---|
+| Sword, damage | 6 | 1 | 12 | 14 | 17 | 20 |
+| Pickaxe, mining power | 8 | 3 | 20 | 30 | 40 | 50 |
+
+- **Sprites**: `Tools/GenerateCopperAndTinOreSprites.ps1` draws the ores from those of the iron ore, and `Tools/GenerateMetalGearSprites.ps1` everything made of metal.
+- **New metal**: add its colors to `GenerateMetalGearSprites.ps1`, its ore as any other block (see [World Generation](#world-generation)), and its items, recipes and set to the files in `Data`.
 
 ## Clay and mud
 
@@ -253,13 +269,13 @@ Cave moss comes in six colors and grows on stone only: on floors, walls and ceil
 
 ## Mining
 
-Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which breaks when that reaches its `Hardness` (`Tiles.json`). The pickaxe has 20, one blow per swing:
+Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which breaks when that reaches its `Hardness` (`Tiles.json`). The plain pickaxe has 20, one blow per swing (copper has 30, bronze 40 and iron 50, which need fewer):
 
 | Blows | Hardness | Blocks |
 | --- | --- | --- |
 | 1 | up to 20 | Leaves, plants, torches and lanterns |
 | 2 | up to 40 | Dirt, clay, mud, sand, snow, wooden blocks and platforms, cactus, roof tiles, mud bricks |
-| 3 | up to 60 | Stone, ice, sandstone, clay bricks, tree trunks, stations and chests |
+| 3 | up to 60 | Stone, ice, sandstone, clay bricks, copper and tin ore, tree trunks, stations and chests |
 | 4 | up to 80 | Granite, stone and sandstone bricks, iron ore, ipe trunks |
 
 Grass and moss take one more, which scrapes them off. Placed items have their `Hardness` in `Items.json`.
@@ -288,7 +304,7 @@ Recipes are defined in `Data/Recipes.json`. Items and stations are written with 
 ```
 
 - `Name` must be unique.
-- `Station` is the item it is made at. Leave it out for recipes made by hand: they are in the window that the C key opens, and also show at every crafting station.
+- `Station` is the item it is made at. Leave it out for recipes made by hand: they are in the window that the C key opens, and also show at every crafting station, below its own.
 - `OutputQuantity` is 1 if left out.
 - `Time` is the seconds each craft takes. Stations that work over time (`"InteractionType": 2`) need it; the others ignore it.
 
@@ -302,6 +318,38 @@ It starts with wood, which tree trunks drop: a crafting table is made by hand, a
 ## Picking up items
 
 What mined blocks, felled trees and defeated mobs leave falls to the ground and stays there. Once the player is within 2 tiles of it (`PickupManager.PickupRange`, counted from the hitbox) and has room for it, it flies to the inventory. It joins the stacks of the same item in the action bar or the inventory first, and only then takes an empty slot. Items on the ground are saved with the player.
+
+## Equipment
+
+The equipment window ("Gear") opens and closes with the inventory (E key). It has slots for headgear, chest, leggings, boots, gloves and three accessories (`Player.EquipmentSlots`). Click an item in the inventory, then its slot, to put it on; each slot only takes what is worn there, one at a time. What is worn is saved with the player, stays on after a respawn, and doesn't change how the player looks.
+
+The `Defense` of everything worn adds up, and is taken from the damage of each hit, also from lava and cacti. A hit always does at least 1. The details of the item show it.
+
+Armor is made at the anvil from ingots of copper, bronze or iron, 20 for the whole set:
+
+| Piece | Ingots | Defense |
+|---|---|---|
+| Helmet | 4 | 1 |
+| Chestplate | 6 | 1 |
+| Leggings | 5 | 1 |
+| Boots | 3 | 1 |
+| Gloves | 2 | 1 |
+
+A single piece protects the same in every metal. The bonus of the whole set is what makes a better metal worth it:
+
+| Set | Pieces | Bonus | Total |
+|---|---|---|---|
+| Copper | 5 | 1 | 6 |
+| Bronze | 5 | 3 | 8 |
+| Iron | 5 | 5 | 10 |
+
+The mining helmet has a defense of 1. Its lamp gives white light while it is worn, also with something else in the hand. It is dropped by miner zombies (see [Mobs](#mobs)).
+
+An item set gives a bonus while all of its items are worn at once. The details of each item show it. An item can be in several sets, and every complete set gives its bonus (`Player.CompleteSets`).
+
+- **New item set**: add it to `ItemSets.json` with a `Name`, its `Items` (names from `Items.json`) and its `Defense` bonus. Mistakes, like items that can't all be worn at once, are reported when the game starts. For another kind of bonus, add a property to `ItemSet` and use it where the player needs it, as `Player.Defense` does.
+- **New equipment**: add the item to `Items.json` with an `EquipmentType` (`Head`, `Chest`, `Legs`, `Feet`, `Hands` or `Accessory`) and a `StackSize` of 1. With `IsLightSource` it lights the way while it is worn, but not in the hand. `Defense` is 0 when left out.
+- **Sprites**: `Tools/GenerateMetalGearSprites.ps1` draws the armor, and `Tools/GenerateMiningHelmetSprites.ps1` the mining helmet and the outlines of the empty slots.
 
 ## Ranged weapons
 
@@ -334,7 +382,7 @@ A light with an `UprightTextureName` is drawn according to what holds it: uprigh
 Stations are placed items that make things over time, like the furnace: right-click it, put items in, and it works through them on its own, also while the window is closed or the player is far away. While it works it shows its fire and lights its surroundings. In its window, left click moves whole stacks and right click puts in one item or takes half. Mining a station gives back what is inside.
 
 - **New recipe**: add it to `Recipes.json` with the `Station` and a `Time` in seconds (see [Recipes](#recipes)). It can have several ingredients if the station has enough input slots.
-- **New station**: add an item with `"InteractionType": 2` to `Items.json`. `ActiveTextureName` is drawn over it while it works, and `LightsOnlyWhenActive` ties its light to that. `ProcessingStation` takes the number of input and output slots; every station has one of each for now.
+- **New station**: add an item with `"InteractionType": 2` to `Items.json`. `ActiveTextureName` is drawn over it while it works, and `LightsOnlyWhenActive` ties its light to that. `ProcessingStation` takes the number of input and output slots; every station has two inputs (`StationManager.InputSlots`) and one output.
 - **Sprites**: `Tools/GenerateFurnaceSprites.ps1` draws the furnace, its fire and the stone brick.
 
 ## Mobs
@@ -352,6 +400,8 @@ A `Spawn` rule can also have a `Layer`, the only one where the mob appears, and 
 | Sand (desert only) | 6 | 40 | 12 | 3 | 120 | 380 | 1.5 s | 12% |
 | Ice (tundra forest only) | 7 | 45 | 10 | 3 | 110 | 380 | 1.5 s | 12% |
 
+`TopLayer` is the highest layer where a mob appears; it also appears in those below. The miner zombie uses `Underground`, so it only appears below the caverns, down to the depths.
+
 A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`, snow or ice is `TundraForest`. Air doesn't count, and where another block is the most common, or away from the surface layer, there is no biome. The sand and ice slimes use it.
 
 
@@ -359,6 +409,7 @@ A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `Biom
 - **New slime color**: add it to `Tools/GenerateSlimeSprites.ps1`, which recolors the blue slime, and run it. Then add the mob to `Mobs.json` and its sprites to `Content.mgcb`.
 - **Leaving at dawn**: mobs with `RetreatsAtDawn` that are on the surface layer at sunrise, or when the sky clears during the day, walk off the screen, and are removed as soon as they are out of sight.
 - **Held items**: a mob with a `HeldItem` rule has `Chance` of spawning with that item in its hand, held at `HandX`, `HandY` of its sprite. Light sources light the way as the mob moves; 5% of the zombies carry a torch. The item is in `Mob.HeldItem`, and always drops when the mob is defeated.
+- **Worn items**: `WornItem` is the `Name` of an item that all the mobs of a kind wear. A light source lights the way, like the helmet of the miner zombie. It has to be drawn in the sprite, and only drops if it is also in `Drops`.
 - **Drops**: `Drops` lists what a mob can leave when it is defeated, like `{ "Item": "Pebble", "Chance": 0.5, "Min": 1, "Max": 3 }`. `Item` is a `Name` from `Items.json`. Each line has its own chance, so a mob can leave several items or none. `Chance`, `Min` and `Max` are 1 when left out. Mobs that leave or despawn drop nothing, and mistakes in the file are reported when the game starts.
 - **Debuffs**: `HitDebuff` gives a debuff to the player with each hit, like `{ "Type": "Frozen", "Seconds": 4 }` (see [Debuffs](#debuffs)).
 - **Testing**: the command `add mob 2 cur` places a zombie at the cursor, `add mob 2 cur item` one that always carries its item, and `set time night` brings the night.

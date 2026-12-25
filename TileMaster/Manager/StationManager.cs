@@ -20,9 +20,12 @@ namespace TileMaster.Manager
         /// <summary>Saving can run on another thread, and must not see a craft that is only half done.</summary>
         private static readonly object _lock = new object();
 
+        /// <summary>Enough for alloys, which take two metals.</summary>
+        public const int InputSlots = 2;
+
         public static ProcessingStation Create(string type)
         {
-            var station = new ProcessingStation(type);
+            var station = new ProcessingStation(type, InputSlots);
             _stations[station.Id] = station;
             return station;
         }
@@ -67,6 +70,8 @@ namespace TileMaster.Manager
             foreach (var station in stations.Values)
             {
                 foreach (var slot in station.GetContents()) slot.Item = Global.ReferenceItems[slot.ItemId];
+                // Those saved before there were alloys have only one
+                for (int i = 0; i < InputSlots; i++) station.Inputs.TryAdd(i, null);
             }
             _stations = stations;
         }

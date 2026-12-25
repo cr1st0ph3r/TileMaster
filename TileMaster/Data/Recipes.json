@@ -103,6 +103,132 @@
     "Output": "Iron Bucket"
   },
   {
+    "Name": "Copper Helmet",
+    "Station": "Anvil",
+    "Ingredients": { "Copper Ingot": 4 },
+    "Output": "Copper Helmet"
+  },
+  {
+    "Name": "Copper Chestplate",
+    "Station": "Anvil",
+    "Ingredients": { "Copper Ingot": 6 },
+    "Output": "Copper Chestplate"
+  },
+  {
+    "Name": "Copper Leggings",
+    "Station": "Anvil",
+    "Ingredients": { "Copper Ingot": 5 },
+    "Output": "Copper Leggings"
+  },
+  {
+    "Name": "Copper Boots",
+    "Station": "Anvil",
+    "Ingredients": { "Copper Ingot": 3 },
+    "Output": "Copper Boots"
+  },
+  {
+    "Name": "Copper Gloves",
+    "Station": "Anvil",
+    "Ingredients": { "Copper Ingot": 2 },
+    "Output": "Copper Gloves"
+  },
+  {
+    "Name": "Copper Sword",
+    "Station": "Anvil",
+    "Ingredients": { "Copper Ingot": 6, "Wood": 1 },
+    "Output": "Copper Sword"
+  },
+  {
+    "Name": "Copper Pickaxe",
+    "Station": "Anvil",
+    "Ingredients": { "Copper Ingot": 8, "Wood": 3 },
+    "Output": "Copper Pickaxe"
+  },
+  {
+    "Name": "Bronze Helmet",
+    "Station": "Anvil",
+    "Ingredients": { "Bronze Ingot": 4 },
+    "Output": "Bronze Helmet"
+  },
+  {
+    "Name": "Bronze Chestplate",
+    "Station": "Anvil",
+    "Ingredients": { "Bronze Ingot": 6 },
+    "Output": "Bronze Chestplate"
+  },
+  {
+    "Name": "Bronze Leggings",
+    "Station": "Anvil",
+    "Ingredients": { "Bronze Ingot": 5 },
+    "Output": "Bronze Leggings"
+  },
+  {
+    "Name": "Bronze Boots",
+    "Station": "Anvil",
+    "Ingredients": { "Bronze Ingot": 3 },
+    "Output": "Bronze Boots"
+  },
+  {
+    "Name": "Bronze Gloves",
+    "Station": "Anvil",
+    "Ingredients": { "Bronze Ingot": 2 },
+    "Output": "Bronze Gloves"
+  },
+  {
+    "Name": "Bronze Sword",
+    "Station": "Anvil",
+    "Ingredients": { "Bronze Ingot": 6, "Wood": 1 },
+    "Output": "Bronze Sword"
+  },
+  {
+    "Name": "Bronze Pickaxe",
+    "Station": "Anvil",
+    "Ingredients": { "Bronze Ingot": 8, "Wood": 3 },
+    "Output": "Bronze Pickaxe"
+  },
+  {
+    "Name": "Iron Helmet",
+    "Station": "Anvil",
+    "Ingredients": { "Iron Ingot": 4 },
+    "Output": "Iron Helmet"
+  },
+  {
+    "Name": "Iron Chestplate",
+    "Station": "Anvil",
+    "Ingredients": { "Iron Ingot": 6 },
+    "Output": "Iron Chestplate"
+  },
+  {
+    "Name": "Iron Leggings",
+    "Station": "Anvil",
+    "Ingredients": { "Iron Ingot": 5 },
+    "Output": "Iron Leggings"
+  },
+  {
+    "Name": "Iron Boots",
+    "Station": "Anvil",
+    "Ingredients": { "Iron Ingot": 3 },
+    "Output": "Iron Boots"
+  },
+  {
+    "Name": "Iron Gloves",
+    "Station": "Anvil",
+    "Ingredients": { "Iron Ingot": 2 },
+    "Output": "Iron Gloves"
+  },
+  {
+    "Name": "Iron Sword",
+    "Station": "Anvil",
+    "Ingredients": { "Iron Ingot": 6, "Wood": 1 },
+    "Output": "Iron Sword"
+  },
+  {
+    "Name": "Iron Pickaxe",
+    "Station": "Anvil",
+    "Ingredients": { "Iron Ingot": 8, "Wood": 3 },
+    "Output": "Iron Pickaxe"
+  },
+  {
     "Name": "Stone Brick",
     "Station": "Furnace",
     "Ingredients": { "Stone": 1 },
@@ -136,5 +262,27 @@
     "Ingredients": { "Iron Ore": 2 },
     "Output": "Iron Ingot",
     "Time": 2
+  },
+  {
+    "Name": "Copper Ingot",
+    "Station": "Furnace",
+    "Ingredients": { "Copper Ore": 2 },
+    "Output": "Copper Ingot",
+    "Time": 2
+  },
+  {
+    "Name": "Tin Ingot",
+    "Station": "Furnace",
+    "Ingredients": { "Tin Ore": 2 },
+    "Output": "Tin Ingot",
+    "Time": 2
+  },
+  {
+    "Name": "Bronze Ingot",
+    "Station": "Furnace",
+    "Ingredients": { "Copper Ingot": 3, "Tin Ingot": 1 },
+    "Output": "Bronze Ingot",
+    "OutputQuantity": 4,
+    "Time": 3
   }
 ]

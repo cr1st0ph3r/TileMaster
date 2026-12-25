@@ -113,7 +113,7 @@ namespace TileMaster.Test
             }
         }
 
-        /// <summary>One press of the jump key is enough, and the way in is smooth: no push into the floor or back to the shaft.</summary>
+        /// <summary>One jump is enough, with the key held on the way up, and the way in is smooth: no push into the floor or back to the shaft.</summary>
         [Theory]
         [InlineData(Keys.A, 60)]
         [InlineData(Keys.D, 60)]
@@ -132,7 +132,8 @@ namespace TileMaster.Test
                     for (int frame = 0; frame < framesPerSecond; frame++)
                     {
                         float before = player.GetPosition().X;
-                        Run(player, map, framesPerSecond, 1f / framesPerSecond, key);
+                        var keys = player.velocity.Y < 0 ? new[] { key, Keys.Space } : new[] { key };
+                        Run(player, map, framesPerSecond, 1f / framesPerSecond, keys);
                         float moved = player.GetPosition().X - before;
                         Assert.True(key == Keys.D ? moved > -1f : moved < 1f, $"depth {depth}, offset {offset}: pushed back {moved} px, ended at {player.GetRectangle()}");
                     }

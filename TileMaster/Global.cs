@@ -136,6 +136,7 @@ namespace TileMaster
 
         public static List<ReferenceTile> ReferenceTiles { get; set; } = new List<ReferenceTile>();
         public static List<Item> ReferenceItems { get; set; } = new List<Item>();
+        public static List<ItemSet> ItemSets { get; set; } = new List<ItemSet>();
         public static List<ReferenceMob> ReferenceMobs { get; set; } = new List<ReferenceMob>();
         public static Dictionary<string, RectangleData> AtlasMap { get; set; } = new Dictionary<string, RectangleData>();
         public static Texture2D Atlas { get; set; }
@@ -145,6 +146,7 @@ namespace TileMaster
         public static readonly string SaveDataFolderName = "SaveData";
         public static readonly string TileDataLocation = @"Data\Tiles.json";
         public static readonly string ItemsDataLocation = @"Data\Items.json";
+        public static readonly string ItemSetsDataLocation = @"Data\ItemSets.json";
         public static readonly string RecipesDataLocation = @"Data\Recipes.json";
         public static readonly string MobsDataLocation = @"Data\Mobs.json";
         public static readonly string TileMapDataLocation = @"Data\TileMap.json";

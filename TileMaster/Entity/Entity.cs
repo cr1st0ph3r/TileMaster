@@ -2,6 +2,8 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using TileMaster.Helper;
 using TileMaster.Manager;
+using System.Collections.Generic;
+using System.Linq;
 using TileMaster.Model;
 
 namespace TileMaster.Entity
@@ -41,7 +43,8 @@ namespace TileMaster.Entity
         protected const float Friction = 800f;       // px/s^2 (deceleration)
 public int Health { get; protected set; }
         public int MaxHealth { get; protected set; }
-        public int Defense { get; protected set; }
+        /// <summary>Taken from the damage of each hit, which still does at least 1.</summary>
+        public virtual int Defense { get; protected set; }
         public int AttackPower { get; protected set; }
         protected AnimationManager _animationManager;
 
@@ -176,12 +179,28 @@ public int Health { get; protected set; }
         /// <summary>The light of the held item, or null when it gives none.</summary>
         public virtual LightSource? GetLight()
         {
-            // Those that only light while they work, like a furnace, do nothing in a hand
-            if (HeldItem == null || !HeldItem.IsLightSource || HeldItem.LightsOnlyWhenActive) return null;
+            // Those that only light while they work, like a furnace, or while they are worn, do nothing in a hand
+            if (HeldItem == null || !HeldItem.IsLightSource || HeldItem.LightsOnlyWhenActive || HeldItem.EquipmentType != null) return null;
 
-            // At head height inside the hitbox, not at the hand: the hand reaches into walls, and would light their other side
-            return new LightSource(rectangle.Center.X / Global.TileSize, (rectangle.Top + rectangle.Height / 5) / Global.TileSize, HeldItem);
+            return CreateLight(HeldItem);
         }
+
+        /// <summary>What it wears. Light sources among it light the way, whatever is in its hand.</summary>
+        protected virtual IEnumerable<Item> WornItems => Enumerable.Empty<Item>();
+
+        /// <summary>The lights of the held item and of the worn ones.</summary>
+        public IEnumerable<LightSource> GetLights()
+        {
+            if (GetLight() is LightSource held) yield return held;
+            foreach (var item in WornItems)
+            {
+                if (item.IsLightSource) yield return CreateLight(item);
+            }
+        }
+
+        // At head height inside the hitbox, not at the hand: the hand reaches into walls, and would light their other side
+        private LightSource CreateLight(Item item) =>
+            new LightSource(rectangle.Center.X / Global.TileSize, (rectangle.Top + rectangle.Height / 5) / Global.TileSize, item);
 
         public void UpdateGridPosition()
         {

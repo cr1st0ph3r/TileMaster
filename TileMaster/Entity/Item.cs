@@ -160,6 +160,11 @@ namespace TileMaster.Entity
         [NonSerialized]
         public Texture2D OpenTexture;
 
+        /// <summary>Where the player can wear the item, or null if it can't be worn. A worn light source lights the way, but does nothing in the hand.</summary>
+        public EquipmentType? EquipmentType { get; set; }
+        /// <summary>How much less each hit hurts while it is worn. The defense of everything worn adds up.</summary>
+        public int Defense { get; set; }
+
         // Lighting properties
         public bool IsLightSource { get; set; }
         /// <summary>

@@ -45,6 +45,11 @@ namespace TileMaster.UI
 
             if (IsBlock(item) || IsPlatform(item)) stats.Add($"Hardness: {Global.ReferenceTiles[item.TileId].Hardness}");
             if (item.IsPlaceable && (item.Width > 1 || item.Height > 1)) stats.Add($"Size: {item.Width} x {item.Height} blocks");
+            if (item.EquipmentType != null && item.Defense > 0) stats.Add($"Defense: {item.Defense}");
+            foreach (var set in Global.ItemSets.Where(s => s.ItemIds.Contains(item.Id)))
+            {
+                stats.Add($"{set.Name}: +{set.Defense} defense with all {set.ItemIds.Count} pieces");
+            }
             if (item.IsLightSource) stats.Add(DescribeLight(item));
 
             AddNames(stats, "Makes", recipes.Where(r => r.RequiredStation == item.Name).Select(r => GetName(r.OutputItemId, items)));
@@ -55,6 +60,7 @@ namespace TileMaster.UI
 
         private static string GetKind(Item item)
         {
+            if (item.EquipmentType is EquipmentType worn) return GetName(worn);
             if (item.IsWeapon) return item.IsRangedWeapon ? "Ranged weapon" : "Melee weapon";
             if (item.IsAmmo) return "Ammunition";
             if (item.IsContainer) return "Container";
@@ -68,6 +74,17 @@ namespace TileMaster.UI
             return item.IsTool ? "Tool" : "Material";
         }
 
+        /// <summary>What an item worn there is called.</summary>
+        public static string GetName(EquipmentType type) => type switch
+        {
+            EquipmentType.Head => "Headgear",
+            EquipmentType.Chest => "Chestpiece",
+            EquipmentType.Legs => "Leggings",
+            EquipmentType.Feet => "Boots",
+            EquipmentType.Hands => "Gloves",
+            _ => "Accessory",
+        };
+
         private static bool IsBlock(Item item) => item.IsTile && Global.ReferenceTiles[item.TileId].IsSolid;
 
         private static bool IsPlatform(Item item) => item.IsTile && Global.ReferenceTiles[item.TileId].IsPlatform;
@@ -77,6 +94,7 @@ namespace TileMaster.UI
             string light = string.IsNullOrEmpty(item.LightColorName) ? "white" : Regex.Replace(item.LightColorName, "(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant();
             if (item.IsFlickeringLight) light += ", flickering";
             if (item.LightsOnlyWhenActive) light += ", only while working";
+            if (item.EquipmentType != null) light += ", only while worn";
             return "Light: " + light;
         }
 

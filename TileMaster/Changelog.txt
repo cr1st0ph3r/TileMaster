@@ -214,3 +214,16 @@
 			Add sounds for each blow to dirt, clay and mud.
 			Add the wooden door, made at the crafting table. Right-click opens and closes it. Mobs can't get through a closed one, but on hard difficulty zombies destroy it.
 			Zombies no longer leave at sunrise, or when the rain stops, while the sky is overcast. They leave when it clears.
+			The height of a jump now depends on how long the key is held: a quick tap gives a lower one.
+			Add the equipment window, which opens with the inventory: slots for headgear, chest, leggings, boots, gloves and three accessories. What is worn is saved, and doesn't change how the player looks.
+			Add the mining helmet. Its lamp gives white light while it is worn, and leaves both hands free.
+			Add the miner zombie, tougher than the others, which appears deep in the caves. Its helmet lights its way, and it drops it 5% of the time.
+			Add defense to what the player wears. It adds up and makes each hit hurt less, but always at least 1. The mining helmet has 1.
+			Add the iron armor: helmet, chestplate, leggings, boots and gloves, made at the anvil from iron ingots. Each piece has a defense of 1.
+			Add item sets, which give a bonus while all of their items are worn. The whole iron armor gives 5 extra defense.
+			Add copper and tin ore to new worlds, copper closer to the surface than tin. Iron is now rarer near the top of the rock, and as common as before in the depths.
+			The furnace now has two input slots, also those already placed. It melts copper and tin together into bronze.
+			Add armor, a sword and a pickaxe of copper and of bronze, made at the anvil. Better pickaxes need fewer blows.
+			A whole set of armor has a defense of 6 in copper, 8 in bronze and 10 in iron, counting its bonus.
+			Add an iron sword and an iron pickaxe, better than those of bronze. The pickaxe breaks stone with a single blow.
+			Crafting stations now list their own recipes first, above those made by hand.

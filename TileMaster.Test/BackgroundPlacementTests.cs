@@ -82,6 +82,8 @@ namespace TileMaster.Test
         [InlineData(TileType.StoneBrick, "Stone Brick")]
         [InlineData(TileType.SandstoneBrick, "Sandstone Brick")]
         [InlineData(TileType.IronOre, "Iron Ore")]
+        [InlineData(TileType.CopperOre, "Copper Ore")]
+        [InlineData(TileType.TinOre, "Tin Ore")]
         [InlineData(TileType.Sand, "Sand")]
         [InlineData(TileType.Snow, "Snow")]
         [InlineData(TileType.Ice, "Ice")]

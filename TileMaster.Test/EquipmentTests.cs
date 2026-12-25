@@ -1,0 +1,202 @@
+using Microsoft.Xna.Framework;
+using TileMaster.Entity;
+using TileMaster.Entity.Enums;
+using TileMaster.Entity.Tiles;
+using TileMaster.Manager;
+using TileMaster.UI;
+using Xunit;
+
+namespace TileMaster.Test
+{
+    /// <summary>Uses the save file, so it must not run at the same time as other tests that do.</summary>
+    public class EquipmentTests : IDisposable
+    {
+        private const int HeadSlot = 0;
+
+        private class StillPlayer : Player
+        {
+            protected override bool HasHitbox => true;
+        }
+
+        private readonly StillPlayer _player = new StillPlayer();
+
+        public EquipmentTests()
+        {
+            TestHelper.Initialize();
+            Global.HeldItem = null;
+        }
+
+        public void Dispose() => Global.HeldItem = null;
+
+        private static Item Reference(Items item) => Global.ReferenceItems[(int)item];
+        private static Item Helmet => Reference(Items.MiningHelmet);
+
+        private void Click(int slot) => new ItemSlot(_player.Equipment, slot, Wears: Player.EquipmentSlots[slot]).MoveStack();
+
+        [Fact]
+        public void Helmet_IsPutOnAndTakenOff()
+        {
+            Global.HeldItem = new InventoryItem(Helmet, 1);
+            Click(HeadSlot);
+            Assert.Null(Global.HeldItem);
+            Assert.Equal(Helmet, _player.Equipment[HeadSlot].Item);
+
+            Click(HeadSlot);
+            Assert.Equal(Helmet, Global.HeldItem!.Item);
+            Assert.Null(_player.Equipment[HeadSlot]);
+        }
+
+        [Fact]
+        public void Items_OnlyFitWhereTheyAreWorn()
+        {
+            foreach (var item in new[] { Helmet, Reference(Items.Torch) })
+            {
+                var held = Global.HeldItem = new InventoryItem(item, 1);
+                for (int slot = item == Helmet ? 1 : 0; slot < Player.EquipmentSlots.Count; slot++) Click(slot);
+
+                Assert.Same(held, Global.HeldItem);
+                Assert.Equal(1, held.Quantity);
+                Assert.Empty(_player.Equipment);
+            }
+        }
+
+        [Fact]
+        public void OnlyOneOfAStack_IsWorn_AndNoneIsLost()
+        {
+            // The slots of the inventory put them together
+            Global.HeldItem = new InventoryItem(Helmet, 3);
+            Click(HeadSlot);
+            Assert.Equal((1, 2), (_player.Equipment[HeadSlot].Quantity, Global.HeldItem!.Quantity));
+
+            Click(HeadSlot);
+            Assert.Equal((1, 2), (_player.Equipment[HeadSlot].Quantity, Global.HeldItem!.Quantity));
+        }
+
+        [Fact]
+        public void AnotherItem_TakesThePlaceOfTheWornOne()
+        {
+            var other = new Item { Id = 1000, EquipmentType = EquipmentType.Head };
+            _player.Equipment[HeadSlot] = new InventoryItem(Helmet, 1);
+            Global.HeldItem = new InventoryItem(other, 1);
+            Click(HeadSlot);
+
+            Assert.Equal((other, Helmet), (_player.Equipment[HeadSlot].Item, Global.HeldItem!.Item));
+        }
+
+        [Fact]
+        public void EveryKindOfEquipment_HasASlot_AndSomeAccessories()
+        {
+            Assert.Equal(Enum.GetValues<EquipmentType>(), Player.EquipmentSlots.Distinct());
+            Assert.Equal(3, Player.EquipmentSlots.Count(type => type == EquipmentType.Accessory));
+        }
+
+        [Fact]
+        public void Helmet_LightsOnlyWhileWorn_AlsoWithATorchInTheHand()
+        {
+            _player.HeldItem = Helmet;
+            Assert.Empty(_player.GetLights());
+
+            _player.Equipment[HeadSlot] = new InventoryItem(Helmet, 1);
+            Assert.Equal(new[] { Helmet }, _player.GetLights().Select(l => l.Item));
+
+            _player.HeldItem = Reference(Items.Torch);
+            Assert.Equal(new[] { Reference(Items.Torch), Helmet }, _player.GetLights().Select(l => l.Item));
+
+            _player.Equipment[HeadSlot] = null;
+            Assert.Equal(new[] { Reference(Items.Torch) }, _player.GetLights().Select(l => l.Item));
+        }
+
+        [Fact]
+        public void Helmet_GivesWhiteLight()
+        {
+            var map = TestHelper.CreateTestMap();
+            _player.SetPosition(new Vector2(20 * Global.TileSize, 20 * Global.TileSize));
+            _player.Equipment[HeadSlot] = new InventoryItem(Helmet, 1);
+            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Caverns, 0, Color.Black, _player.GetLights().ToList());
+
+            var light = map.GetTileAt(23, 20).GetLight();
+            Assert.InRange(light.R, 100, 254);
+            Assert.Equal((light.R, light.R), (light.G, light.B));
+        }
+
+        [Theory]
+        [InlineData(0, 0, 10, 10)]
+        [InlineData(3, 0, 10, 7)]
+        [InlineData(3, 4, 10, 3)] // adds up
+        [InlineData(8, 8, 10, 1)] // a hit always hurts
+        public void WornDefense_ReducesEachHit(int head, int chest, int damage, int expected)
+        {
+            _player.Equipment[HeadSlot] = new InventoryItem(new Item { EquipmentType = EquipmentType.Head, Defense = head }, 1);
+            _player.Equipment[1] = new InventoryItem(new Item { EquipmentType = EquipmentType.Chest, Defense = chest }, 1);
+            _player.TakeDamage(damage, Vector2.Zero);
+
+            Assert.Equal(_player.MaxHealth - expected, _player.Health);
+        }
+
+        [Fact]
+        public void Defense_EndsWhenTheItemIsTakenOff_AndDoesNothingInTheHand()
+        {
+            _player.HeldItem = Helmet;
+            Assert.Equal(0, _player.Defense);
+            _player.Equipment[HeadSlot] = new InventoryItem(Helmet, 1);
+            Assert.Equal(1, _player.Defense);
+            _player.Equipment[HeadSlot] = null;
+            Assert.Equal(0, _player.Defense);
+        }
+
+        /// <summary>From the ingots to wearing the whole set.</summary>
+        [Theory]
+        [InlineData("Copper", 5, 6)]
+        [InlineData("Bronze", 5, 8)]
+        [InlineData("Iron", 5, 10)]
+        public void MetalArmor_IsMadeFromTwentyIngots_AndProtectsMoreAsASet(string metal, int piecesDefense, int setDefense)
+        {
+            Item Find(string name) => Assert.Single(Global.ReferenceItems, i => i.Name == $"{metal} {name}");
+            var pieces = new[] { "Helmet", "Chestplate", "Leggings", "Boots", "Gloves" }.Select(Find).ToList();
+            var crafting = new CraftingManager();
+            _player.AddItem(Find("Ingot"), 20);
+
+            for (int slot = 0; slot < pieces.Count; slot++)
+            {
+                var recipe = Assert.Single(crafting.Recipes, r => r.OutputItemId == pieces[slot].Id);
+                Assert.Equal("Anvil", recipe.RequiredStation);
+                Assert.True(crafting.Craft(_player, recipe));
+
+                Global.HeldItem = new InventoryItem(pieces[slot], 1);
+                Click(slot);
+                Assert.Null(Global.HeldItem);
+            }
+
+            Assert.Equal(0, crafting.GetTotalItemQuantity(_player, Find("Ingot").Id));
+            Assert.Equal(piecesDefense, pieces.Sum(p => p.Defense));
+            Assert.Equal(setDefense, _player.Defense);
+            Assert.Equal($"{metal} armor", Assert.Single(_player.CompleteSets).Name);
+
+            // A piece of something else breaks the set
+            _player.Equipment[HeadSlot] = new InventoryItem(Helmet, 1);
+            Assert.Empty(_player.CompleteSets);
+            Assert.Equal(piecesDefense, _player.Defense);
+        }
+
+        [Fact]
+        public void Equipment_IsSaved()
+        {
+            _player.Equipment[HeadSlot] = new InventoryItem(Helmet, 1);
+            _player.Equipment[1] = null;
+            SaveDataManager.SavePlayerData(_player);
+
+            var loaded = SaveDataManager.LoadPlayerData().Equipment;
+            Assert.Equal(Helmet, loaded[HeadSlot].Item);
+            Assert.Null(loaded[1]);
+        }
+
+        /// <summary>Saves from before there was equipment.</summary>
+        [Fact]
+        public void SavesWithoutEquipment_CanBeLoaded()
+        {
+            _player.Equipment = null;
+            SaveDataManager.SavePlayerData(_player);
+            Assert.Null(SaveDataManager.LoadPlayerData().Equipment);
+        }
+    }
+}

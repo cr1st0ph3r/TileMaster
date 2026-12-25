@@ -522,5 +522,43 @@
     "Name": "MudBrick1",
     "X": 4,
     "Y": 15
+  },
+  {
+    "Id": 85,
+    "Name": "CopperOre1",
+    "X": 4,
+    "Y": 10,
+    "Alt": [ 85, 86, 87 ]
+  },
+  {
+    "Id": 86,
+    "Name": "CopperOre2",
+    "X": 5,
+    "Y": 10
+  },
+  {
+    "Id": 87,
+    "Name": "CopperOre3",
+    "X": 4,
+    "Y": 11
+  },
+  {
+    "Id": 88,
+    "Name": "TinOre1",
+    "X": 5,
+    "Y": 11,
+    "Alt": [ 88, 89, 90 ]
+  },
+  {
+    "Id": 89,
+    "Name": "TinOre2",
+    "X": 4,
+    "Y": 12
+  },
+  {
+    "Id": 90,
+    "Name": "TinOre3",
+    "X": 5,
+    "Y": 12
   }
 ]

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Newtonsoft.Json;
 using TileMaster.Entity.Enums;
 
 namespace TileMaster.Model
@@ -43,6 +44,14 @@ namespace TileMaster.Model
         public MobSpawnRule Spawn { get; set; }
         /// <summary>What some of them carry, or null when they never carry anything.</summary>
         public MobHeldItem HeldItem { get; set; }
+        /// <summary>
+        /// Name in Items.json of what all of them wear, or null for nothing. If it is a light source it lights the way. It is part of
+        /// their sprite, and they only leave it if it is also in <see cref="Drops"/>.
+        /// </summary>
+        public string WornItem { get; set; }
+        /// <summary>Id of <see cref="WornItem"/>, found by <see cref="Data.DataLoader.ParseMobs"/>.</summary>
+        [JsonIgnore]
+        public int WornItemId { get; set; }
         /// <summary>What it can leave when it is defeated, besides the item it carries.</summary>
         public List<MobDrop> Drops { get; set; } = new List<MobDrop>();
     }

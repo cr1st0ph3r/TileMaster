@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 
 namespace TileMaster.UI
@@ -8,7 +9,8 @@ namespace TileMaster.UI
     /// <param name="Inventory">The items the slot belongs to.</param>
     /// <param name="Index">Its position in them.</param>
     /// <param name="TakeOnly">Whether items can only be taken out of it, like the output of a furnace.</param>
-    public sealed record ItemSlot(Dictionary<int, InventoryItem> Inventory, int Index, bool TakeOnly = false)
+    /// <param name="Wears">For slots of what the player wears: the only kind of item that fits, one at a time.</param>
+    public sealed record ItemSlot(Dictionary<int, InventoryItem> Inventory, int Index, bool TakeOnly = false, EquipmentType? Wears = null)
     {
         private InventoryItem Slot
         {
@@ -20,7 +22,11 @@ namespace TileMaster.UI
         public void MoveStack()
         {
             var held = Global.HeldItem;
-            if (held == null || (TakeOnly && Slot == null))
+            if (held != null && Wears != null)
+            {
+                Wear(held);
+            }
+            else if (held == null || (TakeOnly && Slot == null))
             {
                 Global.HeldItem = Slot ?? held;
                 Slot = null;
@@ -40,6 +46,23 @@ namespace TileMaster.UI
             {
                 Global.HeldItem = Slot;
                 Slot = held;
+            }
+        }
+
+        /// <summary>Puts on one of the held items, taking off what was worn. Does nothing if it is worn elsewhere, or if there is no hand free for the old one.</summary>
+        private void Wear(InventoryItem held)
+        {
+            if (held.Item.EquipmentType != Wears) return;
+
+            if (held.Quantity == 1)
+            {
+                Global.HeldItem = Slot;
+                Slot = held;
+            }
+            else if (Slot == null)
+            {
+                Slot = new InventoryItem(held.Item, 1);
+                held.Quantity--;
             }
         }
 

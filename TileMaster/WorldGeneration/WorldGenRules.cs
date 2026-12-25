@@ -42,8 +42,15 @@ namespace TileMaster.WorldGeneration
             new() { Tile = TileType.Granite, Replaces = new[] { TileType.Stone, TileType.Dirt }, Layers = WorldLayer.Rock, Shape = DepositShape.Vein, Density = 0.5f, MinRadius = 1.5f, MaxRadius = 3.5f },
             new() { Tile = TileType.Granite, Replaces = new[] { TileType.Stone, TileType.Dirt }, Layers = WorldLayer.Deep, Shape = DepositShape.Vein, Density = 1f, MinRadius = 1.5f, MaxRadius = 4f },
 
-            // more common than granite, but in thinner veins. Only in stone, which its texture shows around the nuggets
-            new() { Tile = TileType.IronOre, Replaces = new[] { TileType.Stone }, Layers = WorldLayer.Rock | WorldLayer.Deep, Shape = DepositShape.Vein, Density = 1.5f, MinRadius = 1f, MaxRadius = 2.5f },
+            // Metals are in thinner veins than granite, and only in stone, which their textures show around the nuggets. The better
+            // the metal, the deeper it is: copper from the rocks in the dirt, then tin, and iron is only common in the depths
+            new() { Tile = TileType.IronOre, Replaces = new[] { TileType.Stone }, Layers = WorldLayer.Rock, Shape = DepositShape.Vein, Density = 0.5f, MinRadius = 1f, MaxRadius = 2.5f },
+            new() { Tile = TileType.IronOre, Replaces = new[] { TileType.Stone }, Layers = WorldLayer.Deep, Shape = DepositShape.Vein, Density = 1.5f, MinRadius = 1f, MaxRadius = 2.5f },
+            // Little of the dirt layer is stone, so most of these come to nothing
+            new() { Tile = TileType.CopperOre, Replaces = new[] { TileType.Stone }, Layers = WorldLayer.Dirt, Shape = DepositShape.Vein, Density = 8f, MinRadius = 1f, MaxRadius = 2.5f },
+            new() { Tile = TileType.CopperOre, Replaces = new[] { TileType.Stone }, Layers = WorldLayer.Rock, Shape = DepositShape.Vein, Density = 2f, MinRadius = 1f, MaxRadius = 2.5f },
+            new() { Tile = TileType.TinOre, Replaces = new[] { TileType.Stone }, Layers = WorldLayer.Rock, Shape = DepositShape.Vein, Density = 1.25f, MinRadius = 1f, MaxRadius = 2.5f },
+            new() { Tile = TileType.TinOre, Replaces = new[] { TileType.Stone }, Layers = WorldLayer.Deep, Shape = DepositShape.Vein, Density = 0.5f, MinRadius = 1f, MaxRadius = 2.5f },
         };
     }
 }

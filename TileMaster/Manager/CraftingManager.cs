@@ -16,12 +16,21 @@ namespace TileMaster.Manager
             Recipes = DataLoader.LoadRecipes(Global.ReferenceItems);
         }
 
+        /// <summary>
+        /// What can be made at a station, or by hand if it is null. The station's own recipes are first, because they are
+        /// what the player went there for, and then those made by hand. Each group is in the order of Recipes.json.
+        /// </summary>
+        public List<Recipe> GetRecipes(string station = null)
+        {
+            return Recipes.Where(r => string.IsNullOrEmpty(r.RequiredStation) || r.RequiredStation == station)
+                .OrderBy(r => string.IsNullOrEmpty(r.RequiredStation))
+                .ToList();
+        }
+
+        /// <summary>Those of <see cref="GetRecipes"/> that the player has the ingredients for.</summary>
         public List<Recipe> GetAvailableRecipes(Player player, string nearbyStation = null)
         {
-            return Recipes.Where(r => 
-                (string.IsNullOrEmpty(r.RequiredStation) || r.RequiredStation == nearbyStation) &&
-                CanCraft(player, r)
-            ).ToList();
+            return GetRecipes(nearbyStation).Where(r => CanCraft(player, r)).ToList();
         }
 
         public bool CanCraft(Player player, Recipe recipe)

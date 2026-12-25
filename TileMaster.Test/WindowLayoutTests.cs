@@ -15,8 +15,9 @@ namespace TileMaster.Test
             var areas = new[]
             {
                 new Rectangle(WindowLayout.Inventory(width), new Point(WindowLayout.SlotWindowWidth, WindowLayout.InventoryHeight)),
+                new Rectangle(WindowLayout.Equipment(width), new Point(WindowLayout.EquipmentWidth, WindowLayout.EquipmentHeight)),
                 new Rectangle(WindowLayout.Container(width), new Point(WindowLayout.SlotWindowWidth, WindowLayout.ContainerHeight)),
-                new Rectangle(WindowLayout.Station(width, height), new Point(250, WindowLayout.StationHeight)),
+                new Rectangle(WindowLayout.Station(width, height), new Point(WindowLayout.StationWidth, WindowLayout.StationHeight)),
                 new Rectangle(WindowLayout.Crafting(width), new Point(WindowLayout.CraftingWidth, WindowLayout.CraftingHeight(height))),
                 new Rectangle(width / 2 - 50, height / 2 - 50, 100, 100), // the player
                 new Rectangle(width / 2 - 255, height - WindowLayout.BottomBarsHeight, 510, WindowLayout.BottomBarsHeight)

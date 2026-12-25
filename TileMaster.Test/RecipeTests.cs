@@ -24,6 +24,21 @@ namespace TileMaster.Test
             Assert.NotEmpty(new CraftingManager().Recipes);
         }
 
+        [Theory]
+        [InlineData("Anvil")]
+        [InlineData("Crafting Table")]
+        public void Stations_ListTheirOwnRecipesFirst_InTheOrderOfTheFile(string station)
+        {
+            var crafting = new CraftingManager();
+            var own = crafting.Recipes.Where(r => r.RequiredStation == station).ToList();
+            var byHand = crafting.Recipes.Where(r => r.RequiredStation == null).ToList();
+            Assert.NotEmpty(own);
+            Assert.NotEmpty(byHand);
+
+            Assert.Equal(own.Concat(byHand), crafting.GetRecipes(station));
+            Assert.Equal(byHand, crafting.GetRecipes());
+        }
+
         [Fact]
         public void Parse_ReadsEveryProperty()
         {

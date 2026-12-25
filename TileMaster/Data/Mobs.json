@@ -210,5 +210,34 @@
       { "Item": "Snow", "Chance": 0.75, "Min": 2, "Max": 5 },
       { "Item": "Ice", "Chance": 0.5, "Min": 1, "Max": 3 }
     ]
+  },
+  {
+    "Id": 8,
+    "Name": "Miner Zombie",
+    "Movement": "Walk",
+    "MoveSpeed": 90,
+    "WalkFrames": 8,
+    "WalkFrameSpeed": 0.1,
+    "IdleSound": "ZombieGrowl",
+    "DamageFrames": 1,
+    "HitboxWidth": 18,
+    "HitboxHeight": 48,
+    "MobType": 0,
+    "Health": 45,
+    "AttackPower": 18,
+    "Defense": 2,
+    "DoorDamage": 5,
+    "RetreatsAtDawn": true,
+    "WornItem": "Mining Helmet",
+    "Spawn": {
+      "Chance": 0.06,
+      "MaxLight": 0.5,
+      "TopLayer": "Underground"
+    },
+    "Drops": [
+      { "Item": "Mining Helmet", "Chance": 0.05 },
+      { "Item": "Iron Ore", "Chance": 0.4, "Min": 1, "Max": 3 },
+      { "Item": "Torch", "Chance": 0.25, "Min": 1, "Max": 2 }
+    ]
   }
 ]

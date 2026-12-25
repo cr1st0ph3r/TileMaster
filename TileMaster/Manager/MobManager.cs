@@ -176,13 +176,13 @@ namespace TileMaster.Manager
             }
         }
 
-        /// <summary>The lights carried by mobs, for <see cref="TileShadeManager.Update"/>. A new list each time.</summary>
+        /// <summary>The lights carried and worn by mobs, for <see cref="TileShadeManager.Update"/>. A new list each time.</summary>
         public List<LightSource> GetLights()
         {
             var lights = new List<LightSource>();
             foreach (var mob in mobs)
             {
-                if (mob.GetLight() is LightSource light) lights.Add(light);
+                lights.AddRange(mob.GetLights());
             }
             return lights;
         }
@@ -327,6 +327,7 @@ namespace TileMaster.Manager
                 var bounds = new Rectangle(x * tileSize, (y + 1) * tileSize - reference.HitboxHeight, reference.HitboxWidth, reference.HitboxHeight);
                 if (!spawnArea.Contains(bounds) || bounds.Intersects(screen)) continue;
                 if (reference.Spawn.Layer is Layer layer && Player.GetLayer(y) != layer) continue;
+                if (reference.Spawn.TopLayer is Layer top && Player.GetLayer(y) < top) continue;
 
                 if (CanSpawnAt(bounds, reference.Spawn.MaxLight)
                     && (reference.Spawn.Biome is not Biome biome || Map.BiomeFinder.GetBiome(map, x, y) == biome))

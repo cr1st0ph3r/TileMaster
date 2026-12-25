@@ -50,6 +50,8 @@ namespace TileMaster.Map
             [TileType.WoodenBlock] = new Color(159, 106, 61),
             [TileType.Lava] = new Color(250, 120, 20),
             [TileType.IronOre] = new Color(190, 135, 110),
+            [TileType.CopperOre] = new Color(80, 160, 135),
+            [TileType.TinOre] = new Color(205, 207, 195),
             [TileType.Sand] = new Color(216, 189, 122),
             [TileType.Cactus] = new Color(74, 138, 62),
             [TileType.Sandstone] = new Color(168, 134, 80),

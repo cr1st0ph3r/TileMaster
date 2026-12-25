@@ -380,6 +380,7 @@ namespace TileMaster
             Global.ReferenceTiles = DataLoader.LoadTilesTypes(Content);
             //load item data
             Global.ReferenceItems = DataLoader.LoadItems(Content);
+            Global.ItemSets = DataLoader.LoadItemSets(Global.ReferenceItems);
             //load recipes, which refer to the items
             CraftingManager = new CraftingManager();
             //load mob data, which refers to the items
@@ -543,7 +544,7 @@ namespace TileMaster
             // The item at the cursor or else the selected one is in the hand of the player, and lights the way if it is a torch or a lantern
             player.HeldItem = player.GetItemInSlot(Player.GetSlotInUse(_mainPanel.SelectedItem))?.Item;
             var carriedLights = mobManager.GetLights();
-            if (player.GetLight() is LightSource playerLight) carriedLights.Add(playerLight);
+            carriedLights.AddRange(player.GetLights());
             foreach (var projectile in projectiles)
             {
                 if (projectile.GetLight() is LightSource projectileLight) carriedLights.Add(projectileLight);

@@ -20,6 +20,8 @@ namespace TileMaster.Manager
         public Layer Layer { get; set; }
         public Dictionary<int, InventoryItem> Inventory { get; set; }
         public Dictionary<int, InventoryItem> ActionBar { get; set; }
+        /// <summary>Null in saves made before items could be worn.</summary>
+        public Dictionary<int, InventoryItem> Equipment { get; set; }
         /// <summary>Null in saves made before items could stay on the ground.</summary>
         public List<GroundItem> GroundItems { get; set; }
     }
@@ -445,6 +447,7 @@ namespace TileMaster.Manager
                         Layer = player.Layer,
                         Inventory = player.Inventory,
                         ActionBar = player.ActionBar,
+                        Equipment = player.Equipment,
                         GroundItems = groundItems
                     };
 
@@ -473,6 +476,7 @@ namespace TileMaster.Manager
                         var playerData = JsonSerializer.Deserialize<PlayerData>(stream, options);
                         LinkItems(playerData.Inventory.Values);
                         LinkItems(playerData.ActionBar.Values);
+                        if (playerData.Equipment != null) LinkItems(playerData.Equipment.Values);
                         if (playerData.GroundItems != null) LinkItems(playerData.GroundItems.Select(i => i.Stack));
                         return playerData;
                     }

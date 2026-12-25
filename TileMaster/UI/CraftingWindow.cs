@@ -2,7 +2,6 @@ using Microsoft.Xna.Framework;
 using Myra.Graphics2D.Brushes;
 using Myra.Graphics2D.UI;
 using System;
-using System.Linq;
 using TileMaster.Entity;
 using TileMaster.Manager;
 using TileMaster.Model;
@@ -76,11 +75,7 @@ namespace TileMaster.UI
             _inventoryChanged = false;
             _recipeList.Widgets.Clear();
 
-            var recipes = _craftingManager.Recipes.Where(r => 
-                string.IsNullOrEmpty(r.RequiredStation) || r.RequiredStation == StationType
-            ).ToList();
-
-            foreach (var recipe in recipes)
+            foreach (var recipe in _craftingManager.GetRecipes(StationType))
             {
                 _recipeList.Widgets.Add(CreateRecipeWidget(recipe));
             }

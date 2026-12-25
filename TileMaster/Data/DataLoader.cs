@@ -120,6 +120,47 @@ namespace TileMaster.Data
         }
 
         /// <summary>
+        /// Loads the item sets from a JSON file.
+        /// </summary>
+        /// <param name="items">The items that sets can refer to by name.</param>
+        public static List<ItemSet> LoadItemSets(IReadOnlyList<Item> items)
+        {
+            return ParseItemSets(System.IO.File.ReadAllText(Global.ItemSetsDataLocation), items);
+        }
+
+        /// <summary>
+        /// Reads item sets from JSON, finding the ids of their items.
+        /// </summary>
+        /// <exception cref="JsonException">The JSON is malformed, or has missing, unknown or repeated properties.</exception>
+        /// <exception cref="System.IO.InvalidDataException">A set is not valid, e.g. its items can't all be worn at once.</exception>
+        public static List<ItemSet> ParseItemSets(string json, IReadOnlyList<Item> items)
+        {
+            // Strict, so that a typo is reported instead of being ignored
+            var array = JArray.Parse(json, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+            var serializer = JsonSerializer.Create(new JsonSerializerSettings { MissingMemberHandling = MissingMemberHandling.Error });
+            var sets = array.ToObject<List<ItemSet>>(serializer);
+            var names = new HashSet<string>();
+
+            foreach (var set in sets)
+            {
+                Exception Invalid(string problem) => new System.IO.InvalidDataException($"Item set \"{set.Name}\": {problem}");
+
+                if (!names.Add(set.Name)) throw Invalid("there is more than one set with this name.");
+                if (set.Items.Count < 2) throw Invalid("it needs at least 2 items.");
+                if (set.Items.Distinct().Count() < set.Items.Count) throw Invalid("it has the same item more than once.");
+
+                var pieces = set.Items.Select(name => items.FirstOrDefault(i => i.Name == name) ?? throw Invalid($"there is no item named \"{name}\".")).ToList();
+                foreach (var group in pieces.GroupBy(item => item.EquipmentType))
+                {
+                    if (group.Key == null) throw Invalid($"\"{group.First().Name}\" can't be worn.");
+                    if (group.Count() > Player.EquipmentSlots.Count(type => type == group.Key)) throw Invalid($"it has more items of type {group.Key} than can be worn at once.");
+                }
+                set.ItemIds = pieces.Select(item => item.Id).ToList();
+            }
+            return sets;
+        }
+
+        /// <summary>
         /// Loads the crafting recipes from a JSON file.
         /// </summary>
         /// <param name="items">The items that recipes can refer to by name.</param>
@@ -196,6 +237,11 @@ namespace TileMaster.Data
             foreach (var mob in mobs)
             {
                 if (mob.HitDebuff != null && !(mob.HitDebuff.Seconds > 0)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the Seconds of HitDebuff must be above 0.");
+                if (mob.WornItem != null)
+                {
+                    mob.WornItemId = items.FirstOrDefault(i => i.Name == mob.WornItem)?.Id
+                        ?? throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\", WornItem \"{mob.WornItem}\": there is no item with this name.");
+                }
 
                 foreach (var drop in mob.Drops)
                 {

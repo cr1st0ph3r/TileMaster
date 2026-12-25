@@ -5,7 +5,7 @@ namespace TileMaster.UI
 {
     /// <summary>
     /// The place of each window. They never cover each other, the action bar or the player in the middle of the screen:
-    /// the inventory and containers are stacked on the player's left, and crafting and stations on the right.
+    /// the inventory and containers are stacked on the player's left, with the equipment beside them if it fits, and crafting and stations on the right.
     /// </summary>
     public static class WindowLayout
     {
@@ -14,7 +14,11 @@ namespace TileMaster.UI
         public const int InventoryHeight = 249;
         public const int ContainerHeight = 249;
         public const int CraftingWidth = 400;
+        /// <summary>With two inputs.</summary>
+        public const int StationWidth = 300;
         public const int StationHeight = 109;
+        public const int EquipmentWidth = 120;
+        public const int EquipmentHeight = InventoryHeight;
         private const int MaxCraftingHeight = 500;
 
         /// <summary>Below the buttons and the command box at the top of the screen.</summary>
@@ -27,6 +31,12 @@ namespace TileMaster.UI
         private const int PlayerMargin = 100;
 
         public static Point Inventory(int screenWidth) => new Point(LeftColumn(screenWidth), Top);
+        /// <summary>Beside the inventory or, on small screens, where there is no room for it, on the other side of the crafting window.</summary>
+        public static Point Equipment(int screenWidth)
+        {
+            int left = LeftColumn(screenWidth) - Gap - EquipmentWidth;
+            return new Point(left >= 0 ? left : Crafting(screenWidth).X + CraftingWidth + Gap, Top);
+        }
         public static Point Container(int screenWidth) => new Point(LeftColumn(screenWidth), Top + InventoryHeight + Gap);
         public static Point Crafting(int screenWidth) => new Point(screenWidth / 2 + PlayerMargin, Top);
         public static Point Station(int screenWidth, int screenHeight) => new Point(Crafting(screenWidth).X, Top + CraftingHeight(screenHeight) + Gap);

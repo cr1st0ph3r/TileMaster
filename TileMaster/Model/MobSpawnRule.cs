@@ -17,6 +17,9 @@ namespace TileMaster.Model
         /// <summary>The only layer where it can appear, or null for all of them.</summary>
         public Layer? Layer { get; set; }
 
+        /// <summary>The highest layer where it can appear, or null for all of them. It also appears in those below.</summary>
+        public Layer? TopLayer { get; set; }
+
         /// <summary>The only biome where it can appear, or null for anywhere. Biomes are only on the surface layer.</summary>
         public Biome? Biome { get; set; }
 

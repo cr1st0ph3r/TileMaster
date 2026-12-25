@@ -19,6 +19,7 @@ namespace TileMaster.UI
     {
         private readonly DebugWindow _debugWindow = new DebugWindow();
         PlayerInventoryWindow inventoryWindow;
+        private readonly EquipmentWindow _equipmentWindow = new EquipmentWindow();
         private CraftingWindow _craftingWindow;
         private ContainerInventoryWindow _containerInventoryWindow;
         private readonly StationWindow _stationWindow = new StationWindow();
@@ -158,6 +159,7 @@ namespace TileMaster.UI
         public void BuildPlayerInventory(Player player)
         {
             inventoryWindow.BuildInventory(player);
+            _equipmentWindow.Build(player);
         }
         public void BuildAndDisplayContainerInventory(Entity.Container container, string title, Point itemPosition)
         {
@@ -212,6 +214,7 @@ namespace TileMaster.UI
                 if (window.Visible && !player.CanReach(itemPosition)) window.Close();
             }
             inventoryWindow.Update();
+            _equipmentWindow.Update();
             _stationWindow.Update(mouse, previousMouse);
             _containerInventoryWindow.Update();
             _craftingWindow.Update();
@@ -530,7 +533,7 @@ namespace TileMaster.UI
         }
 
         /// <summary>
-        /// Handles the opening and closing of the inventory
+        /// Handles the opening and closing of the inventory, and of the equipment with it
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
@@ -539,10 +542,12 @@ namespace TileMaster.UI
             if (_openInventoryButton.IsPressed)
             {
                 inventoryWindow.Show(Desktop, WindowLayout.Inventory(Global.WindowWidth));
+                _equipmentWindow.Show(Desktop, WindowLayout.Equipment(Global.WindowWidth));
             }
             else
             {
                 inventoryWindow.Close();
+                _equipmentWindow.Close();
             }
         }
 

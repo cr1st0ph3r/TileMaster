@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "Copper armor",
+    "Items": [ "Copper Helmet", "Copper Chestplate", "Copper Leggings", "Copper Boots", "Copper Gloves" ],
+    "Defense": 1
+  },
+  {
+    "Name": "Bronze armor",
+    "Items": [ "Bronze Helmet", "Bronze Chestplate", "Bronze Leggings", "Bronze Boots", "Bronze Gloves" ],
+    "Defense": 3
+  },
+  {
+    "Name": "Iron armor",
+    "Items": [ "Iron Helmet", "Iron Chestplate", "Iron Leggings", "Iron Boots", "Iron Gloves" ],
+    "Defense": 5
+  }
+]

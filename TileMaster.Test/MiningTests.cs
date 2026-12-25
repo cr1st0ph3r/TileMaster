@@ -42,6 +42,8 @@ namespace TileMaster.Test
         [InlineData(TileType.Granite, 4)]
         [InlineData(TileType.StoneBrick, 4)]
         [InlineData(TileType.IronOre, 4)]
+        [InlineData(TileType.CopperOre, 3)]
+        [InlineData(TileType.TinOre, 3)]
         public void HarderBlocks_TakeMoreBlows(TileType type, int expected)
         {
             var tile = _map.GetTileAt(X, Y);

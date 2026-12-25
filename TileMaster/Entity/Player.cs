@@ -79,6 +79,24 @@ namespace TileMaster.Entity
         public Dictionary<int, InventoryItem> ActionBar { get; set; } = new Dictionary<int, InventoryItem>(ActionBarSlots);
         public event Action<int, bool> OnInventoryChanged;
 
+        /// <summary>The slots for what the player wears, and what fits in each.</summary>
+        public static readonly IReadOnlyList<EquipmentType> EquipmentSlots = new[]
+        {
+            EquipmentType.Head, EquipmentType.Chest, EquipmentType.Legs, EquipmentType.Feet, EquipmentType.Hands,
+            EquipmentType.Accessory, EquipmentType.Accessory, EquipmentType.Accessory
+        };
+
+        /// <summary>What the player wears, by the index of its slot in <see cref="EquipmentSlots"/>. It doesn't change how the player looks.</summary>
+        public Dictionary<int, InventoryItem> Equipment { get; set; } = new Dictionary<int, InventoryItem>(EquipmentSlots.Count);
+
+        /// <summary>The sets the player wears all the items of. Each one gives its bonus.</summary>
+        public IEnumerable<ItemSet> CompleteSets => Global.ItemSets.Where(set => set.IsComplete(WornItems));
+
+        /// <summary>The defense of everything the player wears, with the bonus of the complete sets.</summary>
+        public override int Defense => WornItems.Sum(item => item.Defense) + CompleteSets.Sum(set => set.Defense);
+
+        protected override IEnumerable<Item> WornItems => Equipment.Values.Where(stack => stack?.Item != null).Select(stack => stack.Item);
+
         /// <summary>Raised each time the player loses health, but not by what they are immune to.</summary>
         public event Action Hurt;
 
@@ -105,6 +123,7 @@ namespace TileMaster.Entity
         {
             // Replaces the speed: running into a mob would cancel most of the push
             velocity = knockback;
+            _canCutJump = false;
         }
 
         /// <summary>Gives a debuff to the player. One they already have starts over, but never gets shorter.</summary>
@@ -130,6 +149,12 @@ namespace TileMaster.Entity
         private float CurrentJumpVelocity =>
             JumpVelocity * MathF.Sqrt(_debuffs.Keys.Aggregate(1f, (factor, debuff) => factor * DebuffEffect.For(debuff).JumpHeightFactor));
 
+        /// <summary>Letting go of the jump key while rising slows the player down to this part of the jump speed, so short presses give lower jumps.</summary>
+        private const float ReleasedJumpSpeedFactor = 0.5f;
+
+        // While rising from a jump off the ground with the key held. Not for swimming, nor when a hit throws the player up
+        private bool _canCutJump;
+
         private void Regenerate(float dt)
         {
             if (Health <= 0 || Health >= MaxHealth) return;
@@ -152,6 +177,7 @@ namespace TileMaster.Entity
             Health = MaxHealth;
             velocity = Vector2.Zero;
             hasJumped = false;
+            _canCutJump = false;
             _immunityTimer = 0f;
             _debuffs.Clear();
             _swing.Cancel();
@@ -859,6 +885,13 @@ namespace TileMaster.Entity
 
             ApplyFriction(dt);
 
+            if (velocity.Y >= 0f || IsInWater) _canCutJump = false;
+            if (_canCutJump && keyboardState.IsKeyUp(Keys.Space))
+            {
+                velocity.Y = Math.Max(velocity.Y, -CurrentJumpVelocity * ReleasedJumpSpeedFactor);
+                _canCutJump = false;
+            }
+
             // handle player jump (jump impulse is in px/s)
             // only allow a jump when we believe we are on solid ground OR IN WATER (Swimming)
             bool canJump = !hasJumped && !_waitForJumpRelease && (IsOnSolidBlock || IsInWater);
@@ -877,6 +910,7 @@ namespace TileMaster.Entity
                 }
 
                 hasJumped = true;
+                _canCutJump = !IsInWater;
                 IsOnSolidBlock = false;
 
                 // Only when taking off. In the air Update stops the player at ceilings, and the nudge down
@@ -887,6 +921,7 @@ namespace TileMaster.Entity
                     velocity.Y = 0f;
                     position.Y += 5F;
                     hasJumped = false;
+                    _canCutJump = false;
                 }
             }
             // Reset jump flag if space is released while in water to allow repeated swim strokes

@@ -45,6 +45,8 @@
         Clay = 40,
         Mud = 41,
         ClayBrick = 42,
-        MudBrick = 43
+        MudBrick = 43,
+        CopperOre = 44,
+        TinOre = 45
     }
 }

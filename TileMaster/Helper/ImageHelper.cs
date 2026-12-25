@@ -33,6 +33,8 @@ namespace TileMaster.Helper
             [TileType.LavaMoss] = Color.OrangeRed,
             [TileType.Lava] = Color.Orange,
             [TileType.IronOre] = Color.Chocolate,
+            [TileType.CopperOre] = Color.MediumSeaGreen,
+            [TileType.TinOre] = Color.Gainsboro,
             [TileType.Sand] = Color.DarkKhaki,
             [TileType.Cactus] = Color.LimeGreen,
             [TileType.Sandstone] = Color.Peru,

@@ -98,6 +98,7 @@ namespace TileMaster.Manager
                     player.Layer = playerData.Layer;
                     player.Inventory = playerData.Inventory;
                     player.ActionBar = playerData.ActionBar;
+                    if (playerData.Equipment != null) player.Equipment = playerData.Equipment;
                 }
                 else
                 {
