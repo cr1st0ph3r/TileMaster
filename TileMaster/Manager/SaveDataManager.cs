@@ -230,6 +230,32 @@ namespace TileMaster.Manager
             WriteTileArray(writer, (BaseTile[])chunk.BackgroundTiles, false);
 
             WriteWater(writer, chunk);
+            WriteClosedDoors(writer, chunk);
+        }
+
+        /// <summary>
+        /// The tiles that are occupied by a placed item, which only closed doors do. After the water, because saves from
+        /// before doors were added end there.
+        /// </summary>
+        private static void WriteClosedDoors(BinaryWriter writer, Chunk chunk)
+        {
+            var closed = Enumerable.Range(0, chunk.Tiles.Length)
+                .Where(i => chunk.Tiles[i] is CollisionTile tile && tile.IsOccupied && (tile.PlacedItem != null || tile.MultiTileOffset != Point.Zero))
+                .ToList();
+            writer.Write((ushort)closed.Count);
+            foreach (int i in closed) writer.Write((ushort)i);
+        }
+
+        private static void ReadClosedDoors(BinaryReader reader, Chunk chunk)
+        {
+            var count = reader.ReadBytes(sizeof(ushort));
+            if (count.Length < sizeof(ushort)) return;
+
+            for (int left = System.BitConverter.ToUInt16(count); left > 0; left--)
+            {
+                var tile = chunk.Tiles[reader.ReadUInt16()];
+                if (tile != null) tile.IsOccupied = true;
+            }
         }
 
         /// <summary>Added to the amount of water in a tile when it is lava. Far above <see cref="WaterManager.Full"/>.</summary>
@@ -532,6 +558,7 @@ namespace TileMaster.Manager
             }
 
             ReadWater(reader, chunk);
+            ReadClosedDoors(reader, chunk);
 
             chunk.SetRectangles();
             chunk.InitializeTextures();

@@ -47,5 +47,6 @@
         Mud = 42,
         ClayBrick = 43,
         MudBrick = 44,
+        WoodenDoor = 45,
     }
 }

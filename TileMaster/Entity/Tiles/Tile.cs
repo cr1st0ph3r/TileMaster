@@ -63,6 +63,8 @@ namespace TileMaster.Entity.Tiles
                 // Draw the item centered on its designated tile area
                 bool hasPoses = PlacedItem.UprightTexture != null;
                 var itemTexture = hasPoses && pose == AttachedPose.Upright ? PlacedItem.UprightTexture : PlacedItem.Texture;
+                // Only closed doors occupy their tiles
+                if (PlacedItem.IsDoor && !IsOccupied && PlacedItem.OpenTexture != null) itemTexture = PlacedItem.OpenTexture;
 
                 // Calculate total area size in pixels
                 float targetWidth = PlacedItem.Width * Global.TileSize;

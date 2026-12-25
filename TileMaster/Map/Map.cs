@@ -316,7 +316,7 @@ namespace TileMaster.Map
             if (targetTile == null) return false;
 
             int startX = targetTile.X;
-            int startY = targetTile.Y;
+            int startY = item.IsDoor ? FindDoorTop(targetTile, item) : targetTile.Y;
 
             // 1. Validation Logic for the entire NxM area
             for (int ix = 0; ix < item.Width; ix++)
@@ -333,7 +333,7 @@ namespace TileMaster.Map
 
                     // Check if already occupied by a solid block or another item
                     if ((currentTile.IsSolid && currentTile.TileId != (int)TileType.Air) || PlatformHelper.IsPlatform(currentTile) || currentTile.PlacedItem != null || currentTile.MultiTileOffset != Point.Zero
-                        || (item.AttachesToBlocks && !IsOpenForAttachedItem(currentTile)))
+                        || (item.AttachesToBlocks && !IsOpenForAttachedItem(currentTile)) || (item.IsDoor && !IsOpenForBlock(currentTile)))
                     {
                         if (Game.GetInstance() != null)
                             Game.LogMessage("Area is already occupied.", Color.Red);
@@ -403,11 +403,16 @@ namespace TileMaster.Map
                 containerId = StationManager.Create(item.Name).Id;
             }
 
+            // Someone in the doorway would get stuck in a closed door
+            bool isClosedDoor = item.IsDoor && !IsInUse(startX, startY, item);
+
             for (int ix = 0; ix < item.Width; ix++)
             {
                 for (int iy = 0; iy < item.Height; iy++)
                 {
                     var currentTile = GetTileAt(startX + ix, startY + iy);
+                    // Tall grass would grow through the door, and open its tile when it dies
+                    if (item.IsDoor) SetTileAsAir(currentTile);
 
                     if (ix == 0 && iy == 0)
                     {
@@ -423,7 +428,7 @@ namespace TileMaster.Map
                     }
 
                     currentTile.ContainerId = containerId;
-                    currentTile.IsOccupied = false; // Item-only tile is not a block
+                    currentTile.IsOccupied = isClosedDoor; // Item-only tile is not a block, unless it is a closed door
                     currentTile.IsSolid = false;    // Items don't block movement normally
                     currentTile.MiningProgress = 0;
 
@@ -438,6 +443,81 @@ namespace TileMaster.Map
             }
             return true;
         }
+
+        #region Doors
+        // The tiles of a closed door are occupied, which stops everything that moves, but not solid: light and water pass
+
+        /// <summary>The row for the top of a door placed at a tile, so that it stands on the floor right below, wherever in the doorway the tile is.</summary>
+        private int FindDoorTop(Tile tile, Item door)
+        {
+            for (int y = tile.Y; y < tile.Y + door.Height; y++)
+            {
+                var below = GetTileAt(tile.X, y + 1);
+                if (below != null && (below.IsSolid || PlatformHelper.IsPlatform(below))) return y - door.Height + 1;
+            }
+            return tile.Y;
+        }
+
+        /// <summary>The top left tile of the door that a tile is part of, or null. It is occupied while the door is closed.</summary>
+        public Tile FindDoor(Tile tile)
+        {
+            if (tile != null && tile.MultiTileOffset != Point.Zero)
+            {
+                tile = GetTileAt(tile.X + tile.MultiTileOffset.X, tile.Y + tile.MultiTileOffset.Y);
+            }
+            return tile?.PlacedItem?.IsDoor == true ? tile : null;
+        }
+
+        /// <summary>Whether the player or a mob is where an item is, or would be.</summary>
+        private bool IsInUse(int x, int y, Item item) => falling.IsAreaInUse?.Invoke(
+            new Rectangle(x * Global.TileSize, y * Global.TileSize, item.Width * Global.TileSize, item.Height * Global.TileSize)) == true;
+
+        /// <summary>Opens a closed door, or closes an open one.</summary>
+        /// <returns>False if it can't close because someone is in the way.</returns>
+        public bool ToggleDoor(Tile tile)
+        {
+            var door = FindDoor(tile);
+            if (door == null || (!door.IsOccupied && IsInUse(door.X, door.Y, door.PlacedItem))) return false;
+
+            SetDoorClosed(door.X, door.Y, door.PlacedItem, !door.IsOccupied);
+            return true;
+        }
+
+        /// <summary>Adds a blow to a door, on top of those it already has from mobs and tools. Once it breaks, nothing is left of it.</summary>
+        /// <returns>Whether it broke.</returns>
+        public bool DamageDoor(Tile tile, int damage)
+        {
+            var door = FindDoor(tile);
+            if (door == null) return false;
+
+            door.MiningProgress += damage;
+            if (door.MiningProgress < door.PlacedItem.Hardness) return false;
+
+            var item = ClearPlacedItem(door);
+            SetDoorClosed(door.X, door.Y, item, false);
+            return true;
+        }
+
+        private void SetDoorClosed(int left, int top, Item item, bool isClosed)
+        {
+            for (int x = left; x < left + item.Width; x++)
+            {
+                for (int y = top; y < top + item.Height; y++)
+                {
+                    var part = GetTileAt(x, y);
+                    if (part == null) continue;
+                    part.IsOccupied = isClosed;
+                    var chunk = GetChunk(part.ChunkId);
+                    if (chunk != null)
+                    {
+                        chunk.HasBeenModified = true;
+                        chunk.NeedUpdate = true;
+                    }
+                    AddTileToModificationTracker(part);
+                }
+            }
+        }
+        #endregion
 
         /// <summary>Whether a tile is empty enough for items like torches. Tall grass doesn't get in the way.</summary>
         private static bool IsOpenForAttachedItem(CollisionTile tile)
@@ -546,6 +626,7 @@ namespace TileMaster.Map
                 for (int y = tile.Y; y < tile.Y + item.Height; y++)
                 {
                     var part = GetTileAt(x, y);
+                    if (part == null) continue; // in a chunk that is not loaded
                     part.PlacedItem = null;
                     part.MultiTileOffset = Point.Zero;
                     part.MiningProgress = 0;
@@ -667,7 +748,8 @@ namespace TileMaster.Map
                                     part.ContainerId = null;
                                     part.MultiTileOffset = Point.Zero;
                                     part.MiningProgress = 0;
-                                    SetTileAsAir(targetTile);
+                                    // Every tile of a closed door blocks the way
+                                    SetTileAsAir(item.IsDoor ? part : targetTile);
                                 }
                             }
                         }

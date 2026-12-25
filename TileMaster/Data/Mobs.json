@@ -51,6 +51,7 @@
     "Health": 30,
     "AttackPower": 14,
     "Defense": 0,
+    "DoorDamage": 5,
     "RetreatsAtDawn": true,
     "Spawn": {
       "Chance": 0.15,

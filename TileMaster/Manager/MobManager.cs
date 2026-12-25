@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
+using TileMaster.Entity.Tiles;
 using TileMaster.Model;
 
 namespace TileMaster.Manager
@@ -43,6 +44,9 @@ namespace TileMaster.Manager
         private const float InitialSpawnDelay = 5f;
 
         private static readonly Vector2 ContactKnockback = new Vector2(250f, -200f);
+
+        /// <summary>Seconds between the blows of a mob to a door.</summary>
+        public const float DoorHitInterval = 1f;
 
         private readonly Map.Map map;
         private readonly Player player;
@@ -143,6 +147,7 @@ namespace TileMaster.Manager
                     if (!mob.IsRetreating) mob.Target = player;
                 }
                 mob.Update(gameTime, map);
+                HitDoor(mob, (float)gameTime.ElapsedGameTime.TotalSeconds);
                 HurtPlayerOnContact(mob);
             }
 
@@ -225,6 +230,35 @@ namespace TileMaster.Manager
                 mob.Target = new Entity.Entity();
                 mob.Target.SetPosition(new Vector2(goLeft ? -1e6f : 1e6f, bounds.Y));
             }
+        }
+
+        /// <summary>Lets a mob that can break doors hit the closed one between it and its target.</summary>
+        private void HitDoor(Mob mob, float dt)
+        {
+            if (mob.DoorCooldown > 0) mob.DoorCooldown -= dt;
+            if (mob.DoorDamage <= 0 || !Rules.BreaksDoors || mob.DoorCooldown > 0 || mob.Target == null) return;
+
+            var door = FindDoorInTheWay(mob);
+            if (door == null) return;
+
+            mob.DoorCooldown = DoorHitInterval;
+            var item = door.PlacedItem;
+            if (map.DamageDoor(door, mob.DoorDamage)) Game.LogMessage($"{mob.Name} destroyed the {item.Name.ToLower()}!", Color.OrangeRed);
+            else Game.LogMessage($"{mob.Name} hits the {item.Name.ToLower()}: {door.MiningProgress}/{item.Hardness}", Color.Orange, 0.8f);
+        }
+
+        /// <summary>The closed door the mob is touching on the side of its target, or null.</summary>
+        private Tile FindDoorInTheWay(Mob mob)
+        {
+            const int Reach = 2; // pixels
+            Rectangle bounds = mob.GetRectangle();
+            bool goesLeft = mob.Target.GetPosition().X < mob.GetPosition().X;
+            int x = (goesLeft ? bounds.Left - Reach : bounds.Right - 1 + Reach) / Global.TileSize;
+            for (int y = bounds.Top / Global.TileSize; y <= (bounds.Bottom - 1) / Global.TileSize; y++)
+            {
+                if (map.FindDoor(map.GetTileAt(x, y)) is Tile door && door.IsOccupied) return door;
+            }
+            return null;
         }
 
         private void HurtPlayerOnContact(Mob mob)

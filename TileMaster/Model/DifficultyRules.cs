@@ -20,11 +20,14 @@ namespace TileMaster.Model
         /// <summary>For <see cref="MobDrop.Chance"/>.</summary>
         public double LootChance { get; private init; } = 1;
 
+        /// <summary>Whether mobs with <see cref="ReferenceMob.DoorDamage"/> break the closed doors in their way.</summary>
+        public bool BreaksDoors { get; private init; }
+
         // Mobs still appear, because torches need the gel that only slimes leave
         private static readonly DifficultyRules Peaceful = new DifficultyRules { SpawnChance = 0.5f, EnemyLimit = 0.4f, Damage = 0f, LootChance = 0.5 };
         private static readonly DifficultyRules Easy = new DifficultyRules { SpawnChance = 0.75f, EnemyLimit = 0.8f, Damage = 0.5f, LootChance = 0.75 };
         private static readonly DifficultyRules Normal = new DifficultyRules();
-        private static readonly DifficultyRules Hard = new DifficultyRules { SpawnChance = 1.5f, EnemyLimit = 1.6f, Damage = 1.5f, LootChance = 1.5 };
+        private static readonly DifficultyRules Hard = new DifficultyRules { SpawnChance = 1.5f, EnemyLimit = 1.6f, Damage = 1.5f, LootChance = 1.5, BreaksDoors = true };
 
         public static DifficultyRules Of(Difficulty difficulty) => difficulty switch
         {

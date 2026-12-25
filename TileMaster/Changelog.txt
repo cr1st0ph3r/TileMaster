@@ -212,3 +212,4 @@
 			Add the difficulty to the settings: peaceful, easy, normal, as it was until now, and hard. It changes how often mobs appear and how many, their damage, and the chances of their drops. On peaceful they don't hurt the player.
 			Blocks take several blows of the pickaxe again, depending on their hardness: two for dirt, three for stone, four for iron ore.
 			Add sounds for each blow to dirt, clay and mud.
+			Add the wooden door, made at the crafting table. Right-click opens and closes it. Mobs can't get through a closed one, but on hard difficulty zombies destroy it.

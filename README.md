@@ -176,6 +176,15 @@ A solid block for building, made by hand: one wood gives one. Like any other blo
 - **Slopes for another block**: add a texture named like its `TileType` plus `Slope` to `atlas.png` and `Data/TileMap.json`, filled at the right and bottom (/). The game turns it for the other three directions. If the pattern must not turn, like these planks, list one texture for each direction in `Alt`, each turned counterclockwise as many times as the game will turn it back.
 - **Sprites**: `Tools/GenerateWoodenBlockSprites.ps1` draws the block, its slopes and its icon.
 
+## Doors
+
+The wooden door is made at the crafting table from 6 wood. It is one tile wide and three high, and stands on the floor below the tile that is clicked, anywhere in the doorway. Right-click opens and closes it. While it is closed nothing gets through: neither the player, nor mobs, projectiles or items. Light and water do. It doesn't close while someone is in the way, and is placed open if the player stands there. The pickaxe takes it down and gives it back.
+
+On hard [difficulty](#difficulty), zombies hit the closed door between them and the player once a second. Each blow takes their `DoorDamage` (`Mobs.json`) from its `Hardness` (`Items.json`): eight of them destroy it, and leave nothing. The blows add up, also with those of the pickaxe, until the door is taken down or its part of the world is unloaded.
+
+- **New door**: add an item with `"IsInteractive": true` and `"InteractionType": 3` to `Items.json`, with an `OpenTextureName` for when it is open.
+- **Sprites**: `Tools/GenerateWoodenDoorSprites.ps1` draws the door, closed and open, and its icon.
+
 ## Roof tiles
 
 A block of red clay tiles for decoration, baked from [clay](#clay-and-mud) in the furnace: one clay gives one, in half a second. It can also be placed in the background, and the hammer turns it into slopes whose tiles stay in line with the blocks around.
@@ -364,6 +373,7 @@ The difficulty is chosen in the settings menu, is the same for every world, and 
 | Enemies at once (slimes stop at) | 2 (1) | 4 (2) | 5 (3) | 8 (5) |
 | Mob damage | none | x0.5 | x1 | x1.5 |
 | Drop chance | x0.5 | x0.75 | x1 | x1.5 |
+| Zombies break [doors](#doors) | no | no | no | yes |
 
 Drops that are certain, like gel from slimes, stay certain on every difficulty. A drop chance above 1 is a chance to leave the drop twice. On peaceful, mobs still appear, because torches need gel, but they don't hit or give debuffs. Lava, cacti and the items that mobs carry are the same on all of them.
 

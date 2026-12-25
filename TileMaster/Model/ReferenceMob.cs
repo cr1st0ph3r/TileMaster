@@ -23,6 +23,8 @@ namespace TileMaster.Model
         public int Health { get; set; }
         public int AttackPower { get; set; }
         public int Defense { get; set; }
+        /// <summary>What each of its blows takes from the hardness of a closed door, on the difficulties where doors can be broken. 0 if it leaves them alone.</summary>
+        public int DoorDamage { get; set; }
         /// <summary>Whether tiles that hurt when touched, like cactus, do nothing to it. Lava still burns it.</summary>
         public bool ImmuneToContactDamage { get; set; }
         public MobType MobType { get; set; }

@@ -45,6 +45,12 @@ namespace TileMaster.Entity
 
         public bool RetreatsAtDawn { get; private set; }
 
+        /// <summary>See <see cref="ReferenceMob.DoorDamage"/>.</summary>
+        public int DoorDamage { get; private set; }
+
+        /// <summary>Seconds until it can hit a door again. Kept by <see cref="MobManager"/>.</summary>
+        public float DoorCooldown { get; set; }
+
         /// <summary>What it gives to the player with each hit, or null.</summary>
         public MobDebuff HitDebuff { get; private set; }
 
@@ -76,6 +82,7 @@ namespace TileMaster.Entity
             SetPosition(position);
             Name = reference.Name;
             RetreatsAtDawn = reference.RetreatsAtDawn;
+            DoorDamage = reference.DoorDamage;
             Drops = reference.Drops;
             HitDebuff = reference.HitDebuff;
             if (reference.HeldItem != null) _hand = new Vector2(reference.HeldItem.HandX, reference.HeldItem.HandY);

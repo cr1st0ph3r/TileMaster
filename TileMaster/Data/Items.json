@@ -547,5 +547,19 @@
     "IsTile": true,
     "TileId": 43,
     "UseTime": 200
+  },
+  {
+    "Id": 45,
+    "Name": "Wooden Door",
+    "TextureName": "WoodenDoor",
+    "OpenTextureName": "WoodenDoorOpen",
+    "UIIcon": "UIWoodenDoor",
+    "Description": "Keeps mobs out while it is closed. Right-click it to open or close it. On hard difficulty, zombies can break it.",
+    "IsPlaceable": true,
+    "IsInteractive": true,
+    "InteractionType": 3,
+    "Width": 1,
+    "Height": 3,
+    "Hardness": 40
   }
 ]

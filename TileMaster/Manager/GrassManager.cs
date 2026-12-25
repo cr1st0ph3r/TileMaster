@@ -152,7 +152,8 @@ namespace TileMaster.Manager
                 if (tile == null || tile.TileId != (int)TileType.DirtWithGrass || tile.IsSlope) continue;
 
                 var tileAbove = map.GetTileAt(tile.X, tile.Y - 1);
-                if (tileAbove != null && tileAbove.TileId == (int)TileType.Air && tileAbove.PlacedItem == null && tileAbove.Water == 0 &&
+                if (tileAbove != null && tileAbove.TileId == (int)TileType.Air && tileAbove.PlacedItem == null &&
+                    tileAbove.MultiTileOffset == Microsoft.Xna.Framework.Point.Zero && tileAbove.Water == 0 &&
                     random.NextDouble() < TallGrassChance && !IsNearLava(tileAbove))
                 {
                     map.SetTile(tileAbove.ChunkId, tileAbove.GlobalId, (int)TileType.TallGrass);

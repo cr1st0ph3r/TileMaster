@@ -41,6 +41,12 @@
     "Output": "Anvil"
   },
   {
+    "Name": "Wooden Door",
+    "Station": "Crafting Table",
+    "Ingredients": { "Wood": 6 },
+    "Output": "Wooden Door"
+  },
+  {
     "Name": "Wooden Bow",
     "Station": "Crafting Table",
     "Ingredients": { "Wood": 10 },

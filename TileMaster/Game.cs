@@ -1097,6 +1097,10 @@ namespace TileMaster
                 var station = StationManager.Get(tile.ContainerId);
                 if (station != null) _mainPanel.ShowStation(station, item.Name, position);
             }
+            else if (item.InteractionType == InteractionType.Door)
+            {
+                if (!map.ToggleDoor(tile)) LogMessage("Something is in the way of the door.", Color.Yellow, 1.7f);
+            }
             else
             {
                 LogMessage($"Interaction {item.InteractionType} not implemented yet.", Color.Yellow, 1.7f);

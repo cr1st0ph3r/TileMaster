@@ -151,6 +151,15 @@ namespace TileMaster.Entity
         /// </summary>
         public InteractionType InteractionType { get; set; }
 
+        /// <summary>Whether it is a door: once placed, it blocks the way while it is closed.</summary>
+        public bool IsDoor => IsInteractive && InteractionType == InteractionType.Door;
+
+        /// <summary>For doors: drawn instead of <see cref="TextureName"/> while it is open.</summary>
+        public string OpenTextureName { get; set; }
+
+        [NonSerialized]
+        public Texture2D OpenTexture;
+
         // Lighting properties
         public bool IsLightSource { get; set; }
         /// <summary>
