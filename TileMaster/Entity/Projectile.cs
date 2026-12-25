@@ -34,7 +34,7 @@ namespace TileMaster.Entity
         public Projectile(Item ammoItem, Vector2 startPosition, Vector2 initialVelocity, float maxDistance, int damage, float knockback)
         {
             AmmunitionItem = ammoItem;
-            this.position = startPosition;
+            Teleport(startPosition);
             this.velocity = initialVelocity;
             this.MaxDistance = maxDistance;
             this.Damage = damage;
@@ -207,7 +207,7 @@ namespace TileMaster.Entity
                 // Draw with rotation around center
                 Vector2 origin = new Vector2(Texture.Width / 2f, Texture.Height / 2f);
                 // The hitbox is at the center of the texture
-                spriteBatch.Draw(Texture, position + new Vector2(rectangle.Width, rectangle.Height) / 2f, visiblePart, light, Rotation, origin, 1f, SpriteEffects.None, 0f);
+                spriteBatch.Draw(Texture, DrawPosition + new Vector2(rectangle.Width, rectangle.Height) / 2f, visiblePart, light, Rotation, origin, 1f, SpriteEffects.None, 0f);
             }
         }
     }

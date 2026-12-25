@@ -150,11 +150,12 @@ namespace TileMaster.Entity
         }
 
         /// <param name="shoulder">Where the arm starts, in world pixels.</param>
-        public void Draw(SpriteBatch spriteBatch, Texture2D arm, Vector2 shoulder, Color light)
+        /// <param name="alpha">How far between the last two updates it is drawn, see <see cref="Helper.FixedStepClock.Alpha"/>.</param>
+        public void Draw(SpriteBatch spriteBatch, Texture2D arm, Vector2 shoulder, Color light, float alpha)
         {
             if (!IsActive) return;
 
-            float angle = Angle;
+            float angle = MathHelper.Lerp(_previousAngle, Angle, alpha);
             Vector2 hand = GetHand(angle, FacingLeft);
 
             // The hand covers the handle

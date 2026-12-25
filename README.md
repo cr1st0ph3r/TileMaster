@@ -112,9 +112,18 @@ The settings menu opens from the main menu and from the pause menu. Changes appl
 - **Difficulty**: peaceful, easy, normal or hard (see [Difficulty](#difficulty)).
 - **VSync**: frames wait for the display, up to its refresh rate.
 - **Full screen**: a borderless window over the whole display, at its own resolution.
-- **Framerate cap**: off, 30, 60, 120, 144 or 240 FPS.
+- **Framerate cap**: off, 30, 60, 120, 144 or 240 FPS. It only changes how smooth the game looks, see [Game loop](#game-loop).
 
 To add another one, put it in `GameSettings`, give it a row in `SettingsMenu` and apply it in `Game.ApplySettings`.
+
+## Game loop
+
+The logic of the game runs in steps of 1/60 s (`FixedStepClock`), whatever the framerate: `Game.Simulate` is one step. A frame runs the steps that fit in the time since the last one, which can be several or none. Below 10 FPS the game slows down instead of catching up.
+
+- **Logic** (movement, mobs, combat, items, liquids, growth, time of the day) goes in `Simulate`, and uses the time of the step it is given.
+- **What is only seen or heard** (windows, rain, backgrounds, lighting, ambience) goes in `updateRunningState`, once per frame.
+- **Moving things are drawn between their last two steps** (`Entity.DrawPosition`), and so is the camera, so the picture is as smooth as the framerate allows. This shows them up to 1/60 s late. Use `Entity.Teleport` instead of `SetPosition` for anything that must not be seen moving there.
+- **Input** is read each frame, and `StepInput` keeps what was pressed until a step uses it, so a short press is never lost, nor counted twice.
 
 ## Worlds
 

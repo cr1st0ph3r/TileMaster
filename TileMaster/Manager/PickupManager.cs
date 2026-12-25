@@ -28,6 +28,8 @@ namespace TileMaster.Manager
         private class PickupEntity
         {
             public Vector2 Position;
+            /// <summary>Before the last update.</summary>
+            public Vector2 PreviousPosition;
             public Player Target;
             public Item ItemRef;
             public int Quantity;
@@ -57,6 +59,7 @@ namespace TileMaster.Manager
                 _pickups.Add(new PickupEntity
                 {
                     Position = startPos,
+                    PreviousPosition = startPos,
                     Target = target,
                     ItemRef = item,
                     Quantity = quantity,
@@ -85,6 +88,7 @@ namespace TileMaster.Manager
                 _pickups.AddRange(items.Select(i => new PickupEntity
                 {
                     Position = new Vector2(i.X, i.Y),
+                    PreviousPosition = new Vector2(i.X, i.Y),
                     Target = target,
                     ItemRef = i.Stack.Item,
                     Quantity = i.Stack.Quantity,
@@ -101,6 +105,7 @@ namespace TileMaster.Manager
                 for (int i = _pickups.Count - 1; i >= 0; i--)
                 {
                     var pickup = _pickups[i];
+                    pickup.PreviousPosition = pickup.Position;
                     if (pickup.IsOnGround) UpdateOnGround(pickup, dt, map);
                     else Fly(pickup, dt, map);
 
@@ -207,7 +212,8 @@ namespace TileMaster.Manager
             return position.Y >= (tile.Y + 1) * Global.TileSize - height;
         }
 
-        public void Draw(SpriteBatch spriteBatch, Map.Map map)
+        /// <param name="alpha">How far between the last two updates they are drawn, see <see cref="FixedStepClock.Alpha"/>.</param>
+        public void Draw(SpriteBatch spriteBatch, Map.Map map, float alpha)
         {
             lock (_lock)
             {
@@ -215,7 +221,7 @@ namespace TileMaster.Manager
                 {
                     // Draw centered at Position
                     var tex = ItemIcons.Get(pickup.ItemRef);
-                    Rectangle dest = GetBounds(pickup.Position);
+                    Rectangle dest = GetBounds(Vector2.Lerp(pickup.PreviousPosition, pickup.Position, alpha));
 
                     spriteBatch.Draw(tex.Texture, dest, tex.Bounds, map.GetLightAt(pickup.Position));
                 }

@@ -248,3 +248,4 @@
 			The world is now saved every 2 minutes. Saves no longer stop the game while walking, and a crash can't damage a world, nor duplicate or lose items that were moved to or from a chest.
 			Fix chests and other large items at the edge of a chunk leaving a part behind after being removed.
 			Remove the load, save and quit buttons from the top of the screen. The pause menu saves and exits.
+			The game now runs the same at any framerate. Before, jumps and walking changed a bit with it, and below 25 FPS everything slowed down. The picture is still as smooth as the framerate allows.

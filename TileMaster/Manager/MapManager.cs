@@ -126,7 +126,7 @@ namespace TileMaster.Manager
                 gameInstance?.PickupManager?.SetItems(playerData?.GroundItems, player);
                 if (playerData != null)
                 {
-                    player.SetPosition(new Vector2(playerData.X, playerData.Y));
+                    player.Teleport(new Vector2(playerData.X, playerData.Y));
                     player.Layer = playerData.Layer;
                     player.Inventory = playerData.Inventory;
                     player.ActionBar = playerData.ActionBar;
@@ -136,7 +136,7 @@ namespace TileMaster.Manager
                 else
                 {
                     // The first time in this world
-                    player.SetPosition(Entity.Entity.SpawnPoint);
+                    player.Teleport(Entity.Entity.SpawnPoint);
                     // Everything else has to be found or made, but nothing can be mined without a pickaxe, and making one takes metal
                     player.ActionBar[0] = new InventoryItem(Global.ReferenceItems[(int)Items.CopperPickaxe], 1);
                 }

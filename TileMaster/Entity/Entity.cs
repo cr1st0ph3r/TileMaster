@@ -70,6 +70,29 @@ public int Health { get; protected set; }
                 rectangle = new Rectangle((int)position.X, (int)position.Y, HitboxWidth, HitboxHeight);
         }
 
+        private Vector2 _previousPosition = SpawnPoint;
+
+        /// <summary>From <see cref="position"/> to <see cref="DrawPosition"/>.</summary>
+        protected Vector2 DrawOffset { get; private set; }
+
+        /// <summary>Where it is drawn: between where it was before the last step of the game and where it is now.</summary>
+        public Vector2 DrawPosition => position + DrawOffset;
+
+        /// <summary>Call before each step of the game, see <see cref="FixedStepClock"/>.</summary>
+        public void RememberPosition() => _previousPosition = position;
+
+        /// <summary>Call before drawing a frame.</summary>
+        /// <param name="alpha">See <see cref="FixedStepClock.Alpha"/>.</param>
+        public virtual void SetDrawMoment(float alpha) => DrawOffset = (_previousPosition - position) * (1f - alpha);
+
+        /// <summary>Puts it somewhere else at once. After <see cref="SetPosition"/> it is drawn moving there instead.</summary>
+        public void Teleport(Vector2 newPosition)
+        {
+            SetPosition(newPosition);
+            RememberPosition();
+            DrawOffset = Vector2.Zero;
+        }
+
         public virtual void Update(GameTime gameTime, Map.Map map)
         {
         }
@@ -231,7 +254,7 @@ public int Health { get; protected set; }
                 _animationManager.Rotation = Rotation;
                 _animationManager.Origin = Origin;
                 _animationManager.Tint = light;
-                _animationManager.Draw(spriteBatch, flip);
+                _animationManager.Draw(spriteBatch, flip, DrawOffset);
             }
         }
 

@@ -52,7 +52,12 @@ namespace TileMaster
         private MouseState previous_mouse;
         // The stack at the cursor ran out with the button still down
         private bool _waitForLeftRelease;
+        /// <summary>Where the mouse is in the world, in pixels.</summary>
+        private Vector2 _cursorPosition;
         private KeyboardState _lastKeyboardState;
+        /// <summary>The steps in which the logic of the game runs, see <see cref="Simulate"/>.</summary>
+        private readonly FixedStepClock _clock = new FixedStepClock();
+        private readonly StepInput _stepInput = new StepInput();
         private int cursorOnChunk = 0;
         private int lastPlayerChunk = 0;
         public IReadOnlyList<Mob> Mobs => mobManager?.Mobs;
@@ -81,8 +86,6 @@ namespace TileMaster
         private string _cachedHeldItemIcon;
 
         //timers
-        float timer5s = 1000;
-        const float TIMER5S = 5000;
         float timer2s = 1500;
         const float TIMER2S = 2500;
         float timer100ms = 0;
@@ -132,9 +135,8 @@ namespace TileMaster
             graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
             _game = this;
-            // After a hitch (e.g. loading chunks) the game slows down instead of catching up in one long step,
-            // in which things would fall through the ground
-            MaxElapsedTime = TimeSpan.FromMilliseconds(40);
+            // Below 10 FPS the game slows down instead of catching up, which would make the next frame slow as well
+            MaxElapsedTime = TimeSpan.FromMilliseconds(100);
             //show or hide title bar
             Window.IsBorderless = true;
             Settings = GameSettings.Load(GameSettings.FileLocation);
@@ -210,7 +212,7 @@ namespace TileMaster
         {
             camera.SetViewport(GraphicsDevice.Viewport);
             // The game can be paused, when the camera doesn't follow the player
-            if (Global.IsMapLoaded) camera.Update(player.GetPosition(), map.Width, map.Height);
+            if (Global.IsMapLoaded) camera.Update(player.DrawPosition, map.Width, map.Height);
             _mainPanel.UpdateLayout();
         }
 
@@ -221,6 +223,8 @@ namespace TileMaster
         private void SetState(GameState state)
         {
             _state = state;
+            // What was pressed before a pause must not count after it
+            _stepInput.Clear();
             _mainPanel.UpdateState(state);
         }
 
@@ -340,6 +344,8 @@ namespace TileMaster
             playerBiome = null;
             lastPlayerChunk = 0;
             _autosaveTimer = AutosaveTime;
+            _clock.Reset();
+            _stepInput.Clear();
         }
 
         /// <summary>Saves the world as it is now, while the game goes on. The player is only told if it fails.</summary>
@@ -478,6 +484,10 @@ namespace TileMaster
             camera.Update(new Vector2(Global.WindowWidth + _menuCameraX, _menuBackground.GetScenicCameraY()), int.MaxValue, int.MaxValue);
             _menuBackground.Update(gameTime, null);
         }
+        /// <summary>
+        /// Runs once per frame. What the framerate must not change belongs in <see cref="Simulate"/>; here is the input,
+        /// the interface, and what is only seen or heard.
+        /// </summary>
         void updateRunningState(GameTime gameTime)
         {
             // Process pending chunk loads/unloads
@@ -487,88 +497,31 @@ namespace TileMaster
             UpdateInputHandling(gameTime);
             // Paused, or left the world
             if (_state != GameState.Running) return;
-            //updates player           
-            player.Update(gameTime, map);
-            player.HitMobs(mobManager.Mobs, map);
-                 
-            // Check if player changed chunk to update loaded areas
-            if (player.OnChunk != lastPlayerChunk)
-            {
-                map.mapManager.UpdateChunks(player.GetPosition());
-                lastPlayerChunk = player.OnChunk;
-                LogMessage($"Updated chunks around chunk {player.OnChunk}", Color.LightGreen);
-            }
 
-            //update mobs
-            foreach (var (item, quantity, position) in mobManager.Update(gameTime, camera.VisibleArea, camera.GetPersistenceArea(Global.MobPersistenceMarginFraction)))
-            {
-                PickupManager.Spawn(position, item, quantity, player);
-            }
-            if (player.Health <= 0)
-            {
-                RespawnPlayer();
-            }
+            _clock.Add(gameTime.ElapsedGameTime);
+            while (_clock.TryStep(out var step)) Simulate(step);
+
+            player.SetDrawMoment(_clock.Alpha);
+            foreach (var mob in mobManager.Mobs) mob.SetDrawMoment(_clock.Alpha);
+            foreach (var projectile in projectiles) projectile.SetDrawMoment(_clock.Alpha);
+            camera.Update(player.DrawPosition, map.Width, map.Height);
+
             _mainPanel.HealthBar.SetHealth(player.Health, player.MaxHealth);
             _mainPanel.DebuffBar.SetDebuffs(player.Debuffs);
-            //update projectiles
-            for (int i = projectiles.Count - 1; i >= 0; i--)
-            {
-                var projectile = projectiles[i];
-                projectile.Update(gameTime, map);
-                if (projectile.CanBeCollected(player, map))
-                {
-                    PickupManager.Spawn(projectile.GetRectangle().Center.ToVector2(), projectile.AmmunitionItem, 1, player);
-                    projectile.IsActive = false;
-                }
-                if (!projectile.IsActive)
-                {
-                    projectiles.RemoveAt(i);
-                }
-            }
-
-            //update camera
-            camera.Update(player.GetPosition(), map.Width, map.Height);
-            
-            map.dayNight.Update(gameTime);
-            map.weather.Update(gameTime, playerBiome);
             rainManager.Update(gameTime, camera.VisibleArea, map.weather.RainAmount);
             //update background
             backgroundManager.Update(gameTime, playerBiome);
-            //timer
             float elapsed = (float)gameTime.ElapsedGameTime.TotalMilliseconds;
-            timer5s -= elapsed;
-            timer2s -= elapsed;
             timer100ms -= elapsed;
-            if (timer5s < 0)
-            {
-                UpdateEvery5000ms(gameTime);
-                timer5s = TIMER5S;
-            }
-            if (timer2s < 0)
-            {
-                UpdateEvery2000ms(gameTime);
-                timer2s = TIMER2S;
-            }
-
             if (timer100ms < 0)
             {
                 UpdateEvery100ms(gameTime);
                 timer100ms = TIMER_100MS;
             }
 
-            if (StationManager.Update(gameTime.ElapsedGameTime.TotalSeconds, CraftingManager.Recipes))
-            {
-                // A fire was lit or went out
-                map.tileShadeMgr.MarkDirty();
-            }
             _mainPanel.UpdateItemWindows(current_mouse, previous_mouse, player);
             _mainPanel.UpdateItemInfo(current_mouse, CraftingManager.Recipes);
 
-            foreach (var (item, quantity, tile) in map.UpdateModifiedTiles())
-            {
-                // Felled trees and torches whose block was removed drop as items, like mined blocks
-                PickupManager.Spawn(new Vector2((tile.X + 0.5f) * Global.TileSize, (tile.Y + 0.5f) * Global.TileSize), item, quantity, player);
-            }
             // The item at the cursor or else the selected one is in the hand of the player, and lights the way if it is a torch or a lantern
             player.HeldItem = player.GetItemInSlot(Player.GetSlotInUse(_mainPanel.SelectedItem))?.Item;
             var carriedLights = mobManager.GetLights();
@@ -585,23 +538,96 @@ namespace TileMaster
 
             // Lighting runs on a worker thread, only when tiles or the sunlight changed, the view moved, or torches flicker or are carried around
             map.tileShadeMgr.Update(gameTime, player.Layer, visibleTiles, map.weather.Sunlight, carriedLights);
-            map.water.Update(gameTime);
-            map.falling.Update(gameTime);
-            map.saplings.Update(gameTime.ElapsedGameTime.TotalSeconds);
             soundManager.UpdateCaveDrops(gameTime, player.Layer);
+            soundManager.UpdateBackground(gameTime, SoundManager.GetAmbience(player.Layer, playerBiome, map.weather.IsRaining), !map.dayNight.IsSunUp);
+            DamageNumberManager.Update(gameTime);
+
+            // Between two steps, when nothing is halfway from one place to another
+            _autosaveTimer -= elapsed;
+            if (_autosaveTimer <= 0 && _saving.IsCompleted) Autosave();
+        }
+
+        /// <summary>
+        /// One step of the logic of the game. Always takes <see cref="FixedStepClock.Step"/>, so the world does the same at any framerate:
+        /// a frame can have several steps, or none.
+        /// </summary>
+        private void Simulate(GameTime step)
+        {
+            player.RememberPosition();
+            foreach (var mob in mobManager.Mobs) mob.RememberPosition();
+            foreach (var projectile in projectiles) projectile.RememberPosition();
+
+            if (_stepInput.TakeUse(out bool isClick) && !_waitForLeftRelease) UseHeldItem(isClick);
+            //updates player           
+            player.Update(step, map, _stepInput.TakeKeyboard());
+            player.HitMobs(mobManager.Mobs, map);
+                 
+            // Check if player changed chunk to update loaded areas
+            if (player.OnChunk != lastPlayerChunk)
+            {
+                map.mapManager.UpdateChunks(player.GetPosition());
+                lastPlayerChunk = player.OnChunk;
+                LogMessage($"Updated chunks around chunk {player.OnChunk}", Color.LightGreen);
+            }
+
+            // Where the player really is. For drawing, it is moved again after the steps
+            camera.Update(player.GetPosition(), map.Width, map.Height);
+
+            //update mobs
+            foreach (var (item, quantity, position) in mobManager.Update(step, camera.VisibleArea, camera.GetPersistenceArea(Global.MobPersistenceMarginFraction)))
+            {
+                PickupManager.Spawn(position, item, quantity, player);
+            }
+            if (player.Health <= 0)
+            {
+                RespawnPlayer();
+            }
+            //update projectiles
+            for (int i = projectiles.Count - 1; i >= 0; i--)
+            {
+                var projectile = projectiles[i];
+                projectile.Update(step, map);
+                if (projectile.CanBeCollected(player, map))
+                {
+                    PickupManager.Spawn(projectile.GetRectangle().Center.ToVector2(), projectile.AmmunitionItem, 1, player);
+                    projectile.IsActive = false;
+                }
+                if (!projectile.IsActive)
+                {
+                    projectiles.RemoveAt(i);
+                }
+            }
+
+            float elapsed = (float)step.ElapsedGameTime.TotalMilliseconds;
             biomeCheckTimer -= elapsed;
             if (biomeCheckTimer <= 0)
             {
                 biomeCheckTimer = BiomeCheckTime;
                 playerBiome = BiomeFinder.GetSurfaceBiome(map, player.GridX, player.GridY); // for the landscape, the weather and the sounds
             }
-            soundManager.UpdateBackground(gameTime, SoundManager.GetAmbience(player.Layer, playerBiome, map.weather.IsRaining), !map.dayNight.IsSunUp);
-            DamageNumberManager.Update(gameTime);
-            PickupManager.Update(gameTime, map);
+            map.dayNight.Update(step);
+            map.weather.Update(step, playerBiome);
+            timer2s -= elapsed;
+            if (timer2s < 0)
+            {
+                UpdateEvery2000ms(step);
+                timer2s = TIMER2S;
+            }
 
-            // At the end, when nothing is halfway between two places
-            _autosaveTimer -= elapsed;
-            if (_autosaveTimer <= 0 && _saving.IsCompleted) Autosave();
+            if (StationManager.Update(step.ElapsedGameTime.TotalSeconds, CraftingManager.Recipes))
+            {
+                // A fire was lit or went out
+                map.tileShadeMgr.MarkDirty();
+            }
+            map.water.Update(step);
+            map.falling.Update(step);
+            map.saplings.Update(step.ElapsedGameTime.TotalSeconds);
+            foreach (var (item, quantity, tile) in map.UpdateModifiedTiles())
+            {
+                // Felled trees and torches whose block was removed drop as items, like mined blocks
+                PickupManager.Spawn(new Vector2((tile.X + 0.5f) * Global.TileSize, (tile.Y + 0.5f) * Global.TileSize), item, quantity, player);
+            }
+            PickupManager.Update(step, map);
         }
         private void RespawnPlayer()
         {
@@ -623,9 +649,6 @@ namespace TileMaster
             //check chunks for updates
             CheckChunkForUpdates();
         }
-        void UpdateEvery5000ms(GameTime gameTime)
-        {
-        }
         void UpdateInputHandling(GameTime gameTime)
         {
             // Capture mouse state at start of Update so input handling is consistent
@@ -646,7 +669,8 @@ namespace TileMaster
             if (_state != GameState.Running) return;
 
             HandleKeyboardEvents();
-            Vector2 cursorPosition = Vector2.Transform(new Vector2(current_mouse.Position.X, current_mouse.Position.Y), Matrix.Invert(camera.Transform));
+            _stepInput.SetKeyboard(_lastKeyboardState);
+            Vector2 cursorPosition = _cursorPosition = Vector2.Transform(new Vector2(current_mouse.Position.X, current_mouse.Position.Y), Matrix.Invert(camera.Transform));
             var mouseY = (int)((cursorPosition.Y) / Global.TileSize) * Global.MapWidth;
             var mouseX = (int)((cursorPosition.X) / Global.TileSize);
             mouseIsOverBlock = (mouseX + mouseY);
@@ -662,7 +686,7 @@ namespace TileMaster
             foreach (var mob in mobManager.Mobs)
             {
                 Rectangle mobBounds = mob.GetRectangle();
-                Vector2 mobScreenPos = Vector2.Transform(mob.GetPosition(), camera.Transform);
+                Vector2 mobScreenPos = Vector2.Transform(mob.DrawPosition, camera.Transform);
                 Rectangle mobScreenRect = new Rectangle((int)mobScreenPos.X, (int)mobScreenPos.Y, mobBounds.Width, mobBounds.Height);
 
                 if (mobScreenRect.Contains(current_mouse.Position.X, current_mouse.Position.Y))
@@ -705,7 +729,7 @@ namespace TileMaster
 
                 if (hoveredMob != null && _state == GameState.Running)
                 {
-                    hoveredMob.DrawHealthDisplay(spriteBatch, _debugFont, hoveredMob.GetPosition());
+                    hoveredMob.DrawHealthDisplay(spriteBatch, _debugFont, hoveredMob.DrawPosition);
                 }
 
                 foreach (var projectile in projectiles)
@@ -724,7 +748,7 @@ namespace TileMaster
                 }
 
                 DamageNumberManager.Draw(spriteBatch, _debugFont);
-                PickupManager.Draw(spriteBatch, map);
+                PickupManager.Draw(spriteBatch, map, _clock.Alpha);
 
                 //Cursor info (mouse state is captured in Update)
                 Global.CursorX = current_mouse.Position.X;
@@ -812,60 +836,15 @@ namespace TileMaster
         #region Event Handlers
         private void HandleMouseEvents()
         {
+            if (!IsActive) _stepInput.ClearUse();
             if (IsActive)
             {
                 if (current_mouse.LeftButton == ButtonState.Released) _waitForLeftRelease = false;
 
-                //temporary handlers for the buttons
-                if (!_waitForLeftRelease && current_mouse.LeftButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false)
-                {
-                    int slotIndex = Player.GetSlotInUse(_mainPanel.SelectedItem);
-                    var inventoryItem = player.GetItemInSlot(slotIndex);
-                    if (inventoryItem is null)
-                    {
-                        //no item selected
-                        return;
-                    }
-                    var item = inventoryItem.Item;
-
-                    if (player.UseCooldown <= 0)
-                    {
-                        try
-                        {
-                            // Only blocks and the hammer work on the background. Everything else is used as always
-                            bool onBackground = _mainPanel.IsBackgroundMode;
-                            if (onBackground && item.IsTile && Global.ReferenceTiles[item.TileId].IsSolid)
-                            {
-                                PlaceBackgroundTile(item, slotIndex);
-                            }
-                            else if (onBackground && item.IsTool && item.ToolAction == ToolAction.TransformBlock)
-                            {
-                                RemoveBackgroundTile(item);
-                            }
-                            else if (item.IsTile)
-                            {
-                                PlaceTile(item, slotIndex);
-                            }
-                            else if (item.IsPlaceable)
-                            {
-                                PlaceItem(item, slotIndex);
-                            }
-                            else if (item.IsTool)
-                            {
-                                if (item.ToolAction != ToolAction.Bucket) UseTool(item);
-                                // Once per click, or holding the button would fill and empty it over and over
-                                else if (previous_mouse.LeftButton == ButtonState.Released) UseBucket(item, slotIndex);
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            LogMessage($"Error using item:{e.Message}", Color.Red);
-                        }
-                        // Or the selected item would be used next, like a pickaxe on what was just placed
-                        if (slotIndex == Player.CursorSlot && Global.HeldItem == null) _waitForLeftRelease = true;
-                    }
-                }
-                else if (current_mouse.RightButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false && previous_mouse.RightButton == ButtonState.Released)
+                // The item is used in the next step of the game
+                bool isUsing = !_waitForLeftRelease && current_mouse.LeftButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false;
+                _stepInput.SetUse(isUsing, isUsing && previous_mouse.LeftButton == ButtonState.Released);
+                if (!isUsing && current_mouse.RightButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false && previous_mouse.RightButton == ButtonState.Released)
                 {
                     // Check for interactive item first
                     var targetTile = map.GetTileByGlobalId(mouseIsOverBlock);
@@ -913,6 +892,57 @@ namespace TileMaster
                 //leave game
                 if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed)
                     ExitToMenu();
+            }
+        }
+
+        /// <summary>Uses the item at the cursor or else the selected one, if it is ready.</summary>
+        /// <param name="isClick">Whether the button was just pressed, instead of being held.</param>
+        private void UseHeldItem(bool isClick)
+        {
+            int slotIndex = Player.GetSlotInUse(_mainPanel.SelectedItem);
+            var inventoryItem = player.GetItemInSlot(slotIndex);
+            if (inventoryItem is null)
+            {
+                //no item selected
+                return;
+            }
+            var item = inventoryItem.Item;
+
+            if (player.UseCooldown <= 0)
+            {
+                try
+                {
+                    // Only blocks and the hammer work on the background. Everything else is used as always
+                    bool onBackground = _mainPanel.IsBackgroundMode;
+                    if (onBackground && item.IsTile && Global.ReferenceTiles[item.TileId].IsSolid)
+                    {
+                        PlaceBackgroundTile(item, slotIndex);
+                    }
+                    else if (onBackground && item.IsTool && item.ToolAction == ToolAction.TransformBlock)
+                    {
+                        RemoveBackgroundTile(item);
+                    }
+                    else if (item.IsTile)
+                    {
+                        PlaceTile(item, slotIndex);
+                    }
+                    else if (item.IsPlaceable)
+                    {
+                        PlaceItem(item, slotIndex);
+                    }
+                    else if (item.IsTool)
+                    {
+                        if (item.ToolAction != ToolAction.Bucket) UseTool(item);
+                        // Once per click, or holding the button would fill and empty it over and over
+                        else if (isClick) UseBucket(item, slotIndex);
+                    }
+                }
+                catch (Exception e)
+                {
+                    LogMessage($"Error using item:{e.Message}", Color.Red);
+                }
+                // Or the selected item would be used next, like a pickaxe on what was just placed
+                if (slotIndex == Player.CursorSlot && Global.HeldItem == null) _waitForLeftRelease = true;
             }
         }
 
@@ -1032,7 +1062,7 @@ namespace TileMaster
             else if (item.ToolAction == ToolAction.MeleeWeapon)
             {
                 // The damage is dealt during the swing, see Player.HitMobs
-                player.Swing(item, Vector2.Transform(current_mouse.Position.ToVector2(), Matrix.Invert(camera.Transform)));
+                player.Swing(item, _cursorPosition);
                 player.UseCooldown = item.UseTime;
             }
             else
@@ -1208,9 +1238,7 @@ namespace TileMaster
         private void SpawnProjectile(Player player, Item weapon, Item ammo)
         {
             Vector2 playerCenter = player.GetPosition() + new Vector2(player.GetRectangle().Width / 2f, player.GetRectangle().Height / 2f);
-            Vector2 cursorWorldPos = Vector2.Transform(new Vector2(current_mouse.Position.X, current_mouse.Position.Y), Matrix.Invert(camera.Transform));
-
-            Vector2 direction = cursorWorldPos - playerCenter;
+            Vector2 direction = _cursorPosition - playerCenter;
             if (direction != Vector2.Zero)
             {
                 direction.Normalize();

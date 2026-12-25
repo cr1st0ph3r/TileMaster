@@ -203,7 +203,15 @@ namespace TileMaster.Entity
             _immunityTimer = 0f;
             _debuffs.Clear();
             _swing.Cancel();
-            SetPosition(SpawnPoint);
+            Teleport(SpawnPoint);
+        }
+
+        private float _drawAlpha = 1f;
+
+        public override void SetDrawMoment(float alpha)
+        {
+            base.SetDrawMoment(alpha);
+            _drawAlpha = alpha;
         }
 
         public override void Draw(SpriteBatch spriteBatch, Color light)
@@ -217,12 +225,12 @@ namespace TileMaster.Entity
 
             if (_swing.IsActive)
             {
-                _swing.Draw(spriteBatch, _armTexture, GetShoulderPosition(_swing.FacingLeft), light);
+                _swing.Draw(spriteBatch, _armTexture, GetShoulderPosition(_swing.FacingLeft) + DrawOffset, light, _drawAlpha);
             }
             else if (GetLight() != null)
             {
                 // Lights glow on their own, like the placed ones
-                ToolSwing.DrawCarried(spriteBatch, _armTexture, HeldItem, GetShoulderPosition(_facingLeft), _facingLeft, light, faded ? Color.White * 0.35f : Color.White);
+                ToolSwing.DrawCarried(spriteBatch, _armTexture, HeldItem, GetShoulderPosition(_facingLeft) + DrawOffset, _facingLeft, light, faded ? Color.White * 0.35f : Color.White);
             }
         }
 
@@ -529,7 +537,7 @@ namespace TileMaster.Entity
 
             // Brings back players that were saved outside the map, where there are no tiles and they can't move
             Vector2 inside = ClampToMap(position);
-            if (inside != position) SetPosition(inside);
+            if (inside != position) Teleport(inside);
 
             if (keyboardState.IsKeyUp(Keys.Space)) _waitForJumpRelease = false;
 

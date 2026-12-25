@@ -54,7 +54,8 @@ namespace TileMaster.Manager
         public Vector2 Origin { get; set; }
         public Color Tint { get; set; } = Color.White;
 
-        public void Draw(SpriteBatch spriteBatch, SpriteEffects spriteEffects = SpriteEffects.None)
+        /// <param name="offset">Moves it away from <see cref="Position"/>, in this frame only.</param>
+        public void Draw(SpriteBatch spriteBatch, SpriteEffects spriteEffects = SpriteEffects.None, Vector2 offset = default)
         {
             var sourceRectangle = new Rectangle(CurrentFrame * _animation.FrameWidth, 0, _animation.FrameWidth, _animation.FrameHeight);
 
@@ -68,7 +69,7 @@ namespace TileMaster.Manager
             // I should leave Origin as Zero by default, but allow setting it.
             // If Rotation is used, the user (Entity) MUST adjust Position or Origin.
 
-            spriteBatch.Draw(_animation.Texture, Position, sourceRectangle, Tint, Rotation, Origin, 1f, spriteEffects, Layer);
+            spriteBatch.Draw(_animation.Texture, Position + offset, sourceRectangle, Tint, Rotation, Origin, 1f, spriteEffects, Layer);
         }
     }
 }

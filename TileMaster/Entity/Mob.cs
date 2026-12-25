@@ -86,7 +86,7 @@ namespace TileMaster.Entity
 
             _hitboxWidth = reference.HitboxWidth > 0 ? reference.HitboxWidth : idleTexture?.Width / reference.IdleFrames ?? 0;
             _hitboxHeight = reference.HitboxHeight > 0 ? reference.HitboxHeight : idleTexture?.Height ?? 0;
-            SetPosition(position);
+            Teleport(position);
             Name = reference.Name;
             RetreatsAtDawn = reference.RetreatsAtDawn;
             DoorDamage = reference.DoorDamage;
@@ -226,7 +226,7 @@ Health = reference.Health;
                 grip.X = texture.Width - grip.X;
             }
             // Lights glow on their own, like the placed ones
-            spriteBatch.Draw(texture, position + _spriteOffset + hand, null, HeldItem.IsLightSource ? Color.White : light, 0f, grip, 1f, effects, 0f);
+            spriteBatch.Draw(texture, DrawPosition + _spriteOffset + hand, null, HeldItem.IsLightSource ? Color.White : light, 0f, grip, 1f, effects, 0f);
         }
 
         public override void TakeDamage(int damage, Vector2 knockback)
