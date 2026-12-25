@@ -10,6 +10,7 @@ namespace TileMaster.UI
         public static readonly string PanelColor = "#545454";
         public static readonly string ActionBarButtonColor = "#808080";
         public static readonly string ButtonPressedColor = "#cf5c15";
+        public static readonly string MenuButtonColor = "#3a3a3a";
 
         /// <summary>A button of the main menu, the pause menu or the settings.</summary>
         public static Button CreateMenuButton(string text) => CreateMenuButton(new Label { Text = text });
@@ -19,7 +20,7 @@ namespace TileMaster.UI
             Content = label,
             Padding = new Thickness(10, 20),
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            Background = new SolidBrush("#3a3a3a"),
+            Background = new SolidBrush(MenuButtonColor),
             OverBackground = new SolidBrush("#4a4a4a"),
             PressedBackground = new SolidBrush(ButtonPressedColor)
         };

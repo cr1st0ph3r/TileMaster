@@ -94,6 +94,8 @@ namespace TileMaster.Manager
             };
         }
 
+        public void Dispose() => _sky?.Dispose();
+
         /// <param name="biome">The biome the player is in, which picks the landscape of the surface.</param>
         public void Update(GameTime gameTime, Biome? biome)
         {

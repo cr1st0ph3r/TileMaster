@@ -84,8 +84,6 @@ namespace TileMaster.UI
             _gameUIContainer.Widgets.Add(horizontalStackPanel1);
             _gameUIContainer.Widgets.Add(HealthBar);
             _gameUIContainer.Widgets.Add(DebuffBar);
-            _gameUIContainer.Widgets.Add(_loadMapProgressBar);
-            _gameUIContainer.Widgets.Add(_progreessLabel);            
             _gameUIContainer.Widgets.Add(CommandBox);
 
             // Menu UI
@@ -106,6 +104,25 @@ namespace TileMaster.UI
             Widgets.Add(_gameUIContainer);
             Widgets.Add(_menuContainer);
 
+            // What went wrong with the last world, over the menu
+            _menuMessage = new Label
+            {
+                Top = 40,
+                Visible = false,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                TextColor = Microsoft.Xna.Framework.Color.White,
+                Background = new SolidBrush(CommonComponents.PanelColor),
+                Padding = new Thickness(10)
+            };
+            Widgets.Add(_menuMessage);
+
+            _worldMenu = new WorldMenu { Visible = false };
+            Widgets.Add(_worldMenu);
+
+            // Shown while a world is created, without the rest of the menu
+            Widgets.Add(_loadMapProgressBar);
+            Widgets.Add(_progreessLabel);
+
             // Pause menu, over the darkened world
             _pauseMenu = new VerticalStackPanel
             {
@@ -116,11 +133,11 @@ namespace TileMaster.UI
             };
             _resumeButton = CommonComponents.CreateMenuButton("RESUME");
             _pauseSettingsButton = CommonComponents.CreateMenuButton("SETTINGS");
-            _saveAndQuitButton = CommonComponents.CreateMenuButton("SAVE AND QUIT");
+            _saveAndExitButton = CommonComponents.CreateMenuButton("SAVE AND EXIT TO MENU");
             _pauseMenu.Widgets.Add(new Label { Text = "PAUSED", HorizontalAlignment = HorizontalAlignment.Center });
             _pauseMenu.Widgets.Add(_resumeButton);
             _pauseMenu.Widgets.Add(_pauseSettingsButton);
-            _pauseMenu.Widgets.Add(_saveAndQuitButton);
+            _pauseMenu.Widgets.Add(_saveAndExitButton);
 
             _pauseOverlay = new Panel { Visible = false, Background = new SolidBrush(Microsoft.Xna.Framework.Color.Black * 0.5f) };
             _pauseOverlay.Widgets.Add(_pauseMenu);
@@ -144,8 +161,10 @@ namespace TileMaster.UI
         private VerticalStackPanel _pauseMenu;
         private Button _resumeButton;
         private Button _pauseSettingsButton;
-        private Button _saveAndQuitButton;
+        private Button _saveAndExitButton;
         private SettingsMenu _settingsMenu;
+        private WorldMenu _worldMenu;
+        private Label _menuMessage;
         public Label _progreessLabel;
         public HorizontalProgressBar _loadMapProgressBar;
         public TextBox CommandBox;

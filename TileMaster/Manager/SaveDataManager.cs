@@ -32,9 +32,75 @@ namespace TileMaster.Manager
         public InventoryItem Stack { get; set; }
     }
 
+    /// <summary>A world that was saved, as listed in the menu.</summary>
+    /// <param name="FileName">Its file in the folder of the saves, without extension.</param>
+    /// <param name="Data">Null if the file can't be read.</param>
+    public record SavedWorld(string FileName, System.DateTime LastPlayed, WorldData Data)
+    {
+        public string DisplayName => FileName == SaveDataManager.FirstWorld ? "World 1" : FileName;
+    }
+
     public static class SaveDataManager
     {
         public static int Progress;
+
+        /// <summary>The file of the only world there was before there could be several.</summary>
+        public const string FirstWorld = "map";
+        private const string WorldExtension = ".tlm";
+
+        /// <summary>The world that is saved and loaded, see <see cref="SavedWorld.FileName"/>. Only change it while none is loaded.</summary>
+        public static string CurrentWorld { get; set; } = FirstWorld;
+
+        private static string WorldPath => GetWorldPath(CurrentWorld);
+
+        private static string GetWorldPath(string fileName) => Path.Combine(Global.SaveDataFolderName, fileName + WorldExtension);
+
+        /// <summary>All the saved worlds, the last one played first.</summary>
+        public static List<SavedWorld> GetWorlds()
+        {
+            if (!Directory.Exists(Global.SaveDataFolderName)) return new List<SavedWorld>();
+
+            return Directory.GetFiles(Global.SaveDataFolderName, "*" + WorldExtension)
+                .Select(path => new SavedWorld(Path.GetFileNameWithoutExtension(path), File.GetLastWriteTime(path), TryReadWorldData(path)))
+                .OrderByDescending(world => world.LastPlayed)
+                .ToList();
+        }
+
+        /// <summary>A name for a new world that no other has: World 1, World 2 and so on.</summary>
+        public static string GetNewWorldName()
+        {
+            // The first world is shown as World 1
+            int number = File.Exists(GetWorldPath(FirstWorld)) ? 2 : 1;
+            while (File.Exists(GetWorldPath($"World {number}"))) number++;
+            return $"World {number}";
+        }
+
+        private static WorldData TryReadWorldData(string path)
+        {
+            try
+            {
+                using (new ArchiveAccess(write: false))
+                using (var archive = ZipFile.OpenRead(path))
+                {
+                    return ReadWorldData(archive);
+                }
+            }
+            catch (System.Exception e) when (e is IOException or InvalidDataException or JsonException or System.UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+
+        private static WorldData ReadWorldData(ZipArchive archive)
+        {
+            var entry = archive.GetEntry("worlddata.json");
+            if (entry == null) return null;
+
+            using (var stream = entry.Open())
+            {
+                return JsonSerializer.Deserialize<WorldData>(stream, new JsonSerializerOptions { IncludeFields = true });
+            }
+        }
 
         /// <summary>
         /// Chunks are loaded on background threads while others are saved, all from the same file.
@@ -67,27 +133,48 @@ namespace TileMaster.Manager
         /// <summary>
         /// Saves the map data. Updates the existing archive with active chunks.
         /// </summary>
+        /// <param name="activeChunks">By their 1-based id. They are saved one at a time, in order.</param>
         /// <param name="explored">See <see cref="ExploredMap.GetSaveData"/>. If null, the one in the file stays.</param>
-        public static void SaveGame(WorldData worldData, Dictionary<int, Chunk> activeChunks, byte[] explored = null)
+        public static void SaveGame(WorldData worldData, IEnumerable<KeyValuePair<int, Chunk>> activeChunks, byte[] explored = null)
         {
             if (Directory.Exists(Global.SaveDataFolderName) == false)
             {
                 Directory.CreateDirectory(Global.SaveDataFolderName);
             }
 
-            var archivePath = Path.Combine(Global.SaveDataFolderName, "map.tlm");
+            var archivePath = WorldPath;
 
-            // Open in Update mode to preserve unloaded chunks that are already on disk
             using (new ArchiveAccess(write: true))
-            using (var fs = File.Open(archivePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
-            using (var archive = new ZipArchive(fs, ZipArchiveMode.Update))
+            {
+                if (File.Exists(archivePath))
+                {
+                    // Open in Update mode to preserve unloaded chunks that are already on disk
+                    WriteWorld(archivePath, FileMode.Open, ZipArchiveMode.Update, worldData, activeChunks, explored);
+                    return;
+                }
+
+                // Create mode writes each entry straight to the file, while Update would hold the whole world in memory.
+                // It only gets its name once complete, so that closing the game meanwhile doesn't leave half a world
+                string unfinishedPath = archivePath + ".tmp";
+                WriteWorld(unfinishedPath, FileMode.Create, ZipArchiveMode.Create, worldData, activeChunks, explored);
+                File.Move(unfinishedPath, archivePath);
+            }
+        }
+
+        private static void WriteWorld(string path, FileMode fileMode, ZipArchiveMode archiveMode, WorldData worldData, IEnumerable<KeyValuePair<int, Chunk>> activeChunks, byte[] explored)
+        {
+            // Entries can only be looked up in Update mode. A new file has none to replace
+            ZipArchiveEntry Replace(ZipArchive archive, string name, CompressionLevel level)
+            {
+                if (archiveMode == ZipArchiveMode.Update) archive.GetEntry(name)?.Delete();
+                return archive.CreateEntry(name, level);
+            }
+
+            using (var fs = File.Open(path, fileMode, FileAccess.ReadWrite, FileShare.None))
+            using (var archive = new ZipArchive(fs, archiveMode))
             {
                 // 1. Save World Data
-                var worldEntry = archive.GetEntry("worlddata.json");
-                if (worldEntry != null) worldEntry.Delete();
-
-                worldEntry = archive.CreateEntry("worlddata.json", CompressionLevel.Optimal);
-                using (var entryStream = worldEntry.Open())
+                using (var entryStream = Replace(archive, "worlddata.json", CompressionLevel.Optimal).Open())
                 {
                     var options = new JsonSerializerOptions { IncludeFields = true };
                     var worldBytes = JsonSerializer.SerializeToUtf8Bytes(worldData, options);
@@ -99,12 +186,7 @@ namespace TileMaster.Manager
                 {
                     if (kvp.Value == null) continue;
 
-                    string entryName = $"chunks/{kvp.Key}.bin";
-                    var chunkEntry = archive.GetEntry(entryName);
-                    if (chunkEntry != null) chunkEntry.Delete();
-
-                    chunkEntry = archive.CreateEntry(entryName, CompressionLevel.Fastest);
-                    using (var stream = chunkEntry.Open())
+                    using (var stream = Replace(archive, $"chunks/{kvp.Key}.bin", CompressionLevel.Fastest).Open())
                     using (var writer = new BinaryWriter(stream))
                     {
                         WriteChunkEntry(writer, kvp.Value);
@@ -112,11 +194,7 @@ namespace TileMaster.Manager
                 }
 
                 // 3. Save Containers
-                var containerEntry = archive.GetEntry("containers.json");
-                if (containerEntry != null) containerEntry.Delete();
-
-                containerEntry = archive.CreateEntry("containers.json", CompressionLevel.Optimal);
-                using (var entryStream = containerEntry.Open())
+                using (var entryStream = Replace(archive, "containers.json", CompressionLevel.Optimal).Open())
                 {
                     var options = new JsonSerializerOptions { IncludeFields = true, WriteIndented = true };
                     var containerBytes = JsonSerializer.SerializeToUtf8Bytes(ContainerManager.Containers, options);
@@ -124,8 +202,7 @@ namespace TileMaster.Manager
                 }
 
                 // 4. Save Stations
-                archive.GetEntry("stations.json")?.Delete();
-                using (var entryStream = archive.CreateEntry("stations.json", CompressionLevel.Optimal).Open())
+                using (var entryStream = Replace(archive, "stations.json", CompressionLevel.Optimal).Open())
                 {
                     StationManager.Save(entryStream);
                 }
@@ -133,8 +210,7 @@ namespace TileMaster.Manager
                 // 5. Save what the player has explored
                 if (explored != null)
                 {
-                    archive.GetEntry(ExploredEntry)?.Delete();
-                    using (var entryStream = archive.CreateEntry(ExploredEntry, CompressionLevel.Fastest).Open())
+                    using (var entryStream = Replace(archive, ExploredEntry, CompressionLevel.Fastest).Open())
                     {
                         entryStream.Write(explored, 0, explored.Length);
                     }
@@ -257,7 +333,7 @@ namespace TileMaster.Manager
         /// </summary>
         public static WorldData LoadGame()
         {
-            var archivePath = Path.Combine(Global.SaveDataFolderName, "map.tlm");
+            var archivePath = WorldPath;
             if (!File.Exists(archivePath)) return null;
 
             using (new ArchiveAccess(write: false))
@@ -289,19 +365,8 @@ namespace TileMaster.Manager
                     }
                 }
 
-                var worldEntry = archive.GetEntry("worlddata.json");
-                if (worldEntry != null)
-                {
-                    using (var stream = worldEntry.Open())
-                    {
-                        var options = new JsonSerializerOptions { IncludeFields = true };
-                        return JsonSerializer.Deserialize<WorldData>(stream, options);
-                    }
-                }
-
-               
+                return ReadWorldData(archive);
             }
-            return null;
         }
 
         private const string ExploredEntry = "explored.bin";
@@ -309,7 +374,7 @@ namespace TileMaster.Manager
         /// <summary>What was saved of <see cref="ExploredMap"/>. Null in saves from before it was added.</summary>
         public static byte[] LoadExplored()
         {
-            var archivePath = Path.Combine(Global.SaveDataFolderName, "map.tlm");
+            var archivePath = WorldPath;
             if (!File.Exists(archivePath)) return null;
 
             using (new ArchiveAccess(write: false))
@@ -336,7 +401,7 @@ namespace TileMaster.Manager
                 Directory.CreateDirectory(Global.SaveDataFolderName);
             }
 
-            var archivePath = Path.Combine(Global.SaveDataFolderName, "map.tlm");
+            var archivePath = WorldPath;
 
             using (new ArchiveAccess(write: true))
             using (var fs = File.Open(archivePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
@@ -367,7 +432,7 @@ namespace TileMaster.Manager
 
         public static PlayerData LoadPlayerData()
         {
-            var archivePath = Path.Combine(Global.SaveDataFolderName, "map.tlm");
+            var archivePath = WorldPath;
             if (!File.Exists(archivePath)) return null;
 
             using (new ArchiveAccess(write: false))
@@ -414,7 +479,7 @@ namespace TileMaster.Manager
         /// </summary>
         public static Chunk LoadChunk(int chunkId)
         {
-            var archivePath = Path.Combine(Global.SaveDataFolderName, "map.tlm");
+            var archivePath = WorldPath;
             if (!File.Exists(archivePath)) return null;
 
             using (new ArchiveAccess(write: false))

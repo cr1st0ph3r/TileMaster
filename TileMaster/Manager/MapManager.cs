@@ -17,9 +17,8 @@ namespace TileMaster.Manager
 
         private WorldData worldData;
         private Map.Map map;
-        //The map dictionary used for map generation
+        //The map dictionary used for map generation. Only kept while it lasts, because it takes a lot of memory
         public Dictionary<int, CollisionTile> MapDictionary { get; set; }
-        public Dictionary<int, CollisionTile> BackgroundMapDictionary { get; set; }
 
         private ConcurrentQueue<(int index, Chunk chunk)> _loadedChunksQueue = new ConcurrentQueue<(int index, Chunk chunk)>();
        
@@ -79,7 +78,11 @@ namespace TileMaster.Manager
             var gameInstance = Game.GetInstance();
             worldData = SaveDataManager.LoadGame();
 
-            if (worldData == null) return; // Handle error appropriately
+            if (worldData == null) throw new System.IO.InvalidDataException("The world could not be read");
+
+            Global.SetMapSize(worldData.WorldWidth, worldData.WorldHeight);
+            map.Width = Global.MapWidth * Global.TileSize;
+            map.Height = Global.MapHeight * Global.TileSize;
 
             map.dayNight.TimeOfDay = worldData.TimeOfDay;
             map.weather.Restore(worldData.Weather, worldData.WeatherTimeLeft);
@@ -98,6 +101,8 @@ namespace TileMaster.Manager
                 }
                 else
                 {
+                    // The first time in this world
+                    player.SetPosition(Entity.Entity.SpawnPoint);
                     // Default items
                     player.ActionBar[0] = new InventoryItem(Global.ReferenceItems[(int)Items.Torch], 99);
                     player.ActionBar[1] = new InventoryItem(Global.ReferenceItems[(int)Items.Pickaxe], 1);
@@ -112,25 +117,12 @@ namespace TileMaster.Manager
                 }
             }
 
-            gameInstance._mainPanel.InitializeLoadProgress("Initializing map structure");
-
-            Global.MapHeightMultiplier = worldData.WorldHeight;
-            Global.MapWidthMultiplier = worldData.WorldWidth;
-
-            // Recalculate global dimensions
-            Global.MapWidth = Global.MapWidthMultiplier * Global.ChunkSize;
-            Global.MapHeight = Global.MapHeightMultiplier * Global.ChunkSize;
-
-            map.Width = Global.MapWidth * Global.TileSize;
-            map.Height = Global.MapHeight * Global.TileSize;
-
             map.explored.Reset(SaveDataManager.LoadExplored());
 
             int totalChunks = worldData.WorldWidth * worldData.WorldHeight;
             map.Chunks = new Chunk[totalChunks];
 
             Global.IsMapLoaded = true;
-            gameInstance._mainPanel.HideLoadProgress();
         }
 
         public void ProcessPendingChunks()
@@ -277,13 +269,20 @@ namespace TileMaster.Manager
 
         #region Map Generation
 
-        public void GenerateMap()
+        /// <summary>
+        /// Creates a world of the current size of the map, and saves it to the current world of <see cref="SaveDataManager"/>.
+        /// </summary>
+        /// <param name="reportProgress">Called with what is being done, on the thread this runs on.</param>
+        public void GenerateMap(System.Action<string> reportProgress = null)
         {
-            var gameInstance = Game.GetInstance();
-            int seed = Game.rnd.Next(100000000); // Master seed for the world
-            var world = WorldGenerator.Generate(seed, gameInstance._mainPanel.InitializeLoadProgress);
+            // Those of the last world
+            ContainerManager.Containers = new Dictionary<System.Guid, Container>();
+            StationManager.Clear();
 
-            gameInstance._mainPanel.InitializeLoadProgress("Generating map dictionary");
+            int seed = Game.rnd.Next(100000000); // Master seed for the world
+            var world = WorldGenerator.Generate(seed, reportProgress);
+
+            reportProgress?.Invoke("Generating map dictionary");
             MapDictionary = GenerateMapDictionary(world.Tiles);
             foreach (var tile in MapDictionary.Values)
             {
@@ -291,22 +290,22 @@ namespace TileMaster.Manager
                 tile.IsLava = world.Lava[tile.X, tile.Y];
             }
             ImageHelper.SaveMapDictionaryAsImage(MapDictionary, "GeneratedMap.png");
-            BackgroundMapDictionary = GenerateMapDictionary(world.Walls);
-            
-            gameInstance._mainPanel.InitializeLoadProgress("Decorating map");
+
+            reportProgress?.Invoke("Decorating map");
             WorldDecorator.DecorateCaves(MapDictionary);
 
-            gameInstance._mainPanel.InitializeLoadProgress("Generating chunks");
-            ToChunks();
+            reportProgress?.Invoke("Generating chunks");
+            ToChunks(world);
+            MapDictionary = null;
 
-            gameInstance._mainPanel.InitializeLoadProgress("Planting trees");
+            reportProgress?.Invoke("Planting trees");
             var random = new System.Random(seed);
             WorldDecorator.PlantTrees(map, random);
             WorldDecorator.PlantDesert(map, random);
             WorldDecorator.PlantTundra(map, random);
 
             // After the trees, which need full blocks under them
-            gameInstance._mainPanel.InitializeLoadProgress("Smoothing slopes");
+            reportProgress?.Invoke("Smoothing slopes");
             WorldDecorator.AddSlopes(map, random);
             // these chunks are only saved; textures are chosen when they are loaded again
             map.ModifiedTiles.Clear();
@@ -317,13 +316,18 @@ namespace TileMaster.Manager
             worldData = new WorldData
             {
                 WorldHeight = Global.MapHeightMultiplier,
-                WorldWidth = Global.MapWidthMultiplier
+                WorldWidth = Global.MapWidthMultiplier,
+                TimeOfDay = map.dayNight.TimeOfDay,
+                Weather = map.weather.Current,
+                WeatherTimeLeft = map.weather.TimeLeft,
+                Saplings = map.saplings.TimeLeft
             };
 
             map.explored.Reset();
-            gameInstance._mainPanel.InitializeLoadProgress("Saving map to file");
-            SaveMap();
-            gameInstance._mainPanel.HideLoadProgress();
+            reportProgress?.Invoke("Saving map to file");
+            SaveDataManager.SaveGame(worldData, TakeGeneratedChunks(world), map.explored.GetSaveData());
+            // Only the chunks around the player are loaded again
+            map.Chunks = null;
         }
         /// <summary>
         /// Generate a dictionary map from a 2d integer array using threads
@@ -354,10 +358,57 @@ namespace TileMaster.Manager
             });
 
             // 3. Convert the array to a dictionary
-            return tileArray.ToDictionary(t => t.GlobalId, t => t);
+            var dictionary = new Dictionary<int, CollisionTile>(totalTiles);
+            foreach (var tile in tileArray) dictionary.Add(tile.GlobalId, tile);
+            return dictionary;
         }
 
-        private void ToChunks()
+        /// <summary>Completes the chunks one by one with their background, and lets go of each once it is saved.</summary>
+        private IEnumerable<KeyValuePair<int, Chunk>> TakeGeneratedChunks(WorldGenContext world)
+        {
+            for (int i = 0; i < map.Chunks.Length; i++)
+            {
+                var chunk = map.Chunks[i];
+                map.Chunks[i] = null;
+                if (chunk.BackgroundTiles == null) AddBackground(chunk, world);
+                yield return new KeyValuePair<int, Chunk>(i + 1, chunk);
+            }
+        }
+
+        private static void AddBackground(Chunk chunk, WorldGenContext world)
+        {
+            chunk.BackgroundTiles = new BackgroundTile[chunk.Tiles.Length];
+            for (int i = 0; i < chunk.Tiles.Length; i++)
+            {
+                var tile = chunk.Tiles[i];
+                var wall = Global.ReferenceTiles[world.Walls[tile.X, tile.Y]];
+                var bgTile = new CollisionTile(wall, tile.X, tile.Y, i, tile.GlobalId).ToBackgroundTile();
+                bgTile.Color = "Gray";
+                bgTile.LocalId = i;
+                bgTile.ChunkId = tile.ChunkId;
+                chunk.BackgroundTiles[i] = bgTile;
+            }
+        }
+
+        /// <summary>Whether a chunk has open sky in it or right above. Decorating the surface changes the background there.</summary>
+        private static bool IsNearSky(Chunk chunk, WorldGenContext world)
+        {
+            var first = chunk.Tiles[0];
+            for (int x = first.X; x < first.X + Global.ChunkSize; x++)
+            {
+                for (int y = System.Math.Max(0, first.Y - 1); y < first.Y + Global.ChunkSize; y++)
+                {
+                    if (world.Walls[x, y] == (int)TileType.Air) return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Splits the map in chunks. Those that are not near the sky get no background until they are saved:
+        /// a tile takes a lot of memory, and large worlds have millions of them.
+        /// </summary>
+        private void ToChunks(WorldGenContext world)
         {
             // Use ceiling to include partial sectors if map size isn't an exact multiple of chunk size
             var SectorsInX = (Global.MapWidth + Global.ChunkSize - 1) / Global.ChunkSize;
@@ -410,13 +461,6 @@ namespace TileMaster.Manager
                                 chunk.HasWater = true;
                             }
 
-                            // Create background tile
-                            var bgTile = BackgroundMapDictionary[globalId].ToBackgroundTile();
-                            bgTile.Color = "Gray";
-                            bgTile.LocalId = localChunkCounter;
-                            bgTile.ChunkId = chunkIndex + 1;
-                            chunk.BackgroundTiles[localChunkCounter] = bgTile;
-
                             // also update the master map entry
                             MapDictionary[globalId].IsEdgeTile = isEdgeTile;
 
@@ -424,6 +468,8 @@ namespace TileMaster.Manager
                             localChunkCounter++;
                         }
                     }
+                    chunk.BackgroundTiles = null;
+                    if (IsNearSky(chunk, world)) AddBackground(chunk, world);
                     chunks[chunkIndex] = chunk;
                     chunkIndex++;
                 }

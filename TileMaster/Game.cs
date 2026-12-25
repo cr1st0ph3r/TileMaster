@@ -8,6 +8,7 @@ using Myra.Graphics2D.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using TileMaster.Data;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
@@ -55,6 +56,10 @@ namespace TileMaster
         private int lastPlayerChunk = 0;
         public IReadOnlyList<Mob> Mobs => mobManager?.Mobs;
         private MobManager mobManager;
+        /// <summary>The creation of a world, on another thread. Null if there is none going on.</summary>
+        private Task _worldCreation;
+        /// <summary>The last save from the button, on another thread.</summary>
+        private Task _saving = Task.CompletedTask;
         private Mob hoveredMob;
         private Texture2D mainMenuBackground;
         private float _mainMenuScrollOffset = 0f;
@@ -200,36 +205,139 @@ namespace TileMaster
             _mainPanel.UpdateState(state);
         }
 
-        public void LoadMap()
+        /// <summary>Creates a world in a new file, and enters it once it is ready.</summary>
+        public void CreateWorld(WorldSize size)
         {
-            //do I have a map to load?
-            if (map.CheckIfMapDataExists() == false)
+            SaveDataManager.CurrentWorld = SaveDataManager.GetNewWorldName();
+            Global.SetMapSize(size.Width, size.Height);
+            ResetWorld();
+            SetState(GameState.Loading);
+            var mapManager = map.mapManager;
+            // On another thread, to not block the UI
+            _worldCreation = Task.Run(() => mapManager.GenerateMap(_mainPanel.InitializeLoadProgress));
+        }
+
+        /// <summary>Enters a saved world, see <see cref="SavedWorld.FileName"/>.</summary>
+        public void LoadWorld(string fileName)
+        {
+            _saving.Wait();
+            SaveDataManager.CurrentWorld = fileName;
+            ResetWorld();
+            EnterWorld();
+        }
+
+        private void UpdateWorldCreation()
+        {
+            if (!_worldCreation.IsCompleted) return;
+
+            var error = _worldCreation.Exception;
+            _worldCreation = null;
+            _mainPanel.HideLoadProgress();
+            if (error == null) EnterWorld();
+            else ReturnToMenu($"The world could not be created: {error.InnerException.Message}");
+        }
+
+        /// <summary>Loads the current world and starts playing in it.</summary>
+        private void EnterWorld()
+        {
+            try
             {
-                map.mapManager.GenerateMap();
+                map.mapManager.LoadMap(player);
             }
-            map.mapManager.LoadMap(player);
-            // Of the last world
-            playerBiome = null;
+            catch (Exception e)
+            {
+                ReturnToMenu($"The world could not be loaded: {e.Message}");
+                return;
+            }
             // Initial chunk update to load area around player
             map.mapManager.UpdateChunks(player.GetPosition());
             _mainPanel.BuildActionBar(player);
             _mainPanel.BuildPlayerInventory(player);
+            SetState(GameState.Running);
         }
 
-        /// <summary>Removes the projectiles, also the stuck ones, which would stay when another map is loaded.</summary>
-        public void ClearProjectiles() => projectiles.Clear();
+        /// <summary>Saves the world and goes back to the main menu.</summary>
+        public void ExitToMenu()
+        {
+            if (Global.IsMapLoaded)
+            {
+                try
+                {
+                    SaveBeforeLeaving();
+                }
+                catch (Exception e)
+                {
+                    // Stay in the world, or everything since the last save would be lost
+                    LogMessage($"The world could not be saved: {e.Message}", Color.Red);
+                    return;
+                }
+            }
+            ReturnToMenu();
+        }
+
+        /// <param name="message">Shown in the menu, if something went wrong.</param>
+        private void ReturnToMenu(string message = null)
+        {
+            _mainPanel.CloseAll();
+            ResetWorld();
+            SetState(GameState.Menu);
+            _mainPanel.ShowMenuMessage(message);
+        }
+
+        /// <summary>
+        /// Replaces everything that belongs to a world, so that nothing of the last one is left in the next,
+        /// not even the chunks that are still being loaded on other threads.
+        /// </summary>
+        private void ResetWorld()
+        {
+            Global.IsMapLoaded = false;
+            Global.HeldItem = null;
+            map = new Map.Map();
+            player = new Player();
+            player.Load(Content);
+            player.Hurt += () => soundManager.Play(Sound.PlayerHurt);
+            map.falling.IsAreaInUse = map.water.IsAreaInUse = area => area.Intersects(player.GetRectangle()) || mobManager.Mobs.Any(mob => area.Intersects(mob.GetRectangle()));
+
+            backgroundManager?.Dispose();
+            backgroundManager = new BackgroundManager();
+            backgroundManager.Load(Content, GraphicsDevice, player, map.dayNight, map.weather);
+            mobManager = new MobManager(map, player, Content);
+            mobManager.SoundMade += (mob, sound) => soundManager.PlayAt(sound, mob.GetRectangle().Center.ToVector2(), player.GetRectangle().Center.ToVector2());
+            rainManager = new RainManager(map);
+            DamageNumberManager = new DamageNumberManager();
+            PickupManager.SetItems(null, player);
+            soundManager.StopBackground();
+
+            projectiles.Clear();
+            Messages.Clear();
+            hoveredMob = null;
+            playerBiome = null;
+            lastPlayerChunk = 0;
+        }
 
         public void SaveMap()
         {
-            map.mapManager.SaveMap(player);
-            LogMessage("Map saved successfully", Color.Green);
+            if (!_saving.IsCompleted) return;
+
+            var (mapManager, savedPlayer) = (map.mapManager, player);
+            // On another thread, to not block the UI
+            _saving = Task.Run(() =>
+            {
+                try
+                {
+                    mapManager.SaveMap(savedPlayer);
+                    LogMessage("Map saved successfully", Color.Green);
+                }
+                catch (Exception e)
+                {
+                    LogMessage($"The world could not be saved: {e.Message}", Color.Red);
+                }
+            });
         }
 
         #region Game Overrides
         protected override void Initialize()
         {
-            map = new Map.Map();
-            player = new Player();
             IsMouseVisible = true;
             this.Exiting += OnGameExiting;
             base.Initialize();
@@ -244,10 +352,6 @@ namespace TileMaster
             _debugFont = Content.Load<SpriteFont>("Fonts/FineFont");
             Messages = new List<Misc.Message>();
 
-            backgroundManager = new BackgroundManager();
-
-            backgroundManager.Load(Content, GraphicsDevice, player, map.dayNight, map.weather);
-
             _desktop = new Desktop
             {
                 // HasExternalTextInput = true
@@ -257,8 +361,6 @@ namespace TileMaster
             _desktop.Root = _mainPanel;
 
             _mainPanel.ShowWindows();
-
-            player.Load(Content);
 
             mainMenuBackground = Content.Load<Texture2D>("UI/MainMenuBackground");
 
@@ -275,16 +377,11 @@ namespace TileMaster
             // the atlas plus every composed grass, tree and moss tile (see GrassAutotile, TreeAutotile and MossAutotile)
             Global.Atlas = Map.GrassAutotile.BuildAtlas(GraphicsDevice, Content.Load<Texture2D>("Atlas"));
 
-            DamageNumberManager = new DamageNumberManager();
             PickupManager = new PickupManager(this);
-            mobManager = new MobManager(map, player, Content);
             soundManager = new SoundManager(Content);
-            rainManager = new RainManager(map);
             ApplyVolume();
-            mobManager.SoundMade += (mob, sound) => soundManager.PlayAt(sound, mob.GetRectangle().Center.ToVector2(), player.GetRectangle().Center.ToVector2());
             PickupManager.PickedUp += () => soundManager.Play(Sound.ItemPickup);
-            player.Hurt += () => soundManager.Play(Sound.PlayerHurt);
-            map.falling.IsAreaInUse = map.water.IsAreaInUse = area => area.Intersects(player.GetRectangle()) || mobManager.Mobs.Any(mob => area.Intersects(mob.GetRectangle()));
+            ResetWorld();
         }
 
         protected override void UnloadContent()
@@ -314,6 +411,12 @@ namespace TileMaster
                 HandleMenuInput();
             }
 
+            else if (_state == GameState.Loading)
+            {
+                updateMenuState(gameTime);
+                UpdateWorldCreation();
+            }
+
             else if (_state == GameState.Paused)
             {
                 HandleMenuInput();
@@ -341,7 +444,8 @@ namespace TileMaster
             
             // Input handling
             UpdateInputHandling(gameTime);
-            if (_state == GameState.Paused) return;
+            // Paused, or left the world
+            if (_state != GameState.Running) return;
             //updates player           
             player.Update(gameTime, map);
             player.HitMobs(mobManager.Mobs, map);
@@ -494,6 +598,7 @@ namespace TileMaster
             }
             //these actions should only be checked if the game windows is active
             HandleMouseEvents();
+            if (_state != GameState.Running) return;
 
             HandleKeyboardEvents();
             Vector2 cursorPosition = Vector2.Transform(new Vector2(current_mouse.Position.X, current_mouse.Position.Y), Matrix.Invert(camera.Transform));
@@ -527,12 +632,12 @@ namespace TileMaster
         {
             GraphicsDevice.Clear(Color.Black);
 
-            if (_state == GameState.Menu)
+            if (_state == GameState.Menu || _state == GameState.Loading)
             {
-                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null);
+                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointWrap, null, null);
 
                 // Draw the background using a source rectangle that is offset by _mainMenuScrollOffset.
-                // SamplerState.LinearWrap will handle the tiling.
+                // SamplerState.PointWrap will handle the tiling.
                 Rectangle destinationRectangle = new Rectangle(0, 0, graphics.PreferredBackBufferWidth, graphics.PreferredBackBufferHeight);
                 Rectangle sourceRectangle = new Rectangle((int)_mainMenuScrollOffset, 0, mainMenuBackground.Width, mainMenuBackground.Height);
                 spriteBatch.Draw(mainMenuBackground, destinationRectangle, sourceRectangle, Color.White);
@@ -768,7 +873,7 @@ namespace TileMaster
                 }
                 //leave game
                 if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed)
-                    Exit();
+                    ExitToMenu();
             }
         }
 
@@ -1027,13 +1132,13 @@ namespace TileMaster
             _lastKeyboardState = currentKeyboardState;
         }
   
-        /// <summary>In the main menu and while paused, Esc goes one step back: from the settings to the menu, and from the pause menu to the game.</summary>
+        /// <summary>In the main menu and while paused, Esc goes one step back: from the settings or the list of worlds to the menu, and from the pause menu to the game.</summary>
         private void HandleMenuInput()
         {
             KeyboardState currentKeyboardState = Keyboard.GetState();
             if (IsActive && currentKeyboardState.IsKeyDown(Keys.Escape) && _lastKeyboardState.IsKeyUp(Keys.Escape))
             {
-                if (!_mainPanel.CloseSettings() && _state == GameState.Paused) Resume();
+                if (!_mainPanel.GoBack() && _state == GameState.Paused) Resume();
             }
             _lastKeyboardState = currentKeyboardState;
             // So that scrolling and clicking in the menus does nothing in the game afterwards
@@ -1089,9 +1194,15 @@ namespace TileMaster
             if (Global.IsMapLoaded && map?.mapManager != null)
             {
                 System.Diagnostics.Debug.WriteLine("Saving map before exit...");
-                ReturnHeldItem();
-                map.mapManager.SaveMap(player);
+                SaveBeforeLeaving();
             }
+        }
+
+        private void SaveBeforeLeaving()
+        {
+            _saving.Wait();
+            ReturnHeldItem();
+            map.mapManager.SaveMap(player);
         }
         #endregion
 

@@ -69,6 +69,12 @@ namespace TileMaster.Misc
             _stars = CreateStars();
         }
 
+        /// <summary>Frees the textures, which are made here and not loaded from the content.</summary>
+        public void Dispose()
+        {
+            foreach (var texture in new[] { _pixel, _gradient, _glowGradient, _sun, _moon, _glow }) texture?.Dispose();
+        }
+
         /// <summary>Draws the sky over the whole screen, in its own sprite batches.</summary>
         public void Draw(GameTime gameTime, SpriteBatch spriteBatch, float cameraY)
         {

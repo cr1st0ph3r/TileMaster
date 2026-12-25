@@ -9,6 +9,7 @@ using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Helper;
 using TileMaster.Manager;
+using TileMaster.Map;
 using TileMaster.Model;
 
 namespace TileMaster.Entity
@@ -452,9 +453,19 @@ namespace TileMaster.Entity
 
         public override void Update(GameTime gameTime, Map.Map map) => Update(gameTime, map, Keyboard.GetState());
 
+        /// <summary>The nearest position to this one with the whole hitbox inside the map.</summary>
+        private Vector2 ClampToMap(Vector2 target) => new Vector2(
+            MathHelper.Clamp(target.X, 0, Global.MapWidth * Global.TileSize - HitboxWidth),
+            MathHelper.Clamp(target.Y, 0, Global.MapHeight * Global.TileSize - HitboxHeight));
+
         public void Update(GameTime gameTime, Map.Map map, KeyboardState keyboardState)
         {
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+            // Brings back players that were saved outside the map, where there are no tiles and they can't move
+            Vector2 inside = ClampToMap(position);
+            if (inside != position) SetPosition(inside);
+
             if (keyboardState.IsKeyUp(Keys.Space)) _waitForJumpRelease = false;
 
             _immunityTimer = Math.Max(0f, _immunityTimer - dt);
@@ -557,7 +568,10 @@ namespace TileMaster.Entity
 
             // per-axis integration with collision resolution to avoid tunneling
             // Horizontal movement
-            float newX = position.X + velocity.X * dt;
+            // The edges of the map stop the player like walls. There are no tiles outside for the collisions to find
+            float wantedX = position.X + velocity.X * dt;
+            float newX = ClampToMap(new Vector2(wantedX, position.Y)).X;
+            if (newX != wantedX) velocity.X = 0f;
             Rectangle testRectX = new Rectangle((int)newX, (int)position.Y, HitboxWidth, HitboxHeight);
 
             bool ignoreCollisionX = false;
@@ -617,7 +631,9 @@ namespace TileMaster.Entity
             }
 
             // Vertical movement
-            float newY = position.Y + velocity.Y * dt;
+            float wantedY = position.Y + velocity.Y * dt;
+            float newY = ClampToMap(new Vector2(position.X, wantedY)).Y;
+            bool hitMapBottom = newY < wantedY;
             Rectangle currentRect = new Rectangle((int)position.X, (int)position.Y, HitboxWidth, HitboxHeight);
             Rectangle testRectY = new Rectangle((int)position.X, (int)newY, HitboxWidth, HitboxHeight);
 
@@ -685,6 +701,13 @@ namespace TileMaster.Entity
                 position.Y = newY;
                 // if we are moving down and didn't hit anything, we are not on solid ground
                 if (velocity.Y > 0) IsOnSolidBlock = false;
+
+                if (newY != wantedY) velocity.Y = 0f;
+                if (hitMapBottom)
+                {
+                    IsOnSolidBlock = true;
+                    hasJumped = false;
+                }
             }
 
             // update rectangle after applying resolved position
@@ -746,16 +769,19 @@ namespace TileMaster.Entity
         public static Layer GetLayer(int gridY)
         {
             int heightDelta = gridY - Global.GroundLevel;
+            // The deep layers start further down in worlds that are deeper than a small one
+            float smallDepth = WorldSize.Small.Height * Global.ChunkSize - Global.GroundLevel;
+            float depthScale = Math.Max(1f, (Global.MapHeight - Global.GroundLevel) / smallDepth);
 
             if (heightDelta <= -50)
             {
                 return Layer.Sky;
             }
-            else if (heightDelta >= 300)
+            else if (heightDelta >= 300 * depthScale)
             {
                 return Layer.Underworld;
             }
-            else if (heightDelta >= 150)
+            else if (heightDelta >= 150 * depthScale)
             {
                 return Layer.Underground;
             }

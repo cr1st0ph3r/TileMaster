@@ -87,7 +87,7 @@ The game features standard platformer controls:
 - **Drop through a platform**: S + Spacebar
 - **Select an action bar item**: 1 to 9 and 0 keys (0 is the tenth slot), or the mouse wheel
 - **Inventory**: E key
-- **Close all windows**: Esc key. With none open it pauses the game, and in a menu it goes one step back
+- **Close all windows**: Esc key. With none open it pauses the game, from where you can save and exit to the main menu. In a menu it goes one step back
 - **Crafting**: C key, for recipes that need no station
 - **Background mode**: B key, or the button next to the action bar
 - **World map**: M key. Shows the explored parts of the world
@@ -112,6 +112,20 @@ The settings menu opens from the main menu and from the pause menu. Changes appl
 
 To add another one, put it in `GameSettings`, give it a row in `SettingsMenu` and apply it in `Game.ApplySettings`.
 
+## Worlds
+
+START in the main menu leads to loading a saved world or creating a new one. Each world is a file in `SaveData`, `World 2.tlm` and so on; `map.tlm`, from before there could be several, is shown as World 1.
+
+New worlds have one of the sizes in `WorldSize`, each with twice the area of the one before:
+
+| Size | Chunks | Tiles |
+| --- | --- | --- |
+| Small | 48 x 24 | 1536 x 768 |
+| Medium | 72 x 32 | 2304 x 1024 |
+| Big | 96 x 48 | 3072 x 1536 |
+
+The surface is at the same height in all of them, so what larger worlds add is width and depth. Creating a big one takes about half a minute and 2 GB of memory; playing in it takes no more than in a small one.
+
 ## World Generation
 
 A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, tundra forest, clay and mud patches, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, the beds of the ones under the open sky, ores, grass, moss pockets and the sandstone that holds the sand over caves. The same seed always gives the same blocks, caves and lakes.
@@ -121,7 +135,7 @@ A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in
 
 ## World Map
 
-The map (M key) starts black. Tiles are revealed when they are on screen with some light on them, so dark caves have to be lit first, and they keep the look they had when they were last seen (`ExploredMap`). It is saved with the world, in the entry `explored.bin` of `map.tlm`. In worlds from before the map was added, nothing is explored yet.
+The map (M key) starts black. Tiles are revealed when they are on screen with some light on them, so dark caves have to be lit first, and they keep the look they had when they were last seen (`ExploredMap`). It is saved with the world, in the entry `explored.bin` of its file. In worlds from before the map was added, nothing is explored yet.
 
 ## Weather
 

@@ -203,3 +203,9 @@
 			Add roof tiles, a decorative block made from clay in the furnace. The hammer turns them into slopes.
 			Add clay and mud, found in patches in the ground and in the beds of the lakes on the surface of new worlds. The furnace dries mud into clay.
 			Add the clay brick and the mud brick, made at the crafting table.
+25-12-2026 START in the main menu now asks whether to load a world or to create a new one.
+			There can be several worlds, each in its own file. The one from before is World 1.
+			Add the size of new worlds: small, as they were until now, medium, with twice the area, and big, with twice the area of medium.
+			Leaving a world from the pause menu, or with the Quit button, now saves it and goes back to the main menu instead of closing the game.
+			Fix the background of the main menu, which did not repeat as it moved.
+			Fix the player leaving the map through its edges and getting stuck outside. Those already there are brought back when the world is loaded.

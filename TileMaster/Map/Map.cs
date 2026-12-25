@@ -202,14 +202,6 @@ namespace TileMaster.Map
             return null;
         }
 
-        /// <summary>
-        /// Checks if the map data exists
-        /// </summary>
-        public bool CheckIfMapDataExists()
-        {
-            return File.Exists($"{Global.SaveDataFolderName}/map.tlm");
-        }
-
         #region Modify Tiles
         /// <summary>
         /// Places a block for the player. Unlike <see cref="SetTile(int, int, int)"/>, it never replaces another block.

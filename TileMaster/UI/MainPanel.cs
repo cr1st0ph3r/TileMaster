@@ -7,7 +7,6 @@ using Myra.Graphics2D.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
@@ -41,16 +40,19 @@ namespace TileMaster.UI
             _loadMapButton.PressedChanged += _loadMapButton_PressedChanged;
             _saveMapButton.PressedChanged += _saveMapButton_PressedChanged;
             _openInventoryButton.PressedChanged += _openInventoryButton_PressedChanged;
-            _quitButtonGameplay.PressedChanged += _quitButton_PressedChanged;
+            _quitButtonGameplay.PressedChanged += _quitButtonGameplay_PressedChanged;
 
-            _startButton.Click += (s, e) => StartGame();
-            _quitButtonMenu.Click += (s, e) => _quitButton_PressedChanged(s, e);
+            _startButton.Click += (s, e) => OpenWorldMenu();
+            _quitButtonMenu.Click += (s, e) => QuitGame();
             _settingsButton.Click += (s, e) => OpenSettings();
 
             _resumeButton.Click += (s, e) => Game.GetInstance().Resume();
             _pauseSettingsButton.Click += (s, e) => OpenSettings();
-            // Leaving the game saves it
-            _saveAndQuitButton.Click += (s, e) => _quitButton_PressedChanged(s, e);
+            _saveAndExitButton.Click += (s, e) => Game.GetInstance().ExitToMenu();
+
+            _worldMenu.LoadClicked += world => StartGame(() => Game.GetInstance().LoadWorld(world.FileName));
+            _worldMenu.CreateClicked += size => StartGame(() => Game.GetInstance().CreateWorld(size));
+            _worldMenu.Closed += () => CloseWorldMenu();
 
             _settingsMenu.Changed += () => Game.GetInstance().OnSettingsChanged();
             _settingsMenu.VolumeChanged += () => Game.GetInstance().OnVolumeChanged();
@@ -86,6 +88,9 @@ namespace TileMaster.UI
         public void BuildActionBar(Player player)
         {
             ActionBarPanel.Background = new SolidBrush(CommonComponents.PanelColor);
+            // Of the last world
+            ActionBarPanel.Widgets.Clear();
+            SelectedItem = 0;
 
             int buttonWidth = 40;
             for (int i = 0; i < ActionBarSlots; i++)
@@ -142,7 +147,7 @@ namespace TileMaster.UI
                 }
             };
 
-            Widgets.Add(ActionBarPanel);
+            if (!Widgets.Contains(ActionBarPanel)) Widgets.Add(ActionBarPanel);
 
             if (!Widgets.Contains(_backgroundModeToggle)) Widgets.Add(_backgroundModeToggle);
 
@@ -225,8 +230,9 @@ namespace TileMaster.UI
 
         public void UpdateState(GameState state)
         {
-            // The settings take the place of the menu they were opened from
-            _menuContainer.Visible = state == GameState.Menu && !_settingsMenu.Visible;
+            // The settings and the list of worlds take the place of the menu they were opened from
+            _menuContainer.Visible = state == GameState.Menu && !_settingsMenu.Visible && !_worldMenu.Visible;
+            if (state != GameState.Menu) ShowMenuMessage(null);
             _pauseOverlay.Visible = state == GameState.Paused;
             _pauseMenu.Visible = !_settingsMenu.Visible;
 
@@ -257,6 +263,37 @@ namespace TileMaster.UI
             _settingsMenu.Visible = false;
             UpdateState(Game._state);
             return true;
+        }
+
+        /// <summary>Goes one step back in the settings or the menu of worlds.</summary>
+        /// <returns>False if neither was open.</returns>
+        public bool GoBack()
+        {
+            if (CloseSettings()) return true;
+            if (!_worldMenu.Visible) return false;
+
+            _worldMenu.GoBack();
+            return true;
+        }
+
+        private void OpenWorldMenu()
+        {
+            ShowMenuMessage(null);
+            _worldMenu.Open();
+            UpdateState(Game._state);
+        }
+
+        private void CloseWorldMenu()
+        {
+            _worldMenu.Visible = false;
+            UpdateState(Game._state);
+        }
+
+        /// <summary>Shows a message over the main menu, or hides the last one if it is null.</summary>
+        public void ShowMenuMessage(string message)
+        {
+            _menuMessage.Text = message ?? string.Empty;
+            _menuMessage.Visible = message != null;
         }
 
         public void ToggleBackgroundMode() => _backgroundModeToggle.Toggle();
@@ -317,9 +354,10 @@ namespace TileMaster.UI
 
         }
 
-        private void StartGame()
+        private void StartGame(Action start)
         {
-            LoadMap();
+            _worldMenu.Visible = false;
+            start();
         }
         public void ShowWindows()
         {
@@ -343,29 +381,6 @@ namespace TileMaster.UI
             }
         }
 
-        public void LoadMap()
-        {
-            var game = Game.GetInstance();
-            game._mainPanel._loadMapProgressBar.Visible = true;
-            game.ClearProjectiles();
-            //run this heavy process on a task as not to block the UI
-            var task = Task.Run(() => game.LoadMap());
-            Game._state = GameState.Running;
-            UpdateState(GameState.Running);
-            //when the task of loading the map is over, hide the progress bar
-            task.ContinueWith(t => { game._mainPanel._loadMapProgressBar.Visible = false; });
-        }
-
-        public void SaveMap()
-        {
-            var game = Game.GetInstance();
-            game._mainPanel._loadMapProgressBar.Visible = true;
-            //run this heavy process on a task as not to block the UI
-            var task = Task.Run(() => game.SaveMap());
-            Game._state = GameState.Running;
-            //when the task of loading the map is over, hide the progress bar
-            task.ContinueWith(t => { game._mainPanel._loadMapProgressBar.Visible = false; });
-        }
         public void HandleActionBarPress(ItemButton pressedButton)
         {
             pressedButton.Background = new SolidBrush(CommonComponents.ButtonPressedColor);
@@ -499,7 +514,9 @@ namespace TileMaster.UI
         {
             if (_loadMapButton.IsPressed)
             {
-                LoadMap();
+                CloseAll();
+                // As it was last saved
+                Game.GetInstance().LoadWorld(SaveDataManager.CurrentWorld);
             }
         }
 
@@ -507,7 +524,7 @@ namespace TileMaster.UI
         {
             if (_saveMapButton.IsPressed)
             {
-                SaveMap();
+                Game.GetInstance().SaveMap();
             }
         }
 
@@ -528,7 +545,16 @@ namespace TileMaster.UI
             }
         }
 
-        private void _quitButton_PressedChanged(object sender, EventArgs e)
+        private void _quitButtonGameplay_PressedChanged(object sender, EventArgs e)
+        {
+            if (!_quitButtonGameplay.IsPressed) return;
+
+            // Released, to work again in the next world
+            _quitButtonGameplay.IsPressed = false;
+            Game.GetInstance().ExitToMenu();
+        }
+
+        private static void QuitGame()
         {
             //since the games takes a bit to unload everything and quit,
             //perform a minimize action to make it looks like the game quit faster
@@ -538,7 +564,6 @@ namespace TileMaster.UI
 
             //quit game dialog?
 
-            //quit, saving the game on the way out (see Game.OnGameExiting)
             game.Exit();
         }
         #endregion

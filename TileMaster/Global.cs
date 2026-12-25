@@ -19,11 +19,11 @@ namespace TileMaster
         public static readonly int ChunkSize = 32;
 
         /// <summary>
-        /// Defines the map width multiplier
+        /// Width of the map in chunks. Change it with <see cref="SetMapSize"/>
         /// </summary>
         public static int MapWidthMultiplier = 48;
         /// <summary>
-        /// Defines the map width multiplier
+        /// Height of the map in chunks. Change it with <see cref="SetMapSize"/>
         /// </summary>
         public static int MapHeightMultiplier = 24;
 
@@ -43,7 +43,8 @@ namespace TileMaster
         public static int MapHeight = ChunkSize * MapHeightMultiplier;
 
         /// <summary>
-        /// defines the layers where grass should be planted on map generation
+        /// defines the layers where grass should be planted on map generation.
+        /// It is the same in worlds of every size: the larger ones are deeper, but have the same sky
         /// </summary>
         public static int GroundLevel = (int)(MapHeight * 0.3);
 
@@ -56,6 +57,17 @@ namespace TileMaster
         /// Defines where the rock is allowed to spawn (world generation)
         /// </summary>
         public static int RockLevel = (int)(MapHeight * 0.4);
+
+        /// <summary>
+        /// Sets the size of the map, in chunks
+        /// </summary>
+        public static void SetMapSize(int widthInChunks, int heightInChunks)
+        {
+            MapWidthMultiplier = widthInChunks;
+            MapHeightMultiplier = heightInChunks;
+            MapWidth = widthInChunks * ChunkSize;
+            MapHeight = heightInChunks * ChunkSize;
+        }
 
         /// <summary>
         /// Variable to store the game's current framerate

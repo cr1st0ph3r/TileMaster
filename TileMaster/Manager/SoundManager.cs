@@ -192,6 +192,13 @@ namespace TileMaster.Manager
             };
         }
 
+        /// <summary>Silences the backgrounds at once, when leaving the world. They fade in again in the next one.</summary>
+        public void StopBackground()
+        {
+            placeLevels.Clear();
+            ApplyBackgroundVolumes();
+        }
+
         /// <summary>
         /// Fades in the background of the place the player is in, and fades out the others. At sunrise and sunset, blends
         /// between the sounds of the day and those of the night.
