@@ -505,5 +505,17 @@
     "Color": "White",
     "Collectable": true,
     "Hardness": 60
+  },
+  {
+    "Id": 46,
+    "Name": "Glass",
+    "TextureName": "Glass",
+    "TileId": 46,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "IsTransparent": true,
+    "Color": "White",
+    "Collectable": true,
+    "Hardness": 30
   }
 ]

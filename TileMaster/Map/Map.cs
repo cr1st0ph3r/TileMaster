@@ -953,8 +953,14 @@ namespace TileMaster.Map
             AddTileToModificationTracker(targetTile);
         }
  
+        /// <summary>Whether a tile is see-through, like glass. See <see cref="ReferenceTile.IsTransparent"/>.</summary>
+        public static bool IsTransparent(Tile tile) => Global.ReferenceTiles[tile.TileId].IsTransparent;
+
+        /// <summary>Whether a tile is a block that light doesn't go through.</summary>
+        public static bool BlocksLight(Tile tile) => tile != null && tile.IsSolid && !IsTransparent(tile);
+
         /// <summary>Whether a block covers the whole background behind it, so it can't be seen.</summary>
-        public static bool HidesBackground(Tile tile) => tile != null && tile.IsSolid && !tile.IsSlope && tile.PlacedItem == null;
+        public static bool HidesBackground(Tile tile) => BlocksLight(tile) && !tile.IsSlope && tile.PlacedItem == null;
 
         /// <summary>
         /// Places a block in the background for the player. Unlike <see cref="SetBackgroundTile(int, int, int)"/>, it never replaces
@@ -1107,7 +1113,7 @@ namespace TileMaster.Map
 
             cornerLight.Update(visibleTiles, GetTileAt);
             // Blocks cast a shadow on the background around them, or both look the same when they are of the same type
-            backgroundCornerLight.Update(visibleTiles, GetBackgroundTileAt, (x, y) => GetTileAt(x, y)?.IsSolid == true);
+            backgroundCornerLight.Update(visibleTiles, GetBackgroundTileAt, (x, y) => BlocksLight(GetTileAt(x, y)));
 
             int cs = Global.ChunkSize;
             int firstChunkX = visibleTiles.Left / cs;

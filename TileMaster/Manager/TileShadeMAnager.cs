@@ -184,10 +184,10 @@ namespace TileMaster.Manager
                 {
                     int i = ly * w + lx;
                     var tile = map.GetTileAt(rx + lx, ry + ly);
-                    solid[i] = tile != null && tile.IsSolid;
+                    solid[i] = Map.Map.BlocksLight(tile);
 
                     var bgTile = map.GetBackgroundTileAt(rx + lx, ry + ly);
-                    skyHole[i] = bgTile == null || bgTile.TileId == 0;
+                    skyHole[i] = bgTile == null || bgTile.TileId == 0 || Map.Map.IsTransparent(bgTile);
 
                     light[i] = Vector3.Zero;
                     backgroundLight[i] = Vector3.Zero;
@@ -223,7 +223,7 @@ namespace TileMaster.Manager
                 for (int y = 0; y < ry && currentIntensity > 0f; y++)
                 {
                     var tile = map.GetTileAt(x, y);
-                    if (tile != null && tile.IsSolid)
+                    if (Map.Map.BlocksLight(tile))
                     {
                         currentIntensity -= 0.25f;
                     }

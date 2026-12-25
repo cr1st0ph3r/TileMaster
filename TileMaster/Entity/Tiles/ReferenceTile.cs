@@ -18,6 +18,11 @@
         public bool Falls { get; set; }
 
         /// <summary>
+        /// Whether light goes through it and what is behind it can be seen, like glass.
+        /// </summary>
+        public bool IsTransparent { get; set; }
+
+        /// <summary>
         /// Name of the item it gives when mined, if that isn't the item that places it (e.g., trunks give "Wood").
         /// </summary>
         public string DropItem { get; set; }

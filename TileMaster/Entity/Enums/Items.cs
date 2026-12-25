@@ -75,5 +75,6 @@
         BronzePickaxe = 70,
         IronSword = 71,
         IronPickaxe = 72,
+        Glass = 73,
     }
 }

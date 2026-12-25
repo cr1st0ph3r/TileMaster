@@ -136,6 +136,14 @@ A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in
 - **New block or ore**: add it to `TileType` and `Data/Tiles.json`, then add a rule to `WorldGenRules` saying which blocks it replaces, in which layers, how often and how large. A color in `ImageHelper.MapColors` makes it show in the debug image `GeneratedMap.png`, and one in `ExploredMap.BlockColors` in the map of the player.
 - **New kind of feature**: implement `IWorldGenPass` and add it to `WorldGenerator.CreateDefaultPasses`. Passes that open caves draw with `WorldGenContext.Carve` and go before the smoothing pass.
 
+## Structures
+
+A few abandoned buildings stand on the surface of every new world, one for each 384 tiles of its width on average: 4 in a small world, 6 in a medium one and 8 in a big one, or fewer if there are not enough flat places. They are worn down, with blocks and walls missing, and can be mined for their materials or repaired. One of them is always the workshop, not far from the spawn if the ground allows it. It has a furnace, an anvil and a chest with a hammer, a slingshot with pebbles, torches, blocks for repairs and some copper ingots. The others are cabins, towers and halls, all empty. In the desert they are made of sandstone brick. Worlds made before they were added have none.
+
+New players start with only a copper pickaxe: nothing can be mined without one, and all the recipes for pickaxes need metal. The bronze and iron ones, made at the anvil, are the upgrades. The hammer and the slingshot can't be made, only found in the workshop.
+
+- **New structure**: draw its plan in `Structure` and add it to `Structure.Common`. `StructureGenerator` chooses the places, wears the buildings down and fills the chest (`_loot`).
+
 ## World Map
 
 The map (M key) starts black. Tiles are revealed when they are on screen with some light on them, so dark caves have to be lit first, and they keep the look they had when they were last seen (`ExploredMap`). It is saved with the world, in the entry `explored.bin` of its file. In worlds from before the map was added, nothing is explored yet.
@@ -233,6 +241,8 @@ Sandstone is the rock of the desert: as hard as stone, and it stays where it is 
 
 - **Sprites**: `Tools/GenerateDesertSprites.ps1` draws the sand, its slope, the sandstone and its brick, the color of the cactus and their icons. `CactusAutotile` draws the shape of the cactus when the game starts, and `Tools/GenerateCactusSwordSprites.ps1` makes the cactus sword from the sword.
 
+The furnace also melts sand into glass. It is a solid block, but light goes through it and the background shows behind it. In the background it works as a window, which lets in the light of the sky. To make another block see-through, set `IsTransparent` in `Tiles.json` and draw it with some transparency. `Tools/GenerateGlassSprites.ps1` draws the glass and its icon.
+
 ## Tundra forest
 
 Every new world has a tundra forest at the other side of the spawn from the desert: a cone of frozen ground, wide at the surface and with its tip deep in the rock (`TundraPass`). Everything that would be dirt in it is snow, and everything that would be stone is ice, also in the patches of one inside the other. Hills, caves and lakes are the same as elsewhere, but it has no ores and no moss. A dense wood of snowy pines covers it (`WorldDecorator.PlantTundra`). Worlds made before it was added have none.
@@ -269,12 +279,12 @@ Cave moss comes in six colors and grows on stone only: on floors, walls and ceil
 
 ## Mining
 
-Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which breaks when that reaches its `Hardness` (`Tiles.json`). The plain pickaxe has 20, one blow per swing (copper has 30, bronze 40 and iron 50, which need fewer):
+Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which breaks when that reaches its `Hardness` (`Tiles.json`). The table is for the plain pickaxe, which has 20 and new players no longer get. Copper has 30, bronze 40 and iron 50, which need fewer. Each swing is a blow, and those of the copper pickaxe are slower: 0.3 seconds instead of 0.25.
 
 | Blows | Hardness | Blocks |
 | --- | --- | --- |
 | 1 | up to 20 | Leaves, plants, torches and lanterns |
-| 2 | up to 40 | Dirt, clay, mud, sand, snow, wooden blocks and platforms, cactus, roof tiles, mud bricks |
+| 2 | up to 40 | Dirt, clay, mud, sand, snow, glass, wooden blocks and platforms, cactus, roof tiles, mud bricks |
 | 3 | up to 60 | Stone, ice, sandstone, clay bricks, copper and tin ore, tree trunks, stations and chests |
 | 4 | up to 80 | Granite, stone and sandstone bricks, iron ore, ipe trunks |
 

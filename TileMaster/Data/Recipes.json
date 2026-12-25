@@ -243,6 +243,13 @@
     "Time": 0.5
   },
   {
+    "Name": "Glass",
+    "Station": "Furnace",
+    "Ingredients": { "Sand": 1 },
+    "Output": "Glass",
+    "Time": 0.5
+  },
+  {
     "Name": "Clay",
     "Station": "Furnace",
     "Ingredients": { "Mud": 2 },

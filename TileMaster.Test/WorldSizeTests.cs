@@ -106,6 +106,11 @@ namespace TileMaster.Test
             Assert.Equal(48 * 24, map.Chunks.Length);
             Assert.Equal(Entity.Entity.SpawnPoint, player.GetPosition());
             Assert.Null(ContainerManager.GetContainer(container.Id));
+
+            // The rest is in the chest of the workshop
+            Assert.Equal("Copper Pickaxe", Assert.Single(player.ActionBar.Values.Concat(player.Inventory.Values), slot => slot != null).Item.Name);
+            var chest = ContainerManager.GetContainer(Assert.Single(ContainerManager.Containers).Key);
+            Assert.Contains(chest.Items.Values, slot => slot?.Item.Name == "Hammer");
             Assert.NotNull(SaveDataManager.LoadChunk(48 * 24));
         }
 

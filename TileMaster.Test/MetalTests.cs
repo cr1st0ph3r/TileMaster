@@ -86,6 +86,16 @@ namespace TileMaster.Test
             Assert.Equal(new[] { 20, 30, 40, 50 }, new[] { Items.Pickaxe, Items.CopperPickaxe, Items.BronzePickaxe, Items.IronPickaxe }.Select(i => Get(i).ToolPower));
         }
 
+        [Fact]
+        public void CopperPickaxe_IsWorseThanTheIronOne_InEverything()
+        {
+            var copper = Get(Items.CopperPickaxe);
+            var iron = Get(Items.IronPickaxe);
+            Assert.True(copper.ToolPower < iron.ToolPower);
+            Assert.True(copper.UseTime > iron.UseTime);
+            Assert.True(copper.SwingTime > iron.SwingTime);
+        }
+
         [Theory]
         [InlineData(Items.Pickaxe, 3)]
         [InlineData(Items.CopperPickaxe, 2)]

@@ -104,17 +104,8 @@ namespace TileMaster.Manager
                 {
                     // The first time in this world
                     player.SetPosition(Entity.Entity.SpawnPoint);
-                    // Default items
-                    player.ActionBar[0] = new InventoryItem(Global.ReferenceItems[(int)Items.Torch], 99);
-                    player.ActionBar[1] = new InventoryItem(Global.ReferenceItems[(int)Items.Pickaxe], 1);
-                    player.ActionBar[2] = new InventoryItem(Global.ReferenceItems[(int)Items.Dirt], 99);
-                    player.ActionBar[3] = new InventoryItem(Global.ReferenceItems[(int)Items.Hammer], 1);
-                    player.ActionBar[4] = new InventoryItem(Global.ReferenceItems[(int)Items.Slingshot], 1);
-                    player.ActionBar[5] = new InventoryItem(Global.ReferenceItems[(int)Items.Pebble], 100);
-                    player.ActionBar[6] = new InventoryItem(Global.ReferenceItems[(int)Items.Anvil], 1);
-                    player.ActionBar[7] = new InventoryItem(Global.ReferenceItems[(int)Items.Chest], 1);
-                    player.ActionBar[8] = new InventoryItem(Global.ReferenceItems[(int)Items.Sword], 1);
-                    player.ActionBar[9] = new InventoryItem(Global.ReferenceItems[(int)Items.Furnace], 1);
+                    // Everything else has to be found or made, but nothing can be mined without a pickaxe, and making one takes metal
+                    player.ActionBar[0] = new InventoryItem(Global.ReferenceItems[(int)Items.CopperPickaxe], 1);
                 }
             }
 
@@ -299,15 +290,19 @@ namespace TileMaster.Manager
             ToChunks(world);
             MapDictionary = null;
 
-            reportProgress?.Invoke("Planting trees");
+            // Before the trees, which keep away from them
+            reportProgress?.Invoke("Building structures");
             var random = new System.Random(seed);
-            WorldDecorator.PlantTrees(map, random);
-            WorldDecorator.PlantDesert(map, random);
-            WorldDecorator.PlantTundra(map, random);
+            var reserved = StructureGenerator.GetReservedColumns(StructureGenerator.Generate(map, random));
+
+            reportProgress?.Invoke("Planting trees");
+            WorldDecorator.PlantTrees(map, random, reserved);
+            WorldDecorator.PlantDesert(map, random, reserved);
+            WorldDecorator.PlantTundra(map, random, reserved);
 
             // After the trees, which need full blocks under them
             reportProgress?.Invoke("Smoothing slopes");
-            WorldDecorator.AddSlopes(map, random);
+            WorldDecorator.AddSlopes(map, random, reserved);
             // these chunks are only saved; textures are chosen when they are loaded again
             map.ModifiedTiles.Clear();
             map.water.Sleep();

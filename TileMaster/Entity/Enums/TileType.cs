@@ -47,6 +47,7 @@
         ClayBrick = 42,
         MudBrick = 43,
         CopperOre = 44,
-        TinOre = 45
+        TinOre = 45,
+        Glass = 46
     }
 }

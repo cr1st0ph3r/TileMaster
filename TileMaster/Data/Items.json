@@ -738,12 +738,12 @@
     "Name": "Copper Pickaxe",
     "TextureName": "CopperPickaxe",
     "UIIcon": "UICopperPickaxe",
-    "Description": "Mines faster than the plain pickaxe.",
+    "Description": "A simple pickaxe. Slower and weaker than those of bronze and iron.",
     "StackSize": 1,
     "IsTool": true,
     "ToolAction": 0,
-    "UseTime": 250,
-    "SwingTime": 250,
+    "UseTime": 300,
+    "SwingTime": 300,
     "ToolPower": 30
   },
   {
@@ -816,7 +816,7 @@
     "Name": "Bronze Pickaxe",
     "TextureName": "BronzePickaxe",
     "UIIcon": "UIBronzePickaxe",
-    "Description": "Mines twice as fast as the plain pickaxe.",
+    "Description": "Faster and stronger than the copper pickaxe.",
     "StackSize": 1,
     "IsTool": true,
     "ToolAction": 0,
@@ -851,5 +851,16 @@
     "UseTime": 250,
     "SwingTime": 250,
     "ToolPower": 50
+  },
+  {
+    "Id": 73,
+    "Name": "Glass",
+    "TextureName": "UIGlass",
+    "UIIcon": "UIGlass",
+    "Description": "Sand melted in a furnace. Lets the light through, and shows what is behind it.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 46,
+    "UseTime": 200
   }
 ]

@@ -95,8 +95,9 @@ namespace TileMaster.Map
         /// Plants trees on the grass of the surface, some of them ipes, alternating woods with open stretches that have few trees.
         /// Must be called when the map has all its chunks and before it is saved.
         /// </summary>
+        /// <param name="reserved">Columns to leave alone, see <see cref="StructureGenerator.GetReservedColumns"/>.</param>
         /// <returns>The number of trees planted.</returns>
-        public static int PlantTrees(Map map, Random random)
+        public static int PlantTrees(Map map, Random random, bool[] reserved = null)
         {
             int planted = 0;
             bool woods = random.Next(2) == 0;
@@ -112,7 +113,7 @@ namespace TileMaster.Map
                 }
 
                 var species = random.NextDouble() < IpeChance ? TreeSpecies.Ipes[nextIpe] : TreeSpecies.Common;
-                if (CanPlantTree(map, x, out int groundY) && FeatureGenerator.PlantTree(map, x, groundY - 1, random, species))
+                if (CanPlantTree(map, x, out int groundY, reserved: reserved) && FeatureGenerator.PlantTree(map, x, groundY - 1, random, species))
                 {
                     planted++;
                     if (species != TreeSpecies.Common) nextIpe = (nextIpe + 1) % TreeSpecies.Ipes.Length;
@@ -133,7 +134,8 @@ namespace TileMaster.Map
         /// Plants palms on the sand around water, and cacti on the rest of the sand.
         /// Must be called at the same time as <see cref="PlantTrees"/>.
         /// </summary>
-        public static void PlantDesert(Map map, Random random)
+        /// <param name="reserved">Columns to leave alone, see <see cref="StructureGenerator.GetReservedColumns"/>.</param>
+        public static void PlantDesert(Map map, Random random, bool[] reserved = null)
         {
             var nearWater = new bool[Global.MapWidth];
             for (int x = 0; x < Global.MapWidth; x++)
@@ -145,7 +147,7 @@ namespace TileMaster.Map
 
             for (int x = random.Next(5, 15); x < Global.MapWidth; x++)
             {
-                if (!CanPlantTree(map, x, out int groundY, TileType.Sand)) continue;
+                if (!CanPlantTree(map, x, out int groundY, TileType.Sand, reserved)) continue;
                 bool planted = nearWater[x]
                     ? FeatureGenerator.PlantTree(map, x, groundY - 1, random)
                     : FeatureGenerator.PlantCactus(map, x, groundY - 1, random);
@@ -157,11 +159,12 @@ namespace TileMaster.Map
         /// Covers the snow with a dense wood of snowy pines.
         /// Must be called at the same time as <see cref="PlantTrees"/>.
         /// </summary>
-        public static void PlantTundra(Map map, Random random)
+        /// <param name="reserved">Columns to leave alone, see <see cref="StructureGenerator.GetReservedColumns"/>.</param>
+        public static void PlantTundra(Map map, Random random, bool[] reserved = null)
         {
             for (int x = random.Next(5, 15); x < Global.MapWidth; x++)
             {
-                if (!CanPlantTree(map, x, out int groundY, TileType.Snow)) continue;
+                if (!CanPlantTree(map, x, out int groundY, TileType.Snow, reserved)) continue;
                 if (FeatureGenerator.PlantTree(map, x, groundY - 1, random)) x += random.Next(6, 14);
             }
         }
@@ -171,8 +174,9 @@ namespace TileMaster.Map
         /// their blocky steps, except sand, snow, clay and mud, which are always smooth. Higher steps always stay as cliffs.
         /// Must be called after planting the trees and before the map is saved.
         /// </summary>
+        /// <param name="reserved">Columns to leave alone, see <see cref="StructureGenerator.GetReservedColumns"/>.</param>
         /// <returns>The number of slopes made.</returns>
-        public static int AddSlopes(Map map, Random random)
+        public static int AddSlopes(Map map, Random random, bool[] reserved = null)
         {
             var surface = new int[Global.MapWidth];
             for (int x = 0; x < surface.Length; x++) surface[x] = FindSurface(map, x);
@@ -187,6 +191,7 @@ namespace TileMaster.Map
                     smooth = !smooth;
                     stretchEnd = x + random.Next(MinSlopeStretch, MaxSlopeStretch);
                 }
+                if (reserved?[x] == true) continue;
                 bool isLoose = (TileType?)map.GetTileAt(x, surface[x])?.TileId is TileType.Sand or TileType.Snow or TileType.Clay or TileType.Mud;
                 if (!smooth && !isLoose) continue;
 
@@ -230,9 +235,10 @@ namespace TileMaster.Map
             return true;
         }
 
-        private static bool CanPlantTree(Map map, int x, out int groundY, TileType soil = TileType.DirtWithGrass)
+        private static bool CanPlantTree(Map map, int x, out int groundY, TileType soil = TileType.DirtWithGrass, bool[] reserved = null)
         {
             groundY = FindSurface(map, x);
+            if (reserved?[x] == true) return false;
             if (Math.Abs(x - Global.MapWidth / 2) < SpawnClearing) return false;
             if (map.GetTileAt(x, groundY)?.TileId != (int)soil) return false;
 
@@ -245,7 +251,7 @@ namespace TileMaster.Map
         }
 
         /// <summary>Row of the first solid block from the top; trees and plants are not solid.</summary>
-        private static int FindSurface(Map map, int x)
+        internal static int FindSurface(Map map, int x)
         {
             for (int y = 0; y < Global.MapHeight; y++)
             {

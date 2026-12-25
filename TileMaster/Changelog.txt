@@ -227,3 +227,7 @@
 			A whole set of armor has a defense of 6 in copper, 8 in bronze and 10 in iron, counting its bonus.
 			Add an iron sword and an iron pickaxe, better than those of bronze. The pickaxe breaks stone with a single blow.
 			Crafting stations now list their own recipes first, above those made by hand.
+			Add glass, made from sand in the furnace. Light goes through it, and so does the view of what is behind it.
+			New players start with only a copper pickaxe. Everything else has to be found or made.
+			The copper pickaxe swings slower than the others, so that the ones of bronze and iron are better in everything.
+			Add abandoned buildings to the surface of new worlds, a few in each. They can be repaired or mined. One of them is a workshop with a furnace, an anvil and a chest with items.
