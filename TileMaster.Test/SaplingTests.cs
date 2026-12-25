@@ -15,7 +15,7 @@ namespace TileMaster.Test
 
         public SaplingTests()
         {
-            for (int x = 0; x < Global.MapWidth; x++) Set(x, GroundY, TileType.DirtWithGrass);
+            for (int x = 0; x < _map.TilesWide; x++) Set(x, GroundY, TileType.DirtWithGrass);
         }
 
         private void Set(int x, int y, TileType type) => _map.SetTile(_map.GetTileAt(x, y), (int)type);
@@ -166,19 +166,13 @@ namespace TileMaster.Test
         {
             Assert.True(UseSeed(X, GroundY));
             var tile = _map.GetTileAt(X, GroundY - 1);
-            int multiplier = Global.MapWidthMultiplier;
-            try
-            {
-                Global.MapWidthMultiplier = 3;
-                var world = new WorldData { WorldWidth = 3, WorldHeight = 2, Saplings = _map.saplings.TimeLeft };
-                SaveDataManager.SaveGame(world, new Dictionary<int, Chunk> { { tile.ChunkId, _map.GetChunk(tile.ChunkId) } });
+            var world = new WorldData { WorldWidth = 3, WorldHeight = 2, Saplings = _map.saplings.TimeLeft };
+            SaveDataManager.SaveGame(world, new Dictionary<int, Chunk> { { tile.ChunkId, _map.GetChunk(tile.ChunkId) } });
 
-                Assert.Equal(_map.saplings.TimeLeft, SaveDataManager.LoadGame().Saplings);
-                CollisionTile loaded = SaveDataManager.LoadChunk(tile.ChunkId).Tiles[tile.LocalId];
-                Assert.Equal((int)TileType.Sapling, loaded.TileId);
-                Assert.Equal(Global.AtlasMap["Sapling1"].Rectangle, loaded.SourceRectangle);
-            }
-            finally { Global.MapWidthMultiplier = multiplier; }
+            Assert.Equal(_map.saplings.TimeLeft, SaveDataManager.LoadGame().Saplings);
+            CollisionTile loaded = SaveDataManager.LoadChunk(tile.ChunkId, _map.ChunksPerRow).Tiles[tile.LocalId];
+            Assert.Equal((int)TileType.Sapling, loaded.TileId);
+            Assert.Equal(Global.AtlasMap["Sapling1"].Rectangle, loaded.SourceRectangle);
         }
     }
 }

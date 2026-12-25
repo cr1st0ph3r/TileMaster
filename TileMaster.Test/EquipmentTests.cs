@@ -9,7 +9,7 @@ using Xunit;
 namespace TileMaster.Test
 {
     /// <summary>Uses the save file, so it must not run at the same time as other tests that do.</summary>
-    public class EquipmentTests : IDisposable
+    public class EquipmentTests
     {
         private const int HeadSlot = 0;
 
@@ -23,26 +23,23 @@ namespace TileMaster.Test
         public EquipmentTests()
         {
             TestHelper.Initialize();
-            Global.HeldItem = null;
         }
-
-        public void Dispose() => Global.HeldItem = null;
 
         private static Item Reference(Items item) => Global.ReferenceItems[(int)item];
         private static Item Helmet => Reference(Items.MiningHelmet);
 
-        private void Click(int slot) => new ItemSlot(_player.Equipment, slot, Wears: Player.EquipmentSlots[slot]).MoveStack();
+        private void Click(int slot) => new ItemSlot(_player, _player.Equipment, slot, Wears: Player.EquipmentSlots[slot]).MoveStack();
 
         [Fact]
         public void Helmet_IsPutOnAndTakenOff()
         {
-            Global.HeldItem = new InventoryItem(Helmet, 1);
+            _player.CursorItem = new InventoryItem(Helmet, 1);
             Click(HeadSlot);
-            Assert.Null(Global.HeldItem);
+            Assert.Null(_player.CursorItem);
             Assert.Equal(Helmet, _player.Equipment[HeadSlot].Item);
 
             Click(HeadSlot);
-            Assert.Equal(Helmet, Global.HeldItem!.Item);
+            Assert.Equal(Helmet, _player.CursorItem!.Item);
             Assert.Null(_player.Equipment[HeadSlot]);
         }
 
@@ -51,10 +48,10 @@ namespace TileMaster.Test
         {
             foreach (var item in new[] { Helmet, Reference(Items.Torch) })
             {
-                var held = Global.HeldItem = new InventoryItem(item, 1);
+                var held = _player.CursorItem = new InventoryItem(item, 1);
                 for (int slot = item == Helmet ? 1 : 0; slot < Player.EquipmentSlots.Count; slot++) Click(slot);
 
-                Assert.Same(held, Global.HeldItem);
+                Assert.Same(held, _player.CursorItem);
                 Assert.Equal(1, held.Quantity);
                 Assert.Empty(_player.Equipment);
             }
@@ -64,12 +61,12 @@ namespace TileMaster.Test
         public void OnlyOneOfAStack_IsWorn_AndNoneIsLost()
         {
             // The slots of the inventory put them together
-            Global.HeldItem = new InventoryItem(Helmet, 3);
+            _player.CursorItem = new InventoryItem(Helmet, 3);
             Click(HeadSlot);
-            Assert.Equal((1, 2), (_player.Equipment[HeadSlot].Quantity, Global.HeldItem!.Quantity));
+            Assert.Equal((1, 2), (_player.Equipment[HeadSlot].Quantity, _player.CursorItem!.Quantity));
 
             Click(HeadSlot);
-            Assert.Equal((1, 2), (_player.Equipment[HeadSlot].Quantity, Global.HeldItem!.Quantity));
+            Assert.Equal((1, 2), (_player.Equipment[HeadSlot].Quantity, _player.CursorItem!.Quantity));
         }
 
         [Fact]
@@ -77,10 +74,10 @@ namespace TileMaster.Test
         {
             var other = new Item { Id = 1000, EquipmentType = EquipmentType.Head };
             _player.Equipment[HeadSlot] = new InventoryItem(Helmet, 1);
-            Global.HeldItem = new InventoryItem(other, 1);
+            _player.CursorItem = new InventoryItem(other, 1);
             Click(HeadSlot);
 
-            Assert.Equal((other, Helmet), (_player.Equipment[HeadSlot].Item, Global.HeldItem!.Item));
+            Assert.Equal((other, Helmet), (_player.Equipment[HeadSlot].Item, _player.CursorItem!.Item));
         }
 
         [Fact]
@@ -112,7 +109,7 @@ namespace TileMaster.Test
             var map = TestHelper.CreateTestMap();
             _player.SetPosition(new Vector2(20 * Global.TileSize, 20 * Global.TileSize));
             _player.Equipment[HeadSlot] = new InventoryItem(Helmet, 1);
-            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Caverns, 0, Color.Black, _player.GetLights().ToList());
+            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Caverns, 0, Color.Black, _player.GetLights().ToList());
 
             var light = map.GetTileAt(23, 20).GetLight();
             Assert.InRange(light.R, 100, 254);
@@ -162,9 +159,9 @@ namespace TileMaster.Test
                 Assert.Equal("Anvil", recipe.RequiredStation);
                 Assert.True(crafting.Craft(_player, recipe));
 
-                Global.HeldItem = new InventoryItem(pieces[slot], 1);
+                _player.CursorItem = new InventoryItem(pieces[slot], 1);
                 Click(slot);
-                Assert.Null(Global.HeldItem);
+                Assert.Null(_player.CursorItem);
             }
 
             Assert.Equal(0, crafting.GetTotalItemQuantity(_player, Find("Ingot").Id));

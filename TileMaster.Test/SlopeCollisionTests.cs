@@ -51,7 +51,7 @@ namespace TileMaster.Test
             // Create a dirt slope tile
             int slopeX = 8;
             int slopeY = 8;
-            int slopeGlobalId = slopeY * Global.MapWidth + slopeX;
+            int slopeGlobalId = slopeY * map.TilesWide + slopeX;
             map.SetTile(chunkId, slopeGlobalId, (int)TileType.Dirt);
             
             var slopeTile = map.GetTileAt(slopeX, slopeY);
@@ -63,13 +63,13 @@ namespace TileMaster.Test
             // Add air contact above slope (required for grass growth)
             int airX = slopeX;
             int airY = slopeY - 1;
-            int airGlobalId = airY * Global.MapWidth + airX;
+            int airGlobalId = airY * map.TilesWide + airX;
             map.SetTile(chunkId, airGlobalId, (int)TileType.Air);
             
             // Add existing grass nearby to trigger spreading
             int grassX = slopeX + 1;
             int grassY = slopeY;
-            int grassGlobalId = grassY * Global.MapWidth + grassX;
+            int grassGlobalId = grassY * map.TilesWide + grassX;
             map.SetTile(chunkId, grassGlobalId, (int)TileType.DirtWithGrass);
             
             // Act

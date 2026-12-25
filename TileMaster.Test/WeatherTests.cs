@@ -21,22 +21,17 @@ namespace TileMaster.Test
         private static readonly Rectangle Screen = new Rectangle(80 * Tile, 45 * Tile, 32 * Tile, 20 * Tile);
         private static readonly Rectangle Persistence = new Rectangle(50 * Tile, 25 * Tile, 92 * Tile, 60 * Tile);
 
-        private readonly GameState _previousState = Game._state;
         private readonly List<ReferenceMob> _previousMobs = Global.ReferenceMobs;
-        private readonly int _previousGroundLevel = Global.GroundLevel;
 
         public WeatherTests()
         {
-            Game._state = GameState.Running;
             Global.ReferenceMobs = DataLoader.LoadMobs(DataLoader.LoadItems(null));
             foreach (var mob in Global.ReferenceMobs) if (mob != Zombie) mob.Spawn = null;
         }
 
         public void Dispose()
         {
-            Game._state = _previousState;
             Global.ReferenceMobs = _previousMobs;
-            Global.GroundLevel = _previousGroundLevel;
         }
 
         private static ReferenceMob Zombie => Global.ReferenceMobs[(int)Mobs.Zombie];
@@ -53,8 +48,8 @@ namespace TileMaster.Test
         private static Map.Map CreateMap()
         {
             var map = TestHelper.CreateTestMap(6, 4);
-            for (int y = GroundRow; y < Global.MapHeight; y++)
-                for (int x = 0; x < Global.MapWidth; x++) SetGround(map, x, y);
+            for (int y = GroundRow; y < map.TilesHigh; y++)
+                for (int x = 0; x < map.TilesWide; x++) SetGround(map, x, y);
             return map;
         }
 
@@ -159,7 +154,7 @@ namespace TileMaster.Test
             foreach (float time in new[] { DayNightCycle.Sunrise, 0.3f, 0.5f, 0.745f })
             {
                 map.dayNight.TimeOfDay = time;
-                map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Surface, 0, map.weather.Sunlight);
+                map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Surface, 0, map.weather.Sunlight);
                 var mobs = new MobManager(map, null, null, new Random(1));
                 Assert.Equal(expected, mobs.TryFindSpawnPosition(Zombie, Screen, Persistence, out _));
             }
@@ -168,8 +163,8 @@ namespace TileMaster.Test
         /// <summary>A zombie on the surface, just before sunrise.</summary>
         private static (Map.Map Map, Func<bool> IsRetreating) StartBeforeSunrise(Weather weather)
         {
-            Global.GroundLevel = GroundRow;
             var map = CreateMap();
+            map.GroundLevel = GroundRow;
             var player = new Player();
             player.SetPosition(new Vector2(110 * Tile, (GroundRow - 3) * Tile));
             map.weather.Restore(weather, 1000f);
@@ -237,13 +232,13 @@ namespace TileMaster.Test
         public void Rain_StopsAtWater_WithoutAddingAny()
         {
             var map = CreateMap();
-            for (int x = 0; x < Global.MapWidth; x++) map.GetTileAt(x, GroundRow - 5).Water = 100;
+            for (int x = 0; x < map.TilesWide; x++) map.GetTileAt(x, GroundRow - 5).Water = 100;
             var rain = new RainManager(map, new Random(1));
 
             for (int i = 0; i < 100; i++) rain.Update(Frame(1 / 60f), Screen, 1f);
 
             Assert.All(rain.Drops, drop => Assert.True(drop.Position.Y < (GroundRow - 5) * Tile));
-            Assert.All(Enumerable.Range(0, Global.MapWidth), x => Assert.Equal(100, map.GetTileAt(x, GroundRow - 5).Water));
+            Assert.All(Enumerable.Range(0, map.TilesWide), x => Assert.Equal(100, map.GetTileAt(x, GroundRow - 5).Water));
         }
 
         [Theory]
@@ -252,7 +247,7 @@ namespace TileMaster.Test
         public void ItDoesntRainInCaves(bool hasWall)
         {
             var map = CreateMap();
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
             {
                 if (!hasWall) SetGround(map, x, 20); // only a ceiling, far above the screen
                 else for (int y = 0; y < GroundRow; y++) map.GetBackgroundTileAt(x, y).TileId = (int)TileType.Dirt;

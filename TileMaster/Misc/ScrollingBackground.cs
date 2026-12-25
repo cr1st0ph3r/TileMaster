@@ -5,7 +5,7 @@ using TileMaster.Entity;
 
 namespace TileMaster.Misc
 {
-    public class ScrollingBackground : Component
+    public class ScrollingBackground
     {
         private float _layer;
         private List<Texture2D> _textures;
@@ -145,21 +145,13 @@ namespace TileMaster.Misc
             return regions;
         }
 
-        // New Update method that takes the camera position
-        public void Update(GameTime gameTime, Vector2 cameraPosition)
+        public void Update(GameTime gameTime)
         {
             if (_constantMove)
             {
                 float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
                 _autoScrollOffset += _autoMoveSpeed * dt;
             }
-        }
-        
-        // Deprecated Update method kept for compatibility if called without camera pos, but won't work correctly for parallax
-        public override void Update(GameTime gameTime)
-        {
-            Vector2 camPos = Game.camera.Position;
-            Update(gameTime, camPos);
         }
 
 
@@ -232,12 +224,12 @@ namespace TileMaster.Misc
             return offset > 0 ? offset - size : offset;
         }
 
-        public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
+        public void Draw(SpriteBatch spriteBatch, Camera camera)
         {
             if (Opacity <= 0f) return;
             Color color = Tint * Opacity;
-            Vector2 cameraPosition = Game.camera.Position;
-            Rectangle view = Game.camera.VisibleArea;
+            Vector2 cameraPosition = camera.Position;
+            Rectangle view = camera.VisibleArea;
             Texture2D texture = _textures[0];
             int width = texture.Width * Scale;
             int height = texture.Height * Scale;

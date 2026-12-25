@@ -44,7 +44,7 @@ namespace TileMaster.Test
             
             // Place solid block at (2,1)
             int targetX = 2, targetY = 1;
-            int globalId = targetY * Global.MapWidth + targetX;
+            int globalId = targetY * map.TilesWide + targetX;
             map.SetTile(1, globalId, (int)TileType.Stone);
             
             var tile = map.GetTileAt(targetX, targetY);

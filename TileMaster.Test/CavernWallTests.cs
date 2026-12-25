@@ -56,38 +56,30 @@ namespace TileMaster.Test
         [InlineData(Global.OpenSkyDepth, false)]
         public void MissingWall_LetsTheSkyIn_OnlyAboveItsDepth(int rowsBelowGround, bool expected)
         {
-            int ground = Global.GroundLevel;
-            try
+            var map = TestHelper.CreateTestMap(1, 1);
+            const int X = 10, Y = 20;
+            map.GroundLevel = Y - rowsBelowGround;
+            // Closed all around, with a hole in the wall
+            for (int x = 0; x < Global.ChunkSize; x++)
             {
-                var map = TestHelper.CreateTestMap(1, 1);
-                const int X = 10, Y = 20;
-                Global.GroundLevel = Y - rowsBelowGround;
-                // Closed all around, with a hole in the wall
-                for (int x = 0; x < Global.ChunkSize; x++)
+                for (int y = 0; y < Global.ChunkSize; y++)
                 {
-                    for (int y = 0; y < Global.ChunkSize; y++)
-                    {
-                        map.GetBackgroundTileAt(x, y).TileId = (int)TileType.Dirt;
-                        if (x != X || y != Y) map.SetTile(1, map.GetTileAt(x, y).GlobalId, (int)TileType.Stone);
-                    }
+                    map.GetBackgroundTileAt(x, y).TileId = (int)TileType.Dirt;
+                    if (x != X || y != Y) map.SetTile(1, map.GetTileAt(x, y).GlobalId, (int)TileType.Stone);
                 }
-                map.GetBackgroundTileAt(X, Y).TileId = (int)TileType.Air;
-
-                map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Surface, 0, Color.White);
-                Assert.Equal(expected, map.GetTileAt(X, Y).ColorFilter!.Value.R > 200);
-
-                map.explored.Reset();
-                map.GetTileAt(X, Y).SetColor(255, 255, 255);
-                map.explored.Reveal(map, new Rectangle(X, Y, 1, 1));
-                var shown = map.explored.GetColor(X, Y);
-                map.GetBackgroundTileAt(X, Y).TileId = (int)TileType.Dirt;
-                map.explored.Reveal(map, new Rectangle(X, Y, 1, 1));
-                Assert.Equal(expected, shown != map.explored.GetColor(X, Y));
             }
-            finally
-            {
-                Global.GroundLevel = ground;
-            }
+            map.GetBackgroundTileAt(X, Y).TileId = (int)TileType.Air;
+
+            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Surface, 0, Color.White);
+            Assert.Equal(expected, map.GetTileAt(X, Y).ColorFilter!.Value.R > 200);
+
+            map.explored.Reset(map.TilesWide, map.TilesHigh);
+            map.GetTileAt(X, Y).SetColor(255, 255, 255);
+            map.explored.Reveal(map, new Rectangle(X, Y, 1, 1));
+            var shown = map.explored.GetColor(X, Y);
+            map.GetBackgroundTileAt(X, Y).TileId = (int)TileType.Dirt;
+            map.explored.Reveal(map, new Rectangle(X, Y, 1, 1));
+            Assert.Equal(expected, shown != map.explored.GetColor(X, Y));
         }
     }
 }

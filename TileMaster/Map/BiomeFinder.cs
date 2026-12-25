@@ -21,12 +21,12 @@ namespace TileMaster.Map
         public const int MinFungalGrass = 10;
 
         /// <summary>The same as <see cref="GetBiome"/>, but null in the caves, also in the fungal biome.</summary>
-        public static Biome? GetSurfaceBiome(Map map, int x, int y) => Player.GetLayer(y) == Layer.Surface ? GetBiome(map, x, y) : null;
+        public static Biome? GetSurfaceBiome(Map map, int x, int y) => map.GetLayer(y) == Layer.Surface ? GetBiome(map, x, y) : null;
 
         /// <returns>The biome, or null in the sky or where another block is the most common. The one of the caves is only below the surface layer, and the others only on it.</returns>
         public static Biome? GetBiome(Map map, int x, int y)
         {
-            var layer = Player.GetLayer(y);
+            var layer = map.GetLayer(y);
             if (layer == Layer.Sky) return null;
             bool isCave = layer != Layer.Surface;
 

@@ -73,10 +73,12 @@ namespace TileMaster.Entity
         /// <summary>How many slots the inventory has, besides those of the action bar.</summary>
         public const int InventorySlots = 40;
         public const int ActionBarSlots = 10;
-        /// <summary>Stands for the stack at the cursor, <see cref="Global.HeldItem"/>, where a slot of the action bar is expected.</summary>
+        /// <summary>Stands for the stack at the cursor, <see cref="CursorItem"/>, where a slot of the action bar is expected.</summary>
         public const int CursorSlot = -1;
         public Dictionary<int, InventoryItem> Inventory { get; set; } = new Dictionary<int, InventoryItem>(InventorySlots);
         public Dictionary<int, InventoryItem> ActionBar { get; set; } = new Dictionary<int, InventoryItem>(ActionBarSlots);
+        /// <summary>The stack the cursor carries between slots, or null. It is used instead of the selected item, see <see cref="GetSlotInUse"/>.</summary>
+        public InventoryItem CursorItem { get; set; }
         public event Action<int, bool> OnInventoryChanged;
 
         /// <summary>The slots for what the player wears, and what fits in each.</summary>
@@ -194,7 +196,8 @@ namespace TileMaster.Entity
         }
 
         /// <summary>Puts the player back at the start of the world with full health.</summary>
-        public void Respawn()
+        /// <param name="spawnPoint">See <see cref="Map.Map.SpawnPoint"/>.</param>
+        public void Respawn(Vector2 spawnPoint)
         {
             Health = MaxHealth;
             velocity = Vector2.Zero;
@@ -203,7 +206,7 @@ namespace TileMaster.Entity
             _immunityTimer = 0f;
             _debuffs.Clear();
             _swing.Cancel();
-            Teleport(SpawnPoint);
+            Teleport(spawnPoint);
         }
 
         private float _drawAlpha = 1f;
@@ -421,10 +424,10 @@ namespace TileMaster.Entity
         }
 
         /// <summary>The slot whose item is used: the cursor while it carries something, otherwise the selected one of the action bar.</summary>
-        public static int GetSlotInUse(int selectedSlot) => Global.HeldItem != null ? CursorSlot : selectedSlot;
+        public int GetSlotInUse(int selectedSlot) => CursorItem != null ? CursorSlot : selectedSlot;
 
         /// <summary>The stack in a slot of the action bar or in <see cref="CursorSlot"/>, or null if it is empty.</summary>
-        public InventoryItem GetItemInSlot(int slotIndex) => slotIndex == CursorSlot ? Global.HeldItem : ActionBar.GetValueOrDefault(slotIndex);
+        public InventoryItem GetItemInSlot(int slotIndex) => slotIndex == CursorSlot ? CursorItem : ActionBar.GetValueOrDefault(slotIndex);
 
         /// <summary>Turns one item of an action bar slot, or of <see cref="CursorSlot"/>, into another, in the same slot unless it holds more of them.</summary>
         /// <returns>False if there was no room for the new item, which is then lost unless the caller drops it.</returns>
@@ -434,7 +437,7 @@ namespace TileMaster.Entity
 
             if (slotIndex == CursorSlot)
             {
-                Global.HeldItem = new InventoryItem(newItem, 1);
+                CursorItem = new InventoryItem(newItem, 1);
                 return true;
             }
 
@@ -447,11 +450,11 @@ namespace TileMaster.Entity
         {
             if (slotIndex == CursorSlot)
             {
-                var held = Global.HeldItem;
+                var held = CursorItem;
                 if (held == null) return 0;
                 held.Quantity -= quantity;
                 if (held.Quantity > 0) return held.Quantity;
-                Global.HeldItem = null;
+                CursorItem = null;
                 return 0;
             }
 
@@ -527,16 +530,16 @@ namespace TileMaster.Entity
         public override void Update(GameTime gameTime, Map.Map map) => Update(gameTime, map, Keyboard.GetState());
 
         /// <summary>The nearest position to this one with the whole hitbox inside the map.</summary>
-        private Vector2 ClampToMap(Vector2 target) => new Vector2(
-            MathHelper.Clamp(target.X, 0, Global.MapWidth * Global.TileSize - HitboxWidth),
-            MathHelper.Clamp(target.Y, 0, Global.MapHeight * Global.TileSize - HitboxHeight));
+        private Vector2 ClampToMap(Vector2 target, Map.Map map) => new Vector2(
+            MathHelper.Clamp(target.X, 0, map.Width - HitboxWidth),
+            MathHelper.Clamp(target.Y, 0, map.Height - HitboxHeight));
 
         public void Update(GameTime gameTime, Map.Map map, KeyboardState keyboardState)
         {
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             // Brings back players that were saved outside the map, where there are no tiles and they can't move
-            Vector2 inside = ClampToMap(position);
+            Vector2 inside = ClampToMap(position, map);
             if (inside != position) Teleport(inside);
 
             if (keyboardState.IsKeyUp(Keys.Space)) _waitForJumpRelease = false;
@@ -578,13 +581,13 @@ namespace TileMaster.Entity
                     // Friction can leave a tiny speed below the isMoving threshold. Nothing would clear it
                     // while physics is skipped, and the walk animation would keep playing.
                     velocity = Vector2.Zero;
-                    UpdateStationaryState(gameTime);
+                    UpdateStationaryState(gameTime, map);
                     return;
                 }
             }
 
             // compute current grid indices from current position (needed by InputHelper)
-            UpdateGridPosition();
+            UpdateGridPosition(map);
 
             // process input first (decides velocity / intent)
             if (!InterruptInput)
@@ -643,7 +646,7 @@ namespace TileMaster.Entity
             // Horizontal movement
             // The edges of the map stop the player like walls. There are no tiles outside for the collisions to find
             float wantedX = position.X + velocity.X * dt;
-            float newX = ClampToMap(new Vector2(wantedX, position.Y)).X;
+            float newX = ClampToMap(new Vector2(wantedX, position.Y), map).X;
             if (newX != wantedX) velocity.X = 0f;
             Rectangle testRectX = new Rectangle((int)newX, (int)position.Y, HitboxWidth, HitboxHeight);
 
@@ -705,7 +708,7 @@ namespace TileMaster.Entity
 
             // Vertical movement
             float wantedY = position.Y + velocity.Y * dt;
-            float newY = ClampToMap(new Vector2(position.X, wantedY)).Y;
+            float newY = ClampToMap(new Vector2(position.X, wantedY), map).Y;
             bool hitMapBottom = newY < wantedY;
             Rectangle currentRect = new Rectangle((int)position.X, (int)position.Y, HitboxWidth, HitboxHeight);
             Rectangle testRectY = new Rectangle((int)position.X, (int)newY, HitboxWidth, HitboxHeight);
@@ -817,58 +820,26 @@ namespace TileMaster.Entity
             }
 
             // update grid indices to reflect new position
-            UpdateGridPosition();
+            UpdateGridPosition(map);
 
             // set layers
-            UpdateLayer();
+            UpdateLayer(map);
 
             UpdateAnimation(gameTime);
 
         }
 
-        private void UpdateStationaryState(GameTime gameTime)
+        private void UpdateStationaryState(GameTime gameTime, Map.Map map)
         {
-            UpdateLayer();
+            UpdateLayer(map);
             UpdateAnimation(gameTime);
             _animationManager.Position = position - SpriteOffset;
         }
 
-        private void UpdateLayer()
+        private void UpdateLayer(Map.Map map)
         {
-            Layer = GetLayer(GridY);
+            Layer = map.GetLayer(GridY);
         }
-
-        /// <summary>The layer of the world a tile row belongs to.</summary>
-        public static Layer GetLayer(int gridY)
-        {
-            int heightDelta = gridY - Global.GroundLevel;
-            // The deep layers start further down in worlds that are deeper than a small one
-            float smallDepth = WorldSize.Small.Height * Global.ChunkSize - Global.GroundLevel;
-            float depthScale = Math.Max(1f, (Global.MapHeight - Global.GroundLevel) / smallDepth);
-
-            if (heightDelta <= -50)
-            {
-                return Layer.Sky;
-            }
-            else if (heightDelta >= 300 * depthScale)
-            {
-                return Layer.Underworld;
-            }
-            else if (heightDelta >= 150 * depthScale)
-            {
-                return Layer.Underground;
-            }
-            else if (heightDelta >= 50)
-            {
-                return Layer.Caverns;
-            }
-            else
-            {
-                return Layer.Surface;
-            }
-        }
-
-
 
         private void UpdateAnimation(GameTime gameTime)
         {

@@ -99,13 +99,13 @@ namespace TileMaster.Test
         public void Walls_StopTheSword()
         {
             int wall = (int)(PlayerPosition.X + 18) / Global.TileSize + 1;
-            for (int y = 0; y < Global.MapHeight; y++) _map.GetTileAt(wall, y).IsOccupied = true;
+            for (int y = 0; y < _map.TilesHigh; y++) _map.GetTileAt(wall, y).IsOccupied = true;
             var zombie = ZombieAt((wall + 1) * Global.TileSize - PlayerPosition.X - 18);
 
             // In reach without the wall
             SwingOnce(_sword, false, Dt, zombie);
             Assert.Equal(zombie.MaxHealth, zombie.Health);
-            for (int y = 0; y < Global.MapHeight; y++) _map.GetTileAt(wall, y).IsOccupied = false;
+            for (int y = 0; y < _map.TilesHigh; y++) _map.GetTileAt(wall, y).IsOccupied = false;
             SwingOnce(_sword, false, Dt, zombie);
             Assert.True(zombie.Health < zombie.MaxHealth);
         }

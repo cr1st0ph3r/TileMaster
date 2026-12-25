@@ -13,7 +13,7 @@ namespace TileMaster.Test
         private static Map.Map CreateMap()
         {
             var map = TestHelper.CreateTestMap(3, 2);
-            for (int x = 0; x < Global.MapWidth; x++) Set(map, x, GroundY, TileType.DirtWithGrass);
+            for (int x = 0; x < map.TilesWide; x++) Set(map, x, GroundY, TileType.DirtWithGrass);
             return map;
         }
 
@@ -65,17 +65,17 @@ namespace TileMaster.Test
 
             Assert.Equal((int)TileType.TreeTrunk, map.GetTileAt(MiddleX + 3, GroundY - 1).TileId);
             Assert.True(Count(map, TileType.TreeLeaf) > 0);
-            Assert.Equal(Global.MapWidth, Count(map, TileType.DirtWithGrass));
+            Assert.Equal(map.TilesWide, Count(map, TileType.DirtWithGrass));
         }
 
         [Fact]
         public void GrowTree_FailsWithoutSoilOrRoom()
         {
             var map = CreateMap();
-            for (int x = 0; x < Global.MapWidth; x++) Set(map, x, GroundY - 7, TileType.Stone);
+            for (int x = 0; x < map.TilesWide; x++) Set(map, x, GroundY - 7, TileType.Stone);
             Assert.False(FeatureGenerator.PlantTree(map, MiddleX, GroundY - 1, new Random(1)));
 
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
             {
                 Set(map, x, GroundY - 7, TileType.Air);
                 Set(map, x, GroundY, TileType.Stone);
@@ -96,12 +96,12 @@ namespace TileMaster.Test
         public void PlantTrees_CoversTheSurface_ButKeepsTheSpawnClear()
         {
             var map = TestHelper.CreateTestMap(12, 2);
-            for (int x = 0; x < Global.MapWidth; x++) Set(map, x, GroundY, TileType.DirtWithGrass);
+            for (int x = 0; x < map.TilesWide; x++) Set(map, x, GroundY, TileType.DirtWithGrass);
 
             int planted = WorldDecorator.PlantTrees(map, new Random(3));
 
-            Assert.InRange(planted, 5, Global.MapWidth / 9);
-            for (int x = Global.MapWidth / 2 - 2; x <= Global.MapWidth / 2 + 2; x++)
+            Assert.InRange(planted, 5, map.TilesWide / 9);
+            for (int x = map.TilesWide / 2 - 2; x <= map.TilesWide / 2 + 2; x++)
                 for (int y = 0; y < GroundY; y++) Assert.Equal((int)TileType.Air, map.GetTileAt(x, y).TileId);
         }
 

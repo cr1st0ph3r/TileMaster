@@ -52,10 +52,10 @@ namespace TileMaster.Test
         private static int LightUnderRoof(TileType type)
         {
             var map = TestHelper.CreateTestMap();
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
                 for (int y = 2; y < 6; y++) map.SetTile(map.GetTileAt(x, y), (int)type);
 
-            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Underground, 0, Color.White);
+            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Underground, 0, Color.White);
             return map.GetTileAt(X, Y).GetLight().R;
         }
     }

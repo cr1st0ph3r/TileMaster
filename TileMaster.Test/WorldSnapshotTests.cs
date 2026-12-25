@@ -14,20 +14,15 @@ namespace TileMaster.Test
         private const string World = "Snapshot test";
         private static readonly string WorldFile = Path.Combine(Global.SaveDataFolderName, World + ".tlm");
 
-        private readonly (int Width, int Height) _previousChunks = (Global.MapWidthMultiplier, Global.MapHeightMultiplier);
-        private readonly (int Width, int Height) _previousSize = (Global.MapWidth, Global.MapHeight);
         private readonly Map.Map _map;
         private readonly Player _player = new();
 
         public WorldSnapshotTests()
         {
-            Global.SetMapSize(12, 1);
             _map = TestHelper.CreateTestMap(12, 1);
-            _map.explored.Reset();
+            _map.explored.Reset(_map.TilesWide, _map.TilesHigh);
             SaveDataManager.CurrentWorld = World;
             DeleteFiles();
-            ContainerManager.Containers = new Dictionary<Guid, Container>();
-            Global.HeldItem = null;
             _player.ActionBar[0] = new InventoryItem(Global.ReferenceItems[(int)Items.CopperPickaxe], 1);
             _map.mapManager.SaveMap(_player);
         }
@@ -36,11 +31,6 @@ namespace TileMaster.Test
         {
             DeleteFiles();
             SaveDataManager.CurrentWorld = SaveDataManager.FirstWorld;
-            ContainerManager.Containers = new Dictionary<Guid, Container>();
-            Global.HeldItem = null;
-            Global.IsMapLoaded = false;
-            (Global.MapWidthMultiplier, Global.MapHeightMultiplier) = _previousChunks;
-            (Global.MapWidth, Global.MapHeight) = _previousSize;
         }
 
         private static void DeleteFiles()
@@ -63,21 +53,22 @@ namespace TileMaster.Test
 
         private void PlaceStone() => _map.SetTile(_map.GetTileAt(5, 5), (int)TileType.Stone);
 
-        private static int GetSavedTile() => SaveDataManager.LoadChunk(1).Tiles[Map.Map.GlobalToLocalIndex(5, 5)].TileId;
+        private static int GetSavedTile() => SaveDataManager.LoadChunk(1, 12).Tiles[Map.Map.GlobalToLocalIndex(5, 5)].TileId;
 
         private static int CountSavedPickaxes()
         {
-            new Map.Map().mapManager.LoadMap(); // brings back the containers
+            var map = new Map.Map();
+            map.mapManager.LoadMap(); // brings back the containers
             var player = SaveDataManager.LoadPlayerData();
             return player.ActionBar.Values.Concat(player.GroundItems.Select(item => item.Stack))
-                .Concat(ContainerManager.Containers.Values.SelectMany(container => container.Items.Values))
+                .Concat(map.containers.Containers.Values.SelectMany(container => container.Items.Values))
                 .Count(stack => stack?.ItemId == (int)Items.CopperPickaxe);
         }
 
         [Fact]
         public void CrashAfterMovingAnItemToAChestAndWalkingAway_LeavesOneOfIt()
         {
-            ContainerManager.CreateContainer().Items[0] = _player.ActionBar[0];
+            _map.containers.CreateContainer().Items[0] = _player.ActionBar[0];
             _player.ActionBar[0] = null;
             PlaceStone();
             WalkTo(9);
@@ -88,7 +79,7 @@ namespace TileMaster.Test
         [Fact]
         public void ItemMovedToAChest_IsSavedOnce()
         {
-            ContainerManager.CreateContainer().Items[0] = _player.ActionBar[0];
+            _map.containers.CreateContainer().Items[0] = _player.ActionBar[0];
             _player.ActionBar[0] = null;
             _map.mapManager.SaveMap(_player);
 
@@ -99,7 +90,7 @@ namespace TileMaster.Test
         [Fact]
         public void ItemAtTheCursor_IsSavedOnTheGround()
         {
-            Global.HeldItem = _player.ActionBar[0];
+            _player.CursorItem = _player.ActionBar[0];
             _player.ActionBar[0] = null;
             _map.mapManager.SaveMap(_player);
 

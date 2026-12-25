@@ -70,7 +70,7 @@ namespace TileMaster.Manager
 
             // From the bottom up, so a falling column moves as one. The horizontal direction alternates to not favor a side.
             leftFirst = !leftFirst;
-            int width = Global.MapWidth;
+            int width = map.TilesWide;
             bool ascending = leftFirst;
             current.Sort((a, b) =>
             {
@@ -275,7 +275,7 @@ namespace TileMaster.Manager
 
         private void WakeTile(int x, int y)
         {
-            if (map.GetTileAt(x, y)?.Water > 0) awake.Add(y * Global.MapWidth + x);
+            if (map.GetTileAt(x, y)?.Water > 0) awake.Add(y * map.TilesWide + x);
         }
 
         #region Shape of the tiles

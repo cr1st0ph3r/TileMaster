@@ -18,7 +18,7 @@ namespace TileMaster.Test
         private static Map.Map CreateMap(int width)
         {
             var map = TestHelper.CreateTestMap(width, 2);
-            for (int x = 0; x < Global.MapWidth; x++) map.SetTile(map.GetTileAt(x, GroundY), (int)TileType.DirtWithGrass);
+            for (int x = 0; x < map.TilesWide; x++) map.SetTile(map.GetTileAt(x, GroundY), (int)TileType.DirtWithGrass);
             return map;
         }
 

@@ -5,11 +5,12 @@ using TileMaster.Entity;
 
 namespace TileMaster.Manager
 {
-    public static class ContainerManager
+    /// <summary>Owns the <see cref="Container"/>s of a world. Tiles refer to them with <see cref="Entity.Tiles.BaseTile.ContainerId"/>.</summary>
+    public class ContainerManager
     {
-        public static Dictionary<Guid, Container> Containers = new Dictionary<Guid, Container>();
+        public Dictionary<Guid, Container> Containers = new Dictionary<Guid, Container>();
 
-        public static Container GetContainer(Guid id)
+        public Container GetContainer(Guid id)
         {
             if (Containers.TryGetValue(id, out var container))
             {
@@ -22,20 +23,20 @@ namespace TileMaster.Manager
             return null;
         }
 
-        public static bool HasItems(Guid? id)
+        public bool HasItems(Guid? id)
         {
             return id.HasValue && Containers.TryGetValue(id.Value, out var container)
                 && container.Items.Values.Any(slot => slot != null && slot.Quantity > 0);
         }
 
-        public static Container CreateContainer()
+        public Container CreateContainer()
         {
             var container = new Container();
             Containers[container.Id] = container;
             return container;
         }
 
-        public static void RemoveContainer(Guid id)
+        public void RemoveContainer(Guid id)
         {
             if (Containers.ContainsKey(id))
             {

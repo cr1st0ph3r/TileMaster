@@ -22,22 +22,16 @@ namespace TileMaster.Test
         private static readonly Mobs[] Slimes = { Mobs.Slime, Mobs.GreenSlime, Mobs.RedSlime, Mobs.PurpleSlime };
         private static readonly Mobs[] AllSlimes = Slimes.Append(Mobs.SandSlime).Append(Mobs.IceSlime).ToArray();
 
-        private readonly GameState _previousState = Game._state;
         private readonly List<ReferenceMob> _previousMobs = Global.ReferenceMobs;
-        private readonly int _previousGroundLevel = Global.GroundLevel;
 
         public SlimeTests()
         {
-            Game._state = GameState.Running;
             Global.ReferenceMobs = DataLoader.LoadMobs(DataLoader.LoadItems(null));
-            Global.GroundLevel = GroundRow;
         }
 
         public void Dispose()
         {
-            Game._state = _previousState;
             Global.ReferenceMobs = _previousMobs;
-            Global.GroundLevel = _previousGroundLevel;
         }
 
         private class StillPlayer : Player
@@ -54,11 +48,11 @@ namespace TileMaster.Test
 
         private static ReferenceMob Reference(Mobs mob) => Global.ReferenceMobs[(int)mob];
 
-        private static Map.Map CreateMap(Color light)
+        private static Map.Map CreateMap(Color light, int groundLevel = GroundRow)
         {
-            var map = TestHelper.CreateTestMap(6, 4);
-            for (int y = 0; y < Global.MapHeight; y++)
-                for (int x = 0; x < Global.MapWidth; x++)
+            var map = TestHelper.CreateTestMap(6, 4, groundLevel);
+            for (int y = 0; y < map.TilesHigh; y++)
+                for (int x = 0; x < map.TilesWide; x++)
                 {
                     var tile = map.GetTileAt(x, y);
                     if (y >= GroundRow)
@@ -98,8 +92,8 @@ namespace TileMaster.Test
         [Fact]
         public void Slimes_DontAppearBelowTheSurface()
         {
-            Global.GroundLevel = GroundRow - 60; // puts the ground in the caverns
-            var mobs = new MobManager(CreateMap(Night), null, null, new Random(1));
+            // Puts the ground in the caverns
+            var mobs = new MobManager(CreateMap(Night, GroundRow - 60), null, null, new Random(1));
 
             Assert.All(Slimes, slime => Assert.False(mobs.TryFindSpawnPosition(Reference(slime), Screen, Persistence, out _)));
             Assert.True(mobs.TryFindSpawnPosition(Reference(Mobs.Zombie), Screen, Persistence, out _));
@@ -124,7 +118,7 @@ namespace TileMaster.Test
             Assert.True(most < MobManager.MaxEnemies);
 
             for (int y = 0; y < GroundRow; y++)
-                for (int x = 0; x < Global.MapWidth; x++) map.GetTileAt(x, y).SetColor(Night.R, Night.G, Night.B);
+                for (int x = 0; x < map.TilesWide; x++) map.GetTileAt(x, y).SetColor(Night.R, Night.G, Night.B);
             most = 0;
             bool zombies = false;
             for (int i = 0; i < 300; i++)

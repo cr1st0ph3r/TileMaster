@@ -12,7 +12,7 @@ namespace TileMaster.Test
         private static Map.Map CreateMap()
         {
             var map = TestHelper.CreateTestMap(2, 2);
-            map.explored.Reset();
+            map.explored.Reset(map.TilesWide, map.TilesHigh);
             return map;
         }
 
@@ -95,7 +95,7 @@ namespace TileMaster.Test
             SaveDataManager.SaveGame(new WorldData(), new Dictionary<int, Chunk>());
 
             var loaded = new ExploredMap();
-            loaded.Reset(SaveDataManager.LoadExplored());
+            loaded.Reset(map.TilesWide, map.TilesHigh, SaveDataManager.LoadExplored());
 
             Assert.True(loaded.IsExplored(5, 5));
             Assert.False(loaded.IsExplored(6, 5));

@@ -92,14 +92,14 @@ namespace TileMaster.Map
         /// <summary>The tiles that changed since the last <see cref="TakeChanges"/>. Empty if none did.</summary>
         private Rectangle _changes;
 
-        /// <summary>Starts over with the current size of the world.</summary>
+        /// <summary>Starts over, for a world of some size in tiles.</summary>
         /// <param name="saved">What <see cref="GetSaveData"/> returned. Nothing is explored without it, or if it is from a world of another size.</param>
-        public void Reset(byte[] saved = null)
+        public void Reset(int width, int height, byte[] saved = null)
         {
-            int size = Global.MapWidth * Global.MapHeight;
+            int size = width * height;
             _cells = saved != null && saved.Length == size ? saved : new byte[size];
-            Width = Global.MapWidth;
-            Height = Global.MapHeight;
+            Width = width;
+            Height = height;
             _changes = new Rectangle(0, 0, Width, Height);
         }
 
@@ -128,7 +128,7 @@ namespace TileMaster.Map
                     // The background gets more light than the blocks, but can only be seen where there is none in front
                     if (!IsLit(tile) && (tile.IsSolid || wall == null || !IsLit(wall))) continue;
 
-                    byte cell = GetCell(tile, wall, Global.IsBelowSky(y));
+                    byte cell = GetCell(tile, wall, map.IsBelowSky(y));
                     int i = y * Width + x;
                     if (_cells[i] == cell) continue;
 

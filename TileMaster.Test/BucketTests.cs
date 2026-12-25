@@ -15,7 +15,7 @@ namespace TileMaster.Test
         private static Map.Map CreatePit(int width)
         {
             var map = TestHelper.CreateTestMap();
-            for (int x = 0; x < Global.MapWidth; x++) Put(map, x, Floor, TileType.Stone);
+            for (int x = 0; x < map.TilesWide; x++) Put(map, x, Floor, TileType.Stone);
             for (int y = Floor - 5; y < Floor; y++)
             {
                 Put(map, 4, y, TileType.Stone);

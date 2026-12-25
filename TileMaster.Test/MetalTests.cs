@@ -9,15 +9,12 @@ using Xunit;
 
 namespace TileMaster.Test
 {
-    public class MetalTests : IDisposable
+    public class MetalTests
     {
         public MetalTests()
         {
             TestHelper.Initialize();
-            StationManager.Clear();
         }
-
-        public void Dispose() => StationManager.Clear();
 
         private static Item Get(Items item) => Global.ReferenceItems[(int)item];
 
@@ -45,7 +42,7 @@ namespace TileMaster.Test
         public void Furnace_MakesBronze_FromTheOresUp()
         {
             var recipes = new CraftingManager().Recipes;
-            var furnace = StationManager.Create("Furnace");
+            var furnace = new StationManager().Create("Furnace");
             InventoryItem Smelt(Items first, int quantity, Items? second = null, int secondQuantity = 0)
             {
                 furnace.Inputs[0] = new InventoryItem(Get(first), quantity);
@@ -71,9 +68,10 @@ namespace TileMaster.Test
         {
             var id = Guid.NewGuid();
             string json = $$"""{"{{id}}":{"Id":"{{id}}","Type":"Furnace","Inputs":{"0":{"ItemId":2,"Quantity":7} },"Outputs":{"0":null},"Elapsed":0,"Duration":0} }""";
-            StationManager.Load(new MemoryStream(Encoding.UTF8.GetBytes(json)));
+            var stations = new StationManager();
+            stations.Load(new MemoryStream(Encoding.UTF8.GetBytes(json)));
 
-            var furnace = StationManager.Get(id);
+            var furnace = stations.Get(id);
             Assert.Equal(new[] { 0, 1 }, furnace.Inputs.Keys.Order());
             Assert.Equal(("Stone", 7), (furnace.Inputs[0].Item.Name, furnace.Inputs[0].Quantity));
             Assert.Null(furnace.Inputs[1]);

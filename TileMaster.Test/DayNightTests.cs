@@ -117,9 +117,9 @@ namespace TileMaster.Test
         private static Map.Map CreateGround(Color sunlight, bool torch)
         {
             var map = TestHelper.CreateTestMap(2, 2);
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
             {
-                for (int y = 10; y < Global.MapHeight; y++)
+                for (int y = 10; y < map.TilesHigh; y++)
                 {
                     bool cave = x >= 20 && x < 30 && y >= 30 && y < 35;
                     map.GetTileAt(x, y).IsSolid = !cave;
@@ -129,7 +129,7 @@ namespace TileMaster.Test
             {
                 map.GetTileAt(25, 32).PlacedItem = new Item { IsLightSource = true, LightIntensity = 1f, LightColor = new Color(255, 200, 100) };
             }
-            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Caverns, 0, sunlight);
+            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Caverns, 0, sunlight);
             return map;
         }
 

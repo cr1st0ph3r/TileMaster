@@ -14,19 +14,13 @@ namespace TileMaster.Map
         /// Should be called after the main map generation but before chunk creation.
         /// </summary>
         /// <param name="mapDictionary">The dictionary containing all map tiles.</param>
-        public static void DecorateCaves(Dictionary<int, CollisionTile> mapDictionary)
+        public static void DecorateCaves(Dictionary<int, CollisionTile> mapDictionary, int mapWidth, int mapHeight)
         {
             // Decoration parameters
             float decorationChance = 0.1f; // 10% chance to place a decoration on a valid spot
             
             // We iterate through a snapshot of keys or standard loop if we are sure we won't modify the collection structure (we won't remove keys, only update values)
             // Since we might need to access neighbors, working with the dictionary is fine.
-
-            // Get map dimensions from Global to avoid iterating everything to find bounds is risky if map is irregular, 
-            // but MapManager guarantees a rectangular map of Global.MapWidth x Global.MapHeight
-            
-            int mapWidth = Global.MapWidth;
-            int mapHeight = Global.MapHeight;
 
             for (int globalId = 0; globalId < mapWidth * mapHeight; globalId++)
             {
@@ -94,9 +88,9 @@ namespace TileMaster.Map
         public static int PlantFungalTrees(Map map, Random random)
         {
             var feet = new List<(int X, int Y)>();
-            for (int y = 1; y < Global.MapHeight; y++)
+            for (int y = 1; y < map.TilesHigh; y++)
             {
-                for (int x = 0; x < Global.MapWidth; x++)
+                for (int x = 0; x < map.TilesWide; x++)
                 {
                     if (map.GetTileAt(x, y)?.TileId != (int)TileType.FungalGrass) continue;
                     if (map.GetTileAt(x, y - 1) is not CollisionTile foot || foot.TileId != (int)TileType.Air || foot.Water > 0) continue;
@@ -132,7 +126,7 @@ namespace TileMaster.Map
             int stretchEnd = random.Next(40, 120);
             int nextIpe = random.Next(TreeSpecies.Ipes.Length); // they take turns, so a world has all of them
             int x = random.Next(5, 15);
-            while (x < Global.MapWidth)
+            while (x < map.TilesWide)
             {
                 if (x >= stretchEnd)
                 {
@@ -165,15 +159,15 @@ namespace TileMaster.Map
         /// <param name="reserved">Columns to leave alone, see <see cref="StructureGenerator.GetReservedColumns"/>.</param>
         public static void PlantDesert(Map map, Random random, bool[] reserved = null)
         {
-            var nearWater = new bool[Global.MapWidth];
-            for (int x = 0; x < Global.MapWidth; x++)
+            var nearWater = new bool[map.TilesWide];
+            for (int x = 0; x < map.TilesWide; x++)
             {
                 if (!(map.GetTileAt(x, FindSurface(map, x) - 1)?.Water > 0)) continue;
-                int last = Math.Min(Global.MapWidth - 1, x + OasisReach);
+                int last = Math.Min(map.TilesWide - 1, x + OasisReach);
                 for (int near = Math.Max(0, x - OasisReach); near <= last; near++) nearWater[near] = true;
             }
 
-            for (int x = random.Next(5, 15); x < Global.MapWidth; x++)
+            for (int x = random.Next(5, 15); x < map.TilesWide; x++)
             {
                 if (!CanPlantTree(map, x, out int groundY, TileType.Sand, reserved)) continue;
                 bool planted = nearWater[x]
@@ -190,7 +184,7 @@ namespace TileMaster.Map
         /// <param name="reserved">Columns to leave alone, see <see cref="StructureGenerator.GetReservedColumns"/>.</param>
         public static void PlantTundra(Map map, Random random, bool[] reserved = null)
         {
-            for (int x = random.Next(5, 15); x < Global.MapWidth; x++)
+            for (int x = random.Next(5, 15); x < map.TilesWide; x++)
             {
                 if (!CanPlantTree(map, x, out int groundY, TileType.Snow, reserved)) continue;
                 if (FeatureGenerator.PlantTree(map, x, groundY - 1, random)) x += random.Next(6, 14);
@@ -206,7 +200,7 @@ namespace TileMaster.Map
         /// <returns>The number of slopes made.</returns>
         public static int AddSlopes(Map map, Random random, bool[] reserved = null)
         {
-            var surface = new int[Global.MapWidth];
+            var surface = new int[map.TilesWide];
             for (int x = 0; x < surface.Length; x++) surface[x] = FindSurface(map, x);
 
             int slopes = 0;
@@ -267,7 +261,7 @@ namespace TileMaster.Map
         {
             groundY = FindSurface(map, x);
             if (reserved?[x] == true) return false;
-            if (Math.Abs(x - Global.MapWidth / 2) < SpawnClearing) return false;
+            if (Math.Abs(x - map.TilesWide / 2) < SpawnClearing) return false;
             if (map.GetTileAt(x, groundY)?.TileId != (int)soil) return false;
 
             // not in lakes
@@ -281,12 +275,12 @@ namespace TileMaster.Map
         /// <summary>Row of the first solid block from the top; trees and plants are not solid.</summary>
         internal static int FindSurface(Map map, int x)
         {
-            for (int y = 0; y < Global.MapHeight; y++)
+            for (int y = 0; y < map.TilesHigh; y++)
             {
                 var tile = map.GetTileAt(x, y);
                 if (tile != null && tile.IsSolid) return y;
             }
-            return Global.MapHeight;
+            return map.TilesHigh;
         }
 
         private static bool IsSolidBlock(Dictionary<int, CollisionTile> map, int globalId)

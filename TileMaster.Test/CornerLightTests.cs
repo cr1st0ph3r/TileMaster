@@ -17,8 +17,8 @@ namespace TileMaster.Test
         public void Corners_AreTheAverageOfTheTilesAround_AndSharedByNeighbours()
         {
             var map = TestHelper.CreateTestMap(1, 1);
-            for (int y = 0; y < Global.MapHeight; y++)
-                for (int x = 0; x < Global.MapWidth; x++)
+            for (int y = 0; y < map.TilesHigh; y++)
+                for (int x = 0; x < map.TilesWide; x++)
                     map.GetTileAt(x, y).SetColor((byte)(x * 7), (byte)(y * 7), 0);
             var light = Create(map, new Rectangle(2, 3, 6, 5));
 
@@ -39,22 +39,22 @@ namespace TileMaster.Test
         public void EdgeOfTheMap_IsNotDarkened()
         {
             var map = TestHelper.CreateTestMap(1, 1);
-            for (int y = 0; y < Global.MapHeight; y++)
-                for (int x = 0; x < Global.MapWidth; x++)
+            for (int y = 0; y < map.TilesHigh; y++)
+                for (int x = 0; x < map.TilesWide; x++)
                     map.GetTileAt(x, y).SetColor(200, 150, 100);
-            var light = Create(map, new Rectangle(0, 0, Global.MapWidth, Global.MapHeight));
+            var light = Create(map, new Rectangle(0, 0, map.TilesWide, map.TilesHigh));
 
             var expected = new QuadLight(new Color(200, 150, 100));
             Assert.Equal(expected, light.Get(0, 0));
-            Assert.Equal(expected, light.Get(Global.MapWidth - 1, Global.MapHeight - 1));
+            Assert.Equal(expected, light.Get(map.TilesWide - 1, map.TilesHigh - 1));
         }
 
         [Fact]
         public void Shadow_DarkensOnlyTheCornersThatTouchTheBlock()
         {
             var map = TestHelper.CreateTestMap(1, 1);
-            for (int y = 0; y < Global.MapHeight; y++)
-                for (int x = 0; x < Global.MapWidth; x++)
+            for (int y = 0; y < map.TilesHigh; y++)
+                for (int x = 0; x < map.TilesWide; x++)
                     map.GetTileAt(x, y).SetColor(200, 100, 40);
             var light = new CornerLight();
             // The block at 2, 5 is just outside the area, and still has to cast its shadow
@@ -71,8 +71,8 @@ namespace TileMaster.Test
         public void Update_FollowsASmallerArea()
         {
             var map = TestHelper.CreateTestMap(1, 1);
-            for (int y = 0; y < Global.MapHeight; y++)
-                for (int x = 0; x < Global.MapWidth; x++)
+            for (int y = 0; y < map.TilesHigh; y++)
+                for (int x = 0; x < map.TilesWide; x++)
                     map.GetTileAt(x, y).SetColor((byte)(x * 7), (byte)(y * 7), 0);
             var reused = Create(map, new Rectangle(0, 0, 12, 12));
             reused.Update(new Rectangle(5, 6, 3, 2), map.GetTileAt);

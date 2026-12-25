@@ -147,7 +147,7 @@ namespace TileMaster.Map
 
         private static Tile GetTile(Map map, int x, int y)
         {
-            if (x < 0 || y < 0 || x >= Global.MapWidth || y >= Global.MapHeight) return null;
+            if (x < 0 || y < 0 || x >= map.TilesWide || y >= map.TilesHigh) return null;
             return map.GetTileAt(x, y);
         }
 

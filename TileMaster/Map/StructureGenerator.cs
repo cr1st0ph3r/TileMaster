@@ -55,7 +55,7 @@ namespace TileMaster.Map
         /// <returns>The buildings, with the tiles they cover. The last row is the floor.</returns>
         public static List<(Structure Structure, Rectangle Area)> Generate(Map map, Random random)
         {
-            var surface = new int[Global.MapWidth];
+            var surface = new int[map.TilesWide];
             for (int x = 0; x < surface.Length; x++) surface[x] = WorldDecorator.FindSurface(map, x);
 
             var built = new List<(Structure Structure, Rectangle Area)>();
@@ -63,22 +63,22 @@ namespace TileMaster.Map
             {
                 if (!TryBuild(map, random, Structure.Workshop, surface, built, unevenness, WorkshopReach))
                 {
-                    TryBuild(map, random, Structure.Workshop, surface, built, unevenness, Global.MapWidth);
+                    TryBuild(map, random, Structure.Workshop, surface, built, unevenness, map.TilesWide);
                 }
             }
 
-            for (int count = Global.MapWidth / ColumnsPerStructure; count > 1; count--)
+            for (int count = map.TilesWide / ColumnsPerStructure; count > 1; count--)
             {
                 var structure = Structure.Common[random.Next(Structure.Common.Length)];
-                TryBuild(map, random, structure, surface, built, MaxUnevenness, Global.MapWidth);
+                TryBuild(map, random, structure, surface, built, MaxUnevenness, map.TilesWide);
             }
             return built;
         }
 
         /// <summary>The columns where nothing else may change the surface: those of the buildings and some around them.</summary>
-        public static bool[] GetReservedColumns(IEnumerable<(Structure Structure, Rectangle Area)> built)
+        public static bool[] GetReservedColumns(IEnumerable<(Structure Structure, Rectangle Area)> built, int mapWidth)
         {
-            var reserved = new bool[Global.MapWidth];
+            var reserved = new bool[mapWidth];
             foreach (var (_, area) in built)
             {
                 int last = Math.Min(reserved.Length, area.Right + TreeMargin);
@@ -92,9 +92,9 @@ namespace TileMaster.Map
         private static bool TryBuild(Map map, Random random, Structure structure, int[] surface,
             List<(Structure Structure, Rectangle Area)> built, int unevenness, int reach)
         {
-            int spawn = Global.MapWidth / 2;
+            int spawn = map.TilesWide / 2;
             var places = new List<Rectangle>();
-            for (int left = MapMargin; left + structure.Width <= Global.MapWidth - MapMargin; left++)
+            for (int left = MapMargin; left + structure.Width <= map.TilesWide - MapMargin; left++)
             {
                 int right = left + structure.Width;
                 if (right > spawn - SpawnClearing && left < spawn + SpawnClearing) continue;
@@ -185,7 +185,7 @@ namespace TileMaster.Map
             foreach (var (item, tile) in items)
             {
                 var target = map.GetTileAt(tile.X, tile.Y);
-                if (map.PlaceItem(target.ChunkId, target.GlobalId, item) && item.IsContainer) FillChest(target.ContainerId.Value, random);
+                if (map.PlaceItem(target.ChunkId, target.GlobalId, item) && item.IsContainer) FillChest(map.containers.GetContainer(target.ContainerId.Value), random);
             }
         }
 
@@ -213,9 +213,8 @@ namespace TileMaster.Map
             return standing;
         }
 
-        private static void FillChest(Guid containerId, Random random)
+        private static void FillChest(Entity.Container container, Random random)
         {
-            var container = ContainerManager.GetContainer(containerId);
             for (int slot = 0; slot < _loot.Length; slot++)
             {
                 var (item, min, max) = _loot[slot];

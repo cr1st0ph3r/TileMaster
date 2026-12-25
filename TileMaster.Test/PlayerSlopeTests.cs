@@ -65,7 +65,7 @@ namespace TileMaster.Test
         {
             const int Surface = 20;
             var map = TestHelper.CreateTestMap(2, 2);
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
                 for (int y = Surface; y < 30; y++) map.GetTileAt(x, y).Water = WaterManager.Full;
 
             var player = new TestPlayer(new Vector2(200, Surface * Global.TileSize - 5)) { InterruptInput = true };
@@ -89,7 +89,7 @@ namespace TileMaster.Test
         public void Hit_ThrowsThePlayerOffTheGround(int framesPerSecond)
         {
             var map = TestHelper.CreateTestMap(2, 2);
-            for (int x = 0; x < Global.MapWidth; x++) SetGround(map, x, GroundRow);
+            for (int x = 0; x < map.TilesWide; x++) SetGround(map, x, GroundRow);
             float standingY = GroundRow * Global.TileSize - PlayerHeight;
             var player = new TestPlayer(new Vector2(200, standingY)) { InterruptInput = true };
             var frame = new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1.0 / framesPerSecond));
@@ -114,7 +114,7 @@ namespace TileMaster.Test
         public void Health_ComesBack_OnlyAfterAWhileWithoutHits(int framesPerSecond)
         {
             var map = TestHelper.CreateTestMap(2, 2);
-            for (int x = 0; x < Global.MapWidth; x++) SetGround(map, x, GroundRow);
+            for (int x = 0; x < map.TilesWide; x++) SetGround(map, x, GroundRow);
             var player = new TestPlayer(new Vector2(200, GroundRow * Global.TileSize - PlayerHeight)) { InterruptInput = true };
             void Run(float seconds)
             {
@@ -142,7 +142,7 @@ namespace TileMaster.Test
         private static Map.Map CreateHill()
         {
             var map = TestHelper.CreateTestMap(2, 2);
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
                 for (int y = GroundRow; y < GroundRow + 3; y++)
                     SetGround(map, x, y);
             SetGround(map, 10, GroundRow - 1, 0);
@@ -240,7 +240,7 @@ namespace TileMaster.Test
         public void PlayerStandingUnderwater_StaysStill(float fps)
         {
             var map = CreateHill();
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
             {
                 for (int y = 0; y < GroundRow; y++)
                 {
@@ -317,7 +317,7 @@ namespace TileMaster.Test
         public void PlayerWalkingIntoWall_StopsTouchingIt(Keys key, float fps)
         {
             var map = TestHelper.CreateTestMap(2, 2);
-            for (int x = 0; x < Global.MapWidth; x++) SetGround(map, x, GroundRow);
+            for (int x = 0; x < map.TilesWide; x++) SetGround(map, x, GroundRow);
             for (int y = GroundRow - 5; y < GroundRow; y++)
             {
                 SetGround(map, 5, y);

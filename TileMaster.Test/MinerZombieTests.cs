@@ -8,17 +8,14 @@ using Xunit;
 
 namespace TileMaster.Test
 {
-    public class MinerZombieTests : IDisposable
+    public class MinerZombieTests
     {
         private const int GroundRow = 60;
         private static readonly Rectangle Everywhere = new Rectangle(-100000, -100000, 200000, 200000);
         private static readonly GameTime Frame = new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1 / 60f));
 
-        private readonly int _previousGroundLevel = Global.GroundLevel;
         private readonly Map.Map _map = TestHelper.CreateTestMap(6, 4);
         private readonly ReferenceMob _miner = DataLoader.LoadMobs(Global.ReferenceItems)[(int)Mobs.MinerZombie];
-
-        public void Dispose() => Global.GroundLevel = _previousGroundLevel;
 
         private MobManager CreateManager() => new MobManager(_map, new Player(), null, new Random(1));
 
@@ -52,8 +49,8 @@ namespace TileMaster.Test
         [InlineData(Layer.Underworld, true)]
         public void Miners_OnlyAppearDeepInTheCaves(Layer layer, bool expected)
         {
-            for (int y = GroundRow; y < Global.MapHeight; y++)
-                for (int x = 0; x < Global.MapWidth; x++)
+            for (int y = GroundRow; y < _map.TilesHigh; y++)
+                for (int x = 0; x < _map.TilesWide; x++)
                 {
                     var tile = _map.GetTileAt(x, y);
                     tile.TileId = (int)TileType.Dirt;
@@ -62,8 +59,8 @@ namespace TileMaster.Test
             foreach (var chunk in _map.Chunks) foreach (var tile in chunk.Tiles) tile.SetColor(0, 0, 0);
 
             // Moves the surface instead of the place, to where the ground of the map is in the layer
-            Global.GroundLevel = GroundRow;
-            while (Player.GetLayer(GroundRow - 1) != layer) Global.GroundLevel--;
+            _map.GroundLevel = GroundRow;
+            while (_map.GetLayer(GroundRow - 1) != layer) _map.GroundLevel--;
 
             var screen = new Rectangle(80 * 16, 45 * 16, 32 * 16, 20 * 16);
             var persistence = new Rectangle(50 * 16, 25 * 16, 92 * 16, 60 * 16);

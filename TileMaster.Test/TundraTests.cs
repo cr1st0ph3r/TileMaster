@@ -19,7 +19,7 @@ namespace TileMaster.Test
         private static Map.Map CreateMap(int width)
         {
             var map = TestHelper.CreateTestMap(width, 2);
-            for (int x = 0; x < Global.MapWidth; x++) map.SetTile(map.GetTileAt(x, GroundY), (int)TileType.Snow);
+            for (int x = 0; x < map.TilesWide; x++) map.SetTile(map.GetTileAt(x, GroundY), (int)TileType.Snow);
             return map;
         }
 
@@ -102,12 +102,12 @@ namespace TileMaster.Test
         public void PlantTundra_OnlyPlantsSnowyPines_AndOnlyOnSnow()
         {
             var map = CreateMap(12);
-            int edge = Global.MapWidth / 2;
+            int edge = map.TilesWide / 2;
             for (int x = 0; x < edge; x++) map.SetTile(map.GetTileAt(x, GroundY), (int)TileType.Dirt);
 
             WorldDecorator.PlantTundra(map, new Random(2));
 
-            var feet = Enumerable.Range(0, Global.MapWidth).Where(x => TreeSpecies.IsTrunk(map.GetTileAt(x, GroundY - 1).TileId)).ToList();
+            var feet = Enumerable.Range(0, map.TilesWide).Where(x => TreeSpecies.IsTrunk(map.GetTileAt(x, GroundY - 1).TileId)).ToList();
             Assert.True(feet.Count > 8, $"{feet.Count} pines");
             Assert.All(feet, x => Assert.True(x >= edge));
             Assert.DoesNotContain(TileType.TreeLeaf, TreeTiles(map));

@@ -17,8 +17,8 @@ namespace TileMaster.Test
         private const int GroundRow = 50;
 
         private readonly Map.Map _map = TestHelper.CreateTestMap(2, 2);
-        private static int MapRight => Global.MapWidth * Tile;
-        private static int MapBottom => Global.MapHeight * Tile;
+        private int MapRight => _map.TilesWide * Tile;
+        private int MapBottom => _map.TilesHigh * Tile;
 
         private class TestPlayer : Player
         {
@@ -37,7 +37,7 @@ namespace TileMaster.Test
 
         private void AddGround()
         {
-            for (int x = 0; x < Global.MapWidth; x++) _map.SetTile(_map.GetTileAt(x, GroundRow), (int)TileType.Stone);
+            for (int x = 0; x < _map.TilesWide; x++) _map.SetTile(_map.GetTileAt(x, GroundRow), (int)TileType.Stone);
         }
 
         private void Run(Player player, int fps, float seconds, params Keys[] keys)

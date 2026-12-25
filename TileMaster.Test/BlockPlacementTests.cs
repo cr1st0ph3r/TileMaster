@@ -8,7 +8,7 @@ namespace TileMaster.Test
         private const int X = 10;
         private const int Y = 10;
 
-        private static int Id => Y * Global.MapWidth + X;
+        private static readonly int Id = Y * 2 * Global.ChunkSize + X; // the map is two chunks wide
 
         [Theory]
         [InlineData(TileType.Stone, TileType.Dirt)]

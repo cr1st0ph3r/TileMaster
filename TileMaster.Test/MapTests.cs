@@ -14,11 +14,11 @@ namespace TileMaster.Test
             var map = TestHelper.CreateTestMap();
             var torch = Global.ReferenceItems.First(i => i.Name == "Torch");
             int x = 5, y = 5;
-            int globalId = y * Global.MapWidth + x;
+            int globalId = y * map.TilesWide + x;
             int chunkId = 1;
 
             // Place a solid block below for support
-            map.SetTile(chunkId, (y + 1) * Global.MapWidth + x, (int)TileType.Stone);
+            map.SetTile(chunkId, (y + 1) * map.TilesWide + x, (int)TileType.Stone);
 
             // Act
             map.PlaceItem(chunkId, globalId, torch);
@@ -36,7 +36,7 @@ namespace TileMaster.Test
             var map = TestHelper.CreateTestMap();
             var torch = Global.ReferenceItems.First(i => i.Name == "Torch");
             int x = 5, y = 5;
-            int globalId = y * Global.MapWidth + x;
+            int globalId = y * map.TilesWide + x;
             int chunkId = 1;
 
             // Act
@@ -54,7 +54,7 @@ namespace TileMaster.Test
             var map = TestHelper.CreateTestMap();
             var torch = Global.ReferenceItems.First(i => i.Name == "Torch");
             int x = 5, y = 5;
-            int globalId = y * Global.MapWidth + x;
+            int globalId = y * map.TilesWide + x;
             int chunkId = 1;
 
             // Make target tile solid
@@ -88,7 +88,7 @@ namespace TileMaster.Test
             // Arrange
             var map = TestHelper.CreateTestMap();
             int x = 5, y = 5;
-            int globalId = y * Global.MapWidth + x;
+            int globalId = y * map.TilesWide + x;
             int chunkId = 1;
 
             // Set a water tile
@@ -105,7 +105,7 @@ namespace TileMaster.Test
             // But since we are testing via SaveDataManager.SaveGame / LoadChunk, let's use those.
             
             var activeChunks = new System.Collections.Generic.Dictionary<int, Chunk> { { chunkId, chunk } };
-            var worldData = new WorldData { WorldWidth = Global.MapWidth, WorldHeight = Global.MapHeight };
+            var worldData = new WorldData { WorldWidth = map.TilesWide, WorldHeight = map.TilesHigh };
             
             SaveDataManager.SaveGame(worldData, activeChunks);
             
@@ -113,7 +113,7 @@ namespace TileMaster.Test
             map.Chunks[chunkId - 1] = null;
             
             // Act
-            var loadedChunk = SaveDataManager.LoadChunk(chunkId);
+            var loadedChunk = SaveDataManager.LoadChunk(chunkId, map.ChunksPerRow);
             
             // Assert
             Assert.NotNull(loadedChunk);
@@ -130,7 +130,7 @@ namespace TileMaster.Test
         //    // Arrange
         //    var map = TestHelper.CreateTestMap();
         //    int x = 5, y = 5;
-        //    int globalId = y * Global.MapWidth + x;
+        //    int globalId = y * map.TilesWide + x;
         //    int chunkId = 1;
 
         //    // Set a stone tile
@@ -191,7 +191,7 @@ namespace TileMaster.Test
             // Arrange
             var map = TestHelper.CreateTestMap();
             int x = 5, y = 5;
-            int globalId = y * Global.MapWidth + x;
+            int globalId = y * map.TilesWide + x;
             int chunkId = 1;
 
             // Set a slope tile manually for testing
@@ -207,11 +207,11 @@ namespace TileMaster.Test
             tile.Rotation = System.MathF.PI;
 
             var activeChunks = new System.Collections.Generic.Dictionary<int, Chunk> { { chunkId, map.GetChunk(chunkId) } };
-            var worldData = new WorldData { WorldWidth = Global.MapWidth, WorldHeight = Global.MapHeight };
+            var worldData = new WorldData { WorldWidth = map.TilesWide, WorldHeight = map.TilesHigh };
 
             // Act
             SaveDataManager.SaveGame(worldData, activeChunks);
-            var loadedChunk = SaveDataManager.LoadChunk(chunkId);
+            var loadedChunk = SaveDataManager.LoadChunk(chunkId, map.ChunksPerRow);
 
             // Assert
             Assert.NotNull(loadedChunk);

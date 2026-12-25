@@ -13,21 +13,21 @@ namespace TileMaster.Test
 
         private static Item Get(Items item) => Global.ReferenceItems[(int)item];
 
-        private static int Id(int x, int y) => y * Global.MapWidth + x;
+        private static int Id(Map.Map map, int x, int y) => y * map.TilesWide + x;
 
         /// <summary>A sealed cave with a light on its floor.</summary>
         private static Map.Map CreateLitCave(Items light, double seconds = 0)
         {
             var map = TestHelper.CreateTestMap(2, 2);
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
             {
-                for (int y = 10; y < Global.MapHeight; y++)
+                for (int y = 10; y < map.TilesHigh; y++)
                 {
                     map.GetTileAt(x, y).IsSolid = !(x >= 15 && x < 36 && y >= 28 && y <= Y);
                 }
             }
-            Assert.True(map.PlaceItem(map.GetTileAt(X, Y).ChunkId, Id(X, Y), Get(light)));
-            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Caverns, seconds, Color.White);
+            Assert.True(map.PlaceItem(map.GetTileAt(X, Y).ChunkId, Id(map, X, Y), Get(light)));
+            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Caverns, seconds, Color.White);
             return map;
         }
 
@@ -96,7 +96,7 @@ namespace TileMaster.Test
         private static (Map.Map Map, Player Player) CreateDarkMap(Items held)
         {
             var map = TestHelper.CreateTestMap(2, 2);
-            for (int x = 0; x < Global.MapWidth; x++) map.GetTileAt(x, Y + 1).IsSolid = true;
+            for (int x = 0; x < map.TilesWide; x++) map.GetTileAt(x, Y + 1).IsSolid = true;
             var player = new TestPlayer { HeldItem = Get(held) };
             MoveTo(player, X);
             return (map, player);
@@ -108,7 +108,7 @@ namespace TileMaster.Test
         private static Color LightAt(Map.Map map, Player player, int column)
         {
             var lights = player.GetLight() is Model.LightSource light ? new[] { light } : null;
-            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Caverns, 0, Color.Black, lights);
+            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Caverns, 0, Color.Black, lights);
             return map.GetTileAt(column, Y - 2).GetLight();
         }
 
@@ -148,9 +148,9 @@ namespace TileMaster.Test
         public void Granite_IsGivenWhenMined()
         {
             var map = TestHelper.CreateTestMap();
-            map.SetTile(1, Id(10, 10), (int)TileType.Granite);
+            map.SetTile(1, Id(map, 10, 10), (int)TileType.Granite);
 
-            Assert.Equal("Granite", Assert.Single(map.PerformActionOnTile(1, Id(10, 10), ToolAction.MineBlock)).Name);
+            Assert.Equal("Granite", Assert.Single(map.PerformActionOnTile(1, Id(map, 10, 10), ToolAction.MineBlock)).Name);
         }
     }
 }

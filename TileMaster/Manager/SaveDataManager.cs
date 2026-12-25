@@ -164,12 +164,12 @@ namespace TileMaster.Manager
         /// Saves chunks and everything else of the world but the player. What is not given stays as it is in the file.
         /// </summary>
         /// <param name="activeChunks">By their 1-based id. They are saved one at a time, in order.</param>
-        /// <param name="explored">See <see cref="ExploredMap.GetSaveData"/>. If null, the one in the file stays.</param>
-        public static void SaveGame(WorldData worldData, IEnumerable<KeyValuePair<int, Chunk>> activeChunks, byte[] explored = null)
+        /// <param name="map">Where the containers, the stations and what was explored are. If null, those in the file stay.</param>
+        public static void SaveGame(WorldData worldData, IEnumerable<KeyValuePair<int, Chunk>> activeChunks, Map.Map map = null)
         {
             var chunks = activeChunks.Where(entry => entry.Value != null)
                 .Select(entry => new KeyValuePair<int, byte[]>(entry.Key, SerializeChunk(entry.Value)));
-            WriteWorld(WorldPath, SerializeWorldData(worldData), chunks, SerializeContainers(), SerializeStations(), explored, null);
+            WriteWorld(WorldPath, SerializeWorldData(worldData), chunks, SerializeContainers(map), SerializeStations(map), map?.explored.GetSaveData(), null);
         }
 
         /// <summary>
@@ -177,14 +177,14 @@ namespace TileMaster.Manager
         /// </summary>
         /// <param name="chunks">See <see cref="SerializeChunk"/>. They must not change afterwards.</param>
         /// <param name="player">If null, the one in the file stays.</param>
-        public static WorldSnapshot CreateSnapshot(WorldData worldData, IReadOnlyDictionary<int, byte[]> chunks, byte[] explored, Player player, List<GroundItem> groundItems) => new WorldSnapshot
+        public static WorldSnapshot CreateSnapshot(WorldData worldData, IReadOnlyDictionary<int, byte[]> chunks, Map.Map map, Player player, List<GroundItem> groundItems) => new WorldSnapshot
         {
             Path = WorldPath,
             WorldData = SerializeWorldData(worldData),
             Chunks = chunks,
-            Containers = SerializeContainers(),
-            Stations = SerializeStations(),
-            Explored = (byte[])explored?.Clone(),
+            Containers = SerializeContainers(map),
+            Stations = SerializeStations(map),
+            Explored = (byte[])map.explored.GetSaveData().Clone(),
             Player = player == null ? null : SerializePlayer(player, groundItems)
         };
 
@@ -198,28 +198,29 @@ namespace TileMaster.Manager
             return JsonSerializer.SerializeToUtf8Bytes(worldData, new JsonSerializerOptions { IncludeFields = true });
         }
 
-        private static byte[] SerializeContainers() =>
-            JsonSerializer.SerializeToUtf8Bytes(ContainerManager.Containers, new JsonSerializerOptions { IncludeFields = true, WriteIndented = true });
+        private static byte[] SerializeContainers(Map.Map map) =>
+            map == null ? null : JsonSerializer.SerializeToUtf8Bytes(map.containers.Containers, new JsonSerializerOptions { IncludeFields = true, WriteIndented = true });
 
-        private static byte[] SerializeStations()
+        private static byte[] SerializeStations(Map.Map map)
         {
+            if (map == null) return null;
             using (var stream = new MemoryStream())
             {
-                StationManager.Save(stream);
+                map.stations.Save(stream);
                 return stream.ToArray();
             }
         }
 
         /// <param name="chunks">Taken one at a time, so that a new world never has all of them in memory.</param>
-        /// <param name="explored">If null, the one in the file stays. The same goes for the player.</param>
+        /// <param name="containers">If null, those in the file stay. The same goes for the stations, what was explored and the player.</param>
         private static void WriteWorld(string path, byte[] worldData, IEnumerable<KeyValuePair<int, byte[]>> chunks, byte[] containers, byte[] stations, byte[] explored, byte[] player)
         {
             UpdateFile(path, write =>
             {
                 write("worlddata.json", worldData, CompressionLevel.Optimal);
                 foreach (var (id, chunk) in chunks) write($"chunks/{id}.bin", chunk, CompressionLevel.Fastest);
-                write("containers.json", containers, CompressionLevel.Optimal);
-                write("stations.json", stations, CompressionLevel.Optimal);
+                if (containers != null) write("containers.json", containers, CompressionLevel.Optimal);
+                if (stations != null) write("stations.json", stations, CompressionLevel.Optimal);
                 if (explored != null) write(ExploredEntry, explored, CompressionLevel.Fastest);
                 if (player != null) write(PlayerEntry, player, CompressionLevel.Optimal);
             });
@@ -299,9 +300,10 @@ namespace TileMaster.Manager
         }
 
         /// <param name="chunkId">1-based</param>
-        public static Chunk DeserializeChunk(byte[] bytes, int chunkId)
+        /// <param name="chunksPerRow">See <see cref="Map.Map.ChunksPerRow"/>.</param>
+        public static Chunk DeserializeChunk(byte[] bytes, int chunkId, int chunksPerRow)
         {
-            using (var reader = new BinaryReader(new MemoryStream(bytes))) return ReadChunkEntry(reader, chunkId);
+            using (var reader = new BinaryReader(new MemoryStream(bytes))) return ReadChunkEntry(reader, chunkId, chunksPerRow);
         }
 
         private static void WriteChunkEntry(BinaryWriter writer, Chunk chunk)
@@ -442,7 +444,8 @@ namespace TileMaster.Manager
         /// <summary>
         /// Loads WorldData metadata only. Does NOT load chunks.
         /// </summary>
-        public static WorldData LoadGame()
+        /// <param name="map">Gets the containers and the stations, if any is given.</param>
+        public static WorldData LoadGame(Map.Map map = null)
         {
             var archivePath = WorldPath;
             if (!File.Exists(archivePath)) return null;
@@ -454,6 +457,8 @@ namespace TileMaster.Manager
                 var worldData = ReadWorldData(archive);
                 if (worldData?.Version > CurrentVersion) throw new InvalidDataException("It was saved by a newer version of the game");
 
+                if (map == null) return worldData;
+
                 var containerEntry = archive.GetEntry("containers.json");
                 if (containerEntry != null)
                 {
@@ -463,19 +468,18 @@ namespace TileMaster.Manager
                         var containers = JsonSerializer.Deserialize<Dictionary<System.Guid, Container>>(stream, options);
                         if (containers != null)
                         {
-                            ContainerManager.Containers = containers;
+                            map.containers.Containers = containers;
                         }
                     }
                 }
 
                 // Saves from before stations were added don't have this entry
-                StationManager.Clear();
                 var stationEntry = archive.GetEntry("stations.json");
                 if (stationEntry != null)
                 {
                     using (var stream = stationEntry.Open())
                     {
-                        StationManager.Load(stream);
+                        map.stations.Load(stream);
                     }
                 }
 
@@ -572,7 +576,7 @@ namespace TileMaster.Manager
         /// <summary>
         /// Loads a specific chunk from the save file.
         /// </summary>
-        public static Chunk LoadChunk(int chunkId)
+        public static Chunk LoadChunk(int chunkId, int chunksPerRow)
         {
             var archivePath = WorldPath;
             if (!File.Exists(archivePath)) return null;
@@ -588,12 +592,12 @@ namespace TileMaster.Manager
                 using (var stream = entry.Open())
                 using (var reader = new BinaryReader(stream))
                 {
-                    return ReadChunkEntry(reader, chunkId);
+                    return ReadChunkEntry(reader, chunkId, chunksPerRow);
                 }
             }
         }
 
-        private static Chunk ReadChunkEntry(BinaryReader reader, int chunkId)
+        private static Chunk ReadChunkEntry(BinaryReader reader, int chunkId, int chunksPerRow)
         {
             var chunk = new Chunk();
             chunk.PositionOnscreen = chunkId;
@@ -603,7 +607,7 @@ namespace TileMaster.Manager
             chunk.NeedUpdate = true; // Force update when loaded
 
             // Foreground
-            var fgTiles = ReadTileArray(reader, true, chunkId);
+            var fgTiles = ReadTileArray(reader, true, chunkId, chunksPerRow);
             for (int i = 0; i < fgTiles.Length; i++)
             {
                 if (fgTiles[i] != null)
@@ -618,7 +622,7 @@ namespace TileMaster.Manager
             }
 
             // Background
-            var bgTiles = ReadTileArray(reader, false, chunkId);
+            var bgTiles = ReadTileArray(reader, false, chunkId, chunksPerRow);
             for (int i = 0; i < bgTiles.Length; i++)
             {
                 if (bgTiles[i] != null)
@@ -635,17 +639,15 @@ namespace TileMaster.Manager
             return chunk;
         }
 
-        private static BaseTile[] ReadTileArray(BinaryReader reader, bool isForeground, int chunkId)
+        private static BaseTile[] ReadTileArray(BinaryReader reader, bool isForeground, int chunkId, int chunksPerRow)
         {
             int count = reader.ReadInt32();
             var result = new BaseTile[count];
 
             // Calculate chunk position
-            int worldWidthMultiplier = Global.MapWidthMultiplier; // Accessing global as we don't pass it down
-            int chunksPerRow = worldWidthMultiplier;
             int chunkX = (chunkId - 1) % chunksPerRow;
             int chunkY = (chunkId - 1) / chunksPerRow;
-            int totalMapWidth = worldWidthMultiplier * Global.ChunkSize;
+            int totalMapWidth = chunksPerRow * Global.ChunkSize;
 
             for (int i = 0; i < count; i++)
             {

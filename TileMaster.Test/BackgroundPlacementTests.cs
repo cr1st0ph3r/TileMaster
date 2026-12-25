@@ -12,7 +12,7 @@ namespace TileMaster.Test
         private const int X = 10;
         private const int Y = 10;
 
-        private static int Id => Y * Global.MapWidth + X;
+        private static readonly int Id = Y * 2 * Global.ChunkSize + X; // the map is two chunks wide
 
         private static Map.Map CreateMap(TileType wall = TileType.Air)
         {
@@ -130,7 +130,7 @@ namespace TileMaster.Test
             var before = map.GetBackgroundTileAt(X, Y);
 
             SaveDataManager.SaveGame(new WorldData { WorldWidth = 2, WorldHeight = 2 }, new Dictionary<int, Chunk> { { 1, map.Chunks[0] } });
-            var after = SaveDataManager.LoadChunk(1).BackgroundTiles[Y * Global.ChunkSize + X];
+            var after = SaveDataManager.LoadChunk(1, map.ChunksPerRow).BackgroundTiles[Y * Global.ChunkSize + X];
 
             Assert.Equal((int)TileType.StoneBrick, after.TileId);
             Assert.NotNull(before.SourceRectangle);

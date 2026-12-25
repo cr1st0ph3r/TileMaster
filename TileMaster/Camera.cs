@@ -9,6 +9,7 @@ namespace TileMaster
         private Viewport viewPort;//FOV
         private Vector2 center;//<-center of the camera
         private Vector2 position;//<-position of the camera
+        private Point mapSize;//<-in pixels, from the last update
 
         public Vector2 Center => center;
         public Vector2 Position => position;
@@ -68,16 +69,17 @@ namespace TileMaster
             int endX = (int)System.Math.Ceiling((left + viewPort.Width) / Global.TileSize) + marginTiles;
             int endY = (int)System.Math.Ceiling((top + viewPort.Height) / Global.TileSize) + marginTiles;
 
-            startX = MathHelper.Clamp(startX, 0, Global.MapWidth);
-            startY = MathHelper.Clamp(startY, 0, Global.MapHeight);
-            endX = MathHelper.Clamp(endX, 0, Global.MapWidth);
-            endY = MathHelper.Clamp(endY, 0, Global.MapHeight);
+            startX = MathHelper.Clamp(startX, 0, mapSize.X / Global.TileSize);
+            startY = MathHelper.Clamp(startY, 0, mapSize.Y / Global.TileSize);
+            endX = MathHelper.Clamp(endX, 0, mapSize.X / Global.TileSize);
+            endY = MathHelper.Clamp(endY, 0, mapSize.Y / Global.TileSize);
 
             return new Rectangle(startX, startY, endX - startX, endY - startY);
         }
 
         public void Update(Vector2 playerPosition/*to follow*/, int xOffset, int yOffset) 
         {
+            mapSize = new Point(xOffset, yOffset);
             //debug
             //var value = ((xOffset / Global.TileSize) + Global.ChunkSize) - (viewPort.Width / 2);
 

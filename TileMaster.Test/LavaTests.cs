@@ -22,7 +22,7 @@ namespace TileMaster.Test
         private static Map.Map CreateBox()
         {
             var map = TestHelper.CreateTestMap();
-            for (int x = 0; x < Global.MapWidth; x++) Put(map, x, Floor, TileType.Stone);
+            for (int x = 0; x < map.TilesWide; x++) Put(map, x, Floor, TileType.Stone);
             for (int y = Floor - 5; y < Floor; y++)
             {
                 Put(map, 4, y, TileType.Stone);
@@ -120,9 +120,9 @@ namespace TileMaster.Test
             Put(map, 8, 5, TileType.Water);
             map.GetTileAt(5, 5).Water = 1234;
 
-            SaveDataManager.SaveGame(new WorldData { WorldWidth = Global.MapWidth, WorldHeight = Global.MapHeight },
+            SaveDataManager.SaveGame(new WorldData { WorldWidth = map.TilesWide, WorldHeight = map.TilesHigh },
                 new Dictionary<int, Chunk> { { 1, map.GetChunk(1) } });
-            var tiles = SaveDataManager.LoadChunk(1).Tiles;
+            var tiles = SaveDataManager.LoadChunk(1, map.ChunksPerRow).Tiles;
 
             var lava = tiles[Map.Map.GlobalToLocalIndex(5, 5)];
             var water = tiles[Map.Map.GlobalToLocalIndex(8, 5)];
@@ -135,10 +135,10 @@ namespace TileMaster.Test
         {
             var map = CreateBox();
             Put(map, 7, Floor - 1, TileType.Lava);
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
                 for (int y = 0; y < 8; y++) Put(map, x, y, TileType.Stone); // no sunlight
 
-            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Underground, 0, Color.White);
+            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Underground, 0, Color.White);
 
             var near = map.GetTileAt(8, Floor - 1).GetLight();
             Assert.True(near.R > 200 && near.R > near.G && near.G > near.B, $"{near}");
@@ -148,7 +148,7 @@ namespace TileMaster.Test
         public void MovingLava_IsLitAgainOnlyAFewTimesASecond()
         {
             var map = CreateBox();
-            var view = new Rectangle(0, 0, Global.MapWidth, Global.MapHeight);
+            var view = new Rectangle(0, 0, map.TilesWide, map.TilesHigh);
             double lastPass = -1;
             // Whether an update starts a pass, which lights a tile that was painted black before
             bool IsLit(double seconds)
@@ -202,24 +202,15 @@ namespace TileMaster.Test
         [Fact]
         public void Lava_BurnsMobs()
         {
-            var previousState = Game._state;
-            Game._state = GameState.Running;
-            try
-            {
-                var map = CreateBox();
-                for (int x = 5; x <= 10; x++) Put(map, x, Floor - 1, TileType.Lava);
-                var mob = new Mob();
-                mob.Load(null, Vector2.Zero, Data.DataLoader.LoadMobs(Data.DataLoader.LoadItems(null))[(int)Mobs.Slime]);
-                mob.SetPosition(new Vector2(7 * Global.TileSize, Floor * Global.TileSize - mob.GetRectangle().Height));
+            var map = CreateBox();
+            for (int x = 5; x <= 10; x++) Put(map, x, Floor - 1, TileType.Lava);
+            var mob = new Mob();
+            mob.Load(null, Vector2.Zero, Data.DataLoader.LoadMobs(Data.DataLoader.LoadItems(null))[(int)Mobs.Slime]);
+            mob.SetPosition(new Vector2(7 * Global.TileSize, Floor * Global.TileSize - mob.GetRectangle().Height));
 
-                mob.Update(new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1 / 60.0)), map);
+            mob.Update(new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1 / 60.0)), map);
 
-                Assert.Equal(Math.Max(0, mob.MaxHealth - Entity.Entity.LavaDamage), mob.Health);
-            }
-            finally
-            {
-                Game._state = previousState;
-            }
+            Assert.Equal(Math.Max(0, mob.MaxHealth - Entity.Entity.LavaDamage), mob.Health);
         }
 
         [Fact]

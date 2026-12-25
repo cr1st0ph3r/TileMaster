@@ -13,12 +13,14 @@ namespace TileMaster.UI
         private VerticalStackPanel _recipeList;
         private CraftingManager _craftingManager;
         private Player _player;
+        private readonly Game _game;
         /// <summary>Name of the item whose recipes are shown, or null if crafting by hand.</summary>
         public string StationType { get; private set; }
         private bool _inventoryChanged;
 
-        public CraftingWindow()
+        public CraftingWindow(Game game)
         {
+            _game = game;
             Title = "Crafting";
             Width = WindowLayout.CraftingWidth;
             Height = WindowLayout.CraftingHeight(Global.WindowHeight);
@@ -121,7 +123,7 @@ namespace TileMaster.UI
             {
                 if (_craftingManager.Craft(_player, recipe))
                 {
-                    Game.LogMessage($"Crafted {recipe.Name}!", Color.Green, 1.7f);
+                    _game.LogMessage($"Crafted {recipe.Name}!", Color.Green, 1.7f);
                     RefreshRecipes(); // Refresh to update button states (Enabled/Disabled)
                 }
             };

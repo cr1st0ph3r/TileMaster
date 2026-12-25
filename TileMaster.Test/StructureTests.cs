@@ -14,10 +14,10 @@ namespace TileMaster.Test
         private static Map.Map CreateMap(Func<int, int> ground, TileType soil = TileType.Dirt)
         {
             var map = TestHelper.CreateTestMap(48, 2);
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
             {
-                for (int y = ground(x); y < Global.MapHeight; y++) map.GetTileAt(x, y).TileId = (int)soil;
-                for (int y = ground(x); y < Global.MapHeight; y++) map.GetTileAt(x, y).IsSolid = true;
+                for (int y = ground(x); y < map.TilesHigh; y++) map.GetTileAt(x, y).TileId = (int)soil;
+                for (int y = ground(x); y < map.TilesHigh; y++) map.GetTileAt(x, y).IsSolid = true;
             }
             return map;
         }
@@ -56,7 +56,7 @@ namespace TileMaster.Test
             Assert.Equal(new[] { "Anvil", "Chest", "Furnace" }, FindItems(map, workshop));
             Assert.All(built.Where(b => b.Area != workshop), b => Assert.Empty(FindItems(map, b.Area)));
 
-            int spawn = Global.MapWidth / 2;
+            int spawn = map.TilesWide / 2;
             Assert.All(built, b => Assert.True(b.Area.Right <= spawn - 40 || b.Area.Left >= spawn + 40));
             var ordered = built.OrderBy(b => b.Area.Left).ToList();
             for (int i = 1; i < ordered.Count; i++) Assert.True(ordered[i].Area.Left - ordered[i - 1].Area.Right >= 80);
@@ -70,12 +70,12 @@ namespace TileMaster.Test
             var tiles = Enumerable.Range(area.Left, area.Width)
                 .SelectMany(x => Enumerable.Range(area.Top, area.Height).Select(y => map.GetTileAt(x, y))).ToList();
 
-            var chest = ContainerManager.GetContainer(tiles.Single(t => t.PlacedItem?.Name == "Chest").ContainerId.Value);
+            var chest = map.containers.GetContainer(tiles.Single(t => t.PlacedItem?.Name == "Chest").ContainerId.Value);
             var names = chest.Items.Values.Where(slot => slot != null).Select(slot => slot.Item.Name).ToList();
             Assert.Contains("Hammer", names);
             Assert.Contains("Torch", names);
             Assert.All(chest.Items.Values.Where(slot => slot != null), slot => Assert.InRange(slot.Quantity, 1, slot.Item.StackSize));
-            Assert.NotNull(StationManager.Get(tiles.Single(t => t.PlacedItem?.Name == "Furnace").ContainerId));
+            Assert.NotNull(map.stations.Get(tiles.Single(t => t.PlacedItem?.Name == "Furnace").ContainerId));
         }
 
         [Fact]
@@ -124,9 +124,9 @@ namespace TileMaster.Test
         public void TreesAndSlopes_KeepAwayFromThem()
         {
             var map = CreateMap(x => Ground + x / 30 % 2);
-            for (int x = 0; x < Global.MapWidth; x++) map.GetTileAt(x, Ground + x / 30 % 2).TileId = (int)TileType.DirtWithGrass;
+            for (int x = 0; x < map.TilesWide; x++) map.GetTileAt(x, Ground + x / 30 % 2).TileId = (int)TileType.DirtWithGrass;
             var built = StructureGenerator.Generate(map, new Random(1));
-            var reserved = StructureGenerator.GetReservedColumns(built);
+            var reserved = StructureGenerator.GetReservedColumns(built, map.TilesWide);
 
             Assert.True(WorldDecorator.PlantTrees(map, new Random(1), reserved) > 0);
             WorldDecorator.AddSlopes(map, new Random(1), reserved);

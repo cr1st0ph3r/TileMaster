@@ -139,13 +139,10 @@ Health = reference.Health;
 
         public override void Update(GameTime gameTime, Map.Map map)
         {
-            if (Game._state == GameState.Running)
-            {
-                Movement.Move(gameTime, this, map);
-                base.Update(gameTime, map);
-                HurtByTiles(gameTime, map);
-                UpdateIdleSound(gameTime);
-            }
+            Movement.Move(gameTime, this, map);
+            base.Update(gameTime, map);
+            HurtByTiles(gameTime, map);
+            UpdateIdleSound(gameTime);
             if (velocity.X != 0) _facingLeft = velocity.X < 0;
             if (_animationManager != null) UpdateAnimation(gameTime);
         }

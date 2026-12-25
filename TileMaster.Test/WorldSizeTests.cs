@@ -10,8 +10,6 @@ namespace TileMaster.Test
     /// <summary>Uses save files, so it must not run at the same time as other tests that do.</summary>
     public class WorldSizeTests : IDisposable
     {
-        private readonly (int Width, int Height) _previousChunks = (Global.MapWidthMultiplier, Global.MapHeightMultiplier);
-        private readonly (int Width, int Height) _previousSize = (Global.MapWidth, Global.MapHeight);
         private readonly List<string> _created = new();
 
         public WorldSizeTests() => TestHelper.Initialize();
@@ -20,9 +18,6 @@ namespace TileMaster.Test
         {
             SaveDataManager.CurrentWorld = SaveDataManager.FirstWorld;
             foreach (string name in _created) File.Delete(Path.Combine(Global.SaveDataFolderName, name + ".tlm"));
-            (Global.MapWidthMultiplier, Global.MapHeightMultiplier) = _previousChunks;
-            (Global.MapWidth, Global.MapHeight) = _previousSize;
-            Global.IsMapLoaded = false;
         }
 
         private string UseNewWorld()
@@ -65,8 +60,9 @@ namespace TileMaster.Test
         {
             Layer At(WorldSize size, int depth)
             {
-                Global.SetMapSize(size.Width, size.Height);
-                return Player.GetLayer(Global.GroundLevel + depth);
+                var map = new Map.Map();
+                map.SetSize(size.Width, size.Height);
+                return map.GetLayer(map.GroundLevel + depth);
             }
 
             Assert.Equal(Layer.Underworld, At(WorldSize.Small, 300));
@@ -84,12 +80,11 @@ namespace TileMaster.Test
             SaveDataManager.SaveGame(new WorldData { WorldWidth = 1, WorldHeight = 1 }, new Dictionary<int, Chunk>());
             var before = File.ReadAllBytes(Path.Combine(Global.SaveDataFolderName, first + ".tlm"));
 
-            var container = ContainerManager.CreateContainer();
-            StationManager.Create("Furnace");
             string second = UseNewWorld();
             Assert.NotEqual(first, second);
-            Global.SetMapSize(WorldSize.Small.Width, WorldSize.Small.Height);
-            new Map.Map().mapManager.GenerateMap();
+            var generated = new Map.Map();
+            generated.SetSize(WorldSize.Small.Width, WorldSize.Small.Height);
+            generated.mapManager.GenerateMap();
 
             Assert.Equal(before, File.ReadAllBytes(Path.Combine(Global.SaveDataFolderName, first + ".tlm")));
             var worlds = SaveDataManager.GetWorlds();
@@ -98,20 +93,19 @@ namespace TileMaster.Test
             Assert.Equal("Small", WorldSize.GetName(created.Data.WorldWidth, created.Data.WorldHeight));
 
             // Loading sets the size and gives a new player the start of this world
-            Global.SetMapSize(1, 1);
             var map = new Map.Map();
+            map.SetSize(1, 1);
             var player = new Player();
             map.mapManager.LoadMap(player);
-            Assert.Equal(48 * Global.ChunkSize, Global.MapWidth);
+            Assert.Equal(48 * Global.ChunkSize, map.TilesWide);
             Assert.Equal(48 * 24, map.Chunks.Length);
-            Assert.Equal(Entity.Entity.SpawnPoint, player.GetPosition());
-            Assert.Null(ContainerManager.GetContainer(container.Id));
+            Assert.Equal(map.SpawnPoint, player.GetPosition());
 
             // The rest is in the chest of the workshop
             Assert.Equal("Copper Pickaxe", Assert.Single(player.ActionBar.Values.Concat(player.Inventory.Values), slot => slot != null).Item.Name);
-            var chest = ContainerManager.GetContainer(Assert.Single(ContainerManager.Containers).Key);
+            var chest = map.containers.GetContainer(Assert.Single(map.containers.Containers).Key);
             Assert.Contains(chest.Items.Values, slot => slot?.Item.Name == "Hammer");
-            Assert.NotNull(SaveDataManager.LoadChunk(48 * 24));
+            Assert.NotNull(SaveDataManager.LoadChunk(48 * 24, map.ChunksPerRow));
         }
 
         [Fact]

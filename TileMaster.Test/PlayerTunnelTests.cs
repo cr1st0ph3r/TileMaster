@@ -40,9 +40,9 @@ namespace TileMaster.Test
         private static Map.Map CreateShaft(int shaftFloor)
         {
             var map = TestHelper.CreateTestMap(2, 2);
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
             {
-                for (int y = 0; y < Global.MapHeight; y++)
+                for (int y = 0; y < map.TilesHigh; y++)
                 {
                     bool shaft = x >= ShaftLeft && x <= ShaftRight && y < shaftFloor;
                     bool tunnel = x >= 5 && x <= 37 && y >= TunnelFloor - 3 && y < TunnelFloor;

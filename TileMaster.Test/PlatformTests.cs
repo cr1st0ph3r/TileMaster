@@ -26,20 +26,17 @@ namespace TileMaster.Test
         private const int PlatformRow = GroundRow - 3;
         private const int Column = 30;
 
-        private readonly GameState _previousState = Game._state;
         private readonly List<ReferenceMob> _previousMobs = Global.ReferenceMobs;
         private readonly Map.Map _map = TestHelper.CreateTestMap(2, 2);
 
         public PlatformTests()
         {
-            Game._state = GameState.Running; // mobs only move then
             Global.ReferenceMobs = DataLoader.LoadMobs(Global.ReferenceItems);
-            for (int x = 0; x < Global.MapWidth; x++) Set(x, GroundRow, TileType.Stone);
+            for (int x = 0; x < _map.TilesWide; x++) Set(x, GroundRow, TileType.Stone);
         }
 
         public void Dispose()
         {
-            Game._state = _previousState;
             Global.ReferenceMobs = _previousMobs;
         }
 
@@ -100,7 +97,7 @@ namespace TileMaster.Test
                 Run(player, fps, 0.3f, Keys.Space); // held for a full jump
                 Run(player, fps, 1.5f);
                 AssertStandsOn(GroundRow - height, player);
-                for (int x = 0; x < Global.MapWidth; x++) _map.SetTileAsAir(_map.GetTileAt(x, GroundRow - height));
+                for (int x = 0; x < _map.TilesWide; x++) _map.SetTileAsAir(_map.GetTileAt(x, GroundRow - height));
             }
         }
 
@@ -195,7 +192,7 @@ namespace TileMaster.Test
         {
             SetPlatform(GroundRow - 1);
             SetPlatform(GroundRow - 2);
-            SetPlatform(PlatformRow - 10, 0, Global.MapWidth - 1);
+            SetPlatform(PlatformRow - 10, 0, _map.TilesWide - 1);
             int start = key == Keys.D ? Column - 8 : Column + 8;
             foreach (int floor in new[] { GroundRow, PlatformRow - 10 })
             {
@@ -276,7 +273,7 @@ namespace TileMaster.Test
             SetPlatform(PlatformRow);
             var player = new Player(); // far away
             player.SetPosition(Vector2.Zero);
-            var pickups = new PickupManager(null!);
+            var pickups = new PickupManager();
             var stone = Global.ReferenceItems[(int)Items.Stone];
             for (int i = 0; i < Player.ActionBarSlots; i++) player.ActionBar[i] = new InventoryItem(stone, stone.StackSize);
             for (int i = 0; i < Player.InventorySlots; i++) player.Inventory[i] = new InventoryItem(stone, stone.StackSize);
@@ -338,7 +335,7 @@ namespace TileMaster.Test
             var before = _map.GetTileAt(10, 10);
             SaveDataManager.SaveGame(new WorldData { WorldWidth = 2, WorldHeight = 2 }, new Dictionary<int, Chunk> { { 1, _map.Chunks[0] } });
 
-            var after = SaveDataManager.LoadChunk(1).Tiles[10 * Global.ChunkSize + 10];
+            var after = SaveDataManager.LoadChunk(1, _map.ChunksPerRow).Tiles[10 * Global.ChunkSize + 10];
 
             Assert.True(PlatformHelper.IsPlatform(after));
             Assert.False(after.IsSolid || after.IsOccupied);

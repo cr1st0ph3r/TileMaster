@@ -15,9 +15,9 @@ namespace TileMaster.Test
 
         private static Item Find(string name) => Global.ReferenceItems.First(i => i.Name == name);
 
-        private static int Id(int x, int y) => y * Global.MapWidth + x;
+        private static int Id(Map.Map map, int x, int y) => y * map.TilesWide + x;
 
-        private static bool PlaceTorch(Map.Map map) => map.PlaceItem(1, Id(X, Y), Find("Torch"));
+        private static bool PlaceTorch(Map.Map map) => map.PlaceItem(1, Id(map, X, Y), Find("Torch"));
 
         [Theory]
         [InlineData(0, 1)]
@@ -29,7 +29,7 @@ namespace TileMaster.Test
             foreach (var type in new[] { TileType.Stone, TileType.Dirt, TileType.TreeTrunk })
             {
                 var map = TestHelper.CreateTestMap();
-                map.SetTile(1, Id(X + dx, Y + dy), (int)type);
+                map.SetTile(1, Id(map, X + dx, Y + dy), (int)type);
 
                 Assert.True(PlaceTorch(map), $"{type} at {dx},{dy}");
                 Assert.NotNull(map.GetTileAt(X, Y).PlacedItem);
@@ -42,7 +42,7 @@ namespace TileMaster.Test
         public void Torch_DoesNotHangFromSlopes(int dx, int dy)
         {
             var map = TestHelper.CreateTestMap();
-            map.SetTile(1, Id(X + dx, Y + dy), (int)TileType.Stone);
+            map.SetTile(1, Id(map, X + dx, Y + dy), (int)TileType.Stone);
             map.GetTileAt(X + dx, Y + dy).IsSlope = true;
 
             Assert.False(PlaceTorch(map));
@@ -56,7 +56,7 @@ namespace TileMaster.Test
         public void Torch_DoesNotHangFromLooseTiles(TileType type)
         {
             var map = TestHelper.CreateTestMap();
-            map.SetTile(1, Id(X + 1, Y), (int)type);
+            map.SetTile(1, Id(map, X + 1, Y), (int)type);
 
             Assert.False(PlaceTorch(map));
         }
@@ -65,7 +65,7 @@ namespace TileMaster.Test
         public void Torch_DoesNotHangDiagonally()
         {
             var map = TestHelper.CreateTestMap();
-            map.SetTile(1, Id(X + 1, Y + 1), (int)TileType.Stone);
+            map.SetTile(1, Id(map, X + 1, Y + 1), (int)TileType.Stone);
 
             Assert.False(PlaceTorch(map));
         }
@@ -79,8 +79,8 @@ namespace TileMaster.Test
         public void Torch_NeedsAnOpenTile(TileType target, bool expected)
         {
             var map = TestHelper.CreateTestMap();
-            map.SetTile(1, Id(X, Y + 1), (int)TileType.Stone);
-            if (target != TileType.Air) map.SetTile(1, Id(X, Y), (int)target);
+            map.SetTile(1, Id(map, X, Y + 1), (int)TileType.Stone);
+            if (target != TileType.Air) map.SetTile(1, Id(map, X, Y), (int)target);
 
             Assert.Equal(expected, PlaceTorch(map));
         }
@@ -104,10 +104,10 @@ namespace TileMaster.Test
         public void Torch_PoseDependsOnWhatHoldsIt(bool left, bool right, bool above, bool below, AttachedPose expected)
         {
             var map = TestHelper.CreateTestMap();
-            if (left) map.SetTile(1, Id(X - 1, Y), (int)TileType.Stone);
-            if (right) map.SetTile(1, Id(X + 1, Y), (int)TileType.Stone);
-            if (above) map.SetTile(1, Id(X, Y - 1), (int)TileType.Stone);
-            if (below) map.SetTile(1, Id(X, Y + 1), (int)TileType.Stone);
+            if (left) map.SetTile(1, Id(map, X - 1, Y), (int)TileType.Stone);
+            if (right) map.SetTile(1, Id(map, X + 1, Y), (int)TileType.Stone);
+            if (above) map.SetTile(1, Id(map, X, Y - 1), (int)TileType.Stone);
+            if (below) map.SetTile(1, Id(map, X, Y + 1), (int)TileType.Stone);
             Assert.True(PlaceTorch(map));
 
             Assert.Equal(expected, map.GetAttachedPose(map.GetTileAt(X, Y)));
@@ -120,7 +120,7 @@ namespace TileMaster.Test
         public void Torch_MovesTowardsTrunks_WhichAreThinnerThanATile(int dx, TileType support, int expected)
         {
             var map = TestHelper.CreateTestMap();
-            map.SetTile(1, Id(X + dx, Y), (int)support);
+            map.SetTile(1, Id(map, X + dx, Y), (int)support);
             Assert.True(PlaceTorch(map));
 
             var tile = map.GetTileAt(X, Y);
@@ -141,7 +141,7 @@ namespace TileMaster.Test
         public void Torch_ChangesPoseWhenTheFloorIsRemoved()
         {
             var map = CreateMapWithTorch();
-            map.SetTile(1, Id(X, Y + 1), (int)TileType.Stone);
+            map.SetTile(1, Id(map, X, Y + 1), (int)TileType.Stone);
             Assert.Equal(AttachedPose.Upright, map.GetAttachedPose(map.GetTileAt(X, Y)));
 
             map.SetTileAsAir(map.GetTileAt(X, Y + 1));
@@ -153,7 +153,7 @@ namespace TileMaster.Test
         private static Map.Map CreateMapWithTorch(TileType support = TileType.Stone)
         {
             var map = TestHelper.CreateTestMap();
-            map.SetTile(1, Id(X + 1, Y), (int)support);
+            map.SetTile(1, Id(map, X + 1, Y), (int)support);
             Assert.True(PlaceTorch(map));
             Assert.Empty(map.UpdateModifiedTiles());
             return map;
@@ -174,7 +174,7 @@ namespace TileMaster.Test
             Assert.Null(map.GetTileAt(X, Y).PlacedItem);
             Assert.Empty(map.UpdateModifiedTiles());
             // The space is usable again
-            Assert.True(map.SetTile(1, Id(X, Y), (int)TileType.Stone));
+            Assert.True(map.SetTile(1, Id(map, X, Y), (int)TileType.Stone));
         }
 
         [Fact]
@@ -192,7 +192,7 @@ namespace TileMaster.Test
         public void Torch_FallsOnlyOnceWhenSeveralBlocksAreRemovedTogether()
         {
             var map = CreateMapWithTorch();
-            map.SetTile(1, Id(X, Y + 1), (int)TileType.Stone);
+            map.SetTile(1, Id(map, X, Y + 1), (int)TileType.Stone);
             map.UpdateModifiedTiles();
 
             map.SetTileAsAir(map.GetTileAt(X + 1, Y));
@@ -205,7 +205,7 @@ namespace TileMaster.Test
         public void Torch_StaysWhileAnotherBlockHoldsIt()
         {
             var map = CreateMapWithTorch();
-            map.SetTile(1, Id(X, Y + 1), (int)TileType.Stone);
+            map.SetTile(1, Id(map, X, Y + 1), (int)TileType.Stone);
 
             map.SetTileAsAir(map.GetTileAt(X + 1, Y));
 
@@ -229,9 +229,9 @@ namespace TileMaster.Test
         {
             var map = TestHelper.CreateTestMap();
             int x = Global.ChunkSize - 1;
-            map.SetTile(1, Id(x + 1, Y), (int)TileType.Stone);
-            map.SetTile(1, Id(x - 1, Y), (int)TileType.Stone);
-            Assert.True(map.PlaceItem(1, Id(x, Y), Find("Torch")));
+            map.SetTile(1, Id(map, x + 1, Y), (int)TileType.Stone);
+            map.SetTile(1, Id(map, x - 1, Y), (int)TileType.Stone);
+            Assert.True(map.PlaceItem(1, Id(map, x, Y), Find("Torch")));
             map.UpdateModifiedTiles();
 
             map.Chunks[1] = null;
@@ -245,20 +245,20 @@ namespace TileMaster.Test
         public void Anvil_StillNeedsAFloor()
         {
             var map = TestHelper.CreateTestMap();
-            map.SetTile(1, Id(X - 1, Y), (int)TileType.Stone);
+            map.SetTile(1, Id(map, X - 1, Y), (int)TileType.Stone);
 
-            Assert.False(map.PlaceItem(1, Id(X, Y), Find("Anvil")));
+            Assert.False(map.PlaceItem(1, Id(map, X, Y), Find("Anvil")));
         }
 
         [Fact]
         public void Torch_KeepsItsPlacementRulesAfterReloading()
         {
             var map = TestHelper.CreateTestMap();
-            map.SetTile(1, Id(X, Y + 1), (int)TileType.Stone);
+            map.SetTile(1, Id(map, X, Y + 1), (int)TileType.Stone);
             Assert.True(PlaceTorch(map));
             SaveDataManager.SaveGame(new WorldData { WorldWidth = 2, WorldHeight = 2 }, new Dictionary<int, Chunk> { { 1, map.Chunks[0] } });
 
-            var loaded = SaveDataManager.LoadChunk(1).Tiles[Y * Global.ChunkSize + X].PlacedItem;
+            var loaded = SaveDataManager.LoadChunk(1, map.ChunksPerRow).Tiles[Y * Global.ChunkSize + X].PlacedItem;
 
             Assert.NotSame(Find("Torch"), loaded);
             Assert.True(loaded.AttachesToBlocks);

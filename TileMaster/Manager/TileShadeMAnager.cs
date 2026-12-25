@@ -187,7 +187,7 @@ namespace TileMaster.Manager
                     solid[i] = Map.Map.BlocksLight(tile);
 
                     var bgTile = map.GetBackgroundTileAt(rx + lx, ry + ly);
-                    skyHole[i] = !Global.IsBelowSky(ry + ly) && (bgTile == null || bgTile.TileId == 0 || Map.Map.IsTransparent(bgTile));
+                    skyHole[i] = !map.IsBelowSky(ry + ly) && (bgTile == null || bgTile.TileId == 0 || Map.Map.IsTransparent(bgTile));
 
                     light[i] = Vector3.Zero;
                     backgroundLight[i] = Vector3.Zero;
@@ -370,7 +370,7 @@ namespace TileMaster.Manager
                 lightSources.Add(new LightSource(tile.X, tile.Y, item));
                 return;
             }
-            if (!tile.IsPlacedItemActive) return;
+            if (!map.IsPlacedItemActive(tile)) return;
 
             // From every tile of its bottom row, or one side would be brighter
             int y = tile.Y + item.Height - 1;
@@ -466,12 +466,12 @@ namespace TileMaster.Manager
             skyHole = new bool[size];
         }
 
-        private static Rectangle ExpandToMap(Rectangle tiles, int margin)
+        private Rectangle ExpandToMap(Rectangle tiles, int margin)
         {
             int startX = Math.Max(0, tiles.Left - margin);
             int startY = Math.Max(0, tiles.Top - margin);
-            int endX = Math.Min(Global.MapWidth, tiles.Right + margin);
-            int endY = Math.Min(Global.MapHeight, tiles.Bottom + margin);
+            int endX = Math.Min(map.TilesWide, tiles.Right + margin);
+            int endY = Math.Min(map.TilesHigh, tiles.Bottom + margin);
             return new Rectangle(startX, startY, Math.Max(0, endX - startX), Math.Max(0, endY - startY));
         }
 

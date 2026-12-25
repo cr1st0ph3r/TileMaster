@@ -15,9 +15,6 @@ namespace TileMaster.Entity.Tiles
         public Rectangle Rectangle => new Rectangle(X * Global.TileSize, Y * Global.TileSize, Global.TileSize, Global.TileSize);
         public Item PlacedItem { get; set; }
 
-        /// <summary>Whether the item placed here is working, like a furnace that is making something.</summary>
-        public bool IsPlacedItemActive => PlacedItem?.InteractionType == InteractionType.Processing && Manager.StationManager.IsWorking(ContainerId);
-
         /// <summary>
         /// Runtime color filter using actual RGB(A) values. Not serialized.
         /// When present, this takes precedence over the string-based Color name.
@@ -35,7 +32,8 @@ namespace TileMaster.Entity.Tiles
         /// <param name="light">The light at the corners of the tile, see <see cref="CornerLight"/>.</param>
         /// <param name="pose">How the placed item is drawn, if it has a texture for each pose. See <see cref="Map.Map.GetAttachedPose"/>.</param>
         /// <param name="itemOffsetX">Moves the placed item sideways, in pixels. See <see cref="Map.Map.GetAttachedOffset"/>.</param>
-        public void Draw(TileBatch batch, in QuadLight light, AttachedPose pose = AttachedPose.Upright, int itemOffsetX = 0)
+        /// <param name="isItemActive">Whether the placed item is working. See <see cref="Map.Map.IsPlacedItemActive"/>.</param>
+        public void Draw(TileBatch batch, in QuadLight light, AttachedPose pose = AttachedPose.Upright, int itemOffsetX = 0, bool isItemActive = false)
         {
             if (GlobalId == 8621)
             {
@@ -56,11 +54,7 @@ namespace TileMaster.Entity.Tiles
 
             if (PlacedItem != null)
             {
-                if (PlacedItem.Texture is null)
-                {
-                    Game.LogMessage($"Placed item {PlacedItem.Name} has no texture!!!", null);
-                    return;
-                }
+                if (PlacedItem.Texture is null) return;
                 // Draw the item centered on its designated tile area
                 bool hasPoses = PlacedItem.UprightTexture != null;
                 var itemTexture = hasPoses && pose == AttachedPose.Upright ? PlacedItem.UprightTexture : PlacedItem.Texture;
@@ -94,7 +88,7 @@ namespace TileMaster.Entity.Tiles
                 batch.Draw(itemTexture, itemPosition - itemHalfSize, itemPosition + itemHalfSize, null, new QuadLight(itemColor),
                     mirrored: hasPoses && pose == AttachedPose.OnRightBlock);
 
-                if (PlacedItem.ActiveTexture != null && IsPlacedItemActive)
+                if (PlacedItem.ActiveTexture != null && isItemActive)
                 {
                     int frameWidth = PlacedItem.ActiveTexture.Width / PlacedItem.ActiveFrames;
                     // Starts at a different frame depending on the position, so several of them don't move in unison

@@ -119,7 +119,7 @@ namespace TileMaster.Manager
                 if (dy > 0 && !IsFungal(tile.TileId)) continue;
                 int x = tile.X + dx, y = tile.Y + dy;
                 if (y < 0) return true;                                        // above the map is sky
-                if (x < 0 || x >= Global.MapWidth || y >= Global.MapHeight) continue; // the other borders of the map count as covered
+                if (x < 0 || x >= map.TilesWide || y >= map.TilesHigh) continue; // the other borders of the map count as covered
                 var neighbor = map.GetTileAt(x, y);
                 if (neighbor == null) { unknown = true; continue; }            // chunk not loaded
                 if (!neighbor.IsSolid && !neighbor.IsSubmerged) return true;

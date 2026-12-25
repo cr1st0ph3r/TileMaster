@@ -69,51 +69,35 @@ namespace TileMaster.Helper
         /// - Otherwise fall back to a quick TileType -> color mapping.
         /// </summary>
         /// <param name="fileName">Output file path (png recommended).</param>
-        public static void SaveMapDictionaryAsImage(Dictionary<int, CollisionTile> MapDictionary, string fileName)
+        public static void SaveMapDictionaryAsImage(Dictionary<int, CollisionTile> MapDictionary, int width, int height, string fileName)
         {
-            try
+            if (MapDictionary == null)
+                throw new InvalidOperationException("MapDictionary is null.");
+
+            using (var bitmap = new Bitmap(width, height))
             {
-                if (MapDictionary == null)
-                    throw new InvalidOperationException("MapDictionary is null.");
-
-                int width = Global.MapWidth;
-                int height = Global.MapHeight;
-
-                using (var bitmap = new Bitmap(width, height))
+                for (int y = 0; y < height; y++)
                 {
-                    for (int y = 0; y < height; y++)
+                    for (int x = 0; x < width; x++)
                     {
-                        for (int x = 0; x < width; x++)
+                        var globalId = y * width + x;
+                        Color pixelColor = Color.White;
+
+                        if (MapDictionary.TryGetValue(globalId, out var tile) && tile != null)
                         {
-                            var globalId = y * width + x;
-                            Color pixelColor = Color.White;
-
-                            if (MapDictionary.TryGetValue(globalId, out var tile) && tile != null)
-                            {
-                                pixelColor = GetMapColor(tile);
-                            }
-
-                            bitmap.SetPixel(x, y, pixelColor);
+                            pixelColor = GetMapColor(tile);
                         }
+
+                        bitmap.SetPixel(x, y, pixelColor);
                     }
-
-                    // Ensure directory exists
-                    var dir = Path.GetDirectoryName(fileName);
-                    if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
-                        Directory.CreateDirectory(dir);
-
-                    bitmap.Save(fileName, ImageFormat.Png);
                 }
-            }
-            catch (Exception ex)
-            {
-                // Swallowing exceptions is not ideal, but keeps the editor/game stable.
-                // If needed, replace with a logging call (Game.LogMessage) or rethrow.
-                try
-                {
-                    Game.LogMessage($"SaveMapDictionaryAsImage failed: {ex.Message}", Microsoft.Xna.Framework.Color.Red);
-                }
-                catch { }
+
+                // Ensure directory exists
+                var dir = Path.GetDirectoryName(fileName);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                    Directory.CreateDirectory(dir);
+
+                bitmap.Save(fileName, ImageFormat.Png);
             }
         }
 
@@ -124,63 +108,49 @@ namespace TileMaster.Helper
         /// </summary>
         /// <param name="chunkDict">Chunk dictionary (key = chunkId, value = Chunk)</param>
         /// <param name="fileName">Output file path (png recommended)</param>
-        public static void SaveChunkDictionaryAsImage(Dictionary<int, Chunk> chunkDict, string fileName)
+        public static void SaveChunkDictionaryAsImage(Dictionary<int, Chunk> chunkDict, int width, int height, string fileName)
         {
-            try
+            if (chunkDict == null)
+                throw new InvalidOperationException("chunkDict is null.");
+
+            // Flatten chunk tiles into a quick lookup of globalId -> CollisionTiles
+            var mapLookup = new Dictionary<int, CollisionTile>(width * height);
+            foreach (var chunk in chunkDict.Values)
             {
-                if (chunkDict == null)
-                    throw new InvalidOperationException("chunkDict is null.");
-
-                int width = Global.MapWidth;
-                int height = Global.MapHeight;
-
-                // Flatten chunk tiles into a quick lookup of globalId -> CollisionTiles
-                var mapLookup = new Dictionary<int, CollisionTile>(width * height);
-                foreach (var chunk in chunkDict.Values)
+                foreach (var tile in chunk.Tiles)
                 {
-                    foreach (var tile in chunk.Tiles)
+                    if (tile != null)
                     {
-                        if (tile != null)
-                        {
-                            // Use globalId as key
-                            mapLookup[tile.GlobalId] = tile;
-                        }
+                        // Use globalId as key
+                        mapLookup[tile.GlobalId] = tile;
                     }
-                }
-
-                using (var bitmap = new System.Drawing.Bitmap(width, height))
-                {
-                    for (int y = 0; y < height; y++)
-                    {
-                        for (int x = 0; x < width; x++)
-                        {
-                            var globalId = y * width + x;
-                            System.Drawing.Color pixelColor = System.Drawing.Color.White;
-
-                            if (mapLookup.TryGetValue(globalId, out var tile) && tile != null)
-                            {
-                                pixelColor = GetMapColor(tile);
-                            }
-
-                            bitmap.SetPixel(x, y, pixelColor);
-                        }
-                    }
-
-                    // Ensure directory exists
-                    var dir = Path.GetDirectoryName(fileName);
-                    if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
-                        Directory.CreateDirectory(dir);
-
-                    bitmap.Save(fileName, ImageFormat.Png);
                 }
             }
-            catch (Exception ex)
+
+            using (var bitmap = new System.Drawing.Bitmap(width, height))
             {
-                try
+                for (int y = 0; y < height; y++)
                 {
-                    Game.LogMessage($"SaveChunkDictionaryAsImage failed: {ex.Message}", Microsoft.Xna.Framework.Color.Red);
+                    for (int x = 0; x < width; x++)
+                    {
+                        var globalId = y * width + x;
+                        System.Drawing.Color pixelColor = System.Drawing.Color.White;
+
+                        if (mapLookup.TryGetValue(globalId, out var tile) && tile != null)
+                        {
+                            pixelColor = GetMapColor(tile);
+                        }
+
+                        bitmap.SetPixel(x, y, pixelColor);
+                    }
                 }
-                catch { }
+
+                // Ensure directory exists
+                var dir = Path.GetDirectoryName(fileName);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                    Directory.CreateDirectory(dir);
+
+                bitmap.Save(fileName, ImageFormat.Png);
             }
         }
 

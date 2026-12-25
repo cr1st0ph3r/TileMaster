@@ -61,7 +61,7 @@ namespace TileMaster.Manager
                 TimeLeft[id] -= elapsed;
                 if (TimeLeft[id] > 0) continue;
 
-                int x = id % Global.MapWidth, y = id / Global.MapWidth;
+                int x = id % map.TilesWide, y = id / map.TilesWide;
                 if (!IsAreaLoaded(x, y)) continue;
 
                 // A planted tree replaces the sapling, which removes it from the list
@@ -84,7 +84,7 @@ namespace TileMaster.Manager
             {
                 foreach (int row in new[] { y - TreeHeight, y, y + 1 })
                 {
-                    int insideX = Math.Clamp(column, 0, Global.MapWidth - 1), insideY = Math.Clamp(row, 0, Global.MapHeight - 1);
+                    int insideX = Math.Clamp(column, 0, map.TilesWide - 1), insideY = Math.Clamp(row, 0, map.TilesHigh - 1);
                     if (map.GetTileAt(insideX, insideY) == null) return false;
                 }
             }

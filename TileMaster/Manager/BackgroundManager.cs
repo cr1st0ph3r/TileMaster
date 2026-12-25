@@ -112,7 +112,7 @@ namespace TileMaster.Manager
             {
                 foreach (var bg in Backgrounds[_currentLayer])
                 {
-                    bg.Update(gameTime, Game.camera.Position);
+                    bg.Update(gameTime);
                     if (bg.Haze.HasValue)
                     {
                         bg.Tint = Color.Lerp(_weather.Sunlight, _weather.Haze, bg.Haze.Value);
@@ -143,21 +143,21 @@ namespace TileMaster.Manager
         /// Leading fully opaque layers (cave walls) are drawn without blending, which is cheaper on weak GPUs;
         /// the rest are alpha blended.
         /// </summary>
-        public void Draw(GameTime gameTime, SpriteBatch spriteBatch, Matrix transform)
+        public void Draw(GameTime gameTime, SpriteBatch spriteBatch, Camera camera)
         {
             if (!Backgrounds.TryGetValue(_currentLayer, out var layers)) return;
 
             if (_currentLayer == Layer.Surface || _currentLayer == Layer.Sky)
             {
-                _sky.Draw(gameTime, spriteBatch, Game.camera.Position.Y);
+                _sky.Draw(gameTime, spriteBatch, camera.Position.Y);
             }
 
-            if (_caveFade < 1f) DrawLayers(gameTime, spriteBatch, transform, Backgrounds[_lastLayer], 1f);
-            DrawLayers(gameTime, spriteBatch, transform, layers, _caveFade);
+            if (_caveFade < 1f) DrawLayers(spriteBatch, camera, Backgrounds[_lastLayer], 1f);
+            DrawLayers(spriteBatch, camera, layers, _caveFade);
         }
 
         /// <param name="caveOpacity">Only for caves: the landscapes have their own, see <see cref="SceneryFade"/>.</param>
-        private static void DrawLayers(GameTime gameTime, SpriteBatch spriteBatch, Matrix transform, List<ScrollingBackground> layers, float caveOpacity)
+        private static void DrawLayers(SpriteBatch spriteBatch, Camera camera, List<ScrollingBackground> layers, float caveOpacity)
         {
             foreach (var layer in layers)
             {
@@ -167,10 +167,10 @@ namespace TileMaster.Manager
             int i = 0;
             if (i < layers.Count && layers[i].IsOpaque)
             {
-                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp, null, null, null, transform);
+                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp, null, null, null, camera.Transform);
                 while (i < layers.Count && layers[i].IsOpaque)
                 {
-                    layers[i].Draw(gameTime, spriteBatch);
+                    layers[i].Draw(spriteBatch, camera);
                     i++;
                 }
                 spriteBatch.End();
@@ -178,10 +178,10 @@ namespace TileMaster.Manager
 
             if (i < layers.Count)
             {
-                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, transform);
+                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, camera.Transform);
                 for (; i < layers.Count; i++)
                 {
-                    layers[i].Draw(gameTime, spriteBatch);
+                    layers[i].Draw(spriteBatch, camera);
                 }
                 spriteBatch.End();
             }

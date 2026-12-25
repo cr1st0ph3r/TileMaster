@@ -63,7 +63,7 @@ namespace TileMaster.Test
         {
             var map = TestHelper.CreateTestMap();
             // Set floor at y=1 (16px)
-            for(int x=0; x<10; x++) map.SetTile(1, x + Global.MapWidth, (int)TileType.Dirt);
+            for(int x=0; x<10; x++) map.SetTile(1, x + map.TilesWide, (int)TileType.Dirt);
             
             var mob = new TestMob();
             mob.Movement = new Snail();
@@ -89,9 +89,9 @@ namespace TileMaster.Test
             // Floor at y=1. Wall at x=2, y=0.
             //   W
             // S F F
-            map.SetTile(1, 1 * Global.MapWidth + 0, (int)TileType.Dirt); // Floor
-            map.SetTile(1, 1 * Global.MapWidth + 1, (int)TileType.Dirt); // Floor
-            map.SetTile(1, 0 * Global.MapWidth + 2, (int)TileType.Dirt); // Wall at x=2
+            map.SetTile(1, 1 * map.TilesWide + 0, (int)TileType.Dirt); // Floor
+            map.SetTile(1, 1 * map.TilesWide + 1, (int)TileType.Dirt); // Floor
+            map.SetTile(1, 0 * map.TilesWide + 2, (int)TileType.Dirt); // Wall at x=2
             
             var mob = new TestMob();
             mob.Movement = new Snail();
@@ -127,7 +127,7 @@ namespace TileMaster.Test
         {
             var map = TestHelper.CreateTestMap();
             // Floor at (0,1). Air at (1,1).
-            map.SetTile(1, 1 * Global.MapWidth + 0, (int)TileType.Dirt);
+            map.SetTile(1, 1 * map.TilesWide + 0, (int)TileType.Dirt);
             
             var mob = new TestMob();
             mob.Movement = new Snail();
@@ -198,10 +198,10 @@ namespace TileMaster.Test
             // the end; otherwise it crawls around the end of the floor and comes back underneath it.
             for(int x=0; x<25; x++)
             {
-                if (x != 2) map.SetTile(1, x + Global.MapWidth * yFloor, (int)TileType.Dirt);
+                if (x != 2) map.SetTile(1, x + map.TilesWide * yFloor, (int)TileType.Dirt);
             }
             // Bottom of pit at Y=2, X=2
-            map.SetTile(1, 2 + Global.MapWidth * (yFloor + 1), (int)TileType.Dirt);
+            map.SetTile(1, 2 + map.TilesWide * (yFloor + 1), (int)TileType.Dirt);
             
             // Walls of pit need to be solid?
             // "Depression" usually implies walls.
@@ -217,8 +217,8 @@ namespace TileMaster.Test
             // X=3, Y=2 (Soil)
             
             // Let's build side supports so snail can climb down/up
-            map.SetTile(1, 1 + Global.MapWidth * 2, (int)TileType.Dirt);
-            map.SetTile(1, 3 + Global.MapWidth * 2, (int)TileType.Dirt);
+            map.SetTile(1, 1 + map.TilesWide * 2, (int)TileType.Dirt);
+            map.SetTile(1, 3 + map.TilesWide * 2, (int)TileType.Dirt);
             
             var mob = new TestMob();
             mob.Movement = new Snail();

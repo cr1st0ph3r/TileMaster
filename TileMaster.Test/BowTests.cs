@@ -64,7 +64,7 @@ namespace TileMaster.Test
         public void Arrow_FliesUpNextToAWall()
         {
             const int Wall = 11;
-            for (int y = 0; y < Global.MapHeight; y++) _map.GetTileAt(Wall, y).IsOccupied = true;
+            for (int y = 0; y < _map.TilesHigh; y++) _map.GetTileAt(Wall, y).IsOccupied = true;
             var arrow = Get(Items.WoodenArrow).Clone();
             arrow.Texture = FakeTexture(16, 5);
             // From the center of a player that touches the wall
@@ -217,7 +217,7 @@ namespace TileMaster.Test
             Assert.True(stuck.IsStuck);
             Assert.Equal((23, 20), (stuck.GetLight()!.Value.X, stuck.GetLight()!.Value.Y));
 
-            var all = new Rectangle(0, 0, Global.MapWidth, Global.MapHeight);
+            var all = new Rectangle(0, 0, _map.TilesWide, _map.TilesHigh);
             _map.tileShadeMgr.ComputeLighting(all, Layer.Caverns, 0, Color.Black, new[] { stuck.GetLight()!.Value });
             Assert.True(_map.GetTileAt(22, 20).GetLight().R > 100);
 

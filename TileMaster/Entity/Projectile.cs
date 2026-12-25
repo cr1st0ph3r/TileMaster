@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.Collections.Generic;
 using TileMaster.Helper;
 using TileMaster.Manager;
 using TileMaster.Model;
@@ -26,6 +27,8 @@ namespace TileMaster.Entity
         public float MaxDistance { get; private set; }
         public int Damage { get; set; }
         public float Knockback { get; set; }
+        /// <summary>The mobs it can hit. The list can change while it flies.</summary>
+        public IReadOnlyList<Mob> Targets { get; init; } = Array.Empty<Mob>();
 
         private float _stuckTimeLeft;
         /// <summary>Where the hitbox would be one step further, inside the block that holds it.</summary>
@@ -127,10 +130,10 @@ namespace TileMaster.Entity
             }
 
             // Boundary check
-            CheckBoundaries();
+            CheckBoundaries(map);
             
             // If CheckBoundaries snapped us, it might mean we hit something or went out of bounds
-            if (position.Y >= ((Global.MapHeight - 2) * Global.TileSize) - 11)
+            if (position.Y >= ((map.TilesHigh - 2) * Global.TileSize) - 11)
             {
                 IsActive = false;
             }
@@ -149,10 +152,7 @@ namespace TileMaster.Entity
 
         private bool TryHitMob()
         {
-            var game = Game.GetInstance();
-            if (game == null || game.Mobs == null) return false;
-
-            foreach (var mob in game.Mobs)
+            foreach (var mob in Targets)
             {
                 if (rectangle.Intersects(mob.GetRectangle()))
                 {
@@ -172,10 +172,10 @@ namespace TileMaster.Entity
         /// <param name="unloaded">What to answer where the map is not loaded, because the player is far away.</param>
         private static bool IsHittingBlock(Rectangle rect, Map.Map map, bool unloaded = false)
         {
-            int left = MathHelper.Clamp(rect.Left / Global.TileSize, 0, Global.MapWidth - 1);
-            int right = MathHelper.Clamp((rect.Right - 1) / Global.TileSize, 0, Global.MapWidth - 1);
-            int top = MathHelper.Clamp(rect.Top / Global.TileSize, 0, Global.MapHeight - 1);
-            int bottom = MathHelper.Clamp((rect.Bottom - 1) / Global.TileSize, 0, Global.MapHeight - 1);
+            int left = MathHelper.Clamp(rect.Left / Global.TileSize, 0, map.TilesWide - 1);
+            int right = MathHelper.Clamp((rect.Right - 1) / Global.TileSize, 0, map.TilesWide - 1);
+            int top = MathHelper.Clamp(rect.Top / Global.TileSize, 0, map.TilesHigh - 1);
+            int bottom = MathHelper.Clamp((rect.Bottom - 1) / Global.TileSize, 0, map.TilesHigh - 1);
 
             for (int y = top; y <= bottom; y++)
             {

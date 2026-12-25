@@ -13,8 +13,7 @@ namespace TileMaster.Entity
         public Texture2D Texture;
         protected Rectangle rectangle;
         /// <summary>Where the player starts, in world pixels: above the ground in the middle of the map.</summary>
-        public static Vector2 SpawnPoint => new Vector2(Global.MapWidth * Global.TileSize / 2, (Global.GroundLevel - 20) * Global.TileSize);
-        protected Vector2 position = SpawnPoint;
+        protected Vector2 position;
         public Vector2 velocity;
         public int SteppingOn;
         public int OnBlock;
@@ -70,7 +69,7 @@ public int Health { get; protected set; }
                 rectangle = new Rectangle((int)position.X, (int)position.Y, HitboxWidth, HitboxHeight);
         }
 
-        private Vector2 _previousPosition = SpawnPoint;
+        private Vector2 _previousPosition;
 
         /// <summary>From <see cref="position"/> to <see cref="DrawPosition"/>.</summary>
         protected Vector2 DrawOffset { get; private set; }
@@ -110,10 +109,10 @@ public int Health { get; protected set; }
             int bottomTile = (rect.Bottom - 1) / Global.TileSize;
 
             // clamp tile coordinates to map bounds
-            leftTile = MathHelper.Clamp(leftTile, 0, Global.MapWidth - 1);
-            rightTile = MathHelper.Clamp(rightTile, 0, Global.MapWidth - 1);
-            topTile = MathHelper.Clamp(topTile, 0, Global.MapHeight - 1);
-            bottomTile = MathHelper.Clamp(bottomTile, 0, Global.MapHeight - 1);
+            leftTile = MathHelper.Clamp(leftTile, 0, map.TilesWide - 1);
+            rightTile = MathHelper.Clamp(rightTile, 0, map.TilesWide - 1);
+            topTile = MathHelper.Clamp(topTile, 0, map.TilesHigh - 1);
+            bottomTile = MathHelper.Clamp(bottomTile, 0, map.TilesHigh - 1);
 
             bool found = false;
 
@@ -225,7 +224,7 @@ public int Health { get; protected set; }
         private LightSource CreateLight(Item item) =>
             new LightSource(rectangle.Center.X / Global.TileSize, (rectangle.Top + rectangle.Height / 5) / Global.TileSize, item);
 
-        public void UpdateGridPosition()
+        public void UpdateGridPosition(Map.Map map)
         {
             // update grid indices to reflect new position
             GridX = (int)((position.X + (rectangle.Width / 2)) / Global.TileSize);
@@ -234,9 +233,9 @@ public int Health { get; protected set; }
 
             int newChunkX = GridX / Global.ChunkSize;
             int newChunkY = GridY / Global.ChunkSize;
-            OnChunk = (1 + ((newChunkY * (Global.MapWidth / Global.ChunkSize)) + newChunkX));
-            OnBlock = (GridY * Global.MapWidth) + GridX;
-            SteppingOn = OnBlock + Global.MapWidth;
+            OnChunk = (1 + ((newChunkY * map.ChunksPerRow) + newChunkX));
+            OnBlock = (GridY * map.TilesWide) + GridX;
+            SteppingOn = OnBlock + map.TilesWide;
         }
 
         public float Rotation { get; set; }
@@ -258,7 +257,7 @@ public int Health { get; protected set; }
             }
         }
 
-        public void CheckBoundaries()
+        public void CheckBoundaries(Map.Map map)
         {
             //keep entity inside boundaries
             if (position.X < 0)
@@ -269,9 +268,9 @@ public int Health { get; protected set; }
             {
                 position.Y = 0;
             }
-            if (position.Y > ((Global.MapHeight - 2/*why 2? beats me*/) * Global.TileSize))
+            if (position.Y > ((map.TilesHigh - 2/*why 2? beats me*/) * Global.TileSize))
             {
-                position.Y = (((Global.MapHeight - 2) * Global.TileSize) - 10);
+                position.Y = (((map.TilesHigh - 2) * Global.TileSize) - 10);
             }
         }
 
@@ -287,6 +286,9 @@ public int Health { get; protected set; }
             : IsImmuneToContactDamage ? 0
             : map.GetContactDamage(GetRectangle());
 
+        /// <summary>Raised each time it loses health, with how much.</summary>
+        public event System.Action<Entity, int> Damaged;
+
         public virtual void TakeDamage(int damage, Vector2 knockback)
         {
             int actualDamage = System.Math.Max(0, damage - Defense);
@@ -299,13 +301,7 @@ public int Health { get; protected set; }
 
             if (actualDamage > 0)
             {
-                var game = Game.GetInstance();
-                if (game != null && game.DamageNumberManager != null)
-                {
-                    // Spawn number at top center of entity
-                    Vector2 spawnPos = new Vector2(position.X + (rectangle.Width / 2), position.Y - 10);
-                    game.DamageNumberManager.Add(spawnPos, actualDamage);
-                }
+                Damaged?.Invoke(this, actualDamage);
             }
 
             if (knockback != Vector2.Zero)

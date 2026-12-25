@@ -9,14 +9,10 @@ using Xunit;
 
 namespace TileMaster.Test
 {
-    public class FungalTests : IDisposable
+    public class FungalTests
     {
         private const int GroundY = 45;
         private const int X = 48;
-
-        private readonly int _previousGroundLevel = Global.GroundLevel;
-
-        public void Dispose() => Global.GroundLevel = _previousGroundLevel;
 
         private static WorldGenContext Generate(int seed, int widthChunks = 48, int heightChunks = 24)
         {
@@ -30,7 +26,7 @@ namespace TileMaster.Test
             var map = TestHelper.CreateTestMap(width, 2);
             map.grass.SpreadChance = 1;
             map.grass.TallGrassChance = 0;
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
             {
                 Set(map, x, GroundY, floor);
                 Set(map, x, GroundY + 1, TileType.Mud);
@@ -78,8 +74,7 @@ namespace TileMaster.Test
         public void FungalCaves_AreMudInsteadOfStone_AndAreFoundAsTheBiome(int seed)
         {
             var world = Generate(seed);
-            Global.GroundLevel = world.GroundLevel;
-            var map = TestHelper.CreateTestMap(48, 24);
+            var map = TestHelper.CreateTestMap(48, 24, world.GroundLevel);
             int neighbours = 0, stone = 0;
             for (int y = 0; y < world.Height; y++)
                 for (int x = 0; x < world.Width; x++)
@@ -141,15 +136,15 @@ namespace TileMaster.Test
         public void MudWithoutFungalGrass_IsNotTheBiome_NorIsAnyOnTheSurface()
         {
             var map = CreateMap();
-            Global.GroundLevel = GroundY - 60;
-            Assert.Equal(Layer.Caverns, Entity.Player.GetLayer(GroundY - 1));
+            map.GroundLevel = GroundY - 60;
+            Assert.Equal(Layer.Caverns, map.GetLayer(GroundY - 1));
             Assert.Equal(Biome.Fungal, BiomeFinder.GetBiome(map, X, GroundY - 1));
 
-            Global.GroundLevel = GroundY;
+            map.GroundLevel = GroundY;
             Assert.Null(BiomeFinder.GetBiome(map, X, GroundY - 1));
 
             var bare = CreateMap(TileType.Mud);
-            Global.GroundLevel = GroundY - 60;
+            bare.GroundLevel = GroundY - 60;
             Assert.Null(BiomeFinder.GetBiome(bare, X, GroundY - 1));
         }
 
@@ -239,9 +234,9 @@ namespace TileMaster.Test
             {
                 var map = CreateMap(TileType.Mud);
                 foreach (var chunk in map.Chunks) foreach (var wall in chunk.BackgroundTiles) wall.TileId = (int)TileType.Mud;
-                for (int x = 0; x < Global.MapWidth; x++) for (int y = 0; y < 6; y++) Set(map, x, y, TileType.Stone);
+                for (int x = 0; x < map.TilesWide; x++) for (int y = 0; y < 6; y++) Set(map, x, y, TileType.Stone);
                 Set(map, X, GroundY, floor);
-                map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Caverns, 0, Color.White);
+                map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Caverns, 0, Color.White);
                 return map.GetTileAt(X, GroundY - 2).GetLight();
             }
 
@@ -308,7 +303,7 @@ namespace TileMaster.Test
             Assert.True(map.PlaceItem(tile.ChunkId, tile.GlobalId, Global.ReferenceItems[(int)Items.FungusLamp]));
             foreach (double seconds in new[] { 0, 0.1, 0.3 })
             {
-                map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Caverns, seconds, Color.Black);
+                map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Caverns, seconds, Color.Black);
                 Assert.Equal(Color.LightGreen, tile.GetLight());
             }
 
@@ -383,12 +378,12 @@ namespace TileMaster.Test
         public void PlantFungalTrees_LeavesTheirCapsWhole_UnderALowCeiling()
         {
             var map = CreateMap(width: 12);
-            for (int x = 0; x < Global.MapWidth; x++) Set(map, x, GroundY - 9, TileType.Mud);
+            for (int x = 0; x < map.TilesWide; x++) Set(map, x, GroundY - 9, TileType.Mud);
 
             int planted = WorldDecorator.PlantFungalTrees(map, new Random(3));
 
             Assert.True(planted > 10, $"{planted} trees");
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
             {
                 if (Get(map, x, GroundY - 1) != TileType.FungalTrunk) continue;
                 int top = GroundY - 1;
@@ -409,11 +404,10 @@ namespace TileMaster.Test
 
             bool CanAppear(TileType floor, int groundLevel)
             {
-                var map = TestHelper.CreateTestMap(6, 4);
-                for (int x = 0; x < Global.MapWidth; x++)
-                    for (int y = GroundRow; y < Global.MapHeight; y++) Set(map, x, y, y == GroundRow ? floor : TileType.Mud);
+                var map = TestHelper.CreateTestMap(6, 4, groundLevel);
+                for (int x = 0; x < map.TilesWide; x++)
+                    for (int y = GroundRow; y < map.TilesHigh; y++) Set(map, x, y, y == GroundRow ? floor : TileType.Mud);
                 foreach (var chunk in map.Chunks) foreach (var tile in chunk.Tiles) tile.SetColor(82, 153, 82);
-                Global.GroundLevel = groundLevel;
                 var mobs = new MobManager(map, null, null, new Random(1));
                 return Enumerable.Range(0, 20).Any(_ => mobs.TryFindSpawnPosition(mob, screen, persistence, out Vector2 _));
             }

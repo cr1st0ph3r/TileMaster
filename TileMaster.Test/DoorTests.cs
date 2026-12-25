@@ -23,22 +23,19 @@ namespace TileMaster.Test
         private static readonly Rectangle Screen = new Rectangle(80 * Tile, 45 * Tile, 40 * Tile, 20 * Tile);
         private static readonly Rectangle Persistence = new Rectangle(50 * Tile, 25 * Tile, 92 * Tile, 60 * Tile);
 
-        private readonly GameState _previousState = Game._state;
         private readonly List<ReferenceMob> _previousMobs = Global.ReferenceMobs;
         private readonly Map.Map _map = TestHelper.CreateTestMap(6, 4);
 
         public DoorTests()
         {
-            Game._state = GameState.Running;
             Global.ReferenceMobs = DataLoader.LoadMobs(DataLoader.LoadItems(null));
             foreach (var mob in Global.ReferenceMobs) mob.Spawn = null;
             for (int y = GroundRow; y < GroundRow + 4; y++)
-                for (int x = 0; x < Global.MapWidth; x++) Set(x, y, TileType.Stone);
+                for (int x = 0; x < _map.TilesWide; x++) Set(x, y, TileType.Stone);
         }
 
         public void Dispose()
         {
-            Game._state = _previousState;
             Global.ReferenceMobs = _previousMobs;
         }
 
@@ -191,7 +188,7 @@ namespace TileMaster.Test
 
             for (int y = top; y < ground; y++)
             {
-                var tile = SaveDataManager.LoadChunk(y < Global.ChunkSize ? 1 : 3).Tiles[y % Global.ChunkSize * Global.ChunkSize + X];
+                var tile = SaveDataManager.LoadChunk(y < Global.ChunkSize ? 1 : 3, map.ChunksPerRow).Tiles[y % Global.ChunkSize * Global.ChunkSize + X];
                 Assert.Equal(isClosed, tile.IsOccupied);
                 Assert.Equal(y == top, tile.PlacedItem?.IsDoor == true);
                 Assert.Equal(new Point(0, top - y), tile.MultiTileOffset);
@@ -262,11 +259,11 @@ namespace TileMaster.Test
             Place(DoorX, DoorTop);
             var player = new StillPlayer();
             player.SetPosition(new Vector2((DoorX - 2) * Tile, GroundRow * Tile - 42));
-            player.UpdateGridPosition();
+            player.UpdateGridPosition(_map);
             bool CanWalkRight()
             {
                 player.SetPosition(new Vector2(DoorX * Tile - player.GetRectangle().Width, GroundRow * Tile - 42));
-                player.UpdateGridPosition();
+                player.UpdateGridPosition(_map);
                 return Helper.InputHelper.HandleMovingRight(player, _map, new KeyboardState(Keys.D));
             }
 

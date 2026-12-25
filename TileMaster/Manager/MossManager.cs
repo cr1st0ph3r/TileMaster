@@ -82,7 +82,7 @@ namespace TileMaster.Manager
                 for (int dx = -1; dx <= 1; dx++)
                 {
                     int nx = x + dx, ny = y + dy;
-                    if ((dx == 0 && dy == 0) || nx < 0 || ny < 0 || nx >= Global.MapWidth || ny >= Global.MapHeight) continue;
+                    if ((dx == 0 && dy == 0) || nx < 0 || ny < 0 || nx >= map.TilesWide || ny >= map.TilesHigh) continue;
                     yield return map.GetTileAt(nx, ny);
                 }
             }

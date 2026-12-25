@@ -100,7 +100,7 @@ namespace TileMaster.Test
             // Arrange
             var map = TestHelper.CreateTestMap();
             int x = 5, y = 5;
-            int globalId = y * Global.MapWidth + x;
+            int globalId = y * map.TilesWide + x;
             map.SetTile(1, globalId, (int)TileType.Stone);
 
             // Act
@@ -119,10 +119,10 @@ namespace TileMaster.Test
             var map = TestHelper.CreateTestMap();
             var torch = Global.ReferenceItems.First(i => i.Name == "Torch");
             int x = 5, y = 5;
-            int globalId = y * Global.MapWidth + x;
+            int globalId = y * map.TilesWide + x;
             
             // Support block
-            map.SetTile(1, (y + 1) * Global.MapWidth + x, (int)TileType.Stone);
+            map.SetTile(1, (y + 1) * map.TilesWide + x, (int)TileType.Stone);
             map.PlaceItem(1, globalId, torch);
 
             // Act

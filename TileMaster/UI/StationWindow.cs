@@ -20,6 +20,7 @@ namespace TileMaster.UI
         private const int SlotSpacing = 10;
 
         private readonly List<(ItemButton Button, ItemSlot Slot)> _slots = new List<(ItemButton Button, ItemSlot Slot)>();
+        private StationManager _stations;
         private ProcessingStation _station;
         private HorizontalProgressBar _progress;
 
@@ -35,8 +36,9 @@ namespace TileMaster.UI
 
         public bool IsShowing(ProcessingStation station) => Visible && _station == station;
 
-        public void Build(ProcessingStation station, string title)
+        public void Build(Player player, StationManager stations, ProcessingStation station, string title)
         {
+            _stations = stations;
             _station = station;
             _slots.Clear();
 
@@ -55,15 +57,15 @@ namespace TileMaster.UI
                 Padding = new Thickness(15),
                 Background = new SolidBrush(CommonComponents.PanelColor)
             };
-            row.Widgets.Add(CreateSlots(station.Inputs, takeOnly: false));
+            row.Widgets.Add(CreateSlots(player, station.Inputs, takeOnly: false));
             row.Widgets.Add(_progress);
-            row.Widgets.Add(CreateSlots(station.Outputs, takeOnly: true));
+            row.Widgets.Add(CreateSlots(player, station.Outputs, takeOnly: true));
 
             Title = title;
             Content = row;
         }
 
-        private Widget CreateSlots(Dictionary<int, InventoryItem> inventory, bool takeOnly)
+        private Widget CreateSlots(Player player, Dictionary<int, InventoryItem> inventory, bool takeOnly)
         {
             var slots = new HorizontalStackPanel { Spacing = SlotSpacing };
             foreach (int index in inventory.Keys)
@@ -88,7 +90,7 @@ namespace TileMaster.UI
                     Background = new SolidBrush(CommonComponents.ActionBarButtonColor),
                     Content = panel
                 };
-                var slot = new ItemSlot(inventory, index, takeOnly);
+                var slot = new ItemSlot(player, inventory, index, takeOnly);
                 button.Click += (sender, args) => slot.MoveStack();
                 _slots.Add((button, slot));
                 slots.Widgets.Add(button);
@@ -100,7 +102,7 @@ namespace TileMaster.UI
         public void Update(MouseState mouse, MouseState previousMouse)
         {
             if (!Visible || _station == null) return;
-            if (StationManager.Get(_station.Id) != _station)
+            if (_stations.Get(_station.Id) != _station)
             {
                 // It was removed from the world
                 Close();

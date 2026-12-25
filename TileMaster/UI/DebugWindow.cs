@@ -33,8 +33,11 @@ namespace TileMaster.UI
         public Label LblTileIsSolid = new Label();
         public Label lblTextureId = new Label();
 
-        public DebugWindow()
+        private readonly Game _game;
+
+        public DebugWindow(Game game)
 		{
+			_game = game;
 			BuildUI();			
 		}
 

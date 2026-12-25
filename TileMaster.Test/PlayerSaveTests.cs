@@ -20,10 +20,10 @@ namespace TileMaster.Test
             player.ActionBar[4] = null;
 
             // Swap both, which leaves the slot of the seeds empty
-            new ItemSlot(player.Inventory, 2).MoveStack();
-            new ItemSlot(player.ActionBar, 9).MoveStack();
-            new ItemSlot(player.Inventory, 5).MoveStack();
-            Assert.Null(Global.HeldItem);
+            new ItemSlot(player, player.Inventory, 2).MoveStack();
+            new ItemSlot(player, player.ActionBar, 9).MoveStack();
+            new ItemSlot(player, player.Inventory, 5).MoveStack();
+            Assert.Null(player.CursorItem);
             Assert.Null(player.Inventory[2]);
 
             SaveDataManager.SavePlayerData(player, new List<GroundItem> { new GroundItem { X = 5, Y = 7, Stack = new InventoryItem(Global.ReferenceItems[(int)Items.Wood], 4) } });

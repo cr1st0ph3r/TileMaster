@@ -17,7 +17,7 @@ namespace TileMaster.Test
 
         public CactusTests()
         {
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < _map.TilesWide; x++)
             {
                 Set(x, GroundY + 1, TileType.Stone);
                 Set(x, GroundY, TileType.Sand);
@@ -138,57 +138,39 @@ namespace TileMaster.Test
         [Fact]
         public void Cactus_HurtsMobs_AndTheyDoNotAppearInIt()
         {
-            var previousState = Game._state;
-            Game._state = GameState.Running;
-            try
-            {
-                Assert.True(Plant(X, GroundY));
-                var mob = new Mob();
-                mob.Load(null, Vector2.Zero, Data.DataLoader.LoadMobs(Data.DataLoader.LoadItems(null))[(int)Mobs.Slime]);
-                mob.SetPosition(new Vector2(X * Global.TileSize, GroundY * Global.TileSize - mob.GetRectangle().Height));
-                var bounds = mob.GetRectangle();
+            Assert.True(Plant(X, GroundY));
+            var mob = new Mob();
+            mob.Load(null, Vector2.Zero, Data.DataLoader.LoadMobs(Data.DataLoader.LoadItems(null))[(int)Mobs.Slime]);
+            mob.SetPosition(new Vector2(X * Global.TileSize, GroundY * Global.TileSize - mob.GetRectangle().Height));
+            var bounds = mob.GetRectangle();
 
-                mob.Update(Frame, _map);
-                Assert.Equal(mob.MaxHealth - Global.ReferenceTiles[(int)TileType.Cactus].ContactDamage, mob.Health);
+            mob.Update(Frame, _map);
+            Assert.Equal(mob.MaxHealth - Global.ReferenceTiles[(int)TileType.Cactus].ContactDamage, mob.Health);
 
-                var manager = new MobManager(_map, new Player(), null);
-                Assert.False(manager.CanSpawnAt(bounds, 1f));
-                Set(X, GroundY - 1, TileType.Air);
-                Assert.True(manager.CanSpawnAt(bounds, 1f));
-            }
-            finally
-            {
-                Game._state = previousState;
-            }
+            var manager = new MobManager(_map, new Player(), null);
+            Assert.False(manager.CanSpawnAt(bounds, 1f));
+            Set(X, GroundY - 1, TileType.Air);
+            Assert.True(manager.CanSpawnAt(bounds, 1f));
         }
 
         [Fact]
         public void Cactus_DoesNotHurtSandSlimes_ButLavaDoes()
         {
-            var previousState = Game._state;
-            Game._state = GameState.Running;
-            try
-            {
-                Assert.True(Plant(X, GroundY));
-                var mob = new Mob();
-                mob.Load(null, Vector2.Zero, Data.DataLoader.LoadMobs(Data.DataLoader.LoadItems(null))[(int)Mobs.SandSlime]);
-                var position = new Vector2(X * Global.TileSize, GroundY * Global.TileSize - mob.GetRectangle().Height);
-                mob.SetPosition(position);
-                Assert.True(_map.GetContactDamage(mob.GetRectangle()) > 0);
+            Assert.True(Plant(X, GroundY));
+            var mob = new Mob();
+            mob.Load(null, Vector2.Zero, Data.DataLoader.LoadMobs(Data.DataLoader.LoadItems(null))[(int)Mobs.SandSlime]);
+            var position = new Vector2(X * Global.TileSize, GroundY * Global.TileSize - mob.GetRectangle().Height);
+            mob.SetPosition(position);
+            Assert.True(_map.GetContactDamage(mob.GetRectangle()) > 0);
 
-                mob.Update(Frame, _map);
-                Assert.Equal(mob.MaxHealth, mob.Health);
+            mob.Update(Frame, _map);
+            Assert.Equal(mob.MaxHealth, mob.Health);
 
-                Set(X, GroundY - 1, TileType.Air);
-                _map.water.SetWater(_map.GetTileAt(X, GroundY - 1), WaterManager.Full, lava: true);
-                mob.SetPosition(position);
-                mob.Update(Frame, _map);
-                Assert.True(mob.Health < mob.MaxHealth);
-            }
-            finally
-            {
-                Game._state = previousState;
-            }
+            Set(X, GroundY - 1, TileType.Air);
+            _map.water.SetWater(_map.GetTileAt(X, GroundY - 1), WaterManager.Full, lava: true);
+            mob.SetPosition(position);
+            mob.Update(Frame, _map);
+            Assert.True(mob.Health < mob.MaxHealth);
         }
 
         [Fact]

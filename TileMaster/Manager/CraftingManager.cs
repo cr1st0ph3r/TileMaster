@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TileMaster.Data;
@@ -45,6 +46,9 @@ namespace TileMaster.Manager
             return true;
         }
 
+        /// <summary>Raised when what was crafted does not fit in the inventory, with how many of it are left.</summary>
+        public event Action<Player, Item, int> NoRoom;
+
         public bool Craft(Player player, Recipe recipe)
         {
             if (!CanCraft(player, recipe))
@@ -61,8 +65,7 @@ namespace TileMaster.Manager
             if (itemRef != null)
             {
                 int left = player.AddItem(itemRef, recipe.OutputQuantity);
-                // What doesn't fit falls at the player's feet. No Game instance exists when running headless (e.g. unit tests)
-                if (left > 0) Game.GetInstance()?.PickupManager.Spawn(player.GetRectangle().Center.ToVector2(), itemRef, left, player);
+                if (left > 0) NoRoom?.Invoke(player, itemRef, left);
                 if (itemRef.Age is Age age) player.ReachAge(age);
             }
 

@@ -33,9 +33,9 @@ namespace TileMaster.Map
         {
             if (map.GetChunk(chunkId) == null) return false;
 
-            int x = globalId % Global.MapWidth + PlantingOffset;
-            int y = globalId / Global.MapWidth;
-            return FindGround(map, x, ref y) && PlantTree(map, x, y, random ?? Game.rnd);
+            int x = globalId % map.TilesWide + PlantingOffset;
+            int y = globalId / map.TilesWide;
+            return FindGround(map, x, ref y) && PlantTree(map, x, y, random ?? Random.Shared);
         }
 
         /// <summary>

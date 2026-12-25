@@ -69,6 +69,9 @@ namespace TileMaster.Manager
         /// <summary>Raised when one of the mobs makes a sound.</summary>
         public event Action<Mob, Sound> SoundMade;
 
+        /// <summary>Raised when one of the mobs loses health, see <see cref="Entity.Entity.Damaged"/>.</summary>
+        public event Action<Entity.Entity, int> MobDamaged;
+
         /// <param name="content">Where the sprites are loaded from, or null to run without graphics.</param>
         public MobManager(Map.Map map, Player player, ContentManager content, Random random = null)
         {
@@ -86,6 +89,7 @@ namespace TileMaster.Manager
             var mob = new Mob();
             mob.Load(content, position, reference);
             mob.SoundMade += (source, sound) => SoundMade?.Invoke(source, sound);
+            mob.Damaged += (source, damage) => MobDamaged?.Invoke(source, damage);
             if (reference.HeldItem != null && (holdsItem ?? random.NextDouble() < reference.HeldItem.Chance))
             {
                 mob.HeldItem = Global.ReferenceItems[reference.HeldItem.ItemId];
@@ -125,14 +129,14 @@ namespace TileMaster.Manager
                 {
                     mobs.RemoveAt(i);
                     AddDrops(mob, drops);
-                    Game.LogMessage($"{mob.Name} defeated", Color.OrangeRed, 1.7f);
+                    map.Notify($"{mob.Name} defeated", Color.OrangeRed, 1.7f);
                     continue;
                 }
                 // Despawn any mob that wandered too far from the screen (also catches mobs that left the map)
                 if (IsOutsidePersistenceArea(mob, persistenceArea))
                 {
                     mobs.RemoveAt(i);
-                    Game.LogMessage($"{mob.Name} despawned", Color.Yellow, 1.7f);
+                    map.Notify($"{mob.Name} despawned", Color.Yellow, 1.7f);
                     continue;
                 }
 
@@ -221,13 +225,13 @@ namespace TileMaster.Manager
             {
                 Rectangle bounds = mob.GetRectangle();
                 mob.IsRetreating = isDaylight && mob.RetreatsAtDawn
-                    && Player.GetLayer((bounds.Bottom - 1) / Global.TileSize) == Layer.Surface;
+                    && map.GetLayer((bounds.Bottom - 1) / Global.TileSize) == Layer.Surface;
                 if (!mob.IsRetreating) continue;
 
                 bool goLeft = bounds.Center.X < visibleArea.Center.X;
                 // At the end of the world there is nothing off-screen to walk to
                 if (visibleArea.Left <= 0) goLeft = false;
-                else if (visibleArea.Right >= Global.MapWidth * Global.TileSize) goLeft = true;
+                else if (visibleArea.Right >= map.TilesWide * Global.TileSize) goLeft = true;
 
                 // Far enough to never be reached
                 mob.Target = new Entity.Entity();
@@ -246,8 +250,8 @@ namespace TileMaster.Manager
 
             mob.DoorCooldown = DoorHitInterval;
             var item = door.PlacedItem;
-            if (map.DamageDoor(door, mob.DoorDamage)) Game.LogMessage($"{mob.Name} destroyed the {item.Name.ToLower()}!", Color.OrangeRed);
-            else Game.LogMessage($"{mob.Name} hits the {item.Name.ToLower()}: {door.MiningProgress}/{item.Hardness}", Color.Orange, 0.8f);
+            if (map.DamageDoor(door, mob.DoorDamage)) map.Notify($"{mob.Name} destroyed the {item.Name.ToLower()}!", Color.OrangeRed);
+            else map.Notify($"{mob.Name} hits the {item.Name.ToLower()}: {door.MiningProgress}/{item.Hardness}", Color.Orange, 0.8f);
         }
 
         /// <summary>The closed door the mob is touching on the side of its target, or null.</summary>
@@ -315,7 +319,7 @@ namespace TileMaster.Manager
             Rectangle spawnArea = visibleArea;
             spawnArea.Inflate(SpawnRangeTiles * tileSize, SpawnRangeTiles * tileSize);
             spawnArea = Rectangle.Intersect(spawnArea, persistenceArea);
-            spawnArea = Rectangle.Intersect(spawnArea, new Rectangle(0, 0, Global.MapWidth * tileSize, Global.MapHeight * tileSize));
+            spawnArea = Rectangle.Intersect(spawnArea, new Rectangle(0, 0, map.TilesWide * tileSize, map.TilesHigh * tileSize));
             if (spawnArea.Width < tileSize || spawnArea.Height < tileSize) return false;
 
             Rectangle screen = visibleArea;
@@ -329,8 +333,8 @@ namespace TileMaster.Manager
 
                 var bounds = new Rectangle(x * tileSize, (y + 1) * tileSize - reference.HitboxHeight, reference.HitboxWidth, reference.HitboxHeight);
                 if (!spawnArea.Contains(bounds) || bounds.Intersects(screen)) continue;
-                if (reference.Spawn.Layer is Layer layer && Player.GetLayer(y) != layer) continue;
-                if (reference.Spawn.TopLayer is Layer top && Player.GetLayer(y) < top) continue;
+                if (reference.Spawn.Layer is Layer layer && map.GetLayer(y) != layer) continue;
+                if (reference.Spawn.TopLayer is Layer top && map.GetLayer(y) < top) continue;
 
                 if (CanSpawnAt(bounds, reference.Spawn.MaxLight)
                     && (reference.Spawn.Biome is not Biome biome || Map.BiomeFinder.GetBiome(map, x, y) == biome))

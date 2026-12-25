@@ -14,7 +14,7 @@ namespace TileMaster.Test
 
         private static Item Get(Items item) => Global.ReferenceItems[(int)item];
 
-        private static int Id(int x, int y) => y * Global.MapWidth + x;
+        private static int Id(Map.Map map, int x, int y) => y * map.TilesWide + x;
 
         [Fact]
         public void DropItems_Exist()
@@ -26,11 +26,11 @@ namespace TileMaster.Test
         [Fact]
         public void Trunks_DropWood_ButLeavesDropNothing()
         {
-            _map.SetTile(1, Id(X, Y), (int)TileType.TreeTrunk);
-            _map.SetTile(1, Id(X, Y - 1), (int)TileType.TreeLeaf);
+            _map.SetTile(1, Id(_map, X, Y), (int)TileType.TreeTrunk);
+            _map.SetTile(1, Id(_map, X, Y - 1), (int)TileType.TreeLeaf);
 
-            Assert.Empty(_map.PerformActionOnTile(1, Id(X, Y - 1), ToolAction.MineBlock));
-            Assert.Contains(_map.PerformActionOnTile(1, Id(X, Y), ToolAction.MineBlock), i => i.Name == "Wood");
+            Assert.Empty(_map.PerformActionOnTile(1, Id(_map, X, Y - 1), ToolAction.MineBlock));
+            Assert.Contains(_map.PerformActionOnTile(1, Id(_map, X, Y), ToolAction.MineBlock), i => i.Name == "Wood");
             Assert.Equal((int)TileType.Air, _map.GetTileAt(X, Y).TileId);
         }
 
@@ -65,11 +65,11 @@ namespace TileMaster.Test
         [Fact]
         public void Table_TakesTwoByTwoTilesAndIsGivenBackWhenMined()
         {
-            _map.SetTile(1, Id(X, Y + 2), (int)TileType.Stone);
-            Assert.True(_map.PlaceItem(1, Id(X, Y), Get(Items.CraftingTable)));
+            _map.SetTile(1, Id(_map, X, Y + 2), (int)TileType.Stone);
+            Assert.True(_map.PlaceItem(1, Id(_map, X, Y), Get(Items.CraftingTable)));
             Assert.NotEqual(Microsoft.Xna.Framework.Point.Zero, _map.GetTileAt(X + 1, Y + 1).MultiTileOffset);
 
-            Assert.Equal("Crafting Table", Assert.Single(_map.PerformActionOnTile(1, Id(X + 1, Y + 1), ToolAction.MineBlock)).Name);
+            Assert.Equal("Crafting Table", Assert.Single(_map.PerformActionOnTile(1, Id(_map, X + 1, Y + 1), ToolAction.MineBlock)).Name);
             Assert.Null(_map.GetTileAt(X, Y).PlacedItem);
         }
     }

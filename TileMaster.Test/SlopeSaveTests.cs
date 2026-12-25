@@ -27,7 +27,7 @@ namespace TileMaster.Test
         private static CollisionTile SaveAndReload(Map.Map map)
         {
             SaveDataManager.SaveGame(new WorldData { WorldWidth = 2, WorldHeight = 2 }, new Dictionary<int, Chunk> { { 1, map.Chunks[0] } });
-            return SaveDataManager.LoadChunk(1).Tiles[Y * Global.ChunkSize + X];
+            return SaveDataManager.LoadChunk(1, map.ChunksPerRow).Tiles[Y * Global.ChunkSize + X];
         }
 
         /// <summary>Only chunks marked as modified are saved when they go out of range.</summary>

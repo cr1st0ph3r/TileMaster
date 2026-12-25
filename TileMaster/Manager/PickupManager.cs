@@ -41,15 +41,12 @@ namespace TileMaster.Manager
         private readonly List<PickupEntity> _pickups = new List<PickupEntity>();
         // The game is saved and loaded on other threads
         private readonly object _lock = new object();
-        private readonly Game _game;
 
-        /// <summary>Raised each time an item gets to the player and into the inventory.</summary>
-        public event Action PickedUp;
+        /// <summary>Raised each time an item gets to the player and into the inventory, with how many of it did.</summary>
+        public event Action<Player, Item, int> PickedUp;
 
-        public PickupManager(Game game)
-        {
-            _game = game;
-        }
+        /// <summary>Raised when an item falls to the ground on its way because there is no room left for it.</summary>
+        public event Action<Item> InventoryFull;
 
         public void Spawn(Vector2 startPos, Item item, int quantity, Player target)
         {
@@ -124,7 +121,7 @@ namespace TileMaster.Manager
                 if (IsSolidAt(map, pickup.Position)) pickup.Position = center;
                 pickup.IsOnGround = true;
                 pickup.Speed = 0f;
-                Game.LogMessage($"Inventory full! No room for {pickup.ItemRef.Name}", Color.Yellow);
+                InventoryFull?.Invoke(pickup.ItemRef);
                 return;
             }
 
@@ -234,16 +231,7 @@ namespace TileMaster.Manager
             int left = pickup.Target.AddItem(pickup.ItemRef, pickup.Quantity);
             int added = pickup.Quantity - left;
             pickup.Quantity = left;
-            PickedUp?.Invoke();
-
-            // Show floating text above the player, e.g. "Dirt (1)"
-            if (_game?.DamageNumberManager != null)
-            {
-                Vector2 textPos = pickup.Target.GetPosition();
-                textPos.X += pickup.Target.GetRectangle().Width / 2f;
-                textPos.Y -= 20f;
-                _game.DamageNumberManager.Add(textPos, $"{pickup.ItemRef.Name} ({added})", Color.LightGreen);
-            }
+            PickedUp?.Invoke(pickup.Target, pickup.ItemRef, added);
         }
     }
 }

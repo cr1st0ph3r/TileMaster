@@ -164,7 +164,7 @@ namespace TileMaster.Entity.MobMovement
             }
 
             // 5. Update Grid status
-            mob.UpdateGridPosition();             
+            mob.UpdateGridPosition(map);             
         }
 
         /// <summary>Brings the mob up when water has covered it, like when it is poured over it.</summary>

@@ -9,6 +9,7 @@ namespace TileMaster.UI
 {
     public partial class PlayerInventoryWindow : Window
     {
+        private Entity.Player _player;
         public Panel InventoryPanel;
 
         /// <summary>Gets each clicked slot first. Returns true if it handled the click.</summary>
@@ -21,6 +22,7 @@ namespace TileMaster.UI
 
         public void BuildInventory(Player player)
         {
+            _player = player;
             InventoryPanel = new Panel();
             int rows = Player.InventorySlots / 10;
             InventoryPanel.Height = rows * 50 + 10;
@@ -110,13 +112,13 @@ namespace TileMaster.UI
             var inventory = butt.SourceInventory;
             int index = butt.Index;
 
-            var heldItem = Global.HeldItem;
+            var heldItem = _player.CursorItem;
             var slotItem = inventory.ContainsKey(index) ? inventory[index] : null;
 
             if (heldItem == null && slotItem != null)
             {
                 // Pick up item
-                Global.HeldItem = slotItem;
+                _player.CursorItem = slotItem;
                 inventory[index] = null;
             }
             else if (heldItem != null)
@@ -125,7 +127,7 @@ namespace TileMaster.UI
                 {
                     // Drop item into empty slot
                     inventory[index] = heldItem;
-                    Global.HeldItem = null;
+                    _player.CursorItem = null;
                 }
                 else
                 {
@@ -133,13 +135,13 @@ namespace TileMaster.UI
                     if (heldItem.ItemId == slotItem.ItemId)
                     {
                         slotItem.Quantity += heldItem.Quantity;
-                        Global.HeldItem = null;
+                        _player.CursorItem = null;
                     }
                     else
                     {
                         // Swap
                         inventory[index] = heldItem;
-                        Global.HeldItem = slotItem;
+                        _player.CursorItem = slotItem;
                     }
                 }
             }

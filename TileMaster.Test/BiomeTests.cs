@@ -11,7 +11,7 @@ using Xunit;
 
 namespace TileMaster.Test
 {
-    public class BiomeTests : IDisposable
+    public class BiomeTests
     {
         private const int GroundRow = 60;
         private const int Tile = 16;
@@ -19,18 +19,12 @@ namespace TileMaster.Test
         private static readonly Rectangle Screen = new Rectangle(80 * Tile, 45 * Tile, 32 * Tile, 20 * Tile);
         private static readonly Rectangle Persistence = new Rectangle(50 * Tile, 25 * Tile, 92 * Tile, 60 * Tile);
 
-        private readonly int _previousGroundLevel = Global.GroundLevel;
-
-        public BiomeTests() => Global.GroundLevel = GroundRow;
-
-        public void Dispose() => Global.GroundLevel = _previousGroundLevel;
-
         /// <summary>Flat ground in daylight, with the block that <paramref name="ground"/> gives for each column and row.</summary>
         private static Map.Map CreateMap(Func<int, int, TileType> ground)
         {
-            var map = TestHelper.CreateTestMap(6, 4);
-            for (int y = 0; y < Global.MapHeight; y++)
-                for (int x = 0; x < Global.MapWidth; x++)
+            var map = TestHelper.CreateTestMap(6, 4, GroundRow);
+            for (int y = 0; y < map.TilesHigh; y++)
+                for (int x = 0; x < map.TilesWide; x++)
                 {
                     var tile = map.GetTileAt(x, y);
                     if (y >= GroundRow)
@@ -78,7 +72,7 @@ namespace TileMaster.Test
             var map = CreateMap((x, y) => TileType.Sand);
             Assert.Equal(Biome.Desert, BiomeFinder.GetBiome(map, 90, GroundRow - 1));
 
-            Global.GroundLevel = GroundRow - 60; // puts the ground in the caverns
+            map.GroundLevel = GroundRow - 60; // puts the ground in the caverns
             Assert.Null(BiomeFinder.GetBiome(map, 90, GroundRow - 1));
         }
 
@@ -124,9 +118,8 @@ namespace TileMaster.Test
             var world = WorldGenerator.Generate(
                 new WorldGenContext(seed, WidthChunks * Global.ChunkSize, height, (int)(height * 0.3), (int)(height * 0.4)),
                 WorldGenerator.CreateDefaultPasses());
-            Global.GroundLevel = world.GroundLevel;
 
-            var map = TestHelper.CreateTestMap(WidthChunks, HeightChunks);
+            var map = TestHelper.CreateTestMap(WidthChunks, HeightChunks, world.GroundLevel);
             for (int y = 0; y < world.Height; y++)
                 for (int x = 0; x < world.Width; x++)
                 {
@@ -140,7 +133,7 @@ namespace TileMaster.Test
             {
                 var biome = BiomeFinder.GetBiome(map, x, world.Surface[x] - 1);
                 // The tops of the mountains are in the sky, where there are no biomes
-                bool hasBiome = Entity.Player.GetLayer(world.Surface[x] - 1) == Layer.Surface;
+                bool hasBiome = map.GetLayer(world.Surface[x] - 1) == Layer.Surface;
                 if (x >= world.Desert.Left && x <= world.Desert.Right)
                 {
                     columns++;

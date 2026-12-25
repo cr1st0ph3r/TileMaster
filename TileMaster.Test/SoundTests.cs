@@ -18,18 +18,15 @@ namespace TileMaster.Test
         private const int GroundRow = 60;
         private const int Tile = 16;
 
-        private readonly GameState _previousState = Game._state;
         private readonly List<ReferenceMob> _previousMobs = Global.ReferenceMobs;
 
         public SoundTests()
         {
-            Game._state = GameState.Running;
             Global.ReferenceMobs = DataLoader.LoadMobs(DataLoader.LoadItems(null));
         }
 
         public void Dispose()
         {
-            Game._state = _previousState;
             Global.ReferenceMobs = _previousMobs;
         }
 
@@ -38,8 +35,8 @@ namespace TileMaster.Test
         private static Map.Map CreateMap()
         {
             var map = TestHelper.CreateTestMap(6, 4);
-            for (int y = GroundRow; y < Global.MapHeight; y++)
-                for (int x = 0; x < Global.MapWidth; x++)
+            for (int y = GroundRow; y < map.TilesHigh; y++)
+                for (int x = 0; x < map.TilesWide; x++)
                 {
                     var tile = map.GetTileAt(x, y);
                     tile.TileId = (int)TileType.Dirt;

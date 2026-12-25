@@ -48,7 +48,7 @@ namespace TileMaster.Entity.MobMovement
                 SnapToGround(mob, map);
             }
 
-            mob.UpdateGridPosition();
+            mob.UpdateGridPosition(map);
         }
 
         private static float GetTargetSpeed(Mob mob)

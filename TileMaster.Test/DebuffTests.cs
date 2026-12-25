@@ -12,27 +12,12 @@ using Xunit;
 
 namespace TileMaster.Test
 {
-    public class DebuffTests : IDisposable
+    public class DebuffTests
     {
         private const int GroundRow = 60;
         private const int Tile = 16;
         private const int PlayerHeight = 42;
         private const int Fps = 60;
-
-        private readonly GameState _previousState = Game._state;
-        private readonly int _previousGroundLevel = Global.GroundLevel;
-
-        public DebuffTests()
-        {
-            Game._state = GameState.Running;
-            Global.GroundLevel = GroundRow;
-        }
-
-        public void Dispose()
-        {
-            Game._state = _previousState;
-            Global.GroundLevel = _previousGroundLevel;
-        }
 
         private class TestPlayer : Player
         {
@@ -53,9 +38,9 @@ namespace TileMaster.Test
 
         private static Map.Map CreateMap(TileType ground = TileType.Snow)
         {
-            var map = TestHelper.CreateTestMap(6, 4);
-            for (int y = 0; y < Global.MapHeight; y++)
-                for (int x = 0; x < Global.MapWidth; x++)
+            var map = TestHelper.CreateTestMap(6, 4, GroundRow);
+            for (int y = 0; y < map.TilesHigh; y++)
+                for (int x = 0; x < map.TilesWide; x++)
                 {
                     var tile = map.GetTileAt(x, y);
                     if (y >= GroundRow)
@@ -152,7 +137,7 @@ namespace TileMaster.Test
         {
             var player = new TestPlayer();
             player.AddDebuff(Debuff.Frozen, 4f);
-            player.Respawn();
+            player.Respawn(Vector2.Zero);
             Assert.Empty(player.Debuffs);
         }
 

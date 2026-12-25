@@ -79,9 +79,9 @@ namespace TileMaster.Helper
                 // clamp sampleX inside map bounds
                 if (sampleX < 0) continue;
                 int gx = sampleX / Global.TileSize;
-                if (gx < 0 || gx >= Global.MapWidth) continue;
+                if (gx < 0 || gx >= map.TilesWide) continue;
 
-                int globalId = (footRow * Global.MapWidth) + gx;
+                int globalId = (footRow * map.TilesWide) + gx;
                 string direction = gx > player.GridX ? "right" : (gx < player.GridX ? "left" : "right");
                 var tile = map.GetTileByGlobalId(globalId);
 
@@ -133,19 +133,18 @@ namespace TileMaster.Helper
 
         public static bool HandleJump(Entity.Entity player, Map.Map map)
         {
-            var tileAt = map.GetTileByGlobalId(player.OnBlock - (Global.MapWidth * player.Height));
-            var game = Game.GetInstance();
+            var tileAt = map.GetTileByGlobalId(player.OnBlock - (map.TilesWide * player.Height));
             if (tileAt is null)
             {
              
-                game?.LogMessage($"Jump found null block at block {player.OnBlock - (Global.MapWidth * player.Height)} on chunk {player.OnChunk}",Microsoft.Xna.Framework.Color.Red);
+                map.Notify($"Jump found null block at block {player.OnBlock - (map.TilesWide * player.Height)} on chunk {player.OnChunk}",Microsoft.Xna.Framework.Color.Red);
                 return false;
             }
             if (tileAt.IsOccupied == false)
             {
                 return true;//proceed with the moving
             } 
-            game?.LogMessage("Jump found null block at ", Microsoft.Xna.Framework.Color.Red);
+            map.Notify("Jump found null block at ", Microsoft.Xna.Framework.Color.Red);
             return false;
         }
 
@@ -161,8 +160,8 @@ namespace TileMaster.Helper
             int refY = rect.Bottom - 1;
 
             // clamp to world pixel bounds
-            refX = Math.Max(0, Math.Min(refX, Global.MapWidth * Global.TileSize - 1));
-            refY = Math.Max(0, Math.Min(refY, Global.MapHeight * Global.TileSize - 1));
+            refX = Math.Max(0, Math.Min(refX, map.TilesWide * Global.TileSize - 1));
+            refY = Math.Max(0, Math.Min(refY, map.TilesHigh * Global.TileSize - 1));
 
             // convert to grid coordinates (tile indices)
             int gridX = refX / Global.TileSize;
@@ -173,8 +172,8 @@ namespace TileMaster.Helper
             player.GridY = gridY;
 
             // compute chunk coords and 1-based chunk id
-            int chunksPerRow = Global.MapWidth / Global.ChunkSize;
-            int chunksPerCol = Global.MapHeight / Global.ChunkSize;
+            int chunksPerRow = map.ChunksPerRow;
+            int chunksPerCol = map.ChunksPerColumn;
             int chunkX = gridX / Global.ChunkSize;
             int chunkY = gridY / Global.ChunkSize;
 
@@ -212,8 +211,8 @@ namespace TileMaster.Helper
             }
 
             // keep onBlock / SteppingOn consistent with the chosen grid indices
-            player.OnBlock = (player.GridY * Global.MapWidth) + player.GridX;
-            player.SteppingOn = player.OnBlock + Global.MapWidth;
+            player.OnBlock = (player.GridY * map.TilesWide) + player.GridX;
+            player.SteppingOn = player.OnBlock + map.TilesWide;
         }
     }
 }

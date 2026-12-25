@@ -5,7 +5,7 @@ using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Map;
 
-// Tests share static state (Global.MapWidth, Global.MapHeight, reference data), so they must not run in parallel.
+// Tests share static state (the reference data, the current world), so they must not run in parallel.
 [assembly: Xunit.CollectionBehavior(DisableTestParallelization = true)]
 
 namespace TileMaster.Test
@@ -44,20 +44,15 @@ namespace TileMaster.Test
             return new List<Item>();
         }
 
-        public static Map.Map CreateTestMap(int widthChunks = 2, int heightChunks = 2)
+        /// <summary>A map of air, with all its chunks.</summary>
+        /// <param name="groundLevel">If null, the one of a real world, which is below the end of a map this small.</param>
+        public static Map.Map CreateTestMap(int widthChunks = 2, int heightChunks = 2, int? groundLevel = null)
         {
             Initialize();
 
-            // Set global map size for tests
-            // Global.MapWidth and MapHeight are static, so this affects all maps
-            // This is a side effect of the singleton-like Global class.
-            // In a better architecture, these would be instance members of Map.
-            
             var map = new Map.Map();
-            Global.MapWidth = widthChunks * Global.ChunkSize;
-            Global.MapHeight = heightChunks * Global.ChunkSize;
-            map.Width = Global.MapWidth;
-            map.Height = Global.MapHeight;
+            map.SetSize(widthChunks, heightChunks);
+            if (groundLevel.HasValue) map.GroundLevel = groundLevel.Value;
             
             // initialize chunks
             map.Chunks = new Chunk[widthChunks * heightChunks];

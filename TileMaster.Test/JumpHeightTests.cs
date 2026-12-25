@@ -23,7 +23,7 @@ namespace TileMaster.Test
 
         public JumpHeightTests()
         {
-            for (int x = 0; x < Global.MapWidth; x++) _map.SetTile(_map.GetTileAt(x, GroundRow), (int)TileType.Stone);
+            for (int x = 0; x < _map.TilesWide; x++) _map.SetTile(_map.GetTileAt(x, GroundRow), (int)TileType.Stone);
         }
 
         private class TestPlayer : Player

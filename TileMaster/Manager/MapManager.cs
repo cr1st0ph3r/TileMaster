@@ -54,8 +54,8 @@ namespace TileMaster.Manager
             {
                 worldData = new WorldData
                 {
-                    WorldHeight = Global.MapHeightMultiplier,
-                    WorldWidth = Global.MapWidthMultiplier
+                    WorldHeight = map.ChunksPerColumn,
+                    WorldWidth = map.ChunksPerRow
                 };
             }
 
@@ -72,15 +72,15 @@ namespace TileMaster.Manager
             List<GroundItem> groundItems = null;
             if (player != null)
             {
-                groundItems = Game.GetInstance()?.PickupManager?.GetItems() ?? new List<GroundItem>();
+                groundItems = map.pickups.GetItems();
                 // The cursor is not saved, so what it carries is saved as if it had been dropped
-                if (Global.HeldItem != null)
+                if (player.CursorItem != null)
                 {
                     var center = player.GetRectangle().Center;
-                    groundItems.Add(new GroundItem { X = center.X, Y = center.Y, Stack = Global.HeldItem });
+                    groundItems.Add(new GroundItem { X = center.X, Y = center.Y, Stack = player.CursorItem });
                 }
             }
-            return SaveDataManager.CreateSnapshot(worldData, new Dictionary<int, byte[]>(_unsavedChunks), map.explored.GetSaveData(), player, groundItems);
+            return SaveDataManager.CreateSnapshot(worldData, new Dictionary<int, byte[]>(_unsavedChunks), map, player, groundItems);
         }
 
         /// <summary>Saves a snapshot. If it fails, the save from before stays, and the next snapshot has these chunks too.</summary>
@@ -106,15 +106,12 @@ namespace TileMaster.Manager
         /// </summary>
         public void LoadMap(Player player = null)
         {
-            var gameInstance = Game.GetInstance();
-            worldData = SaveDataManager.LoadGame();
+            worldData = SaveDataManager.LoadGame(map);
             _unsavedChunks.Clear();
 
             if (worldData == null) throw new System.IO.InvalidDataException("The world could not be read");
 
-            Global.SetMapSize(worldData.WorldWidth, worldData.WorldHeight);
-            map.Width = Global.MapWidth * Global.TileSize;
-            map.Height = Global.MapHeight * Global.TileSize;
+            map.SetSize(worldData.WorldWidth, worldData.WorldHeight);
 
             map.dayNight.TimeOfDay = worldData.TimeOfDay;
             map.weather.Restore(worldData.Weather, worldData.WeatherTimeLeft);
@@ -123,7 +120,7 @@ namespace TileMaster.Manager
             if (player != null)
             {
                 var playerData = SaveDataManager.LoadPlayerData();
-                gameInstance?.PickupManager?.SetItems(playerData?.GroundItems, player);
+                map.pickups.SetItems(playerData?.GroundItems, player);
                 if (playerData != null)
                 {
                     player.Teleport(new Vector2(playerData.X, playerData.Y));
@@ -136,18 +133,18 @@ namespace TileMaster.Manager
                 else
                 {
                     // The first time in this world
-                    player.Teleport(Entity.Entity.SpawnPoint);
+                    player.Teleport(map.SpawnPoint);
                     // Everything else has to be found or made, but nothing can be mined without a pickaxe, and making one takes metal
                     player.ActionBar[0] = new InventoryItem(Global.ReferenceItems[(int)Items.CopperPickaxe], 1);
                 }
             }
 
-            map.explored.Reset(SaveDataManager.LoadExplored());
+            map.explored.Reset(map.TilesWide, map.TilesHigh, SaveDataManager.LoadExplored());
 
             int totalChunks = worldData.WorldWidth * worldData.WorldHeight;
             map.Chunks = new Chunk[totalChunks];
 
-            Global.IsMapLoaded = true;
+            map.IsLoaded = true;
         }
 
         public void ProcessPendingChunks()
@@ -258,7 +255,7 @@ namespace TileMaster.Manager
                         {
                             try
                             {
-                                var chunk = unsaved != null ? SaveDataManager.DeserializeChunk(unsaved, chunkId) : SaveDataManager.LoadChunk(chunkId);
+                                var chunk = unsaved != null ? SaveDataManager.DeserializeChunk(unsaved, chunkId, chunksPerRow) : SaveDataManager.LoadChunk(chunkId, chunksPerRow);
                                 if (chunk != null)
                                 {
                                     _loadedChunksQueue.Enqueue((chunkIndex, chunk));
@@ -288,12 +285,8 @@ namespace TileMaster.Manager
         /// <param name="reportProgress">Called with what is being done, on the thread this runs on.</param>
         public void GenerateMap(System.Action<string> reportProgress = null)
         {
-            // Those of the last world
-            ContainerManager.Containers = new Dictionary<System.Guid, Container>();
-            StationManager.Clear();
-
-            int seed = Game.rnd.Next(100000000); // Master seed for the world
-            var world = WorldGenerator.Generate(seed, reportProgress);
+            int seed = System.Random.Shared.Next(100000000); // Master seed for the world
+            var world = WorldGenerator.Generate(seed, map.TilesWide, map.TilesHigh, reportProgress);
 
             reportProgress?.Invoke("Generating map dictionary");
             MapDictionary = GenerateMapDictionary(world.Tiles);
@@ -302,10 +295,18 @@ namespace TileMaster.Manager
                 tile.Water = world.Water[tile.X, tile.Y];
                 tile.IsLava = world.Lava[tile.X, tile.Y];
             }
-            ImageHelper.SaveMapDictionaryAsImage(MapDictionary, "GeneratedMap.png");
+            try
+            {
+                ImageHelper.SaveMapDictionaryAsImage(MapDictionary, map.TilesWide, map.TilesHigh, "GeneratedMap.png");
+            }
+            catch (System.Exception e)
+            {
+                // Nothing in the game needs it
+                map.Notify($"The image of the map could not be saved: {e.Message}", Color.Red);
+            }
 
             reportProgress?.Invoke("Decorating map");
-            WorldDecorator.DecorateCaves(MapDictionary);
+            WorldDecorator.DecorateCaves(MapDictionary, map.TilesWide, map.TilesHigh);
 
             reportProgress?.Invoke("Generating chunks");
             ToChunks(world);
@@ -314,7 +315,7 @@ namespace TileMaster.Manager
             // Before the trees, which keep away from them
             reportProgress?.Invoke("Building structures");
             var random = new System.Random(seed);
-            var reserved = StructureGenerator.GetReservedColumns(StructureGenerator.Generate(map, random));
+            var reserved = StructureGenerator.GetReservedColumns(StructureGenerator.Generate(map, random), map.TilesWide);
 
             reportProgress?.Invoke("Planting trees");
             WorldDecorator.PlantTrees(map, random, reserved);
@@ -333,17 +334,17 @@ namespace TileMaster.Manager
             // Initialize worldData properly for saving
             worldData = new WorldData
             {
-                WorldHeight = Global.MapHeightMultiplier,
-                WorldWidth = Global.MapWidthMultiplier,
+                WorldHeight = map.ChunksPerColumn,
+                WorldWidth = map.ChunksPerRow,
                 TimeOfDay = map.dayNight.TimeOfDay,
                 Weather = map.weather.Current,
                 WeatherTimeLeft = map.weather.TimeLeft,
                 Saplings = map.saplings.TimeLeft
             };
 
-            map.explored.Reset();
+            map.explored.Reset(map.TilesWide, map.TilesHigh);
             reportProgress?.Invoke("Saving map to file");
-            SaveDataManager.SaveGame(worldData, TakeGeneratedChunks(world), map.explored.GetSaveData());
+            SaveDataManager.SaveGame(worldData, TakeGeneratedChunks(world), map);
             // Only the chunks around the player are loaded again
             map.Chunks = null;
         }
@@ -409,12 +410,12 @@ namespace TileMaster.Manager
         }
 
         /// <summary>Whether a chunk has open sky in it or right above. Decorating the surface changes the background there.</summary>
-        private static bool IsNearSky(Chunk chunk, WorldGenContext world)
+        private bool IsNearSky(Chunk chunk, WorldGenContext world)
         {
             var first = chunk.Tiles[0];
             for (int x = first.X; x < first.X + Global.ChunkSize; x++)
             {
-                for (int y = System.Math.Max(0, first.Y - 1); y < first.Y + Global.ChunkSize && !Global.IsBelowSky(y); y++)
+                for (int y = System.Math.Max(0, first.Y - 1); y < first.Y + Global.ChunkSize && !map.IsBelowSky(y); y++)
                 {
                     if (world.Walls[x, y] == (int)TileType.Air) return true;
                 }
@@ -429,8 +430,8 @@ namespace TileMaster.Manager
         private void ToChunks(WorldGenContext world)
         {
             // Use ceiling to include partial sectors if map size isn't an exact multiple of chunk size
-            var SectorsInX = (Global.MapWidth + Global.ChunkSize - 1) / Global.ChunkSize;
-            var SectorsInY = (Global.MapHeight + Global.ChunkSize - 1) / Global.ChunkSize;
+            var SectorsInX = (map.TilesWide + Global.ChunkSize - 1) / Global.ChunkSize;
+            var SectorsInY = (map.TilesHigh + Global.ChunkSize - 1) / Global.ChunkSize;
             int totalChunks = SectorsInX * SectorsInY;
             var chunks = new Chunk[totalChunks];
 
@@ -452,13 +453,13 @@ namespace TileMaster.Manager
                         for (var localX = 0; localX < Global.ChunkSize; localX++)
                         {
                             var globalX = gridX * Global.ChunkSize + localX;
-                            if (globalX >= Global.MapWidth) break; // outside map columns
+                            if (globalX >= map.TilesWide) break; // outside map columns
 
                             var globalY = gridY * Global.ChunkSize + localY;
-                            if (globalY >= Global.MapHeight) break; // outside map rows
+                            if (globalY >= map.TilesHigh) break; // outside map rows
 
                             // global index in row-major order (same as GenRow)
-                            var globalId = globalY * Global.MapWidth + globalX;
+                            var globalId = globalY * map.TilesWide + globalX;
 
                             var tile = MapDictionary[globalId];
                             //if (!MapDictionary.TryGetValue(globalId, out var tile))

@@ -149,8 +149,7 @@ namespace TileMaster.UI
 
         public void SetValue()
         {
-            var game = Game.GetInstance();
-            game.GenericAction();
+            _game.GenericAction();
         }
 
     }

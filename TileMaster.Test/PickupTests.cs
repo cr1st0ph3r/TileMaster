@@ -12,13 +12,13 @@ namespace TileMaster.Test
         private const int FloorY = 20;
         private readonly Map.Map _map = TestHelper.CreateTestMap();
         private readonly Player _player = new Player();
-        private readonly PickupManager _pickups = new PickupManager(null!);
+        private readonly PickupManager _pickups = new PickupManager();
         private static Item Wood => Global.ReferenceItems[(int)Items.Wood];
         private static Item Stone => Global.ReferenceItems[(int)Items.Stone];
 
         public PickupTests()
         {
-            for (int x = 0; x < Global.MapWidth; x++) SetStone(x, FloorY);
+            for (int x = 0; x < _map.TilesWide; x++) SetStone(x, FloorY);
             _player.SetPosition(new Vector2(10 * Global.TileSize, 18 * Global.TileSize));
             for (int i = 0; i < Player.ActionBarSlots; i++) _player.ActionBar[i] = new InventoryItem(Stone, Stone.StackSize);
             for (int i = 0; i < Player.InventorySlots; i++) _player.Inventory[i] = new InventoryItem(Stone, Stone.StackSize);
@@ -70,7 +70,7 @@ namespace TileMaster.Test
         public void PickedUp_IsRaisedOncePerItemThatIsPickedUp()
         {
             int count = 0;
-            _pickups.PickedUp += () => count++;
+            _pickups.PickedUp += (_, _, _) => count++;
             Spawn(3);
             Run();
             Assert.Equal(0, count); // no room

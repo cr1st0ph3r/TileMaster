@@ -64,7 +64,7 @@ namespace TileMaster.UI
                 Background = new SolidBrush(CommonComponents.ActionBarButtonColor),
                 Content = panel
             };
-            var slot = new ItemSlot(player.Equipment, index, Wears: type);
+            var slot = new ItemSlot(player, player.Equipment, index, Wears: type);
             button.Click += (sender, args) => slot.MoveStack();
             _slots.Add((button, outline));
             return button;

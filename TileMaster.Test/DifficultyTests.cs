@@ -18,14 +18,10 @@ namespace TileMaster.Test
         private static readonly Rectangle Everywhere = new Rectangle(-100000, -100000, 200000, 200000);
         private static readonly Rectangle Screen = new Rectangle(80 * Tile, 45 * Tile, 32 * Tile, 20 * Tile);
 
-        private readonly GameState _previousState = Game._state;
         private readonly List<ReferenceMob> _previousMobs = Global.ReferenceMobs;
-
-        public DifficultyTests() => Game._state = GameState.Running;
 
         public void Dispose()
         {
-            Game._state = _previousState;
             Global.ReferenceMobs = _previousMobs;
         }
 
@@ -43,8 +39,8 @@ namespace TileMaster.Test
         private static Map.Map CreateMap()
         {
             var map = TestHelper.CreateTestMap(6, 4);
-            for (int y = GroundRow; y < Global.MapHeight; y++)
-                for (int x = 0; x < Global.MapWidth; x++)
+            for (int y = GroundRow; y < map.TilesHigh; y++)
+                for (int x = 0; x < map.TilesWide; x++)
                 {
                     CollisionTile tile = map.GetTileAt(x, y);
                     tile.TileId = (int)TileType.Dirt;

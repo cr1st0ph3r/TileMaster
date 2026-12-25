@@ -58,17 +58,17 @@ namespace TileMaster.Test
         {
             var map = TestHelper.CreateTestMap(2, 2);
             int row = GroundRow;
-            for (int i = 0; i < Global.MapWidth; i++)
+            for (int i = 0; i < map.TilesWide; i++)
             {
-                int step = i - (Global.MapWidth - 20);
+                int step = i - (map.TilesWide - 20);
                 bool slope = false;
                 if (step >= 0 && step < steps.Length)
                 {
                     if (steps[step] == 's') { row--; slope = true; }
                     else if (char.IsDigit(steps[step])) row -= steps[step] - '0';
                 }
-                int x = mirrored ? i : Global.MapWidth - 1 - i;
-                for (int y = row; y < Global.MapHeight; y++)
+                int x = mirrored ? i : map.TilesWide - 1 - i;
+                for (int y = row; y < map.TilesHigh; y++)
                 {
                     var tile = map.GetTileAt(x, y);
                     tile.TileId = (int)TileType.Dirt;
@@ -117,7 +117,7 @@ namespace TileMaster.Test
             foreach (bool mirrored in new[] { false, true })
             {
                 var map = CreateTerrain(steps, mirrored);
-                int wall = mirrored ? (Global.MapWidth - 20) * Global.TileSize : 20 * Global.TileSize;
+                int wall = mirrored ? (map.TilesWide - 20) * Global.TileSize : 20 * Global.TileSize;
                 var key = new KeyboardState(mirrored ? Keys.D : Keys.A);
                 foreach (double spike in new[] { 1 / 60.0, 0.025, LongestFrame })
                 for (int offset = 0; offset < 6; offset++)

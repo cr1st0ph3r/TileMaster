@@ -64,7 +64,7 @@ namespace TileMaster.Manager
             foreach (int id in current)
             {
                 // the whole column above moves along, except what already moved in this step
-                for (int above = id; above >= 0 && !landed.Contains(above); above -= Global.MapWidth)
+                for (int above = id; above >= 0 && !landed.Contains(above); above -= map.TilesWide)
                 {
                     var tile = map.GetTileByGlobalId(above);
                     if (tile == null || !Falls(tile.TileId)) break;

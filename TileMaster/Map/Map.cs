@@ -24,6 +24,12 @@ namespace TileMaster.Map
         public readonly DayNightCycle dayNight = new DayNightCycle();
         public readonly WeatherCycle weather;
         public MapManager mapManager;
+        /// <summary>What is inside the chests.</summary>
+        public readonly ContainerManager containers = new ContainerManager();
+        /// <summary>The furnaces and the like, which work on their own.</summary>
+        public readonly StationManager stations = new StationManager();
+        /// <summary>The items lying on the ground or flying to the player.</summary>
+        public readonly PickupManager pickups = new PickupManager();
         /// <summary>What the player has seen of the world.</summary>
         public readonly ExploredMap explored = new ExploredMap();
 
@@ -49,18 +55,26 @@ namespace TileMaster.Map
         /// </summary>
         public TileManager TileMgr { get; set; }
 
-        /// <summary>
-        /// The width of the map
-        /// </summary>
-        public int Width { get; set; }
+        /// <summary>The size of the world, in tiles. Change it with <see cref="SetSize"/>.</summary>
+        public int TilesWide { get; private set; }
+        public int TilesHigh { get; private set; }
 
-        /// <summary>
-        /// The height of the map
-        /// </summary>
-        public int Height { get; set; }
+        /// <summary>The size of the world, in pixels.</summary>
+        public int Width => TilesWide * Global.TileSize;
+        public int Height => TilesHigh * Global.TileSize;
+
+        /// <summary>The row the surface is around. The layers of the world start at some distance from it, see <see cref="GetLayer"/>.</summary>
+        public int GroundLevel { get; set; } = Global.GroundLevel;
+
+        /// <summary>Whether a world was loaded into it, with <see cref="MapManager.LoadMap"/>.</summary>
+        public bool IsLoaded { get; set; }
+
+        /// <summary>Where new players appear, and those that died.</summary>
+        public Vector2 SpawnPoint => new Vector2(Width / 2, (GroundLevel - 20) * Global.TileSize);
 
         public Map()
         {
+            SetSize(WorldSize.Small.Width, WorldSize.Small.Height);
             Chunks = null; // Will be initialized by MapManager
             weather = new WeatherCycle(dayNight);
             TileMgr = new TileManager();
@@ -75,15 +89,62 @@ namespace TileMaster.Map
             ModifiedTiles = new List<CollisionTile>();
         }
 
+        /// <summary>Must be called before the chunks are created or loaded.</summary>
+        public void SetSize(int widthInChunks, int heightInChunks)
+        {
+            TilesWide = widthInChunks * Global.ChunkSize;
+            TilesHigh = heightInChunks * Global.ChunkSize;
+        }
+
+        /// <summary>The layer of the world a tile row belongs to.</summary>
+        public Layer GetLayer(int gridY)
+        {
+            int heightDelta = gridY - GroundLevel;
+            // The deep layers start further down in worlds that are deeper than a small one
+            float smallDepth = WorldSize.Small.Height * Global.ChunkSize - GroundLevel;
+            float depthScale = Math.Max(1f, (TilesHigh - GroundLevel) / smallDepth);
+
+            if (heightDelta <= -50)
+            {
+                return Layer.Sky;
+            }
+            else if (heightDelta >= 300 * depthScale)
+            {
+                return Layer.Underworld;
+            }
+            else if (heightDelta >= 150 * depthScale)
+            {
+                return Layer.Underground;
+            }
+            else if (heightDelta >= 50)
+            {
+                return Layer.Caverns;
+            }
+            else
+            {
+                return Layer.Surface;
+            }
+        }
+
+        /// <summary>
+        /// Whether the sky can't be seen from a row, not even without a background wall. See <see cref="Global.OpenSkyDepth"/>
+        /// </summary>
+        public bool IsBelowSky(int gridY) => gridY >= GroundLevel + Global.OpenSkyDepth;
+
         /// <summary>
         /// Returns the number of chunks per row
         /// </summary>
-        public int ChunksPerRow => Global.MapWidth / Global.ChunkSize;
+        public int ChunksPerRow => TilesWide / Global.ChunkSize;
+
+        /// <summary>
+        /// Returns the number of chunks per column
+        /// </summary>
+        public int ChunksPerColumn => TilesHigh / Global.ChunkSize;
 
         /// <summary>
         /// Returns the total number of chunks
         /// </summary>
-        public int TotalChunks => (Global.MapWidth / Global.ChunkSize) * (Global.MapHeight / Global.ChunkSize);
+        public int TotalChunks => ChunksPerRow * ChunksPerColumn;
 
         /// <summary>
         /// Gets a chunk by its 1-based ID (for backward compatibility)
@@ -121,11 +182,11 @@ namespace TileMaster.Map
         /// </summary>
         public CollisionTile GetTileByGlobalId(int globalId)
         {
-            if (globalId < 0 || globalId >= Global.MapWidth * Global.MapHeight)
+            if (globalId < 0 || globalId >= TilesWide * TilesHigh)
                 return null;
 
-            int x = globalId % Global.MapWidth;
-            int y = globalId / Global.MapWidth;
+            int x = globalId % TilesWide;
+            int y = globalId / TilesWide;
             return GetTileAt(x, y);
         }
 
@@ -134,11 +195,11 @@ namespace TileMaster.Map
         /// </summary>
         public BackgroundTile GetBackgroundTileByGlobalId(int globalId)
         {
-            if (globalId < 0 || globalId >= Global.MapWidth * Global.MapHeight)
+            if (globalId < 0 || globalId >= TilesWide * TilesHigh)
                 return null;
 
-            int x = globalId % Global.MapWidth;
-            int y = globalId / Global.MapWidth;
+            int x = globalId % TilesWide;
+            int y = globalId / TilesWide;
             return GetBackgroundTileAt(x, y);
         }
 
@@ -148,7 +209,7 @@ namespace TileMaster.Map
         public CollisionTile GetTileAt(int globalX, int globalY)
         {
             // out of bounds guard
-            if (globalX < 0 || globalY < 0 || globalX >= Global.MapWidth || globalY >= Global.MapHeight)
+            if (globalX < 0 || globalY < 0 || globalX >= TilesWide || globalY >= TilesHigh)
             {
                 return null;
             }
@@ -178,7 +239,7 @@ namespace TileMaster.Map
         public BackgroundTile GetBackgroundTileAt(int globalX, int globalY)
         {
             // out of bounds guard
-            if (globalX < 0 || globalY < 0 || globalX >= Global.MapWidth || globalY >= Global.MapHeight)
+            if (globalX < 0 || globalY < 0 || globalX >= TilesWide || globalY >= TilesHigh)
             {
                 return null;
             }
@@ -201,6 +262,9 @@ namespace TileMaster.Map
             }
             return null;
         }
+
+        /// <summary>Whether the item placed at a tile is working, like a furnace that is making something.</summary>
+        public bool IsPlacedItemActive(Tile tile) => tile.PlacedItem?.InteractionType == InteractionType.Processing && stations.IsWorking(tile.ContainerId);
 
         #region Modify Tiles
         /// <summary>
@@ -326,8 +390,7 @@ namespace TileMaster.Map
                     var currentTile = GetTileAt(startX + ix, startY + iy);
                     if (currentTile == null)
                     {
-                        if (Game.GetInstance() != null)
-                            Game.LogMessage("Item placement out of bounds.", Color.Red);
+                        Notify("Item placement out of bounds.", Color.Red);
                         return false;
                     }
 
@@ -335,8 +398,7 @@ namespace TileMaster.Map
                     if ((currentTile.IsSolid && currentTile.TileId != (int)TileType.Air) || PlatformHelper.IsPlatform(currentTile) || currentTile.PlacedItem != null || currentTile.MultiTileOffset != Point.Zero
                         || (item.AttachesToBlocks && !IsOpenForAttachedItem(currentTile)) || (item.IsDoor && !IsOpenForBlock(currentTile)))
                     {
-                        if (Game.GetInstance() != null)
-                            Game.LogMessage("Area is already occupied.", Color.Red);
+                        Notify("Area is already occupied.", Color.Red);
                         return false;
                     }
                 }
@@ -384,10 +446,9 @@ namespace TileMaster.Map
 
             if (!hasSupport)
             {
-                if (Game.GetInstance() != null)
-                    Game.LogMessage(item.AttachesToBlocks
-                        ? "Item needs a full block, tree trunk or background wall next to it."
-                        : "Item needs support (background wall or solid ground).", Color.Red);
+                Notify(item.AttachesToBlocks
+                    ? "Item needs a full block, tree trunk or background wall next to it."
+                    : "Item needs support (background wall or solid ground).", Color.Red);
                 return false;
             }
 
@@ -395,12 +456,12 @@ namespace TileMaster.Map
             Guid? containerId = null;
             if (item.IsContainer)
             {
-                var container = ContainerManager.CreateContainer();
+                var container = containers.CreateContainer();
                 containerId = container.Id;
             }
             else if (item.InteractionType == InteractionType.Processing)
             {
-                containerId = StationManager.Create(item.Name).Id;
+                containerId = stations.Create(item.Name).Id;
             }
 
             // Someone in the doorway would get stuck in a closed door
@@ -603,7 +664,7 @@ namespace TileMaster.Map
                     bool insideY = y >= tile.Y && y < tile.Y + item.Height;
 
                     // The block holding it may be in a chunk that isn't loaded, so leave it alone
-                    bool insideMap = x >= 0 && y >= 0 && x < Global.MapWidth && y < Global.MapHeight;
+                    bool insideMap = x >= 0 && y >= 0 && x < TilesWide && y < TilesHigh;
                     if ((insideX || insideY) && insideMap && GetTileAt(x, y) == null) return null;
 
                     if (insideX && insideY && item.PlaceableOnBackground)
@@ -647,6 +708,12 @@ namespace TileMaster.Map
         /// </summary>
         public event Action<int, Point> BlockHit;
 
+        /// <summary>Raised when there is something to tell the player: the text, its color and for how many seconds to show it.</summary>
+        public event Action<string, Color, float> Notified;
+
+        /// <summary>Tells the player something, see <see cref="Notified"/>.</summary>
+        internal void Notify(string message, Color color, float seconds = 5f) => Notified?.Invoke(message, color, seconds);
+
         /// <summary>
         /// How much tool power it takes, over one or more blows, to break a block or the item placed there. Always read
         /// from the definitions, so it doesn't matter how the tile was made: generated, loaded or placed.
@@ -679,9 +746,9 @@ namespace TileMaster.Map
                 }
 
                 // Mining a chest would destroy what is inside
-                if (masterTile?.PlacedItem != null && ContainerManager.HasItems(masterTile.ContainerId))
+                if (masterTile?.PlacedItem != null && containers.HasItems(masterTile.ContainerId))
                 {
-                    Game.LogMessage($"Empty the {masterTile.PlacedItem.Name.ToLower()} first!", Color.Yellow, 1.7f);
+                    Notify($"Empty the {masterTile.PlacedItem.Name.ToLower()} first!", Color.Yellow, 1.7f);
                     return droppedItems;
                 }
 
@@ -713,7 +780,7 @@ namespace TileMaster.Map
 
                     if (masterTile.MiningProgress < hardness)
                     {
-                        Game.LogMessage($"{masterTile.PlacedItem?.Name ?? masterTile.Name}: {masterTile.MiningProgress}/{hardness}", Color.White, 0.8f);
+                        Notify($"{masterTile.PlacedItem?.Name ?? masterTile.Name}: {masterTile.MiningProgress}/{hardness}", Color.White, 0.8f);
                         return droppedItems;
                     }
                     masterTile.MiningProgress = 0;
@@ -740,8 +807,8 @@ namespace TileMaster.Map
                                 {
                                     if (part.ContainerId.HasValue)
                                     {
-                                        ContainerManager.RemoveContainer(part.ContainerId.Value);
-                                        var station = StationManager.Remove(part.ContainerId);
+                                        containers.RemoveContainer(part.ContainerId.Value);
+                                        var station = stations.Remove(part.ContainerId);
                                         if (station != null) spilled?.AddRange(station.GetContents());
                                     }
                                     part.PlacedItem = null;
@@ -787,10 +854,10 @@ namespace TileMaster.Map
             var item = reference.DropItem != null
                 ? Global.ReferenceItems.FirstOrDefault(i => i.Name == reference.DropItem)
                 : Global.ReferenceItems.FirstOrDefault(i => i.IsTile && i.TileId == tileId);
-            int quantity = Game.rnd.Next(reference.DropMin, reference.DropMax + 1);
+            int quantity = Random.Shared.Next(reference.DropMin, reference.DropMax + 1);
             if (item != null && quantity > 0) yield return (item, quantity);
 
-            if (reference.BonusDropItem != null && Game.rnd.NextDouble() < reference.BonusDropChance)
+            if (reference.BonusDropItem != null && Random.Shared.NextDouble() < reference.BonusDropChance)
             {
                 var bonus = Global.ReferenceItems.FirstOrDefault(i => i.Name == reference.BonusDropItem);
                 if (bonus != null) yield return (bonus, 1);
@@ -1148,7 +1215,7 @@ namespace TileMaster.Map
 
                             if (bgTile.TileId == (int)TileType.Air)
                             {
-                                if (Global.IsBelowSky(cy * cs + ly)) DrawDarkness(batch, cx * cs + lx, cy * cs + ly);
+                                if (IsBelowSky(cy * cs + ly)) DrawDarkness(batch, cx * cs + lx, cy * cs + ly);
                                 continue;
                             }
 
@@ -1188,7 +1255,8 @@ namespace TileMaster.Map
                                 }
                                 var light = cornerLight.Get(cx * cs + lx, cy * cs + ly);
                                 var pose = tile.PlacedItem?.UprightTexture != null ? GetAttachedPose(tile) : AttachedPose.Upright;
-                                tile.Draw(batch, light, pose, GetAttachedOffset(tile, pose));
+                                if (tile.PlacedItem is { Texture: null }) Notify($"Placed item {tile.PlacedItem.Name} has no texture!!!", Color.White);
+                                tile.Draw(batch, light, pose, GetAttachedOffset(tile, pose), IsPlacedItemActive(tile));
                                 MossAutotile.DrawStrands(batch, this, tile, light);
                             }
                         }
@@ -1389,8 +1457,8 @@ namespace TileMaster.Map
         {
             minX = Math.Max(minX, 0);
             minY = Math.Max(minY, 0);
-            maxX = Math.Min(maxX, Global.MapWidth - 1);
-            maxY = Math.Min(maxY, Global.MapHeight - 1);
+            maxX = Math.Min(maxX, TilesWide - 1);
+            maxY = Math.Min(maxY, TilesHigh - 1);
             for (int y = minY; y <= maxY; y++)
             {
                 for (int x = minX; x <= maxX; x++)
@@ -1411,8 +1479,8 @@ namespace TileMaster.Map
             int radius = TreeAutotile.RefreshRadius;
             minX = Math.Max(minX - radius, 0);
             minY = Math.Max(minY - radius, 0);
-            maxX = Math.Min(maxX + radius, Global.MapWidth - 1);
-            maxY = Math.Min(maxY + radius, Global.MapHeight - 1);
+            maxX = Math.Min(maxX + radius, TilesWide - 1);
+            maxY = Math.Min(maxY + radius, TilesHigh - 1);
             for (int y = minY; y <= maxY; y++)
             {
                 for (int x = minX; x <= maxX; x++)

@@ -27,7 +27,7 @@ namespace TileMaster.Test
             int local = Map.Map.GlobalToLocalIndex(5, 5);
             for (int i = 0; i < 6; i++)
             {
-                Assert.Equal((int)(i < 3 ? TileType.Stone : TileType.Air), SaveDataManager.LoadChunk(i + 1).Tiles[local].TileId);
+                Assert.Equal((int)(i < 3 ? TileType.Stone : TileType.Air), SaveDataManager.LoadChunk(i + 1, map.ChunksPerRow).Tiles[local].TileId);
             }
         }
 
@@ -49,7 +49,7 @@ namespace TileMaster.Test
             {
                 while (!stop.IsCancellationRequested)
                 {
-                    Assert.NotNull(SaveDataManager.LoadChunk(n + 1));
+                    Assert.NotNull(SaveDataManager.LoadChunk(n + 1, map.ChunksPerRow));
                     Interlocked.Increment(ref loads);
                 }
             })).ToArray();
@@ -91,7 +91,7 @@ namespace TileMaster.Test
             }
             await saving;
 
-            Assert.Equal((int)TileType.Stone, SaveDataManager.LoadChunk(1).Tiles[0].TileId);
+            Assert.Equal((int)TileType.Stone, SaveDataManager.LoadChunk(1, map.ChunksPerRow).Tiles[0].TileId);
         }
     }
 }

@@ -23,13 +23,10 @@ namespace TileMaster.Test
         private static readonly Rectangle Persistence = new Rectangle(50 * Tile, 25 * Tile, 92 * Tile, 60 * Tile);
         private static readonly Color Night = new Color(64, 76, 122);
 
-        private readonly GameState _previousState = Game._state;
         private readonly List<ReferenceMob> _previousMobs = Global.ReferenceMobs;
-        private readonly int _previousGroundLevel = Global.GroundLevel;
 
         public ZombieTests()
         {
-            Game._state = GameState.Running;
             Global.ReferenceMobs = DataLoader.LoadMobs(DataLoader.LoadItems(null));
             // Only zombies appear on their own here. See SlimeTests for the others
             foreach (var mob in Global.ReferenceMobs) if (mob != Zombie) mob.Spawn = null;
@@ -37,9 +34,7 @@ namespace TileMaster.Test
 
         public void Dispose()
         {
-            Game._state = _previousState;
             Global.ReferenceMobs = _previousMobs;
-            Global.GroundLevel = _previousGroundLevel;
         }
 
         private static ReferenceMob Zombie => Global.ReferenceMobs[(int)Mobs.Zombie];
@@ -60,8 +55,8 @@ namespace TileMaster.Test
         private static Map.Map CreateMap(Color light)
         {
             var map = TestHelper.CreateTestMap(6, 4);
-            for (int y = 0; y < Global.MapHeight; y++)
-                for (int x = 0; x < Global.MapWidth; x++)
+            for (int y = 0; y < map.TilesHigh; y++)
+                for (int x = 0; x < map.TilesWide; x++)
                 {
                     if (y >= GroundRow) SetGround(map, x, y);
                     map.GetTileAt(x, y).SetColor(light.R, light.G, light.B);
@@ -231,7 +226,7 @@ namespace TileMaster.Test
             player.TakeDamage(10, Vector2.Zero); // still immune
             Assert.Equal(1, count);
 
-            player.Respawn();
+            player.Respawn(new Vector2(500, 300));
             player.TakeDamage(1000, Vector2.Zero); // the last hit is heard too
             Assert.Equal(2, count);
         }
@@ -243,10 +238,10 @@ namespace TileMaster.Test
             player.TakeDamage(1000, Vector2.Zero);
             Assert.Equal(0, player.Health);
 
-            player.Respawn();
+            player.Respawn(new Vector2(500, 300));
 
             Assert.Equal(player.MaxHealth, player.Health);
-            Assert.Equal(Entity.Entity.SpawnPoint, player.GetPosition());
+            Assert.Equal(new Vector2(500, 300), player.GetPosition());
             Assert.False(player.IsImmune);
         }
 
@@ -324,8 +319,8 @@ namespace TileMaster.Test
         /// <summary>Runs until just after sunrise, with a zombie on each side of the player and one already off-screen.</summary>
         private static (Map.Map Map, MobManager Mobs, Mob Left, Mob Right) StartSunrise(int groundLevel)
         {
-            Global.GroundLevel = groundLevel;
             var map = CreateMap(Color.White);
+            map.GroundLevel = groundLevel;
             map.dayNight.TimeOfDay = DayNightCycle.Sunrise - 0.01f;
             var mobs = new MobManager(map, PlayerAt(96, GroundRow - 1), null);
             var left = SpawnZombie(mobs, 88, GroundRow - 1);
@@ -416,7 +411,7 @@ namespace TileMaster.Test
             zombie.Target = PlayerAt(110, GroundRow - 1);
             int LightAt(int column) => map.GetTileAt(column, GroundRow - 2).GetLight().R;
             void ComputeLight() => map.tileShadeMgr.ComputeLighting(
-                new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Caverns, 0, Color.Black, mobs.GetLights());
+                new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Caverns, 0, Color.Black, mobs.GetLights());
 
             ComputeLight();
             Assert.True(LightAt(60) > 200, "lit where it starts");
@@ -436,7 +431,7 @@ namespace TileMaster.Test
             var mobs = new MobManager(map, null, null);
             var zombie = mobs.Spawn(Zombie, new Vector2(70 * Tile - Zombie.HitboxWidth, GroundRow * Tile - ZombieHeight), holdsItem: true);
 
-            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, Global.MapWidth, Global.MapHeight), Layer.Caverns, 0, Color.Black, mobs.GetLights());
+            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Caverns, 0, Color.Black, mobs.GetLights());
 
             Assert.True(map.GetTileAt(69, GroundRow - 2).GetLight().R > 200);
             Assert.Equal(0, map.GetTileAt(71, GroundRow - 2).GetLight().R);

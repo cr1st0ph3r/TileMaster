@@ -46,8 +46,8 @@ namespace TileMaster.WorldGeneration
             new CavernWallPass()
         };
 
-        public static WorldGenContext Generate(int seed, Action<string> reportProgress = null) =>
-            Generate(new WorldGenContext(seed, Global.MapWidth, Global.MapHeight, Global.GroundLevel, Global.RockLevel),
+        public static WorldGenContext Generate(int seed, int width, int height, Action<string> reportProgress = null) =>
+            Generate(new WorldGenContext(seed, width, height, Global.GroundLevel, Global.RockLevel),
                 CreateDefaultPasses(), reportProgress);
 
         public static WorldGenContext Generate(WorldGenContext context, IEnumerable<IWorldGenPass> passes, Action<string> reportProgress = null)

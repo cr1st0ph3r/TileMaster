@@ -14,18 +14,14 @@ using Xunit;
 namespace TileMaster.Test
 {
     /// <summary>The logic of the game must do the same at any framerate.</summary>
-    public class FixedStepTests : IDisposable
+    public class FixedStepTests
     {
         private const int GroundRow = 40;
-        private readonly GameState _previousState = Game._state;
 
         public FixedStepTests()
         {
             TestHelper.Initialize();
-            Game._state = GameState.Running;
         }
-
-        public void Dispose() => Game._state = _previousState;
 
         private class TestPlayer : Player
         {
@@ -48,9 +44,9 @@ namespace TileMaster.Test
         private static Map.Map CreateMap()
         {
             var map = TestHelper.CreateTestMap(3, 2);
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
             {
-                for (int y = x < 30 ? GroundRow : GroundRow - 2; y < Global.MapHeight; y++)
+                for (int y = x < 30 ? GroundRow : GroundRow - 2; y < map.TilesHigh; y++)
                 {
                     var tile = map.GetTileAt(x, y);
                     tile.TileId = (int)TileType.Dirt;

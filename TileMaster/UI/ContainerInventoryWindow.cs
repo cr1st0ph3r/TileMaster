@@ -14,6 +14,7 @@ namespace TileMaster.UI
         public Panel InventoryPanel;
         private Entity.Container _container;
         private Player _player;
+        private ContainerManager _containers;
 
         public ContainerInventoryWindow()
         {
@@ -37,11 +38,12 @@ namespace TileMaster.UI
         /// <summary>Call every frame. Closes the window once its container is gone, or items put in it would be lost.</summary>
         public void Update()
         {
-            if (Visible && _container != null && ContainerManager.GetContainer(_container.Id) != _container) Close();
+            if (Visible && _container != null && _containers.GetContainer(_container.Id) != _container) Close();
         }
 
-        public void BuildInventory(Entity.Container container, string title, Player player)
+        public void BuildInventory(ContainerManager containers, Entity.Container container, string title, Player player)
         {
+            _containers = containers;
             _player = player;
             _container = container;
             var items = container.Items;
@@ -136,10 +138,10 @@ namespace TileMaster.UI
         }
 
         /// <summary>Whether a click moves the stack to the other side. With an item in the hand it is a normal click, to put that down.</summary>
-        private static bool IsQuickMove(ItemButton button)
+        private bool IsQuickMove(ItemButton button)
         {
             var keyboard = Keyboard.GetState();
-            return Global.HeldItem == null && button.Item != null
+            return _player.CursorItem == null && button.Item != null
                 && (keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.RightShift));
         }
 
@@ -166,12 +168,12 @@ namespace TileMaster.UI
             var inventory = butt.SourceInventory;
             int index = butt.Index;
 
-            var heldItem = Global.HeldItem;
+            var heldItem = _player.CursorItem;
             var slotItem = inventory.ContainsKey(index) ? inventory[index] : null;
 
             if (heldItem == null && slotItem != null)
             {
-                Global.HeldItem = slotItem;
+                _player.CursorItem = slotItem;
                 inventory[index] = null;
             }
             else if (heldItem != null)
@@ -179,19 +181,19 @@ namespace TileMaster.UI
                 if (slotItem == null)
                 {
                     inventory[index] = heldItem;
-                    Global.HeldItem = null;
+                    _player.CursorItem = null;
                 }
                 else
                 {
                     if (heldItem.ItemId == slotItem.ItemId)
                     {
                         slotItem.Quantity += heldItem.Quantity;
-                        Global.HeldItem = null;
+                        _player.CursorItem = null;
                     }
                     else
                     {
                         inventory[index] = heldItem;
-                        Global.HeldItem = slotItem;
+                        _player.CursorItem = slotItem;
                     }
                 }
             }

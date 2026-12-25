@@ -82,7 +82,7 @@ namespace TileMaster.Test
         {
             const int GroundY = 45;
             var map = TestHelper.CreateTestMap(12, 2);
-            for (int x = 0; x < Global.MapWidth; x++) map.SetTile(map.GetTileAt(x, GroundY), (int)TileType.Sand);
+            for (int x = 0; x < map.TilesWide; x++) map.SetTile(map.GetTileAt(x, GroundY), (int)TileType.Sand);
             for (int x = 80; x <= 90; x++)
             {
                 map.SetTile(map.GetTileAt(x, GroundY), (int)TileType.Water);
@@ -91,7 +91,7 @@ namespace TileMaster.Test
 
             WorldDecorator.PlantDesert(map, new Random(2));
 
-            var feet = Enumerable.Range(0, Global.MapWidth).ToLookup(x => (TileType)map.GetTileAt(x, GroundY - 1).TileId);
+            var feet = Enumerable.Range(0, map.TilesWide).ToLookup(x => (TileType)map.GetTileAt(x, GroundY - 1).TileId);
             Assert.NotEmpty(feet[TileType.TreeTrunk]);
             Assert.All(feet[TileType.TreeTrunk], x => Assert.InRange(x, 60, 110));
             Assert.True(feet[TileType.Cactus].Count() > 5);

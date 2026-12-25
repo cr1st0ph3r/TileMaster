@@ -18,15 +18,13 @@ namespace TileMaster.Test
         public void ReloadingChunksInParallel_KeepsTheSameVariety(TileType type, string textureName)
         {
             var map = TestHelper.CreateTestMap();
-            Global.MapWidthMultiplier = 2;
-            Global.MapHeightMultiplier = 2;
             foreach (var tile in map.Chunks.SelectMany(c => c.Tiles)) map.SetTile(tile, (int)type);
             var before = map.Chunks.Select(Rectangles).ToList();
             SaveDataManager.SaveGame(new WorldData { WorldWidth = 2, WorldHeight = 2 },
                 Enumerable.Range(0, map.Chunks.Length).ToDictionary(i => i + 1, i => map.Chunks[i]));
 
             // Several chunks load at once each time the player moves into a new area
-            Parallel.For(0, 80, i => Assert.Equal(before[i % 4], Rectangles(SaveDataManager.LoadChunk(i % 4 + 1))));
+            Parallel.For(0, 80, i => Assert.Equal(before[i % 4], Rectangles(SaveDataManager.LoadChunk(i % 4 + 1, map.ChunksPerRow))));
 
             var all = Global.AtlasMap[textureName].AlternativeRectangles;
             foreach (var chunk in before) Assert.Equal(all.ToHashSet(), chunk.Select(r => r.Value).ToHashSet());

@@ -125,6 +125,15 @@ The logic of the game runs in steps of 1/60 s (`FixedStepClock`), whatever the f
 - **Moving things are drawn between their last two steps** (`Entity.DrawPosition`), and so is the camera, so the picture is as smooth as the framerate allows. This shows them up to 1/60 s late. Use `Entity.Teleport` instead of `SetPosition` for anything that must not be seen moving there.
 - **Input** is read each frame, and `StepInput` keeps what was pressed until a step uses it, so a short press is never lost, nor counted twice.
 
+## Where things are kept
+
+- **`Map`** has everything that belongs to a world: its size, chunks, weather, chests (`map.containers`), stations (`map.stations`) and dropped items (`map.pickups`). `Game.ResetWorld` makes a new one, so nothing of the last world is left.
+- **`Player`** has what the player carries, including the stack at the cursor (`Player.CursorItem`).
+- **`Global`** has constants, the reference data read from the JSON files, the size of the window and the debug switches. Nothing that belongs to a world goes there.
+- **`Game`** is not used by the world or anything in it. They raise events (`Map.Notified`, `Map.BlockHit`, `Entity.Damaged`, `PickupManager.PickedUp`, `CraftingManager.NoRoom`), and `Game` shows or plays them. Only the user interface is given the `Game`.
+
+`SaveDataManager.CurrentWorld`, the file that is played, is still shared by everything.
+
 ## Worlds
 
 START in the main menu leads to loading a saved world or creating a new one. Each world is a file in `SaveData`, `World 2.tlm` and so on; `map.tlm`, from before there could be several, is shown as World 1.

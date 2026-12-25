@@ -19,34 +19,10 @@ namespace TileMaster
         public static readonly int ChunkSize = 32;
 
         /// <summary>
-        /// Width of the map in chunks. Change it with <see cref="SetMapSize"/>
-        /// </summary>
-        public static int MapWidthMultiplier = 48;
-        /// <summary>
-        /// Height of the map in chunks. Change it with <see cref="SetMapSize"/>
-        /// </summary>
-        public static int MapHeightMultiplier = 24;
-
-        /// <summary>
-        /// defines if the map is loaded or not
-        /// </summary>
-        public static bool IsMapLoaded = false;
-
-        /// <summary>
-        /// X - needs to be a multiple of chunkSize
-        /// </summary>
-        public static int MapWidth = ChunkSize * MapWidthMultiplier;
-
-        /// <summary>
-        /// Y - needs to be a multiple of chunkSize
-        /// </summary>
-        public static int MapHeight = ChunkSize * MapHeightMultiplier;
-
-        /// <summary>
-        /// defines the layers where grass should be planted on map generation.
+        /// The row the surface is around in new worlds, see <see cref="Map.Map.GroundLevel"/>.
         /// It is the same in worlds of every size: the larger ones are deeper, but have the same sky
         /// </summary>
-        public static int GroundLevel = (int)(MapHeight * 0.3);
+        public static readonly int GroundLevel = (int)(Map.WorldSize.Small.Height * ChunkSize * 0.3);
 
         /// <summary>
         /// Rows below <see cref="GroundLevel"/> where a missing background wall stops being a hole to the sky, and shows
@@ -56,35 +32,9 @@ namespace TileMaster
         public const int OpenSkyDepth = 120;
 
         /// <summary>
-        /// Whether the sky can't be seen from a row, not even without a background wall. See <see cref="OpenSkyDepth"/>
-        /// </summary>
-        public static bool IsBelowSky(int gridY) => gridY >= GroundLevel + OpenSkyDepth;
-
-        /// <summary>
-        /// Defines where the grass is allowed to grow (world generation)
-        /// </summary>
-        public static int GrassLevel = GroundLevel + 5;
-
-        /// <summary>
         /// Defines where the rock is allowed to spawn (world generation)
         /// </summary>
-        public static int RockLevel = (int)(MapHeight * 0.4);
-
-        /// <summary>
-        /// Sets the size of the map, in chunks
-        /// </summary>
-        public static void SetMapSize(int widthInChunks, int heightInChunks)
-        {
-            MapWidthMultiplier = widthInChunks;
-            MapHeightMultiplier = heightInChunks;
-            MapWidth = widthInChunks * ChunkSize;
-            MapHeight = heightInChunks * ChunkSize;
-        }
-
-        /// <summary>
-        /// Variable to store the game's current framerate
-        /// </summary>
-        public static string FrameRate;
+        public static readonly int RockLevel = (int)(Map.WorldSize.Small.Height * ChunkSize * 0.4);
 
         /// <summary>
         /// Current window width. At the start it is the one used when not in full screen
@@ -95,12 +45,6 @@ namespace TileMaster
         /// Current window height. At the start it is the one used when not in full screen
         /// </summary>
         public static int WindowHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height-100;
-
-        /// <summary>
-        /// Mouse coordinates data
-        /// </summary>
-        public static int CursorX = 0;
-        public static int CursorY = 0;
 
         /// <summary>
         /// Defines if the game is in debug mode
@@ -152,7 +96,6 @@ namespace TileMaster
         public static List<ReferenceMob> ReferenceMobs { get; set; } = new List<ReferenceMob>();
         public static Dictionary<string, RectangleData> AtlasMap { get; set; } = new Dictionary<string, RectangleData>();
         public static Texture2D Atlas { get; set; }
-        public static bool UseAlternateTiles = true;
 
         //Files and folders locations
         public static readonly string SaveDataFolderName = "SaveData";
@@ -163,6 +106,5 @@ namespace TileMaster
         public static readonly string MobsDataLocation = @"Data\Mobs.json";
         public static readonly string TileMapDataLocation = @"Data\TileMap.json";
         public static readonly string UIIconsLocation = @"content\UI\";
-        public static InventoryItem HeldItem { get; set; }
     }
 }

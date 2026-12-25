@@ -17,7 +17,8 @@ namespace TileMaster.UI
 {
     public partial class MainPanel
     {
-        private readonly DebugWindow _debugWindow = new DebugWindow();
+        private readonly Game _game;
+        private readonly DebugWindow _debugWindow;
         PlayerInventoryWindow inventoryWindow;
         private readonly EquipmentWindow _equipmentWindow = new EquipmentWindow();
         private CraftingWindow _craftingWindow;
@@ -27,14 +28,17 @@ namespace TileMaster.UI
         private readonly Dictionary<Window, Point> _itemPositions = new Dictionary<Window, Point>();
         private readonly ItemInfoPanel _itemInfoPanel = new ItemInfoPanel();
         private readonly WorldMapPanel _worldMapPanel = new WorldMapPanel();
+        private Player _player;
         public Panel ActionBarPanel;
         private const int ActionBarSlots = 10;
         public int SelectedItem = 0;
         private readonly BackgroundModeToggle _backgroundModeToggle = new BackgroundModeToggle();
         /// <summary>Whether blocks are placed in the background, and the hammer removes them from there.</summary>
         public bool IsBackgroundMode => _backgroundModeToggle.IsOn;
-        public MainPanel()
+        public MainPanel(Game game)
         {
+            _game = game;
+            _debugWindow = new DebugWindow(game);
             BuildUI();
 
             _debugButton.PressedChanged += _button1_PressedChanged;
@@ -44,17 +48,17 @@ namespace TileMaster.UI
             _quitButtonMenu.Click += (s, e) => QuitGame();
             _settingsButton.Click += (s, e) => OpenSettings();
 
-            _resumeButton.Click += (s, e) => Game.GetInstance().Resume();
+            _resumeButton.Click += (s, e) => _game.Resume();
             _pauseSettingsButton.Click += (s, e) => OpenSettings();
-            _saveAndExitButton.Click += (s, e) => Game.GetInstance().ExitToMenu();
+            _saveAndExitButton.Click += (s, e) => _game.ExitToMenu();
 
-            _worldMenu.LoadClicked += world => StartGame(() => Game.GetInstance().LoadWorld(world.FileName));
-            _worldMenu.CreateClicked += size => StartGame(() => Game.GetInstance().CreateWorld(size));
+            _worldMenu.LoadClicked += world => StartGame(() => _game.LoadWorld(world.FileName));
+            _worldMenu.CreateClicked += size => StartGame(() => _game.CreateWorld(size));
             _worldMenu.Closed += () => CloseWorldMenu();
 
-            _settingsMenu.Changed += () => Game.GetInstance().OnSettingsChanged();
-            _settingsMenu.VolumeChanged += () => Game.GetInstance().OnVolumeChanged();
-            _settingsMenu.DifficultyChanged += () => Game.GetInstance().OnDifficultyChanged();
+            _settingsMenu.Changed += () => _game.OnSettingsChanged();
+            _settingsMenu.VolumeChanged += () => _game.OnVolumeChanged();
+            _settingsMenu.DifficultyChanged += () => _game.OnDifficultyChanged();
             _settingsMenu.BackClicked += () => CloseSettings();
 
             _debugWindow.Closed += (s, a) =>
@@ -63,7 +67,7 @@ namespace TileMaster.UI
             };
 
             inventoryWindow = new PlayerInventoryWindow();
-            _craftingWindow = new CraftingWindow();
+            _craftingWindow = new CraftingWindow(game);
             _containerInventoryWindow = new ContainerInventoryWindow();
             _containerInventoryWindow.Visible = false;
             inventoryWindow.QuickMove = _containerInventoryWindow.TryQuickStore;
@@ -87,6 +91,7 @@ namespace TileMaster.UI
 
         public void BuildActionBar(Player player)
         {
+            _player = player;
             ActionBarPanel.Background = new SolidBrush(CommonComponents.PanelColor);
             // Of the last world
             ActionBarPanel.Widgets.Clear();
@@ -159,12 +164,12 @@ namespace TileMaster.UI
             inventoryWindow.BuildInventory(player);
             _equipmentWindow.Build(player);
         }
-        public void BuildAndDisplayContainerInventory(Player player, Entity.Container container, string title, Point itemPosition)
+        public void BuildAndDisplayContainerInventory(Player player, ContainerManager containers, Entity.Container container, string title, Point itemPosition)
         {
             if (_containerInventoryWindow.Visible) return;
 
             _itemPositions[_containerInventoryWindow] = itemPosition;
-            _containerInventoryWindow.BuildInventory(container, title, player);
+            _containerInventoryWindow.BuildInventory(containers, container, title, player);
             _containerInventoryWindow.Show(Desktop, WindowLayout.Container(Global.WindowWidth));
         }
         public void BuildAndDisplayCraftingWindow(Player player, CraftingManager cm, string name, Point itemPosition)
@@ -195,13 +200,13 @@ namespace TileMaster.UI
             _craftingWindow.Show(Desktop, WindowLayout.Crafting(Global.WindowWidth));
         }
 
-        public void ShowStation(ProcessingStation station, string title, Point itemPosition)
+        public void ShowStation(Player player, StationManager stations, ProcessingStation station, string title, Point itemPosition)
         {
             if (_stationWindow.IsShowing(station)) return;
 
             if (_stationWindow.Visible) _stationWindow.Close();
             _itemPositions[_stationWindow] = itemPosition;
-            _stationWindow.Build(station, title);
+            _stationWindow.Build(player, stations, station, title);
             _stationWindow.Show(Desktop, WindowLayout.Station(Global.WindowWidth, Global.WindowHeight));
         }
         /// <summary>Updates the inventory and the windows of placed items, and closes those the player walked away from. Call every frame.</summary>
@@ -225,7 +230,7 @@ namespace TileMaster.UI
             if (!Desktop.Widgets.Contains(_itemInfoPanel)) Desktop.Widgets.Add(_itemInfoPanel);
 
             // An item in the hand is drawn at the cursor, where the panel would be
-            var item = Global.HeldItem == null ? ItemButton.Hovered?.Item : null;
+            var item = _player.CursorItem == null ? ItemButton.Hovered?.Item : null;
             var viewport = MyraEnvironment.GraphicsDevice.Viewport;
             _itemInfoPanel.Update(item, recipes, mouse.Position, new Point(viewport.Width, viewport.Height));
         }
@@ -253,7 +258,7 @@ namespace TileMaster.UI
         private void OpenSettings()
         {
             _settingsMenu.Visible = true;
-            UpdateState(Game._state);
+            UpdateState(_game.State);
         }
 
         /// <summary>Goes back from the settings to the menu they were opened from.</summary>
@@ -263,7 +268,7 @@ namespace TileMaster.UI
             if (!_settingsMenu.Visible) return false;
 
             _settingsMenu.Visible = false;
-            UpdateState(Game._state);
+            UpdateState(_game.State);
             return true;
         }
 
@@ -282,13 +287,13 @@ namespace TileMaster.UI
         {
             ShowMenuMessage(null);
             _worldMenu.Open();
-            UpdateState(Game._state);
+            UpdateState(_game.State);
         }
 
         private void CloseWorldMenu()
         {
             _worldMenu.Visible = false;
-            UpdateState(Game._state);
+            UpdateState(_game.State);
         }
 
         /// <summary>Shows a message over the main menu, or hides the last one if it is null.</summary>
@@ -428,7 +433,7 @@ namespace TileMaster.UI
         {
             CommandBox.Text = "";
             CommandBox.Visible = false;
-            Game.GetInstance().ProccessCommand(command);
+            _game.ProccessCommand(command);
         }
 
         #region Debug
@@ -467,12 +472,12 @@ namespace TileMaster.UI
             var inventory = butt.SourceInventory;
             int index = butt.Index;
 
-            var heldItem = Global.HeldItem;
+            var heldItem = _player.CursorItem;
             var slotItem = inventory.ContainsKey(index) ? inventory[index] : null;
 
             if (heldItem == null && slotItem != null)
             {
-                Global.HeldItem = slotItem;
+                _player.CursorItem = slotItem;
                 inventory[index] = null;
             }
             else if (heldItem != null)
@@ -480,19 +485,19 @@ namespace TileMaster.UI
                 if (slotItem == null)
                 {
                     inventory[index] = heldItem;
-                    Global.HeldItem = null;
+                    _player.CursorItem = null;
                 }
                 else
                 {
                     if (heldItem.ItemId == slotItem.ItemId)
                     {
                         slotItem.Quantity += heldItem.Quantity;
-                        Global.HeldItem = null;
+                        _player.CursorItem = null;
                     }
                     else
                     {
                         inventory[index] = heldItem;
-                        Global.HeldItem = slotItem;
+                        _player.CursorItem = slotItem;
                     }
                 }
             }
@@ -531,17 +536,16 @@ namespace TileMaster.UI
             }
         }
 
-        private static void QuitGame()
+        private void QuitGame()
         {
             //since the games takes a bit to unload everything and quit,
             //perform a minimize action to make it looks like the game quit faster
-            var game = Game.GetInstance();
-            var form = (System.Windows.Forms.Form)System.Windows.Forms.Control.FromHandle(game.Window.Handle);
+            var form = (System.Windows.Forms.Form)System.Windows.Forms.Control.FromHandle(_game.Window.Handle);
             form.WindowState = System.Windows.Forms.FormWindowState.Minimized;
 
             //quit game dialog?
 
-            game.Exit();
+            _game.Exit();
         }
         #endregion
     }

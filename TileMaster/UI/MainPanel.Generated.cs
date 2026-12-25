@@ -128,7 +128,7 @@ namespace TileMaster.UI
             _pauseOverlay.Widgets.Add(_pauseMenu);
             Widgets.Add(_pauseOverlay);
 
-            _settingsMenu = new SettingsMenu(Game.GetInstance().Settings) { Visible = false };
+            _settingsMenu = new SettingsMenu(_game.Settings) { Visible = false };
             Widgets.Add(_settingsMenu);
         }
 

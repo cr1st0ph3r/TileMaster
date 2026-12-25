@@ -12,9 +12,9 @@ namespace TileMaster.Test
         private static Map.Map CreateMap(int widthChunks, int heightChunks, Func<int, int> surface)
         {
             var map = TestHelper.CreateTestMap(widthChunks, heightChunks);
-            for (int x = 0; x < Global.MapWidth; x++)
+            for (int x = 0; x < map.TilesWide; x++)
             {
-                for (int y = surface(x); y < Global.MapHeight; y++)
+                for (int y = surface(x); y < map.TilesHigh; y++)
                 {
                     map.SetTile(map.GetTileAt(x, y), (int)(y == surface(x) ? TileType.DirtWithGrass : TileType.Dirt));
                     map.GetBackgroundTileAt(x, y).TileId = (int)TileType.Dirt;
