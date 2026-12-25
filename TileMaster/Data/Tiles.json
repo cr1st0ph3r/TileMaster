@@ -55,7 +55,7 @@
     "IsSolid": true,
     "Color": "White",
     "Collectable": true,
-    "Hardness": 40
+    "Hardness": 70
   },
   {
     "Id": 5,
@@ -72,7 +72,7 @@
     "IsSolid": false,
     "Color": "White",
     "Collectable": true,
-    "Hardness": 20
+    "Hardness": 50
   },
   {
     "Id": 6,
@@ -133,7 +133,7 @@
     "IsSolid": true,
     "Color": "White",
     "Collectable": true,
-    "Hardness": 60
+    "Hardness": 70
   },
   {
     "Id": 12,
@@ -215,7 +215,7 @@
     "IsPlatform": true,
     "Color": "White",
     "Collectable": true,
-    "Hardness": 20
+    "Hardness": 30
   },
   {
     "Id": 20,
@@ -259,7 +259,7 @@
     "Falls": true,
     "Color": "White",
     "Collectable": true,
-    "Hardness": 20
+    "Hardness": 30
   },
   {
     "Id": 24,
@@ -271,7 +271,7 @@
     "IsSolid": false,
     "Color": "White",
     "Collectable": true,
-    "Hardness": 20
+    "Hardness": 30
   },
   {
     "Id": 25,
@@ -293,7 +293,7 @@
     "IsSolid": true,
     "Color": "White",
     "Collectable": true,
-    "Hardness": 60
+    "Hardness": 70
   },
   {
     "Id": 27,
@@ -307,7 +307,7 @@
     "IsSolid": false,
     "Color": "White",
     "Collectable": true,
-    "Hardness": 30
+    "Hardness": 70
   },
   {
     "Id": 28,
@@ -406,7 +406,7 @@
     "IsSolid": true,
     "Color": "White",
     "Collectable": true,
-    "Hardness": 20
+    "Hardness": 30
   },
   {
     "Id": 37,
@@ -460,7 +460,7 @@
     "IsSolid": true,
     "Color": "White",
     "Collectable": true,
-    "Hardness": 20
+    "Hardness": 30
   },
   {
     "Id": 42,

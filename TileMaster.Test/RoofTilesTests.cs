@@ -38,7 +38,7 @@ namespace TileMaster.Test
             Assert.Equal(Global.AtlasMap["RoofTiles1"].Rectangle, tile.SourceRectangle);
 
             var pickaxe = Global.ReferenceItems[(int)Items.Pickaxe];
-            Assert.Same(_block, Assert.Single(_map.PerformActionOnTile(1, tile.GlobalId, ToolAction.MineBlock, pickaxe)));
+            Assert.Same(_block, Assert.Single(TestHelper.Mine(_map, tile, pickaxe)));
             Assert.Equal((int)TileType.Air, tile.TileId);
         }
 

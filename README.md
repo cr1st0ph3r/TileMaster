@@ -106,6 +106,7 @@ Game data is configured through JSON files in the `Data/` directory:
 
 The settings menu opens from the main menu and from the pause menu. Changes apply right away and are kept in `SaveData/settings.json`, apart from the world (`GameSettings`).
 
+- **Difficulty**: peaceful, easy, normal or hard (see [Difficulty](#difficulty)).
 - **VSync**: frames wait for the display, up to its refresh rate.
 - **Full screen**: a borderless window over the whole display, at its own resolution.
 - **Framerate cap**: off, 30, 60, 120, 144 or 240 FPS.
@@ -241,6 +242,21 @@ Cave moss comes in six colors and grows on stone only: on floors, walls and ceil
 
 - **New moss**: add it to `TileType`, `Data/Tiles.json`, `MossManager.Types` and `ImageHelper.MapColors`, and give it colors in `MossAutotile.GetPalette`, which draws it.
 
+## Mining
+
+Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which breaks when that reaches its `Hardness` (`Tiles.json`). The pickaxe has 20, one blow per swing:
+
+| Blows | Hardness | Blocks |
+| --- | --- | --- |
+| 1 | up to 20 | Leaves, plants, torches and lanterns |
+| 2 | up to 40 | Dirt, clay, mud, sand, snow, wooden blocks and platforms, cactus, roof tiles, mud bricks |
+| 3 | up to 60 | Stone, ice, sandstone, clay bricks, tree trunks, stations and chests |
+| 4 | up to 80 | Granite, stone and sandstone bricks, iron ore, ipe trunks |
+
+Grass and moss take one more, which scrapes them off. Placed items have their `Hardness` in `Items.json`.
+
+- **Sounds**: `Map.BlockHit` is raised by every blow to a block, and `SoundManager.GetHitSound` says what is heard. Dirt, clay and mud share the `dig_dirt` files; the other blocks have no sound yet.
+
 ## Blended edges
 
 Where two natural materials meet, the softer one spills over the edge of the harder one: snow over sand, sand over sandstone, sandstone over mud, mud over dirt, dirt over clay, clay over ice, ice over stone, and stone over granite. Iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
@@ -337,6 +353,19 @@ A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `Biom
 - **Drops**: `Drops` lists what a mob can leave when it is defeated, like `{ "Item": "Pebble", "Chance": 0.5, "Min": 1, "Max": 3 }`. `Item` is a `Name` from `Items.json`. Each line has its own chance, so a mob can leave several items or none. `Chance`, `Min` and `Max` are 1 when left out. Mobs that leave or despawn drop nothing, and mistakes in the file are reported when the game starts.
 - **Debuffs**: `HitDebuff` gives a debuff to the player with each hit, like `{ "Type": "Frozen", "Seconds": 4 }` (see [Debuffs](#debuffs)).
 - **Testing**: the command `add mob 2 cur` places a zombie at the cursor, `add mob 2 cur item` one that always carries its item, and `set time night` brings the night.
+
+## Difficulty
+
+The difficulty is chosen in the settings menu, is the same for every world, and takes effect right away. The values in `Mobs.json` are those of normal, and `DifficultyRules` multiplies them for the others:
+
+| | Peaceful | Easy | Normal | Hard |
+|---|---|---|---|---|
+| Spawn chance | x0.5 | x0.75 | x1 | x1.5 |
+| Enemies at once (slimes stop at) | 2 (1) | 4 (2) | 5 (3) | 8 (5) |
+| Mob damage | none | x0.5 | x1 | x1.5 |
+| Drop chance | x0.5 | x0.75 | x1 | x1.5 |
+
+Drops that are certain, like gel from slimes, stay certain on every difficulty. A drop chance above 1 is a chance to leave the drop twice. On peaceful, mobs still appear, because torches need gel, but they don't hit or give debuffs. Lava, cacti and the items that mobs carry are the same on all of them.
 
 ## Debuffs
 

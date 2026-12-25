@@ -54,7 +54,7 @@ namespace TileMaster.Entity.Tiles
         /// </summary>
         public bool IsSolid { get; set; }
         /// <summary>
-        /// Gets or sets the hardness value.
+        /// The tool power it takes to break the block. Only set in <see cref="Global.ReferenceTiles"/>, from Tiles.json.
         /// </summary>
         public int Hardness { get; set; } = 100;
         /// <summary>

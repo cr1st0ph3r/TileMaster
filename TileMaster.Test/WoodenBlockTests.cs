@@ -40,7 +40,7 @@ namespace TileMaster.Test
             Assert.Equal("Block", ItemDetails.For(_block, Global.ReferenceItems, new CraftingManager().Recipes).Kind);
 
             var pickaxe = Global.ReferenceItems[(int)Items.Pickaxe];
-            Assert.Same(_block, Assert.Single(_map.PerformActionOnTile(1, tile.GlobalId, ToolAction.MineBlock, pickaxe)));
+            Assert.Same(_block, Assert.Single(TestHelper.Mine(_map, tile, pickaxe)));
             Assert.Equal((int)TileType.Air, tile.TileId);
         }
 
@@ -75,7 +75,7 @@ namespace TileMaster.Test
             _map.SetTile(tile, (int)TileType.WoodenBlock);
             _map.HammerTile(tile);
 
-            Assert.Same(_block, Assert.Single(_map.PerformActionOnTile(1, tile.GlobalId, ToolAction.MineBlock, Global.ReferenceItems[(int)Items.Pickaxe])));
+            Assert.Same(_block, Assert.Single(TestHelper.Mine(_map, tile, Global.ReferenceItems[(int)Items.Pickaxe])));
             Assert.False(tile.IsSlope);
         }
     }

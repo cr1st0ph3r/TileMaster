@@ -267,7 +267,6 @@ namespace TileMaster.Manager
             tile.TextureId = air.TextureId;
             tile.Name = air.Name;
             tile.TextureName = air.TextureName;
-            tile.Hardness = air.Hardness;
             tile.Water = WaterManager.Full;
         }
 
@@ -712,8 +711,7 @@ namespace TileMaster.Manager
                         Width = Global.TileSize,
                         Height = Global.TileSize,
                         MultiTileOffset = new Point(multiTileOffsetX, multiTileOffsetY),
-                        ContainerId = containerId,
-                        Hardness = refTile.Hardness
+                        ContainerId = containerId
                     };
 
                     if (hasItem && itemId != -1 && itemId < Global.ReferenceItems.Count)

@@ -209,3 +209,6 @@
 			Leaving a world from the pause menu, or with the Quit button, now saves it and goes back to the main menu instead of closing the game.
 			Fix the background of the main menu, which did not repeat as it moved.
 			Fix the player leaving the map through its edges and getting stuck outside. Those already there are brought back when the world is loaded.
+			Add the difficulty to the settings: peaceful, easy, normal, as it was until now, and hard. It changes how often mobs appear and how many, their damage, and the chances of their drops. On peaceful they don't hurt the player.
+			Blocks take several blows of the pickaxe again, depending on their hardness: two for dirt, three for stone, four for iron ore.
+			Add sounds for each blow to dirt, clay and mud.

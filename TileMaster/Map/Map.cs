@@ -425,7 +425,6 @@ namespace TileMaster.Map
                     currentTile.ContainerId = containerId;
                     currentTile.IsOccupied = false; // Item-only tile is not a block
                     currentTile.IsSolid = false;    // Items don't block movement normally
-                    currentTile.Hardness = item.Hardness;
                     currentTile.MiningProgress = 0;
 
                     var actualChunk = GetChunk(currentTile.ChunkId);
@@ -550,7 +549,6 @@ namespace TileMaster.Map
                     part.PlacedItem = null;
                     part.MultiTileOffset = Point.Zero;
                     part.MiningProgress = 0;
-                    part.Hardness = Global.ReferenceTiles[part.TileId].Hardness;
                     var chunk = GetChunk(part.ChunkId);
                     if (chunk != null)
                     {
@@ -561,6 +559,19 @@ namespace TileMaster.Map
             }
             return item;
         }
+
+        /// <summary>
+        /// Raised by every blow the player gives to a block, whether it breaks or not, also in the background. Has what the
+        /// block was before (see <see cref="TileType"/>) and where, in tiles. Placed items, like chests, don't raise it.
+        /// </summary>
+        public event Action<int, Point> BlockHit;
+
+        /// <summary>
+        /// How much tool power it takes, over one or more blows, to break a block or the item placed there. Always read
+        /// from the definitions, so it doesn't matter how the tile was made: generated, loaded or placed.
+        /// </summary>
+        /// <param name="tile">The top left tile, if it is an item.</param>
+        private static int GetHardness(Tile tile) => tile.PlacedItem?.Hardness ?? Global.ReferenceTiles[tile.TileId].Hardness;
 
         /// <summary>
         /// Performs an action on a tile at a given global ID and action
@@ -593,6 +604,11 @@ namespace TileMaster.Map
                     return droppedItems;
                 }
 
+                if (masterTile != null && masterTile.PlacedItem == null && masterTile.TileId != (int)TileType.Air)
+                {
+                    BlockHit?.Invoke(masterTile.TileId, new Point(masterTile.X, masterTile.Y));
+                }
+
                 // Special Case: DirtWithGrass transforms to Dirt on first action
                 if (masterTile != null && masterTile.TileId == (int)TileType.DirtWithGrass)
                 {
@@ -611,11 +627,12 @@ namespace TileMaster.Map
                 if (masterTile != null && (masterTile.TileId != (int)TileType.Air || masterTile.PlacedItem != null))
                 {
                     int damage = tool?.ToolPower ?? 100;
+                    int hardness = GetHardness(masterTile);
                     masterTile.MiningProgress += damage;
 
-                    if (masterTile.MiningProgress < masterTile.Hardness)
+                    if (masterTile.MiningProgress < hardness)
                     {
-                        Game.LogMessage($"{masterTile.Name}: {masterTile.MiningProgress}/{masterTile.Hardness}", Color.White, 0.8f);
+                        Game.LogMessage($"{masterTile.PlacedItem?.Name ?? masterTile.Name}: {masterTile.MiningProgress}/{hardness}", Color.White, 0.8f);
                         return droppedItems;
                     }
                     masterTile.MiningProgress = 0;
@@ -806,7 +823,6 @@ namespace TileMaster.Map
             targetTile.Rotation = rotation;
             targetTile.IsSlope = false;
             targetTile.SlopeRotation = 0;
-            targetTile.Hardness = referenceTile.Hardness;
             targetTile.MiningProgress = 0;
             var chunk = GetChunk(targetTile.ChunkId);
             if (chunk != null)
@@ -844,7 +860,6 @@ namespace TileMaster.Map
             targetTile.IsSolid = referenceTile.IsSolid;
             targetTile.TextureId = referenceTile.TextureId;
             targetTile.Rotation = 0;
-            targetTile.Hardness = referenceTile.Hardness;
             targetTile.MiningProgress = 0;
             targetTile.IsSlope = false;
             var chunk = GetChunk(targetTile.ChunkId);
@@ -892,7 +907,9 @@ namespace TileMaster.Map
             {
                 droppedItems.AddRange(Enumerable.Repeat(item, quantity));
             }
+            int hitId = wall.TileId;
             SetBackgroundTile(wall, (int)TileType.Air);
+            BlockHit?.Invoke(hitId, new Point(wall.X, wall.Y));
 
             var fallen = TakeUnsupportedItem(front);
             if (fallen != null) _fallen.Add((fallen, 1, new Point(wall.X, wall.Y)));
@@ -924,7 +941,6 @@ namespace TileMaster.Map
             targetTile.TileId = referenceTileId;
             targetTile.IsOccupied = referenceTile.IsOccupied;
             targetTile.Rotation = rotation;
-            targetTile.Hardness = referenceTile.Hardness;
             targetTile.MiningProgress = 0;
             targetTile.Color = "Gray"; // Ensure background tiles stay dark/dimmed
 

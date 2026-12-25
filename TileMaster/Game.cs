@@ -157,6 +157,13 @@ namespace TileMaster
             ApplyVolume();
         }
 
+        /// <summary>Takes effect right away in the world being played, if any.</summary>
+        public void OnDifficultyChanged()
+        {
+            SaveSettings();
+            if (mobManager != null) mobManager.Difficulty = Settings.Difficulty;
+        }
+
         private void SaveSettings()
         {
             if (!Settings.Save(GameSettings.FileLocation)) LogMessage("The settings could not be saved", Color.Red);
@@ -301,8 +308,13 @@ namespace TileMaster
             backgroundManager?.Dispose();
             backgroundManager = new BackgroundManager();
             backgroundManager.Load(Content, GraphicsDevice, player, map.dayNight, map.weather);
-            mobManager = new MobManager(map, player, Content);
+            mobManager = new MobManager(map, player, Content) { Difficulty = Settings.Difficulty };
             mobManager.SoundMade += (mob, sound) => soundManager.PlayAt(sound, mob.GetRectangle().Center.ToVector2(), player.GetRectangle().Center.ToVector2());
+            map.BlockHit += (tileId, position) =>
+            {
+                if (SoundManager.GetHitSound(tileId) is Sound sound)
+                    soundManager.PlayAt(sound, (position.ToVector2() + new Vector2(0.5f)) * Global.TileSize, player.GetRectangle().Center.ToVector2());
+            };
             rainManager = new RainManager(map);
             DamageNumberManager = new DamageNumberManager();
             PickupManager.SetItems(null, player);

@@ -19,7 +19,7 @@ namespace TileMaster.Manager
     /// </remarks>
     public class MobManager
     {
-        /// <summary>No more enemies appear on their own while this many are alive.</summary>
+        /// <summary>No more enemies appear on their own while this many are alive, on normal difficulty.</summary>
         public const int MaxEnemies = 5;
 
         /// <summary>How far from the screen mobs can appear. Has to stay below <see cref="TileShadeManager.LightMarginTiles"/>.</summary>
@@ -53,6 +53,11 @@ namespace TileMaster.Manager
         private bool wasDaylight;
 
         public IReadOnlyList<Mob> Mobs => mobs;
+
+        /// <summary>Changes how often enemies appear, how hard they hit and what they leave. Can change at any time.</summary>
+        public Difficulty Difficulty { get; set; } = Difficulty.Normal;
+
+        private DifficultyRules Rules => DifficultyRules.Of(Difficulty);
 
         /// <summary>Whether it is too bright on the surface for the mobs that fear the day. While it rains it never is.</summary>
         private bool IsDaylight => map.dayNight.IsSunUp && !map.weather.IsRaining;
@@ -158,8 +163,11 @@ namespace TileMaster.Manager
 
             foreach (var drop in mob.Drops)
             {
-                if (random.NextDouble() >= drop.Chance) continue;
-                drops.Add((Global.ReferenceItems[drop.ItemId], random.Next(drop.Min, drop.Max + 1), position));
+                // Above 1, the rest is the chance to leave it again
+                for (double chance = Rules.GetLootChance(drop.Chance); random.NextDouble() < chance; chance--)
+                {
+                    drops.Add((Global.ReferenceItems[drop.ItemId], random.Next(drop.Min, drop.Max + 1), position));
+                }
             }
         }
 
@@ -221,7 +229,8 @@ namespace TileMaster.Manager
 
         private void HurtPlayerOnContact(Mob mob)
         {
-            if (mob.MobType != MobType.Enemy || mob.AttackPower <= 0 || mob.Health < 1) return;
+            int damage = Rules.GetDamage(mob.AttackPower);
+            if (mob.MobType != MobType.Enemy || damage <= 0 || mob.Health < 1) return;
 
             Rectangle mobBounds = mob.GetRectangle();
             Rectangle playerBounds = player.GetRectangle();
@@ -229,7 +238,7 @@ namespace TileMaster.Manager
             if (!mobBounds.Intersects(playerBounds) || player.IsImmune) return;
 
             int direction = playerBounds.Center.X < mobBounds.Center.X ? -1 : 1;
-            player.TakeDamage(mob.AttackPower, new Vector2(ContactKnockback.X * direction, ContactKnockback.Y));
+            player.TakeDamage(damage, new Vector2(ContactKnockback.X * direction, ContactKnockback.Y));
             if (mob.HitDebuff != null) player.AddDebuff(mob.HitDebuff.Type, mob.HitDebuff.Seconds);
         }
 
@@ -237,7 +246,9 @@ namespace TileMaster.Manager
         {
             foreach (var reference in Global.ReferenceMobs)
             {
-                if (reference.Spawn == null || CountEnemies() >= Math.Min(MaxEnemies, reference.Spawn.MaxEnemies) || random.NextDouble() >= reference.Spawn.Chance) continue;
+                if (reference.Spawn == null) continue;
+                if (CountEnemies() >= Rules.GetEnemyLimit(Math.Min(MaxEnemies, reference.Spawn.MaxEnemies))) continue;
+                if (random.NextDouble() >= reference.Spawn.Chance * Rules.SpawnChance) continue;
 
                 if (TryFindSpawnPosition(reference, visibleArea, persistenceArea, out Vector2 position))
                 {

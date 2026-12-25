@@ -13,7 +13,8 @@
     "IsFlickeringLight": true,
     "LightColorName": "Orange",
     "LightIntensity": 1.0,
-    "LightRadius": 0
+    "LightRadius": 0,
+    "Hardness": 10
   },
   {
     "Id": 1,
@@ -46,9 +47,9 @@
     "UIIcon": "UIPickaxe",
     "IsTool": true,
     "ToolAction": 0,
-    "UseTime": 100,
+    "UseTime": 250,
     "SwingTime": 250,
-    "ToolPower": 100
+    "ToolPower": 20
   },
   {
     "Id": 4,
@@ -99,7 +100,8 @@
     "IsPlaceable": true,
     "IsInteractive": true,
     "Width": 2,
-    "InteractionType": 0
+    "InteractionType": 0,
+    "Hardness": 50
   },
   {
     "Id": 8,
@@ -112,7 +114,8 @@
     "IsContainer": true,
     "InteractionType": 1,
     "Width": 2,
-    "Height": 2
+    "Height": 2,
+    "Hardness": 50
   },
   {
     "Id": 9,
@@ -146,7 +149,8 @@
     "LightsOnlyWhenActive": true,
     "IsFlickeringLight": true,
     "LightColorName": "Orange",
-    "LightIntensity": 0.9
+    "LightIntensity": 0.9,
+    "Hardness": 50
   },
   {
     "Id": 11,
@@ -176,7 +180,8 @@
     "IsInteractive": true,
     "InteractionType": 0,
     "Width": 2,
-    "Height": 2
+    "Height": 2,
+    "Hardness": 50
   },
   {
     "Id": 14,
@@ -213,7 +218,8 @@
     "GripX": 8,
     "GripY": 1,
     "LightColorName": "White",
-    "LightIntensity": 1.0
+    "LightIntensity": 1.0,
+    "Hardness": 10
   },
   {
     "Id": 17,
@@ -381,7 +387,8 @@
     "IsFlickeringLight": true,
     "LightColorName": "LightGreen",
     "LightIntensity": 1.0,
-    "LightRadius": 0
+    "LightRadius": 0,
+    "Hardness": 10
   },
   {
     "Id": 31,

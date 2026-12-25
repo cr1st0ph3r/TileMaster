@@ -321,7 +321,7 @@ namespace TileMaster.Test
             Assert.True(_map.PlaceTile(1, tile.GlobalId, item.TileId));
             Assert.True(PlatformHelper.IsPlatform(tile));
             Assert.False(_map.PlaceTile(1, tile.GlobalId, (int)TileType.Stone));
-            Assert.Same(item, Assert.Single(_map.PerformActionOnTile(1, tile.GlobalId, ToolAction.MineBlock, Global.ReferenceItems[(int)Items.Pickaxe])));
+            Assert.Same(item, Assert.Single(TestHelper.Mine(_map, tile, Global.ReferenceItems[(int)Items.Pickaxe])));
             Assert.False(PlatformHelper.IsPlatform(tile));
 
             var recipe = new CraftingManager().Recipes.Single(r => r.OutputItemId == item.Id);

@@ -10,14 +10,16 @@ namespace TileMaster.UI
     {
         private readonly GameSettings _settings;
         private readonly Label _frameRateCapLabel = new Label();
+        private readonly Label _difficultyLabel = new Label();
 
         /// <summary>The volumes move in steps of this many percent.</summary>
         private const int VolumeStep = 5;
 
-        /// <summary>Raised after the player changes a setting other than the volumes.</summary>
+        /// <summary>Raised after the player changes a setting other than the volumes and the difficulty.</summary>
         public event Action Changed;
         /// <summary>Raised for each step while the player drags a volume.</summary>
         public event Action VolumeChanged;
+        public event Action DifficultyChanged;
         public event Action BackClicked;
 
         public SettingsMenu(GameSettings settings)
@@ -32,6 +34,17 @@ namespace TileMaster.UI
             Background = new SolidBrush(CommonComponents.PanelColor);
 
             Widgets.Add(new Label { Text = "SETTINGS", HorizontalAlignment = HorizontalAlignment.Center });
+
+            var difficulty = CommonComponents.CreateMenuButton(_difficultyLabel);
+            difficulty.Click += (sender, args) =>
+            {
+                _settings.SelectNextDifficulty();
+                UpdateDifficultyLabel();
+                DifficultyChanged?.Invoke();
+            };
+            UpdateDifficultyLabel();
+            Widgets.Add(difficulty);
+
             AddCheck("VSync", settings.VSync, isOn => _settings.VSync = isOn);
             AddCheck("Full screen", settings.FullScreen, isOn => _settings.FullScreen = isOn);
 
@@ -85,6 +98,11 @@ namespace TileMaster.UI
             volumePanel.Widgets.Add(label);
             volumePanel.Widgets.Add(slider);
             Widgets.Add(volumePanel);
+        }
+
+        private void UpdateDifficultyLabel()
+        {
+            _difficultyLabel.Text = $"Difficulty: {_settings.Difficulty}";
         }
 
         private void UpdateFrameRateCapLabel()

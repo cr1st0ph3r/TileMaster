@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using TileMaster.Entity.Enums;
 
 namespace TileMaster
 {
@@ -28,6 +30,16 @@ namespace TileMaster
         /// <summary>How loud the background sounds and the drops in the caves are, in percent of the master volume.</summary>
         public int AmbienceVolume { get; set; } = 100;
 
+        /// <summary>How often mobs appear, how hard they hit and what they leave.</summary>
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public Difficulty Difficulty { get; set; } = Difficulty.Normal;
+
+        /// <summary>Moves on to the next difficulty. After the hardest comes the easiest.</summary>
+        public void SelectNextDifficulty()
+        {
+            Difficulty = (Difficulty)(((int)Difficulty + 1) % Enum.GetValues<Difficulty>().Length);
+        }
+
         /// <summary>Moves on to the next framerate cap. After the last one comes the first.</summary>
         public void SelectNextFrameRateCap()
         {
@@ -45,6 +57,7 @@ namespace TileMaster
                 if (Array.IndexOf(FrameRateCaps, settings.FrameRateCap) < 0) settings.FrameRateCap = 0;
                 if (settings.MasterVolume < 0 || settings.MasterVolume > 100) settings.MasterVolume = 100;
                 if (settings.AmbienceVolume < 0 || settings.AmbienceVolume > 100) settings.AmbienceVolume = 100;
+                if (!Enum.IsDefined(settings.Difficulty)) settings.Difficulty = Difficulty.Normal;
                 return settings;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)

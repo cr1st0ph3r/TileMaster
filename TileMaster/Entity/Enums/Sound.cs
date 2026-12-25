@@ -7,6 +7,7 @@ namespace TileMaster.Entity.Enums
         ZombieGrowl,
         CaveDrop,
         ItemPickup,
-        PlayerHurt
+        PlayerHurt,
+        DigDirt
     }
 }

@@ -56,6 +56,7 @@ namespace TileMaster.UI
 
             _settingsMenu.Changed += () => Game.GetInstance().OnSettingsChanged();
             _settingsMenu.VolumeChanged += () => Game.GetInstance().OnVolumeChanged();
+            _settingsMenu.DifficultyChanged += () => Game.GetInstance().OnDifficultyChanged();
             _settingsMenu.BackClicked += () => CloseSettings();
 
             _debugWindow.Closed += (s, a) =>

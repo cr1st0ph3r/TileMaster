@@ -67,6 +67,54 @@
 #begin Audio/desert_bg.ogg
 /copy:Audio/desert_bg.ogg
 
+#begin Audio/dig_dirt_1.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/dig_dirt_1.ogg
+
+#begin Audio/dig_dirt_2.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/dig_dirt_2.ogg
+
+#begin Audio/dig_dirt_3.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/dig_dirt_3.ogg
+
+#begin Audio/dig_dirt_4.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/dig_dirt_4.ogg
+
+#begin Audio/dig_dirt_5.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/dig_dirt_5.ogg
+
+#begin Audio/dig_dirt_6.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/dig_dirt_6.ogg
+
+#begin Audio/dig_dirt_7.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/dig_dirt_7.ogg
+
+#begin Audio/dig_dirt_8.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/dig_dirt_8.ogg
+
 #begin Audio/drop_loot.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor

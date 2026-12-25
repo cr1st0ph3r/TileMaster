@@ -21,7 +21,7 @@ namespace TileMaster.Test
             Assert.True(tile.IsSolid && tile.IsOccupied);
 
             var pickaxe = Global.ReferenceItems[(int)Items.Pickaxe];
-            Assert.Same(ore, Assert.Single(map.PerformActionOnTile(1, tile.GlobalId, ToolAction.MineBlock, pickaxe)));
+            Assert.Same(ore, Assert.Single(TestHelper.Mine(map, tile, pickaxe)));
             Assert.Equal((int)TileType.Air, tile.TileId);
         }
 

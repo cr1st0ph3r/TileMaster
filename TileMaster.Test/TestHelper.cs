@@ -1,4 +1,7 @@
+using System.Collections.Generic;
 using TileMaster.Data;
+using TileMaster.Entity;
+using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Map;
 
@@ -27,6 +30,17 @@ namespace TileMaster.Test
             Global.AtlasMap = DataLoader.LoadTileMap();
 
             _initialized = true;
+        }
+
+        /// <summary>Hits a tile with a tool until it gives something.</summary>
+        public static List<Item> Mine(Map.Map map, Tile tile, Item tool)
+        {
+            for (int blows = 0; blows < 100; blows++)
+            {
+                var dropped = map.PerformActionOnTile(tile.ChunkId, tile.GlobalId, ToolAction.MineBlock, tool);
+                if (dropped.Count > 0) return dropped;
+            }
+            return new List<Item>();
         }
 
         public static Map.Map CreateTestMap(int widthChunks = 2, int heightChunks = 2)

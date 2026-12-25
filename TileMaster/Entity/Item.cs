@@ -88,7 +88,7 @@ namespace TileMaster.Entity
         /// </summary>
         public int ToolPower { get; set; } = 100;
         /// <summary>
-        /// The hardness of the item (if it's a placeable tile or object).
+        /// The tool power it takes to pick the item up once placed. Blocks have theirs in Tiles.json.
         /// </summary>
         public int Hardness { get; set; } = 100;
         /// <summary>

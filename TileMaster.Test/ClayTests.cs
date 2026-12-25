@@ -48,7 +48,7 @@ namespace TileMaster.Test
             Assert.True(tile.IsSolid && tile.IsOccupied);
             Assert.Equal(Global.AtlasMap[texture].Rectangle, tile.SourceRectangle);
             var pickaxe = Global.ReferenceItems[(int)Items.Pickaxe];
-            Assert.Same(item, Assert.Single(map.PerformActionOnTile(1, tile.GlobalId, ToolAction.MineBlock, pickaxe)));
+            Assert.Same(item, Assert.Single(TestHelper.Mine(map, tile, pickaxe)));
         }
 
         [Theory]
