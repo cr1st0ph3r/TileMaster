@@ -250,3 +250,4 @@
 			Remove the load, save and quit buttons from the top of the screen. The pause menu saves and exits.
 			The game now runs the same at any framerate. Before, jumps and walking changed a bit with it, and below 25 FPS everything slowed down. The picture is still as smooth as the framerate allows.
 			Fix saves failing now and then because another program, like an antivirus, was reading the file.
+			Fix the number of arrows not changing on the screen after a shot.

@@ -1,0 +1,257 @@
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TileMaster.Entity;
+using TileMaster.Entity.Enums;
+using TileMaster.Entity.Tiles;
+using TileMaster.Map;
+
+namespace TileMaster.Manager
+{
+    /// <summary>What the player does to the world with the mouse: using the item in the hand, and what is placed in the world.</summary>
+    public class PlayerActions
+    {
+        /// <summary>
+        /// Milliseconds between the background blocks the hammer removes. Changing slopes is slower, to not skip the wanted one.
+        /// </summary>
+        public const int BackgroundHammerTime = 250;
+        /// <summary>Seconds that the reason why something can't be done is shown.</summary>
+        private const float HintTime = 1.7f;
+
+        private readonly Map.Map _map;
+        private readonly Player _player;
+        private readonly ProjectileManager _projectiles;
+
+        public PlayerActions(Map.Map map, Player player, ProjectileManager projectiles)
+        {
+            _map = map;
+            _player = player;
+            _projectiles = projectiles;
+        }
+
+        /// <summary>Uses the item at the cursor or else the selected one, if it is ready.</summary>
+        /// <param name="selectedSlot">The selected slot of the action bar.</param>
+        /// <param name="onBackground">Whether blocks and the hammer work on the background.</param>
+        /// <param name="isClick">Whether the button was just pressed, instead of being held.</param>
+        /// <returns>
+        /// Whether that was the last item at the cursor. The button has to be released then, or the selected item
+        /// would be used next, like a pickaxe on what was just placed.
+        /// </returns>
+        public bool UseItem(MapCursor cursor, int selectedSlot, bool onBackground, bool isClick)
+        {
+            int slotIndex = _player.GetSlotInUse(selectedSlot);
+            var item = _player.GetItemInSlot(slotIndex)?.Item;
+            if (item == null || _player.UseCooldown > 0) return false;
+
+            try
+            {
+                // Only blocks and the hammer work on the background. Everything else is used as always
+                if (onBackground && item.IsTile && Global.ReferenceTiles[item.TileId].IsSolid)
+                {
+                    PlaceBackgroundTile(cursor, item, slotIndex);
+                }
+                else if (onBackground && item.IsTool && item.ToolAction == ToolAction.TransformBlock)
+                {
+                    RemoveBackgroundTile(cursor, item);
+                }
+                else if (item.IsTile)
+                {
+                    PlaceTile(cursor, item, slotIndex);
+                }
+                else if (item.IsPlaceable)
+                {
+                    PlaceItem(cursor, item, slotIndex);
+                }
+                else if (item.IsTool)
+                {
+                    if (item.ToolAction != ToolAction.Bucket) UseTool(cursor, item);
+                    // Once per click, or holding the button would fill and empty it over and over
+                    else if (isClick) UseBucket(cursor, item, slotIndex);
+                }
+            }
+            catch (Exception e)
+            {
+                _map.Notify($"Error using item:{e.Message}", Color.Red);
+            }
+            return slotIndex == Player.CursorSlot && _player.CursorItem == null;
+        }
+
+        /// <summary>
+        /// Uses what is placed under the cursor, like a door or a chest, if the player can reach it.
+        /// </summary>
+        /// <returns>The tile that has the item, if it has a window to be opened. Null if there is nothing else to do.</returns>
+        public Tile Interact(MapCursor cursor)
+        {
+            var tile = _map.GetTileByGlobalId(cursor.TileId);
+            // Items of several tiles are in one of them, wherever they were clicked
+            if (tile != null && tile.MultiTileOffset != Point.Zero)
+            {
+                tile = _map.GetTileAt(tile.X + tile.MultiTileOffset.X, tile.Y + tile.MultiTileOffset.Y);
+            }
+            if (tile?.PlacedItem?.IsInteractive != true) return null;
+
+            if (!_player.CanReach(new Point(tile.X, tile.Y)))
+            {
+                Hint("You are too far away!");
+                return null;
+            }
+
+            switch (tile.PlacedItem.InteractionType)
+            {
+                case InteractionType.Crafting:
+                case InteractionType.Container:
+                case InteractionType.Processing:
+                    return tile;
+                case InteractionType.Door:
+                    if (!_map.ToggleDoor(tile)) Hint("Something is in the way of the door.");
+                    return null;
+                default:
+                    Hint($"Interaction {tile.PlacedItem.InteractionType} not implemented yet.");
+                    return null;
+            }
+        }
+
+        /// <summary>Puts the item at the cursor back in the inventory, or on the ground if it is full.</summary>
+        public void ReturnCursorItem()
+        {
+            var held = _player.CursorItem;
+            if (held == null) return;
+
+            _player.CursorItem = null;
+            int left = _player.AddItem(held.Item, held.Quantity);
+            if (left > 0) DropAtPlayer(held.Item, left);
+        }
+
+        private void PlaceBackgroundTile(MapCursor cursor, Item item, int slotIndex)
+        {
+            if (_map.PlaceBackgroundTile(cursor.TileId, item.TileId))
+            {
+                _player.RemoveItemFromSlot(slotIndex, 1);
+                _player.UseCooldown = item.UseTime;
+            }
+            else if (FallingBlockManager.Falls(item.TileId))
+            {
+                Hint($"{item.Name} does not hold in the background.");
+            }
+        }
+
+        private void RemoveBackgroundTile(MapCursor cursor, Item hammer)
+        {
+            _player.Swing(hammer, cursor.TileCenter);
+            Drop(cursor, _map.RemoveBackgroundTile(cursor.TileId));
+            _player.UseCooldown = BackgroundHammerTime;
+        }
+
+        private void PlaceTile(MapCursor cursor, Item item, int slotIndex)
+        {
+            if (_map.PlaceTile(cursor.ChunkId, cursor.TileId, item.TileId))
+            {
+                _player.RemoveItemFromSlot(slotIndex, 1);
+                _map.tileShadeMgr.MarkDirty();
+                _player.UseCooldown = item.UseTime;
+            }
+            else if (TreeSpecies.FromSapling(item.TileId) is TreeSpecies species)
+            {
+                string soil = species == TreeSpecies.Fungal ? "fungal grass" : species.GrowsOn((int)TileType.Sand) ? "grass, sand or snow" : "grass";
+                string seed = species == TreeSpecies.Fungal ? "Fungus" : species == TreeSpecies.Common ? "Tree seeds" : "Ipe seeds";
+                Hint($"{seed} can only be planted on flat {soil} with nothing above it.");
+            }
+            else if (item.TileId == (int)TileType.Cactus)
+            {
+                Hint("Cacti can only be planted on flat sand, with nothing above it and no other cactus next to it.");
+            }
+        }
+
+        private void PlaceItem(MapCursor cursor, Item item, int slotIndex)
+        {
+            if (_map.PlaceItem(cursor.ChunkId, cursor.TileId, item))
+            {
+                _player.RemoveItemFromSlot(slotIndex, 1);
+                _map.tileShadeMgr.MarkDirty();
+            }
+            // Also after a failed attempt, so holding the button doesn't flood the log
+            _player.UseCooldown = item.UseTime;
+        }
+
+        /// <summary>Fills an empty bucket with the liquid under the cursor, or pours a full one there.</summary>
+        private void UseBucket(MapCursor cursor, Item bucket, int slotIndex)
+        {
+            var tile = _map.GetTileAt(cursor.GridX, cursor.GridY);
+            if (tile == null) return;
+            if (!_player.CanReach(new Point(tile.X, tile.Y)))
+            {
+                Hint("You are too far away!");
+                return;
+            }
+
+            LiquidType content; // after using it
+            if (bucket.BucketLiquid == LiquidType.None)
+            {
+                if (!_map.water.TryFillBucket(tile, out content))
+                {
+                    if (tile.Water > 0) Hint("There is not enough here to fill the bucket.");
+                    return;
+                }
+            }
+            else
+            {
+                content = LiquidType.None;
+                if (!_map.water.TryEmptyBucket(tile, bucket.BucketLiquid))
+                {
+                    Hint("The bucket can't be emptied here.");
+                    return;
+                }
+            }
+
+            var newBucket = Global.ReferenceItems.First(i => i.ToolAction == ToolAction.Bucket && i.BucketLiquid == content);
+            if (!_player.ReplaceItemInSlot(slotIndex, newBucket)) DropAtPlayer(newBucket, 1);
+            _player.UseCooldown = bucket.UseTime;
+        }
+
+        private void UseTool(MapCursor cursor, Item item)
+        {
+            if (item.ToolAction == ToolAction.RangedWeapon)
+            {
+                Item ammo = item; // those that need none throw themselves
+                if (item.RequiresAmmo)
+                {
+                    if (!_player.HasAmmo(item.RequiredAmmoType, out var ammoStack))
+                    {
+                        _map.Notify("No ammunition!", Color.Red, HintTime);
+                        return;
+                    }
+                    ammo = ammoStack.Item;
+                }
+                _projectiles.Shoot(item, ammo, cursor.Position);
+                if (item.RequiresAmmo) _player.ConsumeAmmo(item.RequiredAmmoType);
+            }
+            else if (item.ToolAction == ToolAction.MeleeWeapon)
+            {
+                // The damage is dealt during the swing, see Player.HitMobs
+                _player.Swing(item, cursor.Position);
+            }
+            else
+            {
+                _player.Swing(item, cursor.TileCenter);
+
+                var spilled = new List<InventoryItem>();
+                var dropped = _map.PerformActionOnTile(cursor.ChunkId, cursor.TileId, item.ToolAction, item, spilled);
+                foreach (var stack in spilled) _map.pickups.Spawn(cursor.TileCenter, stack.Item, stack.Quantity, _player);
+                Drop(cursor, dropped);
+            }
+            _player.UseCooldown = item.UseTime;
+        }
+
+        /// <summary>Drops items at the tile under the cursor, those of the same kind together.</summary>
+        private void Drop(MapCursor cursor, List<Item> items)
+        {
+            foreach (var drop in items.GroupBy(i => i)) _map.pickups.Spawn(cursor.TileCenter, drop.Key, drop.Count(), _player);
+        }
+
+        private void DropAtPlayer(Item item, int quantity) =>
+            _map.pickups.Spawn(_player.GetRectangle().Center.ToVector2(), item, quantity, _player);
+
+        private void Hint(string message) => _map.Notify(message, Color.Yellow, HintTime);
+    }
+}

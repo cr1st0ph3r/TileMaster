@@ -708,6 +708,22 @@ namespace TileMaster.Map
         /// </summary>
         public event Action<int, Point> BlockHit;
 
+        /// <summary>
+        /// Runs a grass and moss tick (spread, die back, tall grass) on the loaded chunks.
+        /// Texture and lighting updates follow through the modified-tile tracker.
+        /// </summary>
+        /// <param name="onlyChunk">The 1-based id of the only chunk to do it in, or null for all.</param>
+        public void GrowPlants(int? onlyChunk = null)
+        {
+            if (Chunks == null) return;
+            for (int i = 0; i < Chunks.Length; i++)
+            {
+                if (Chunks[i] == null || onlyChunk is int chunk && chunk != i + 1) continue;
+                grass.GrowGrass(i + 1);
+                moss.GrowMoss(i + 1);
+            }
+        }
+
         /// <summary>Raised when there is something to tell the player: the text, its color and for how many seconds to show it.</summary>
         public event Action<string, Color, float> Notified;
 

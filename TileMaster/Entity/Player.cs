@@ -304,6 +304,7 @@ namespace TileMaster.Entity
                     {
                         ActionBar[kvp.Key] = null;
                     }
+                    OnInventoryChanged?.Invoke(kvp.Key, true);
                     return;
                 }
             }
@@ -318,6 +319,7 @@ namespace TileMaster.Entity
                     {
                         Inventory[kvp.Key] = null;
                     }
+                    OnInventoryChanged?.Invoke(kvp.Key, false);
                     return;
                 }
             }

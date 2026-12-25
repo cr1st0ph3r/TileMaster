@@ -29,7 +29,6 @@ namespace TileMaster
         private GameState _state;
         public GameState State => _state;
         private Camera camera;
-        public int mouseIsOverBlock;
         public event Action<int> ScrollWheelChanged;
 
         private readonly GraphicsDeviceManager graphics;
@@ -50,13 +49,12 @@ namespace TileMaster
         private MouseState previous_mouse;
         // The stack at the cursor ran out with the button still down
         private bool _waitForLeftRelease;
-        /// <summary>Where the mouse is in the world, in pixels.</summary>
-        private Vector2 _cursorPosition;
+        /// <summary>Where the mouse is in the world.</summary>
+        private MapCursor _cursor;
         private KeyboardState _lastKeyboardState;
         /// <summary>The steps in which the logic of the game runs, see <see cref="Simulate"/>.</summary>
         private readonly FixedStepClock _clock = new FixedStepClock();
         private readonly StepInput _stepInput = new StepInput();
-        private int cursorOnChunk = 0;
         private int lastPlayerChunk = 0;
         private MobManager mobManager;
         /// <summary>The creation of a world, on another thread. Null if there is none going on.</summary>
@@ -74,10 +72,9 @@ namespace TileMaster
         private float _menuCameraX;
         /// <summary>Pixels per second. The hills move slower, each layer at its own speed.</summary>
         private const float MenuCameraSpeed = 45f;
-        private List<Projectile> projectiles;
-        //TODO remover
-        private int cursorGridX = 0;
-        private int cursorGridY = 0;
+        private ProjectileManager projectiles;
+        private PlayerActions actions;
+        private CommandManager commands;
 
         private TextureRegion _cachedHeldItemTexture;
         private string _cachedHeldItemIcon;
@@ -112,11 +109,6 @@ namespace TileMaster
         BackgroundManager backgroundManager;
 
         /// <summary>
-        /// Milliseconds between the background blocks the hammer removes. Changing slopes is slower, to not skip the wanted one.
-        /// </summary>
-        private const int BackgroundHammerTime = 250;
-
-        /// <summary>
         /// Damage number manager
         /// </summary>
         private DamageNumberManager DamageNumberManager;
@@ -136,7 +128,6 @@ namespace TileMaster
             Window.IsBorderless = true;
             Settings = GameSettings.Load(GameSettings.FileLocation);
             ApplySettings();
-            projectiles = new List<Projectile>();
         }
 
         public void OnSettingsChanged()
@@ -312,6 +303,9 @@ namespace TileMaster
             mobManager = new MobManager(map, player, Content) { Difficulty = Settings.Difficulty };
             mobManager.SoundMade += (mob, sound) => soundManager.PlayAt(sound, mob.GetRectangle().Center.ToVector2(), player.GetRectangle().Center.ToVector2());
             mobManager.MobDamaged += ShowDamage;
+            projectiles = new ProjectileManager(map, player, mobManager.Mobs);
+            actions = new PlayerActions(map, player, projectiles);
+            commands = new CommandManager(map, player, mobManager);
             map.BlockHit += (tileId, position) =>
             {
                 if (SoundManager.GetHitSound(tileId) is Sound sound)
@@ -321,7 +315,6 @@ namespace TileMaster
             DamageNumberManager = new DamageNumberManager();
             soundManager.StopBackground();
 
-            projectiles.Clear();
             Messages.Clear();
             _banner = null;
             hoveredMob = null;
@@ -487,7 +480,7 @@ namespace TileMaster
 
             player.SetDrawMoment(_clock.Alpha);
             foreach (var mob in mobManager.Mobs) mob.SetDrawMoment(_clock.Alpha);
-            foreach (var projectile in projectiles) projectile.SetDrawMoment(_clock.Alpha);
+            foreach (var projectile in projectiles.Projectiles) projectile.SetDrawMoment(_clock.Alpha);
             camera.Update(player.DrawPosition, map.Width, map.Height);
 
             _mainPanel.HealthBar.SetHealth(player.Health, player.MaxHealth);
@@ -510,10 +503,7 @@ namespace TileMaster
             player.HeldItem = player.GetItemInSlot(player.GetSlotInUse(_mainPanel.SelectedItem))?.Item;
             var carriedLights = mobManager.GetLights();
             carriedLights.AddRange(player.GetLights());
-            foreach (var projectile in projectiles)
-            {
-                if (projectile.GetLight() is LightSource projectileLight) carriedLights.Add(projectileLight);
-            }
+            carriedLights.AddRange(projectiles.GetLights());
 
             // Before the next pass starts, which would change the light while it is read
             var visibleTiles = camera.GetVisibleTileBounds();
@@ -539,9 +529,12 @@ namespace TileMaster
         {
             player.RememberPosition();
             foreach (var mob in mobManager.Mobs) mob.RememberPosition();
-            foreach (var projectile in projectiles) projectile.RememberPosition();
+            foreach (var projectile in projectiles.Projectiles) projectile.RememberPosition();
 
-            if (_stepInput.TakeUse(out bool isClick) && !_waitForLeftRelease) UseHeldItem(isClick);
+            if (_stepInput.TakeUse(out bool isClick) && !_waitForLeftRelease)
+            {
+                _waitForLeftRelease = actions.UseItem(_cursor, _mainPanel.SelectedItem, _mainPanel.IsBackgroundMode, isClick);
+            }
             //updates player           
             player.Update(step, map, _stepInput.TakeKeyboard());
             player.HitMobs(mobManager.Mobs, map);
@@ -567,20 +560,7 @@ namespace TileMaster
                 RespawnPlayer();
             }
             //update projectiles
-            for (int i = projectiles.Count - 1; i >= 0; i--)
-            {
-                var projectile = projectiles[i];
-                projectile.Update(step, map);
-                if (projectile.CanBeCollected(player, map))
-                {
-                    map.pickups.Spawn(projectile.GetRectangle().Center.ToVector2(), projectile.AmmunitionItem, 1, player);
-                    projectile.IsActive = false;
-                }
-                if (!projectile.IsActive)
-                {
-                    projectiles.RemoveAt(i);
-                }
-            }
+            projectiles.Update(step);
 
             float elapsed = (float)step.ElapsedGameTime.TotalMilliseconds;
             biomeCheckTimer -= elapsed;
@@ -630,7 +610,7 @@ namespace TileMaster
         void UpdateEvery2000ms(GameTime gameTime)
         {
             //check chunks for updates
-            CheckChunkForUpdates();
+            map.GrowPlants(Global.updatePlayerChunkOnly ? player.OnChunk : null);
         }
         void UpdateInputHandling(GameTime gameTime)
         {
@@ -653,16 +633,7 @@ namespace TileMaster
 
             HandleKeyboardEvents();
             _stepInput.SetKeyboard(_lastKeyboardState);
-            Vector2 cursorPosition = _cursorPosition = Vector2.Transform(new Vector2(current_mouse.Position.X, current_mouse.Position.Y), Matrix.Invert(camera.Transform));
-            var mouseY = (int)((cursorPosition.Y) / Global.TileSize) * map.TilesWide;
-            var mouseX = (int)((cursorPosition.X) / Global.TileSize);
-            mouseIsOverBlock = (mouseX + mouseY);
-
-            cursorGridX = (int)((cursorPosition.X) / Global.TileSize);
-            cursorGridY = (int)((cursorPosition.Y) / Global.TileSize);
-            int cursorChunkX = (cursorGridX / Global.ChunkSize);
-            int cursorChunkY = (cursorGridY / Global.ChunkSize);
-            cursorOnChunk = (1/*chunks are 1 based*/+ ((cursorChunkY * map.ChunksPerRow) + cursorChunkX));
+            _cursor = new MapCursor(map, Vector2.Transform(new Vector2(current_mouse.Position.X, current_mouse.Position.Y), Matrix.Invert(camera.Transform)));
 
             // Check for mob hover detection
             hoveredMob = null;
@@ -715,10 +686,7 @@ namespace TileMaster
                     hoveredMob.DrawHealthDisplay(spriteBatch, _debugFont, hoveredMob.DrawPosition);
                 }
 
-                foreach (var projectile in projectiles)
-                {
-                    projectile.Draw(spriteBatch, GetLight(projectile));
-                }
+                projectiles.Draw(spriteBatch, GetLight);
 
                 if (drawMap)
                 {
@@ -825,48 +793,7 @@ namespace TileMaster
                 _stepInput.SetUse(isUsing, isUsing && previous_mouse.LeftButton == ButtonState.Released);
                 if (!isUsing && current_mouse.RightButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false && previous_mouse.RightButton == ButtonState.Released)
                 {
-                    // Check for interactive item first
-                    var targetTile = map.GetTileByGlobalId(mouseIsOverBlock);
-                    if (targetTile != null)
-                    {
-                        // If it's a multi-tile part, find the master tile
-                        if (targetTile.MultiTileOffset != Point.Zero)
-                        {
-                            targetTile = map.GetTileAt(targetTile.X + targetTile.MultiTileOffset.X, targetTile.Y + targetTile.MultiTileOffset.Y);
-                        }
-
-                        if (targetTile != null && targetTile.PlacedItem != null && targetTile.PlacedItem.IsInteractive)
-                        {
-                            // Proximity Check: Player must be close to the item
-                            if (player.CanReach(new Point(targetTile.X, targetTile.Y)))
-                            {
-                                HandleInteraction(targetTile.PlacedItem, targetTile);
-                                return;
-                            }
-                            else
-                            {
-                                LogMessage("You are too far away!", Color.Yellow, 1.7f);
-                            }
-                        }
-                    }
-
-                    //if (player.UseCooldown <= 0)
-                    //{
-                    //    if (map.IsBlockOnChunk(cursorOnChunk, mouseIsOverBlock))
-                    //    {
-                    //        var dropped = map.PerformActionOnTile(cursorOnChunk, mouseIsOverBlock, ToolAction.MineBlock);
-                    //        foreach (var drop in dropped)
-                    //        {
-                    //            player.AddItem(drop, 1);
-                    //        }
-                    //        lightingDirty = true;
-                    //        player.UseCooldown = 200; // Standard block mining cooldown
-                    //    }
-                    //    else
-                    //    {
-                    //        LogMessage("Block ID " + mouseIsOverBlock + " was not present at chunk " + cursorOnChunk, Color.Red);
-                    //    }
-                    //}
+                    if (actions.Interact(_cursor) is Entity.Tiles.Tile tile) OpenWindow(tile);
                 }
                 //leave game
                 if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed)
@@ -874,273 +801,24 @@ namespace TileMaster
             }
         }
 
-        /// <summary>Uses the item at the cursor or else the selected one, if it is ready.</summary>
-        /// <param name="isClick">Whether the button was just pressed, instead of being held.</param>
-        private void UseHeldItem(bool isClick)
+        /// <summary>Opens the window of an item that is placed in the world.</summary>
+        private void OpenWindow(Entity.Tiles.Tile tile)
         {
-            int slotIndex = player.GetSlotInUse(_mainPanel.SelectedItem);
-            var inventoryItem = player.GetItemInSlot(slotIndex);
-            if (inventoryItem is null)
-            {
-                //no item selected
-                return;
-            }
-            var item = inventoryItem.Item;
-
-            if (player.UseCooldown <= 0)
-            {
-                try
-                {
-                    // Only blocks and the hammer work on the background. Everything else is used as always
-                    bool onBackground = _mainPanel.IsBackgroundMode;
-                    if (onBackground && item.IsTile && Global.ReferenceTiles[item.TileId].IsSolid)
-                    {
-                        PlaceBackgroundTile(item, slotIndex);
-                    }
-                    else if (onBackground && item.IsTool && item.ToolAction == ToolAction.TransformBlock)
-                    {
-                        RemoveBackgroundTile(item);
-                    }
-                    else if (item.IsTile)
-                    {
-                        PlaceTile(item, slotIndex);
-                    }
-                    else if (item.IsPlaceable)
-                    {
-                        PlaceItem(item, slotIndex);
-                    }
-                    else if (item.IsTool)
-                    {
-                        if (item.ToolAction != ToolAction.Bucket) UseTool(item);
-                        // Once per click, or holding the button would fill and empty it over and over
-                        else if (isClick) UseBucket(item, slotIndex);
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogMessage($"Error using item:{e.Message}", Color.Red);
-                }
-                // Or the selected item would be used next, like a pickaxe on what was just placed
-                if (slotIndex == Player.CursorSlot && player.CursorItem == null) _waitForLeftRelease = true;
-            }
-        }
-
-        private void PlaceBackgroundTile(Item item, int slotIndex)
-        {
-            if (map.PlaceBackgroundTile(mouseIsOverBlock, item.TileId))
-            {
-                player.RemoveItemFromSlot(slotIndex, 1);
-                player.UseCooldown = item.UseTime;
-            }
-            else if (FallingBlockManager.Falls(item.TileId))
-            {
-                LogMessage($"{item.Name} does not hold in the background.", Color.Yellow, 1.7f);
-            }
-        }
-
-        private void RemoveBackgroundTile(Item hammer)
-        {
-            var center = new Vector2((cursorGridX + 0.5f) * Global.TileSize, (cursorGridY + 0.5f) * Global.TileSize);
-            player.Swing(hammer, center);
-            foreach (var drop in map.RemoveBackgroundTile(mouseIsOverBlock).GroupBy(i => i))
-            {
-                map.pickups.Spawn(center, drop.Key, drop.Count(), player);
-            }
-            player.UseCooldown = BackgroundHammerTime;
-        }
-
-        private void PlaceTile(Item item, int slotIndex)
-        {
-            if (map.PlaceTile(cursorOnChunk, mouseIsOverBlock, item.TileId))
-            {
-                player.RemoveItemFromSlot(slotIndex, 1);
-                map.tileShadeMgr.MarkDirty();
-                player.UseCooldown = item.UseTime;
-            }
-            else if (TreeSpecies.FromSapling(item.TileId) is TreeSpecies species)
-            {
-                string soil = species == TreeSpecies.Fungal ? "fungal grass" : species.GrowsOn((int)TileType.Sand) ? "grass, sand or snow" : "grass";
-                string seed = species == TreeSpecies.Fungal ? "Fungus" : species == TreeSpecies.Common ? "Tree seeds" : "Ipe seeds";
-                LogMessage($"{seed} can only be planted on flat {soil} with nothing above it.", Color.Yellow, 1.7f);
-            }
-            else if (item.TileId == (int)TileType.Cactus)
-            {
-                LogMessage("Cacti can only be planted on flat sand, with nothing above it and no other cactus next to it.", Color.Yellow, 1.7f);
-            }
-        }
-
-        private void PlaceItem(Item item, int slotIndex)
-        {
-            if (map.PlaceItem(cursorOnChunk, mouseIsOverBlock, item))
-            {
-                player.RemoveItemFromSlot(slotIndex, 1);
-                map.tileShadeMgr.MarkDirty();
-            }
-            // Also after a failed attempt, so holding the button doesn't flood the log
-            player.UseCooldown = item.UseTime;
-        }
-
-        /// <summary>Fills an empty bucket with the liquid under the cursor, or pours a full one there.</summary>
-        private void UseBucket(Item bucket, int slotIndex)
-        {
-            var tile = map.GetTileAt(cursorGridX, cursorGridY);
-            if (tile == null) return;
-            if (!player.CanReach(new Point(tile.X, tile.Y)))
-            {
-                LogMessage("You are too far away!", Color.Yellow, 1.7f);
-                return;
-            }
-
-            LiquidType content; // after using it
-            if (bucket.BucketLiquid == LiquidType.None)
-            {
-                if (!map.water.TryFillBucket(tile, out content))
-                {
-                    if (tile.Water > 0) LogMessage("There is not enough here to fill the bucket.", Color.Yellow, 1.7f);
-                    return;
-                }
-            }
-            else
-            {
-                content = LiquidType.None;
-                if (!map.water.TryEmptyBucket(tile, bucket.BucketLiquid))
-                {
-                    LogMessage("The bucket can't be emptied here.", Color.Yellow, 1.7f);
-                    return;
-                }
-            }
-
-            var newBucket = Global.ReferenceItems.First(i => i.ToolAction == ToolAction.Bucket && i.BucketLiquid == content);
-            if (!player.ReplaceItemInSlot(slotIndex, newBucket)) map.pickups.Spawn(player.GetRectangle().Center.ToVector2(), newBucket, 1, player);
-            player.UseCooldown = bucket.UseTime;
-        }
-
-        private void UseTool(Item item)
-        {
-            if (item.ToolAction == ToolAction.RangedWeapon)
-            {
-                if (item.RequiresAmmo)
-                {
-                    if (player.HasAmmo(item.RequiredAmmoType, out var ammoInvItem))
-                    {
-                        SpawnProjectile(player, item, ammoInvItem.Item);
-                        player.ConsumeAmmo(item.RequiredAmmoType);
-                        player.UseCooldown = item.UseTime;
-                    }
-                    else
-                    {
-                        LogMessage("No ammunition!", Color.Red, 1.7f);
-                    }
-                }
-                else
-                {
-                    SpawnProjectile(player, item, item); // Self as ammo if none required? 
-                    player.UseCooldown = item.UseTime;
-                }
-            }
-            else if (item.ToolAction == ToolAction.MeleeWeapon)
-            {
-                // The damage is dealt during the swing, see Player.HitMobs
-                player.Swing(item, _cursorPosition);
-                player.UseCooldown = item.UseTime;
-            }
-            else
-            {
-                player.Swing(item, new Vector2((cursorGridX + 0.5f) * Global.TileSize, (cursorGridY + 0.5f) * Global.TileSize));
-
-                var spilled = new List<Entity.Tiles.InventoryItem>();
-                var dropped = map.PerformActionOnTile(cursorOnChunk, mouseIsOverBlock, item.ToolAction, item, spilled);
-                foreach (var stack in spilled)
-                {
-                    map.pickups.Spawn(new Vector2((cursorGridX + 0.5f) * Global.TileSize, (cursorGridY + 0.5f) * Global.TileSize), stack.Item, stack.Quantity, player);
-                }
-                foreach (var drop in dropped.GroupBy(i => i))
-                {
-                    // Calculate start position for the pickup (center of the block)
-                    // If multiple items drop, we might want to scatter them slightly, but for now exact center is fine.
-                    // We need to re-fetch the tile coordinates because PerformActionOnTile might have removed the tile info from the map if it was destroyed?
-                    // actually GetTileByGlobalId might fail if it's already gone/air? 
-                    // PerformActionOnTile usually changes the tile ID to 0 (Air) but the object remains in the array.
-                    
-                    // We can use mouseIsOverBlock to get X/Y
-                    // mouseIsOverBlock = (mouseX + mouseY) is wrong in the original code logic comment?
-                    // Actually checking usage: map.GetTileByGlobalId(mouseIsOverBlock)
-                    // Let's rely on the cursorGridX/Y which we saw in UpdateInputHandling:
-                    // cursorGridX = (int)((cursorPosition.X) / Global.TileSize);
-                    
-                    Vector2 startPos = new Vector2(cursorGridX * Global.TileSize + Global.TileSize/2, cursorGridY * Global.TileSize + Global.TileSize/2);
-
-                    map.pickups.Spawn(startPos, drop.Key, drop.Count(), player);
-                }
-                player.UseCooldown = item.UseTime;
-            }
-        }
-     
-        /// <param name="tile">The tile that has the item, also when another tile it covers was clicked.</param>
-        private void HandleInteraction(Item item, Entity.Tiles.Tile tile)
-        {
+            var item = tile.PlacedItem;
             var position = new Point(tile.X, tile.Y);
             if (item.InteractionType == InteractionType.Crafting)
             {
-                // Open Crafting UI
-                //if (_craftingWindow == null)
-                //{
-                //    _craftingWindow = new CraftingWindow();
-                //}
-
-                //if (!_desktop.Widgets.Contains(_craftingWindow))
-                //{
-                //    _craftingWindow.Build(player, CraftingManager, "Crafting");
-                //    _desktop.Widgets.Add(_craftingWindow);
-                //}
-                //_craftingWindow.Show(_desktop);
                 _mainPanel.BuildAndDisplayCraftingWindow(player, CraftingManager, item.Name, position);
             }
             else if (item.InteractionType == InteractionType.Container)
             {
-                // Find tile at mouse position to get ContainerId
-                var targetTile = map.GetTileByGlobalId(mouseIsOverBlock);
-                if (targetTile != null)
-                {
-                    // If it's a multi-tile part, find the master tile
-                    if (targetTile.MultiTileOffset != Point.Zero)
-                    {
-                        targetTile = map.GetTileAt(targetTile.X + targetTile.MultiTileOffset.X, targetTile.Y + targetTile.MultiTileOffset.Y);
-                    }
-
-                    if (targetTile != null && targetTile.ContainerId.HasValue)
-                    {
-                        var container = map.containers.GetContainer(targetTile.ContainerId.Value);
-                        if (container != null)
-                        {
-                            //if (_containerInventoryWindow == null)
-                            //{
-                            //    _containerInventoryWindow = new ContainerInventoryWindow();
-                            //}
-
-                            //if (!_desktop.Widgets.Contains(_containerInventoryWindow))
-                            //{
-                            //    _containerInventoryWindow.BuildInventory(container.Items, item.Name);
-                            //    _desktop.Widgets.Add(_containerInventoryWindow);
-                            //}
-                            //_containerInventoryWindow.Show(_desktop);
-                            _mainPanel.BuildAndDisplayContainerInventory(player, map.containers, container, item.Name, position);
-                        }
-                    }
-                }
+                var container = tile.ContainerId.HasValue ? map.containers.GetContainer(tile.ContainerId.Value) : null;
+                if (container != null) _mainPanel.BuildAndDisplayContainerInventory(player, map.containers, container, item.Name, position);
             }
             else if (item.InteractionType == InteractionType.Processing)
             {
                 var station = map.stations.Get(tile.ContainerId);
                 if (station != null) _mainPanel.ShowStation(player, map.stations, station, item.Name, position);
-            }
-            else if (item.InteractionType == InteractionType.Door)
-            {
-                if (!map.ToggleDoor(tile)) LogMessage("Something is in the way of the door.", Color.Yellow, 1.7f);
-            }
-            else
-            {
-                LogMessage($"Interaction {item.InteractionType} not implemented yet.", Color.Yellow, 1.7f);
             }
         }
 
@@ -1214,31 +892,6 @@ namespace TileMaster
             _mainPanel.ChangeActionBarSelectedItem(delta > 0 ? 1 : -1);
         }
 
-        private void SpawnProjectile(Player player, Item weapon, Item ammo)
-        {
-            Vector2 playerCenter = player.GetPosition() + new Vector2(player.GetRectangle().Width / 2f, player.GetRectangle().Height / 2f);
-            Vector2 direction = _cursorPosition - playerCenter;
-            if (direction != Vector2.Zero)
-            {
-                direction.Normalize();
-            }
-            else
-            {
-                direction = new Vector2(1, 0); // Default if cursor on player
-            }
-
-            // weapon.RangedVelocity is scaled to match game's pixel-per-second expectations
-            Vector2 initialVelocity = direction * weapon.RangedVelocity * 100f;
-
-            float maxDistance = weapon.RangedDistance * Global.TileSize;
-            if (maxDistance <= 0) maxDistance = 2000f; // Default long distance if not set
-
-            int totalDamage = weapon.WeaponDamage + ammo.WeaponDamage;
-            float totalKnockback = weapon.WeaponKnockback + ammo.WeaponKnockback;
-
-            Projectile projectile = new Projectile(ammo, playerCenter, initialVelocity, maxDistance, totalDamage, totalKnockback) { Targets = mobManager.Mobs };
-            projectiles.Add(projectile);
-        }
         private void OnGameExiting(object sender, EventArgs e)
         {
             // Without a loaded map (leaving from the main menu) this would overwrite the save with an empty player
@@ -1252,21 +905,11 @@ namespace TileMaster
         private void SaveBeforeLeaving()
         {
             _saving.Wait();
-            ReturnHeldItem();
+            // It would not be saved otherwise
+            actions.ReturnCursorItem();
             map.mapManager.SaveMap(player);
         }
         #endregion
-
-        /// <summary>Puts the item at the cursor back in the inventory, or on the ground if it is full. It would not be saved otherwise.</summary>
-        private void ReturnHeldItem()
-        {
-            var held = player.CursorItem;
-            if (held == null) return;
-
-            player.CursorItem = null;
-            int left = player.AddItem(held.Item, held.Quantity);
-            if (left > 0) map.pickups.Spawn(player.GetRectangle().Center.ToVector2(), held.Item, left, player);
-        }
 
         /// <summary>Shows the health something lost, over its head.</summary>
         private void ShowDamage(Entity.Entity entity, int damage) =>
@@ -1294,7 +937,7 @@ namespace TileMaster
             string cameraPosition = string.Format("({0:0.0}, {1:0.0})", GraphicsDevice.Viewport.X, GraphicsDevice.Viewport.Y);
             string mapSize = map.Width + " x " + map.Height;
             string playerGrid = player.GridX + " x " + player.GridY;
-            string cursorGrid = cursorGridX + " x " + cursorGridY;
+            string cursorGrid = _cursor.GridX + " x " + _cursor.GridY;
             string isMoving = player.isMoving.ToString();
             string velocity = "x:" + player.velocity.X + " y:" + player.velocity.Y;
             string playerInside = player.OnBlock.ToString();
@@ -1303,14 +946,14 @@ namespace TileMaster
             string playerSteppingOn = player.SteppingOn.ToString();
             string playerOnChunk = player.OnChunk.ToString();
             string playerOnSolidGround = player.IsOnSolidBlock.ToString();
-            string mouseOnChunk = cursorOnChunk.ToString();
+            string mouseOnChunk = _cursor.ChunkId.ToString();
             string mousePos = worldPosition.X + " x " + worldPosition.Y;
-            string mouseBlockIn = mouseIsOverBlock.ToString();
+            string mouseBlockIn = _cursor.TileId.ToString();
 
             TileMaster.Entity.Tiles.Tile block = null;
             if (IsActive)
             {
-                block = map.GetTileAt(cursorGridX, cursorGridY);
+                block = map.GetTileAt(_cursor.GridX, _cursor.GridY);
             }
 
             _mainPanel.UpdateDebugInfo(
@@ -1362,199 +1005,14 @@ namespace TileMaster
         {
             spriteBatch.DrawString(_debugFont, text, position, Color.White);
         }
-        /// <summary>
-        /// Runs a grass and moss tick (spread, die back, tall grass) on the loaded chunks.
-        /// Texture and lighting updates follow through the map's modified-tile tracker.
-        /// </summary>
-        private void CheckChunkForUpdates()
-        {
-            if (map.Chunks == null) return;
-            if (Global.updatePlayerChunkOnly)
-            {
-                map.grass.GrowGrass(player.OnChunk);
-                map.moss.GrowMoss(player.OnChunk);
-                return;
-            }
-            for (int i = 0; i < map.Chunks.Length; i++)
-            {
-                if (map.Chunks[i] != null)
-                {
-                    map.grass.GrowGrass(i + 1); // 1-based chunkId
-                    map.moss.GrowMoss(i + 1);
-                }
-            }
-        }
         #endregion
 
         #region Commands
         public void ProccessCommand(string command)
         {
             player.InterruptInput = false;
-            var commandParts = (command.ToLower()).Split(' ');
-            if (commandParts[0] == "add")
-            {
-                ProcessAdd(commandParts.Skip(1).ToArray());
-            }
-            if (commandParts[0] == "set")
-            {
-                ProcessSet(commandParts.Skip(1).ToArray());
-            }
+            commands.Run(command, _cursor.Grid);
         }
-        private void ProcessAdd(string[] commandParts)
-        {
-            if (commandParts.Length < 2)
-            {
-                LogMessage("Usage: add <entity>", Color.Red);
-                return;
-            }
-
-            if (commandParts[0] == "tile")
-            {
-                AddTile(commandParts.Skip(1).ToArray());
-            }
-            else if (commandParts[0] == "item")
-            {
-                AddItem(commandParts.Skip(1).ToArray());
-            }
-            else if (commandParts[0] == "mob")
-            {
-                AddMob(commandParts.Skip(1).ToArray());
-            }
-        }
-        private void ProcessSet(string[] commandParts)
-        {
-            if (commandParts.Length < 2)
-            {
-                LogMessage("Usage: set <tile|time|weather> <value>", Color.Red);
-                return;
-            }
-
-            if (commandParts[0] == "tile")
-            {
-                AddTile(commandParts.Skip(1).ToArray());
-            }
-            else if (commandParts[0] == "time")
-            {
-                if (DayNightCycle.TryParseTime(commandParts[1], out float timeOfDay))
-                {
-                    map.dayNight.TimeOfDay = timeOfDay;
-                    LogMessage($"Time set to {map.dayNight}", Color.Green);
-                }
-                else
-                {
-                    LogMessage("Usage: set time <dawn|day|noon|dusk|night|midnight|hh:mm>", Color.Red);
-                }
-            }
-            else if (commandParts[0] == "weather")
-            {
-                if (Enum.TryParse(commandParts[1], ignoreCase: true, out Weather weather) && Enum.IsDefined(weather))
-                {
-                    map.weather.Set(weather);
-                    LogMessage($"Weather set to {weather}" + (map.weather.Local != weather ? ", but it only rains in the forest" : ""), Color.Green);
-                }
-                else
-                {
-                    LogMessage("Usage: set weather <sunny|overcast|rainy>", Color.Red);
-                }
-            }
-        }
-        private void AddTile(string[] commandParts)
-        {
-            if (commandParts.Length < 2)
-            {
-                LogMessage("Usage: add tile <tileId> (<x>,<y>)", Color.Red);
-                return;
-            }
-            try
-            {
-                int tileId = int.Parse(commandParts[0]);
-                var coordinates = GetCoordinatesFromString(commandParts[1]);
-                var testTile = map.GetTileAt(coordinates.Item1, coordinates.Item2);
-                map.SetTile(testTile.ChunkId, testTile.GlobalId, tileId);
-                LogMessage($"Added tile {tileId} at block {testTile.GlobalId} on chunk {testTile.ChunkId}", Color.Green);
-            }
-            catch (Exception ex)
-            {
-                LogMessage("Error adding tile: " + ex.Message, Color.Red);
-            }
-        }
-
-        private void AddItem(string[] commandParts)
-        {
-            if (!CommandHelper.TryParseAddArguments(commandParts, new Point(cursorGridX, cursorGridY), out string name, out int? amount, out Point? target))
-            {
-                LogMessage("Usage: add item <name|id> [amount] or add item <name|id> <(x,y)|cur>", Color.Red);
-                return;
-            }
-
-            var item = CommandHelper.FindItem(name, Global.ReferenceItems);
-            if (item == null)
-            {
-                LogMessage($"There is no item named \"{name}\"", Color.Red);
-                return;
-            }
-            // Only one fits in a tile. Several, and what can't be placed, like tools and materials, go to the player instead
-            if (!item.IsPlaceable || amount != null || target is not Point position)
-            {
-                int wanted = amount ?? 1;
-                int added = wanted - player.AddItem(item, wanted);
-                if (added > 0) LogMessage($"Added {added} {item.Name} to the inventory", Color.Green);
-                if (added < wanted) LogMessage($"There is no room for {wanted - added} {item.Name} in the inventory", Color.Red);
-                return;
-            }
-
-            var tile = map.GetTileAt(position.X, position.Y);
-            if (tile == null)
-            {
-                LogMessage($"({position.X},{position.Y}) is outside the loaded map", Color.Red);
-                return;
-            }
-
-            bool placed = item.IsTile
-                ? map.PlaceTile(tile.ChunkId, tile.GlobalId, item.TileId)
-                : map.PlaceItem(tile.ChunkId, tile.GlobalId, item); // says why when it can't
-            if (placed)
-            {
-                map.tileShadeMgr.MarkDirty();
-                LogMessage($"Added {item.Name} at ({position.X},{position.Y})", Color.Green);
-            }
-            else if (item.IsTile)
-            {
-                LogMessage($"{item.Name} can't be placed at ({position.X},{position.Y})", Color.Red);
-            }
-        }
-
-        /// <summary>The most mobs that one command adds, so that a typo doesn't freeze the game.</summary>
-        private const int MaxAddedMobs = 50;
-
-        private void AddMob(string[] commandParts)
-        {
-            // "add mob 2 cur item": always with the item it can carry
-            bool? holdsItem = commandParts.Contains("item") ? true : null;
-            var arguments = commandParts.Where(part => part != "item").ToArray();
-            if (!CommandHelper.TryParseAddArguments(arguments, new Point(cursorGridX, cursorGridY), out string id, out int? amount, out Point? target)
-                || target is not Point position || amount > MaxAddedMobs
-                || !int.TryParse(id, out int mobId) || mobId < 0 || mobId >= Global.ReferenceMobs.Count)
-            {
-                LogMessage($"Usage: add mob <id> [amount, up to {MaxAddedMobs}] <(x,y)|cur> [item]", Color.Red);
-                return;
-            }
-
-            // Side by side, or they would move as one
-            int count = amount ?? 1;
-            for (int i = 0; i < count; i++)
-            {
-                mobManager.Spawn(Global.ReferenceMobs[mobId], new Vector2(position.X - count / 2 + i, position.Y) * Global.TileSize, holdsItem);
-            }
-        }
-
-
-
-        (int, int) GetCoordinatesFromString(string coordinates)
-        {
-            CommandHelper.TryParseCoordinates(coordinates, new Point(cursorGridX, cursorGridY), out Point position);
-            return (position.X, position.Y);
-        }
+        #endregion
     }
-    #endregion
 }

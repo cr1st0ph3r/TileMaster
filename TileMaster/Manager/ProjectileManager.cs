@@ -1,0 +1,81 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using System;
+using System.Collections.Generic;
+using TileMaster.Entity;
+using TileMaster.Model;
+
+namespace TileMaster.Manager
+{
+    /// <summary>The arrows and the like that are flying, or stuck in a block.</summary>
+    public class ProjectileManager
+    {
+        /// <summary>Pixels per second for each point of <see cref="Item.RangedVelocity"/>.</summary>
+        private const float VelocityScale = 100f;
+        /// <summary>How far they get with weapons that don't say it, in pixels.</summary>
+        private const float DefaultDistance = 2000f;
+
+        private readonly Map.Map _map;
+        private readonly Player _player;
+        private readonly IReadOnlyList<Mob> _mobs;
+        private readonly List<Projectile> _projectiles = new List<Projectile>();
+
+        public IReadOnlyList<Projectile> Projectiles => _projectiles;
+
+        /// <param name="mobs">Those that can be hit. The list can change afterwards.</param>
+        public ProjectileManager(Map.Map map, Player player, IReadOnlyList<Mob> mobs)
+        {
+            _map = map;
+            _player = player;
+            _mobs = mobs;
+        }
+
+        /// <summary>Shoots from the player towards a place, in pixels. Uses up nothing.</summary>
+        public void Shoot(Item weapon, Item ammo, Vector2 target)
+        {
+            Rectangle bounds = _player.GetRectangle();
+            Vector2 start = _player.GetPosition() + new Vector2(bounds.Width / 2f, bounds.Height / 2f);
+            Vector2 direction = target - start;
+            // To the right if the target is the player
+            if (direction != Vector2.Zero) direction.Normalize();
+            else direction = new Vector2(1, 0);
+
+            float maxDistance = weapon.RangedDistance * Global.TileSize;
+            if (maxDistance <= 0) maxDistance = DefaultDistance;
+
+            _projectiles.Add(new Projectile(ammo, start, direction * weapon.RangedVelocity * VelocityScale, maxDistance,
+                weapon.WeaponDamage + ammo.WeaponDamage, weapon.WeaponKnockback + ammo.WeaponKnockback) { Targets = _mobs });
+        }
+
+        public void Update(GameTime step)
+        {
+            for (int i = _projectiles.Count - 1; i >= 0; i--)
+            {
+                var projectile = _projectiles[i];
+                projectile.Update(step, _map);
+                if (projectile.CanBeCollected(_player, _map))
+                {
+                    _map.pickups.Spawn(projectile.GetRectangle().Center.ToVector2(), projectile.AmmunitionItem, 1, _player);
+                    projectile.IsActive = false;
+                }
+                if (!projectile.IsActive) _projectiles.RemoveAt(i);
+            }
+        }
+
+        /// <summary>The lights of the burning ones.</summary>
+        public List<LightSource> GetLights()
+        {
+            var lights = new List<LightSource>();
+            foreach (var projectile in _projectiles)
+            {
+                if (projectile.GetLight() is LightSource light) lights.Add(light);
+            }
+            return lights;
+        }
+
+        public void Draw(SpriteBatch spriteBatch, Func<Entity.Entity, Color> getLight)
+        {
+            foreach (var projectile in _projectiles) projectile.Draw(spriteBatch, getLight(projectile));
+        }
+    }
+}

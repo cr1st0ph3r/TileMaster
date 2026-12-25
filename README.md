@@ -132,6 +132,13 @@ The logic of the game runs in steps of 1/60 s (`FixedStepClock`), whatever the f
 - **`Global`** has constants, the reference data read from the JSON files, the size of the window and the debug switches. Nothing that belongs to a world goes there.
 - **`Game`** is not used by the world or anything in it. They raise events (`Map.Notified`, `Map.BlockHit`, `Entity.Damaged`, `PickupManager.PickedUp`, `CraftingManager.NoRoom`), and `Game` shows or plays them. Only the user interface is given the `Game`.
 
+The rules of what the player does are not in `Game` either, which only reads the mouse and the keyboard, runs the steps, draws, and opens the windows. That way they can be tested without it:
+
+- **`PlayerActions`**: using the item in the hand, and what is placed in the world (chests, doors).
+- **`ProjectileManager`**: shooting, and what was shot.
+- **`CommandManager`**: the typed commands.
+- **`MapCursor`**: the tile under the mouse, which `Game` works out each frame and hands to them.
+
 `SaveDataManager.CurrentWorld`, the file that is played, is still shared by everything.
 
 ## Worlds
