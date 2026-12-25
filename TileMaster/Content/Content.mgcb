@@ -25,6 +25,12 @@
 /processorParam:TextureFormat=Color
 /build:atlas.png
 
+#begin Audio/age_reached.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/age_reached.wav
+
 #begin Audio/cave_drop_1.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -528,6 +534,13 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Entities/Zombie/Zombie.png
+
+#begin Fonts/BannerFont.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/BannerFont.spritefont
 
 #begin Fonts/FineFont.spritefont
 /importer:FontDescriptionImporter
@@ -1119,7 +1132,7 @@
 /processorParam:TextureFormat=Color
 /build:Items/Green Torch/GreenTorchUpright.png
 
-#begin Layers/Caverns/Background.png
+#begin Layers/Caverns/Back.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -1129,7 +1142,31 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Layers/Caverns/Background.png
+/build:Layers/Caverns/Back.png
+
+#begin Layers/Caverns/Front.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Layers/Caverns/Front.png
+
+#begin Layers/Caverns/Middle.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Layers/Caverns/Middle.png
 
 #begin Layers/Desert/Hills_Back.png
 /importer:TextureImporter
@@ -1166,30 +1203,6 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Layers/Desert/Hills_Middle.png
-
-#begin Layers/Sky/Background.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Layers/Sky/Background.png
-
-#begin Layers/Surface/Background.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Layers/Surface/Background.png
 
 #begin Layers/Surface/Clouds_Fast.png
 /importer:TextureImporter
@@ -1289,7 +1302,7 @@
 /processorParam:TextureFormat=Color
 /build:Layers/Tundra/Hills_Middle.png
 
-#begin Layers/Underground/Background.png
+#begin Layers/Underground/Back.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -1299,9 +1312,9 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Layers/Underground/Background.png
+/build:Layers/Underground/Back.png
 
-#begin Layers/Underworld/Background.png
+#begin Layers/Underground/Front.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -1311,7 +1324,55 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Layers/Underworld/Background.png
+/build:Layers/Underground/Front.png
+
+#begin Layers/Underground/Middle.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Layers/Underground/Middle.png
+
+#begin Layers/Underworld/Back.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Layers/Underworld/Back.png
+
+#begin Layers/Underworld/Front.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Layers/Underworld/Front.png
+
+#begin Layers/Underworld/Middle.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Layers/Underworld/Middle.png
 
 #begin Particles/Snow.png
 /importer:TextureImporter
@@ -1672,18 +1733,6 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Tiles/Water/Water.png
-
-#begin UI/MainMenuBackground.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:UI/MainMenuBackground.png
 
 #begin UI/UIDirt.png
 /importer:TextureImporter

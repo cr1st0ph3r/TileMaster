@@ -3,6 +3,7 @@ using Myra.Graphics2D;
 using Myra.Graphics2D.Brushes;
 using Myra.Graphics2D.UI;
 using System;
+using TileMaster.Entity;
 using TileMaster.Manager;
 
 namespace TileMaster.UI
@@ -11,6 +12,7 @@ namespace TileMaster.UI
     {
         public Panel InventoryPanel;
         private Entity.Container _container;
+        private Player _player;
 
         public ContainerInventoryWindow()
         {
@@ -19,6 +21,16 @@ namespace TileMaster.UI
                 Console.WriteLine("Window has been closed!");
                 this.Visible = false;
             };
+
+            var takeAllButton = new Button
+            {
+                Content = new Label { Text = "Take all" },
+                Padding = new Thickness(6, 0),
+                Margin = new Thickness(0, 0, 6, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            takeAllButton.Click += (sender, args) => TakeAll();
+            TitlePanel.Widgets.Insert(TitlePanel.Widgets.IndexOf(CloseButton), takeAllButton);
         }
 
         /// <summary>Call every frame. Closes the window once its container is gone, or items put in it would be lost.</summary>
@@ -27,8 +39,9 @@ namespace TileMaster.UI
             if (Visible && _container != null && ContainerManager.GetContainer(_container.Id) != _container) Close();
         }
 
-        public void BuildInventory(Entity.Container container, string title)
+        public void BuildInventory(Entity.Container container, string title, Player player)
         {
+            _player = player;
             _container = container;
             var items = container.Items;
             InventoryPanel = new Panel();
@@ -99,6 +112,17 @@ namespace TileMaster.UI
         public override void Close()
         {
             base.Close();
+        }
+
+        private void TakeAll()
+        {
+            if (_container == null) return;
+
+            _player.TakeAll(_container);
+            foreach (var widget in InventoryPanel.Widgets)
+            {
+                if (widget is ItemButton button) button.RefreshSlot();
+            }
         }
 
         private void containerItem_Click(object sender, System.EventArgs e)

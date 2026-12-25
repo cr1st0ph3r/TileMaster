@@ -61,9 +61,11 @@ namespace TileMaster
         /// <summary>The last save from the button, on another thread.</summary>
         private Task _saving = Task.CompletedTask;
         private Mob hoveredMob;
-        private Texture2D mainMenuBackground;
-        private float _mainMenuScrollOffset = 0f;
-        private const float MainMenuScrollSpeed = 20f; // Pixels per second
+        /// <summary>The landscape behind the menu. Apart from the one of the world, which is replaced each time one is entered.</summary>
+        private BackgroundManager _menuBackground;
+        private float _menuCameraX;
+        /// <summary>Pixels per second. The hills move slower, each layer at its own speed.</summary>
+        private const float MenuCameraSpeed = 45f;
         private List<Projectile> projectiles;
         //TODO remover
         private int cursorGridX = 0;
@@ -92,6 +94,10 @@ namespace TileMaster
         /// messages
         /// </summary>
         private List<Misc.Message> Messages;
+
+        /// <summary>What is being announced to the player, or null.</summary>
+        private Misc.Banner _banner;
+        private SpriteFont _bannerFont;
 
         #region Managers
         /// <summary>
@@ -303,6 +309,7 @@ namespace TileMaster
             player = new Player();
             player.Load(Content);
             player.Hurt += () => soundManager.Play(Sound.PlayerHurt);
+            player.AgeReached += AnnounceAge;
             map.falling.IsAreaInUse = map.water.IsAreaInUse = area => area.Intersects(player.GetRectangle()) || mobManager.Mobs.Any(mob => area.Intersects(mob.GetRectangle()));
 
             backgroundManager?.Dispose();
@@ -322,6 +329,7 @@ namespace TileMaster
 
             projectiles.Clear();
             Messages.Clear();
+            _banner = null;
             hoveredMob = null;
             playerBiome = null;
             lastPlayerChunk = 0;
@@ -362,6 +370,7 @@ namespace TileMaster
             tileBatch = new Map.TileBatch(GraphicsDevice);
             camera = new Camera(GraphicsDevice.Viewport);
             _debugFont = Content.Load<SpriteFont>("Fonts/FineFont");
+            _bannerFont = Content.Load<SpriteFont>("Fonts/BannerFont");
             Messages = new List<Misc.Message>();
 
             _desktop = new Desktop
@@ -374,7 +383,9 @@ namespace TileMaster
 
             _mainPanel.ShowWindows();
 
-            mainMenuBackground = Content.Load<Texture2D>("UI/MainMenuBackground");
+            var menuTime = new DayNightCycle();
+            _menuBackground = new BackgroundManager();
+            _menuBackground.Load(Content, GraphicsDevice, new Player(), menuTime, new WeatherCycle(menuTime));
 
             //load tile data
             Global.ReferenceTiles = DataLoader.LoadTilesTypes(Content);
@@ -444,11 +455,10 @@ namespace TileMaster
         }
         void updateMenuState(GameTime gameTime)
         {
-            _mainMenuScrollOffset += MainMenuScrollSpeed * (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (mainMenuBackground != null)
-            {
-                _mainMenuScrollOffset %= mainMenuBackground.Width;
-            }
+            _menuCameraX += MenuCameraSpeed * (float)gameTime.ElapsedGameTime.TotalSeconds;
+            // From a screen away from the edge of the world, where the camera would stop
+            camera.Update(new Vector2(Global.WindowWidth + _menuCameraX, _menuBackground.GetScenicCameraY()), int.MaxValue, int.MaxValue);
+            _menuBackground.Update(gameTime, null);
         }
         void updateRunningState(GameTime gameTime)
         {
@@ -647,14 +657,7 @@ namespace TileMaster
 
             if (_state == GameState.Menu || _state == GameState.Loading)
             {
-                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointWrap, null, null);
-
-                // Draw the background using a source rectangle that is offset by _mainMenuScrollOffset.
-                // SamplerState.PointWrap will handle the tiling.
-                Rectangle destinationRectangle = new Rectangle(0, 0, graphics.PreferredBackBufferWidth, graphics.PreferredBackBufferHeight);
-                Rectangle sourceRectangle = new Rectangle((int)_mainMenuScrollOffset, 0, mainMenuBackground.Width, mainMenuBackground.Height);
-                spriteBatch.Draw(mainMenuBackground, destinationRectangle, sourceRectangle, Color.White);
-                spriteBatch.End();
+                _menuBackground.Draw(gameTime, spriteBatch, camera.Transform);
             }
             else
             {
@@ -728,6 +731,7 @@ namespace TileMaster
             }
             base.Draw(gameTime);
             _desktop.Render();
+            DrawBanner((float)gameTime.ElapsedGameTime.TotalSeconds);
 
             // Draw Held Item
             if (Global.HeldItem != null && _state != GameState.Paused)
@@ -1088,7 +1092,7 @@ namespace TileMaster
                             //    _desktop.Widgets.Add(_containerInventoryWindow);
                             //}
                             //_containerInventoryWindow.Show(_desktop);
-                            _mainPanel.BuildAndDisplayContainerInventory(container, item.Name, position);
+                            _mainPanel.BuildAndDisplayContainerInventory(player, container, item.Name, position);
                         }
                     }
                 }
@@ -1274,6 +1278,45 @@ namespace TileMaster
                 playerSteppingOn, playerOnChunk, playerOnSolidGround, mouseOnChunk,
                 mousePos, mouseBlockIn, block);
         }
+        private void AnnounceAge(Age previous, Age age)
+        {
+            // Also those of the ages that were skipped
+            var ores = Global.ReferenceItems.Where(item => item.IsTile && item.Age > previous && item.Age <= age).OrderBy(item => item.Age).Select(item => item.Name.ToLower());
+            _banner = new Misc.Banner($"You have entered the {age} Age", $"Creatures may now drop {string.Join(" and ", ores)}");
+            soundManager.Play(Sound.AgeReached);
+        }
+
+        /// <summary>Over the windows, because the player is at one of them when an age is reached.</summary>
+        private void DrawBanner(float seconds)
+        {
+            if (_banner == null || _state != GameState.Running) return;
+
+            _banner.Update(seconds);
+            if (_banner.IsOver)
+            {
+                _banner = null;
+                return;
+            }
+
+            Vector2 titleSize = _bannerFont.MeasureString(_banner.Title);
+            Vector2 subtitleSize = _debugFont.MeasureString(_banner.Subtitle);
+            float centerX = GraphicsDevice.Viewport.Width / 2f;
+            float top = GraphicsDevice.Viewport.Height * 0.15f;
+
+            spriteBatch.Begin();
+            DrawText(_bannerFont, _banner.Title, new Vector2(centerX - titleSize.X / 2, top), Color.Gold);
+            DrawText(_debugFont, _banner.Subtitle, new Vector2(centerX - subtitleSize.X / 2, top + titleSize.Y + 4), Color.White);
+            spriteBatch.End();
+
+            void DrawText(SpriteFont font, string text, Vector2 position, Color color)
+            {
+                // Whole pixels, or the text gets blurry
+                position = Vector2.Floor(position);
+                spriteBatch.DrawString(font, text, position + new Vector2(2), Color.Black * _banner.Opacity);
+                spriteBatch.DrawString(font, text, position, color * _banner.Opacity);
+            }
+        }
+
         private void DrawWithShadow(string text, Vector2 position, Color color)
         {
             spriteBatch.DrawString(_debugFont, text, position, Color.White);
@@ -1397,25 +1440,25 @@ namespace TileMaster
 
         private void AddItem(string[] commandParts)
         {
-            // The name can have spaces, so the position is whatever comes last
-            if (commandParts.Length < 2 || !CommandHelper.TryParseCoordinates(commandParts[^1], new Point(cursorGridX, cursorGridY), out Point position))
+            if (!CommandHelper.TryParseAddArguments(commandParts, new Point(cursorGridX, cursorGridY), out string name, out int? amount, out Point? target))
             {
-                LogMessage("Usage: add item <name|id> <(x,y)|cur>", Color.Red);
+                LogMessage("Usage: add item <name|id> [amount] or add item <name|id> <(x,y)|cur>", Color.Red);
                 return;
             }
 
-            string name = string.Join(' ', commandParts[..^1]);
             var item = CommandHelper.FindItem(name, Global.ReferenceItems);
             if (item == null)
             {
                 LogMessage($"There is no item named \"{name}\"", Color.Red);
                 return;
             }
-            if (!item.IsPlaceable)
+            // Only one fits in a tile. Several, and what can't be placed, like tools and materials, go to the player instead
+            if (!item.IsPlaceable || amount != null || target is not Point position)
             {
-                // Tools, weapons, materials and so on go to the player instead
-                bool added = player.AddItem(item, 1) == 0;
-                LogMessage(added ? $"Added {item.Name} to the inventory" : $"There is no room for {item.Name} in the inventory", added ? Color.Green : Color.Red);
+                int wanted = amount ?? 1;
+                int added = wanted - player.AddItem(item, wanted);
+                if (added > 0) LogMessage($"Added {added} {item.Name} to the inventory", Color.Green);
+                if (added < wanted) LogMessage($"There is no room for {wanted - added} {item.Name} in the inventory", Color.Red);
                 return;
             }
 
@@ -1440,14 +1483,28 @@ namespace TileMaster
             }
         }
 
+        /// <summary>The most mobs that one command adds, so that a typo doesn't freeze the game.</summary>
+        private const int MaxAddedMobs = 50;
+
         private void AddMob(string[] commandParts)
         {
-            var coordinates = GetCoordinatesFromString(commandParts[1]);
-            Vector2 position = new Vector2(coordinates.Item1 * Global.TileSize, coordinates.Item2 * Global.TileSize);
-            int mobId = Convert.ToInt32(commandParts[0]);
             // "add mob 2 cur item": always with the item it can carry
-            bool? holdsItem = commandParts.Length > 2 && commandParts[2] == "item" ? true : null;
-            mobManager.Spawn(Global.ReferenceMobs[mobId], position, holdsItem);
+            bool? holdsItem = commandParts.Contains("item") ? true : null;
+            var arguments = commandParts.Where(part => part != "item").ToArray();
+            if (!CommandHelper.TryParseAddArguments(arguments, new Point(cursorGridX, cursorGridY), out string id, out int? amount, out Point? target)
+                || target is not Point position || amount > MaxAddedMobs
+                || !int.TryParse(id, out int mobId) || mobId < 0 || mobId >= Global.ReferenceMobs.Count)
+            {
+                LogMessage($"Usage: add mob <id> [amount, up to {MaxAddedMobs}] <(x,y)|cur> [item]", Color.Red);
+                return;
+            }
+
+            // Side by side, or they would move as one
+            int count = amount ?? 1;
+            for (int i = 0; i < count; i++)
+            {
+                mobManager.Spawn(Global.ReferenceMobs[mobId], new Vector2(position.X - count / 2 + i, position.Y) * Global.TileSize, holdsItem);
+            }
         }
 
 

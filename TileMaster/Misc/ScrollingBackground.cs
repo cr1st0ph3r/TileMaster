@@ -46,9 +46,10 @@ namespace TileMaster.Misc
         private readonly List<Rectangle> _regions;
 
         /// <summary>
-        /// True when every pixel of the texture is fully opaque, so it can be drawn without blending.
+        /// True when it hides everything behind it, so it can be drawn without blending.
         /// </summary>
-        public bool IsOpaque { get; }
+        public bool IsOpaque => _hasOpaqueTexture && Opacity >= 1f;
+        private readonly bool _hasOpaqueTexture;
 
         public ScrollingBackground(List<Texture2D> textures, Player player, float parallaxFactor, bool constantMove = false, float autoMoveSpeed = 0f)
         {
@@ -63,7 +64,7 @@ namespace TileMaster.Misc
             var pixels = new Color[texture.Width * texture.Height];
             texture.GetData(pixels);
             _regions = FindVisibleRegions(pixels, texture.Width, texture.Height, RegionCellSize, out bool isOpaque);
-            IsOpaque = isOpaque;
+            _hasOpaqueTexture = isOpaque;
         }
 
         /// <summary>
@@ -185,13 +186,14 @@ namespace TileMaster.Misc
 
         /// <summary>
         /// When set, the top of the texture sits at this fraction of the screen height while the camera
-        /// is centered on the ground level, instead of at the default position.
+        /// is centered on the ground level. Without it the texture repeats vertically too, to cover the whole screen
+        /// at any depth.
         /// </summary>
         public float? GroundAnchor { get; init; }
 
         /// <summary>
-        /// Vertical parallax used with <see cref="GroundAnchor"/>. Kept apart from the horizontal one so
-        /// layers stay in view from the highest mountain to the deepest valley.
+        /// Vertical parallax. Kept apart from the horizontal one so the layers with a <see cref="GroundAnchor"/>
+        /// stay in view from the highest mountain to the deepest valley.
         /// </summary>
         public float VerticalParallax { get; init; }
 
@@ -201,12 +203,33 @@ namespace TileMaster.Misc
         public bool ExtendDown { get; init; }
 
         /// <summary>
+        /// Height of the center of the camera, in the world, from which the lower edge of a layer with a
+        /// <see cref="GroundAnchor"/> is at the bottom of the screen: the lowest place that shows all of it.
+        /// </summary>
+        public float GetCameraYToShowAll(int screenHeight, float groundY)
+        {
+            float missing = screenHeight * (1f - GroundAnchor.Value) - _textures[0].Height * Scale;
+            // The camera doesn't go above the world
+            return System.Math.Max(screenHeight / 2f, groundY - System.Math.Max(0f, missing) / VerticalParallax);
+        }
+
+        /// <summary>
         /// Distance in pixels from the top of the screen to the top of a layer placed with <see cref="GroundAnchor"/>.
         /// </summary>
         public static float GetAnchoredScreenY(float anchor, float verticalParallax, float cameraY, int screenHeight, float groundY)
         {
             float cameraCenterY = cameraY + screenHeight / 2f;
             return anchor * screenHeight + (groundY - cameraCenterY) * verticalParallax;
+        }
+
+        /// <summary>
+        /// Where the first copy of a repeating texture starts, relative to the edge of the screen: at it or before it,
+        /// by less than one <paramref name="size"/>.
+        /// </summary>
+        public static float GetRepeatOffset(float shift, int size)
+        {
+            float offset = -(shift % size);
+            return offset > 0 ? offset - size : offset;
         }
 
         public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
@@ -223,20 +246,11 @@ namespace TileMaster.Misc
             // the position on screen plus the position of the camera.
             float parallaxShift = cameraPosition.X * _parallaxFactor;
             if (_constantMove) parallaxShift -= _autoScrollOffset;
-            float offset = -(parallaxShift % width);
-            if (offset > 0) offset -= width;
+            float offset = GetRepeatOffset(parallaxShift, width);
 
-            float screenY;
-            if (GroundAnchor.HasValue)
-            {
-                screenY = GetAnchoredScreenY(GroundAnchor.Value, VerticalParallax, cameraPosition.Y, Global.WindowHeight, Global.GroundLevel * Global.TileSize);
-            }
-            else
-            {
-                // 0 follows the camera, 1 is fixed in the world
-                float baseY = Global.WindowHeight - texture.Height + 800;
-                screenY = (baseY - cameraPosition.Y) * _parallaxFactor;
-            }
+            float screenY = GroundAnchor.HasValue
+                ? GetAnchoredScreenY(GroundAnchor.Value, VerticalParallax, cameraPosition.Y, Global.WindowHeight, Global.GroundLevel * Global.TileSize)
+                : GetRepeatOffset(cameraPosition.Y * VerticalParallax, height);
 
             if (Scale > 1)
             {
@@ -246,7 +260,20 @@ namespace TileMaster.Misc
             }
 
             float drawY = cameraPosition.Y + screenY;
-            float bottom = drawY + height;
+            do
+            {
+                DrawRow(spriteBatch, texture, view, new Vector2(cameraPosition.X + offset, drawY), color);
+                drawY += height;
+            }
+            while (!GroundAnchor.HasValue && drawY < view.Bottom);
+        }
+
+        /// <summary>Draws the texture side by side across the screen, from <paramref name="start"/>.</summary>
+        private void DrawRow(SpriteBatch spriteBatch, Texture2D texture, Rectangle view, Vector2 start, Color color)
+        {
+            int width = texture.Width * Scale;
+            float drawY = start.Y;
+            float bottom = drawY + texture.Height * Scale;
 
             // The layer is off screen vertically
             if (drawY >= view.Bottom || (bottom <= view.Top && !ExtendDown))
@@ -255,7 +282,7 @@ namespace TileMaster.Misc
             }
 
             // Draw enough tiles to cover the screen, only the parts with visible pixels that are on screen
-            for (float x = cameraPosition.X + offset; x < view.Right; x += width)
+            for (float x = start.X; x < view.Right; x += width)
             {
                 if (x + width <= view.Left) continue;
 

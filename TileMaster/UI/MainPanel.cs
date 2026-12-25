@@ -161,12 +161,12 @@ namespace TileMaster.UI
             inventoryWindow.BuildInventory(player);
             _equipmentWindow.Build(player);
         }
-        public void BuildAndDisplayContainerInventory(Entity.Container container, string title, Point itemPosition)
+        public void BuildAndDisplayContainerInventory(Player player, Entity.Container container, string title, Point itemPosition)
         {
             if (_containerInventoryWindow.Visible) return;
 
             _itemPositions[_containerInventoryWindow] = itemPosition;
-            _containerInventoryWindow.BuildInventory(container, title);
+            _containerInventoryWindow.BuildInventory(container, title, player);
             _containerInventoryWindow.Show(Desktop, WindowLayout.Container(Global.WindowWidth));
         }
         public void BuildAndDisplayCraftingWindow(Player player, CraftingManager cm, string name, Point itemPosition)

@@ -103,12 +103,13 @@ namespace TileMaster.Test
         public void AnvilRecipes_AreOnlyAvailableAtTheAnvil()
         {
             var player = new Player();
-            player.AddItem(Global.ReferenceItems[(int)Items.Stone], 100);
+            player.AddItem(Global.ReferenceItems[(int)Items.IronIngot], 12);
+            player.AddItem(Global.ReferenceItems[(int)Items.Wood], 1);
             var crafting = new CraftingManager();
 
-            Assert.Contains(crafting.GetAvailableRecipes(player, "Anvil"), r => r.Name == "Sword");
-            Assert.DoesNotContain(crafting.GetAvailableRecipes(player, "Workbench"), r => r.Name == "Sword");
-            Assert.DoesNotContain(crafting.GetAvailableRecipes(player), r => r.Name == "Sword");
+            Assert.Contains(crafting.GetAvailableRecipes(player, "Anvil"), r => r.Name == "Steel Sword");
+            Assert.DoesNotContain(crafting.GetAvailableRecipes(player, "Workbench"), r => r.Name == "Steel Sword");
+            Assert.DoesNotContain(crafting.GetAvailableRecipes(player), r => r.Name == "Steel Sword");
         }
     }
 }

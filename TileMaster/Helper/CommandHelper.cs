@@ -24,6 +24,29 @@ namespace TileMaster.Helper
             return true;
         }
 
+        /// <summary>
+        /// Reads what follows the name or id of something to add: an amount and a position, in any order. Both are optional.
+        /// The name can have spaces, so they are looked for from the end.
+        /// </summary>
+        /// <param name="amount">Null if there is none.</param>
+        /// <param name="position">Null if there is none.</param>
+        /// <returns>False if there is no name, or the amount is less than 1.</returns>
+        public static bool TryParseAddArguments(string[] parts, Point cursor, out string name, out int? amount, out Point? position)
+        {
+            amount = null;
+            position = null;
+            int end = parts.Length;
+            // The first part is always the name, because it can be a number: the id
+            for (; end > 1; end--)
+            {
+                if (amount == null && int.TryParse(parts[end - 1], out int number)) amount = number;
+                else if (position == null && TryParseCoordinates(parts[end - 1], cursor, out Point coordinates)) position = coordinates;
+                else break;
+            }
+            name = string.Join(' ', parts.Take(end));
+            return name.Length > 0 && !(amount < 1);
+        }
+
         /// <summary>Finds an item by its id or its name, in any case and with or without spaces. Null if there is none.</summary>
         public static Item FindItem(string text, IReadOnlyList<Item> items)
         {

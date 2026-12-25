@@ -100,6 +100,28 @@ namespace TileMaster.Entity
         /// <summary>Raised each time the player loses health, but not by what they are immune to.</summary>
         public event Action Hurt;
 
+        /// <summary>The latest age the player has reached, by making something of it. Mobs only drop the items of the ages up to it.</summary>
+        public Age Age { get; set; }
+
+        /// <summary>Raised when the player makes the first item of a later age, with the age they were in and the new one.</summary>
+        public event Action<Age, Age> AgeReached;
+
+        /// <summary>Brings the player to an age, unless they are already there or further.</summary>
+        public void ReachAge(Age age)
+        {
+            if (age <= Age) return;
+            var previous = Age;
+            Age = age;
+            AgeReached?.Invoke(previous, age);
+        }
+
+        /// <summary>The age that what the player carries and wears belongs to, for saves made before there were ages.</summary>
+        public Age GuessAge() =>
+            ActionBar.Values.Concat(Inventory.Values).Concat(Equipment.Values)
+                .Where(stack => stack?.Item != null)
+                // Ore can be mined in any age, and the steel sword was once made of stone and dropped by zombies
+                .Where(stack => !stack.Item.IsTile && stack.Item.Id != (int)Items.SteelSword)
+                .Max(stack => stack.Item.Age) ?? Age.Copper;
 
         public Player()
         {   //the height of the player in blocks
@@ -302,6 +324,19 @@ namespace TileMaster.Entity
                 quantity = AddTo(Inventory, InventorySlots, false, itemRef, quantity, useEmpty);
             }
             return quantity;
+        }
+
+        /// <summary>Takes everything that fits out of a container. The rest stays in its slots.</summary>
+        public void TakeAll(Container container)
+        {
+            foreach (int index in container.Items.Keys.ToList())
+            {
+                var stack = container.Items[index];
+                if (stack?.Item == null) continue;
+
+                stack.Quantity = AddItem(stack.Item, stack.Quantity);
+                if (stack.Quantity <= 0) container.Items[index] = null;
+            }
         }
 
         /// <summary>How many of an item can still be added.</summary>

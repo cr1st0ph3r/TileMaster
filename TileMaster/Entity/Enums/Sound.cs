@@ -8,6 +8,7 @@ namespace TileMaster.Entity.Enums
         CaveDrop,
         ItemPickup,
         PlayerHurt,
-        DigDirt
+        DigDirt,
+        AgeReached
     }
 }

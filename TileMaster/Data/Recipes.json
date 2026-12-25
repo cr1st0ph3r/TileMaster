@@ -85,12 +85,6 @@
     "Output": "Mud Brick"
   },
   {
-    "Name": "Sword",
-    "Station": "Anvil",
-    "Ingredients": { "Stone": 15 },
-    "Output": "Sword"
-  },
-  {
     "Name": "Lantern",
     "Station": "Anvil",
     "Ingredients": { "Granite": 10, "Stone Brick": 5 },
@@ -221,6 +215,12 @@
     "Station": "Anvil",
     "Ingredients": { "Iron Ingot": 6, "Wood": 1 },
     "Output": "Iron Sword"
+  },
+  {
+    "Name": "Steel Sword",
+    "Station": "Anvil",
+    "Ingredients": { "Iron Ingot": 12, "Wood": 1 },
+    "Output": "Steel Sword"
   },
   {
     "Name": "Iron Pickaxe",

@@ -40,7 +40,8 @@ namespace TileMaster.Manager
             [Sound.CaveDrop] = new Definition(new[] { "cave_drop_1", "cave_drop_2", "cave_drop_3", "cave_drop_4", "cave_drop_5", "cave_drop_6" }, 0.6f, 0.05f),
             [Sound.ItemPickup] = new Definition(new[] { "drop_loot" }, 0.2f, 0.08f),
             [Sound.PlayerHurt] = new Definition(new[] { "take_damage" }, 0.2f, 0.08f),
-            [Sound.DigDirt] = new Definition(new[] { "dig_dirt_1", "dig_dirt_2", "dig_dirt_3", "dig_dirt_4", "dig_dirt_5", "dig_dirt_6", "dig_dirt_7", "dig_dirt_8" }, 1f, 0.12f)
+            [Sound.DigDirt] = new Definition(new[] { "dig_dirt_1", "dig_dirt_2", "dig_dirt_3", "dig_dirt_4", "dig_dirt_5", "dig_dirt_6", "dig_dirt_7", "dig_dirt_8" }, 1f, 0.12f),
+            [Sound.AgeReached] = new Definition(new[] { "age_reached" }, 0.5f, 0f)
         };
 
         /// <summary>Seconds the background of a place takes to fade in or out.</summary>

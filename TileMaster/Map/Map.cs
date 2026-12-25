@@ -1136,11 +1136,17 @@ namespace TileMaster.Map
                         {
                             int i = ly * cs + lx;
                             var bgTile = chunk.BackgroundTiles[i];
-                            if (bgTile == null || bgTile.TileId == (int)TileType.Air) continue;
+                            if (bgTile == null) continue;
 
                             // Skip drawing background tile if obscured by a solid opaque foreground tile
                             if (HidesBackground(chunk.Tiles[i]))
                             {
+                                continue;
+                            }
+
+                            if (bgTile.TileId == (int)TileType.Air)
+                            {
+                                if (Global.IsBelowSky(cy * cs + ly)) DrawDarkness(batch, cx * cs + lx, cy * cs + ly);
                                 continue;
                             }
 
@@ -1187,6 +1193,25 @@ namespace TileMaster.Map
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Darkens the distant caves seen through a tile without a wall as much as a wall there would be, or they would
+        /// glow in the dark.
+        /// </summary>
+        private void DrawDarkness(TileBatch batch, int x, int y)
+        {
+            if (!Global.AtlasMap.TryGetValue("Dirt1", out var opaque)) return;
+
+            var area = new Rectangle(x * Global.TileSize, y * Global.TileSize, Global.TileSize, Global.TileSize);
+            batch.Draw(Global.Atlas, area, opaque.Rectangle, backgroundCornerLight.Get(x, y).Select(GetDarkness));
+        }
+
+        /// <summary>Black that lets through as much as the light on the background. Any texture turns black with it.</summary>
+        public static Color GetDarkness(Color backgroundLight)
+        {
+            float light = System.Math.Max(backgroundLight.R, System.Math.Max(backgroundLight.G, backgroundLight.B)) / (255f * Global.BackgroundBrightness);
+            return Color.Black * (1f - System.Math.Min(1f, light));
         }
 
         /// <summary>

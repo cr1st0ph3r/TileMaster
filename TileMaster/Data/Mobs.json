@@ -23,7 +23,10 @@
     },
     "Drops": [
       { "Item": "Gel", "Min": 1, "Max": 2 },
-      { "Item": "Pebble", "Chance": 0.5, "Min": 1, "Max": 3 }
+      { "Item": "Pebble", "Chance": 0.5, "Min": 1, "Max": 3 },
+      { "Item": "Copper Ore", "Chance": 0.05 },
+      { "Item": "Tin Ore", "Chance": 0.05 },
+      { "Item": "Iron Ore", "Chance": 0.05 }
     ]
   },
   {
@@ -65,7 +68,10 @@
     },
     "Drops": [
       { "Item": "Torch", "Chance": 0.25, "Min": 1, "Max": 2 },
-      { "Item": "Sword", "Chance": 0.02 }
+      { "Item": "Copper Sword", "Chance": 0.02 },
+      { "Item": "Copper Ore", "Chance": 0.08 },
+      { "Item": "Tin Ore", "Chance": 0.08 },
+      { "Item": "Iron Ore", "Chance": 0.08 }
     ]
   },
   {
@@ -93,7 +99,10 @@
     "Drops": [
       { "Item": "Gel", "Min": 1, "Max": 3 },
       { "Item": "Pebble", "Chance": 0.5, "Min": 2, "Max": 4 },
-      { "Item": "Tree Seed", "Chance": 0.3 }
+      { "Item": "Tree Seed", "Chance": 0.3 },
+      { "Item": "Copper Ore", "Chance": 0.05 },
+      { "Item": "Tin Ore", "Chance": 0.05 },
+      { "Item": "Iron Ore", "Chance": 0.05 }
     ]
   },
   {
@@ -120,7 +129,10 @@
     },
     "Drops": [
       { "Item": "Gel", "Min": 2, "Max": 3 },
-      { "Item": "Torch", "Chance": 0.5, "Min": 1, "Max": 3 }
+      { "Item": "Torch", "Chance": 0.5, "Min": 1, "Max": 3 },
+      { "Item": "Copper Ore", "Chance": 0.05 },
+      { "Item": "Tin Ore", "Chance": 0.05 },
+      { "Item": "Iron Ore", "Chance": 0.05 }
     ]
   },
   {
@@ -148,7 +160,10 @@
     "Drops": [
       { "Item": "Gel", "Min": 2, "Max": 5 },
       { "Item": "Granite", "Chance": 0.75, "Min": 2, "Max": 5 },
-      { "Item": "Lantern", "Chance": 0.05 }
+      { "Item": "Lantern", "Chance": 0.05 },
+      { "Item": "Copper Ore", "Chance": 0.05 },
+      { "Item": "Tin Ore", "Chance": 0.05 },
+      { "Item": "Iron Ore", "Chance": 0.05 }
     ]
   },
   {
@@ -178,7 +193,10 @@
     "Drops": [
       { "Item": "Gel", "Min": 1, "Max": 3 },
       { "Item": "Sand", "Chance": 0.75, "Min": 2, "Max": 5 },
-      { "Item": "Cactus", "Chance": 0.3, "Min": 1, "Max": 2 }
+      { "Item": "Cactus", "Chance": 0.3, "Min": 1, "Max": 2 },
+      { "Item": "Copper Ore", "Chance": 0.05 },
+      { "Item": "Tin Ore", "Chance": 0.05 },
+      { "Item": "Iron Ore", "Chance": 0.05 }
     ]
   },
   {
@@ -208,7 +226,10 @@
     "Drops": [
       { "Item": "Gel", "Min": 1, "Max": 3 },
       { "Item": "Snow", "Chance": 0.75, "Min": 2, "Max": 5 },
-      { "Item": "Ice", "Chance": 0.5, "Min": 1, "Max": 3 }
+      { "Item": "Ice", "Chance": 0.5, "Min": 1, "Max": 3 },
+      { "Item": "Copper Ore", "Chance": 0.05 },
+      { "Item": "Tin Ore", "Chance": 0.05 },
+      { "Item": "Iron Ore", "Chance": 0.05 }
     ]
   },
   {
@@ -236,6 +257,8 @@
     },
     "Drops": [
       { "Item": "Mining Helmet", "Chance": 0.05 },
+      { "Item": "Copper Ore", "Chance": 0.25, "Min": 1, "Max": 3 },
+      { "Item": "Tin Ore", "Chance": 0.25, "Min": 1, "Max": 3 },
       { "Item": "Iron Ore", "Chance": 0.4, "Min": 1, "Max": 3 },
       { "Item": "Torch", "Chance": 0.25, "Min": 1, "Max": 2 }
     ]

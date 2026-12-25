@@ -22,6 +22,22 @@ namespace TileMaster.Test
             Assert.Equal(400f + 800f * parallax, higher, 2);
         }
 
+        [Theory]
+        [InlineData(0f)]
+        [InlineData(150f)]
+        [InlineData(200f)]
+        [InlineData(12345.5f)]
+        [InlineData(-30f)]
+        public void GetRepeatOffset_StartsAtTheEdgeOrLessThanOneCopyBefore(float shift)
+        {
+            const int size = 200;
+            float offset = ScrollingBackground.GetRepeatOffset(shift, size);
+
+            Assert.InRange(offset, -size + 0.001f, 0f);
+            // A whole number of copies away from where the shift puts the first one
+            Assert.Equal(0f, (offset + shift) % size, 2);
+        }
+
         [Fact]
         public void FindVisibleRegions_FullyOpaque_ReturnsWholeImage()
         {

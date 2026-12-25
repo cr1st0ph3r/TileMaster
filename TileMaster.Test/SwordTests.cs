@@ -22,7 +22,7 @@ namespace TileMaster.Test
 
         public SwordTests()
         {
-            _sword = Global.ReferenceItems[(int)Items.Sword].Clone();
+            _sword = Global.ReferenceItems[(int)Items.SteelSword].Clone();
             _sword.Texture = FakeTexture(24, 24);
         }
 
@@ -121,15 +121,19 @@ namespace TileMaster.Test
         }
 
         [Fact]
-        public void Sword_IsCraftedAtTheAnvil()
+        public void SteelSword_IsCraftedAtTheAnvil_ForTwiceTheIron()
         {
             var crafting = new CraftingManager();
-            var recipe = crafting.Recipes.Single(r => r.OutputItemId == (int)Items.Sword);
+            var recipe = crafting.Recipes.Single(r => r.OutputItemId == (int)Items.SteelSword);
             Assert.Equal("Anvil", recipe.RequiredStation);
-            _player.ActionBar[0] = new InventoryItem(Global.ReferenceItems[2], 15);
+            var iron = crafting.Recipes.Single(r => r.OutputItemId == (int)Items.IronSword);
+            int Ingots(Model.Recipe r) => r.Ingredients.Single(i => i.ItemId == (int)Items.IronIngot).Quantity;
+            Assert.Equal(2 * Ingots(iron), Ingots(recipe));
+            _player.ActionBar[0] = new InventoryItem(Global.ReferenceItems[(int)Items.IronIngot], 12);
+            _player.ActionBar[1] = new InventoryItem(Global.ReferenceItems[(int)Items.Wood], 1);
 
             Assert.True(crafting.Craft(_player, recipe));
-            Assert.Contains(_player.ActionBar.Values, i => i?.Item?.Name == "Sword");
+            Assert.Contains(_player.ActionBar.Values, i => i?.Item?.Name == "Steel Sword");
         }
     }
 }

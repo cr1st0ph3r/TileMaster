@@ -160,7 +160,7 @@ namespace TileMaster.Manager
             return drops;
         }
 
-        /// <summary>Adds the item the mob carries, and those of its <see cref="Mob.Drops"/> that chance allows.</summary>
+        /// <summary>Adds the item the mob carries, and those of its <see cref="Mob.Drops"/> that chance and the age of the player allow.</summary>
         private void AddDrops(Mob mob, List<(Item Item, int Quantity, Vector2 Position)> drops)
         {
             Vector2 position = mob.GetRectangle().Center.ToVector2();
@@ -168,10 +168,13 @@ namespace TileMaster.Manager
 
             foreach (var drop in mob.Drops)
             {
+                var item = Global.ReferenceItems[drop.ItemId];
+                if (item.Age > player?.Age) continue;
+
                 // Above 1, the rest is the chance to leave it again
                 for (double chance = Rules.GetLootChance(drop.Chance); random.NextDouble() < chance; chance--)
                 {
-                    drops.Add((Global.ReferenceItems[drop.ItemId], random.Next(drop.Min, drop.Max + 1), position));
+                    drops.Add((item, random.Next(drop.Min, drop.Max + 1), position));
                 }
             }
         }

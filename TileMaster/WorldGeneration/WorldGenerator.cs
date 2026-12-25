@@ -39,7 +39,8 @@ namespace TileMaster.WorldGeneration
             new DepositPass("Placing ores", WorldGenRules.Ores),
             new GrassPass(),
             new MossPocketPass(),
-            new SandSupportPass()
+            new SandSupportPass(),
+            new CavernWallPass()
         };
 
         public static WorldGenContext Generate(int seed, Action<string> reportProgress = null) =>

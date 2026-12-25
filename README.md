@@ -131,7 +131,7 @@ The surface is at the same height in all of them, so what larger worlds add is w
 
 ## World Generation
 
-A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, tundra forest, clay and mud patches, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, the beds of the ones under the open sky, ores, grass, moss pockets and the sandstone that holds the sand over caves. The same seed always gives the same blocks, caves and lakes.
+A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, tundra forest, clay and mud patches, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, the beds of the ones under the open sky, ores, grass, moss pockets, the sandstone that holds the sand over caves and the openings in the walls of large caverns. The same seed always gives the same blocks, caves and lakes.
 
 - **New block or ore**: add it to `TileType` and `Data/Tiles.json`, then add a rule to `WorldGenRules` saying which blocks it replaces, in which layers, how often and how large. A color in `ImageHelper.MapColors` makes it show in the debug image `GeneratedMap.png`, and one in `ExploredMap.BlockColors` in the map of the player.
 - **New kind of feature**: implement `IWorldGenPass` and add it to `WorldGenerator.CreateDefaultPasses`. Passes that open caves draw with `WorldGenContext.Carve` and go before the smoothing pass.
@@ -213,10 +213,12 @@ Copper is the first metal: it is found in the rocks of the dirt layer and in the
 
 The anvil makes armor (see [Equipment](#equipment)), a sword and a pickaxe of copper, bronze and iron (see [Iron ore](#iron-ore)). Tin is only good for bronze.
 
-| | Ingots | Wood | Stone, for comparison | Copper | Bronze | Iron |
+| | Ingots | Wood | Plain, for comparison | Copper | Bronze | Iron |
 |---|---|---|---|---|---|---|
-| Sword, damage | 6 | 1 | 12 | 14 | 17 | 20 |
+| Sword, damage | 6 | 1 | - | 14 | 17 | 20 |
 | Pickaxe, mining power | 8 | 3 | 20 | 30 | 40 | 50 |
+
+The steel sword is the best one, with a damage of 24. It takes twice the iron of the iron sword: 12 iron ingots and 1 wood.
 
 - **Sprites**: `Tools/GenerateCopperAndTinOreSprites.ps1` draws the ores from those of the iron ore, and `Tools/GenerateMetalGearSprites.ps1` everything made of metal.
 - **New metal**: add its colors to `GenerateMetalGearSprites.ps1`, its ore as any other block (see [World Generation](#world-generation)), and its items, recipes and set to the files in `Data`.
@@ -239,7 +241,7 @@ Sand can't stay in mid-air: `FallingBlockManager` drops it when what is under it
 
 Sandstone is the rock of the desert: as hard as stone, and it stays where it is placed, also in the background. World generation puts it over caves to hold the sand (`SandSupportPass`), and in place of the stone patches that are in sand (`DepositRule.TileInSand`). Moss doesn't grow on it, and recipes that need stone don't take it. The furnace bakes it into sandstone brick, a harder block for building.
 
-- **Sprites**: `Tools/GenerateDesertSprites.ps1` draws the sand, its slope, the sandstone and its brick, the color of the cactus and their icons. `CactusAutotile` draws the shape of the cactus when the game starts, and `Tools/GenerateCactusSwordSprites.ps1` makes the cactus sword from the sword.
+- **Sprites**: `Tools/GenerateDesertSprites.ps1` draws the sand, its slope, the sandstone and its brick, the color of the cactus and their icons. `CactusAutotile` draws the shape of the cactus when the game starts, and `Tools/GenerateCactusSwordSprites.ps1` makes the cactus sword from the steel one, whose texture is still called `Sword`.
 
 The furnace also melts sand into glass. It is a solid block, but light goes through it and the background shows behind it. In the background it works as a window, which lets in the light of the sky. To make another block see-through, set `IsTransparent` in `Tiles.json` and draw it with some transparency. `Tools/GenerateGlassSprites.ps1` draws the glass and its icon.
 
@@ -259,6 +261,14 @@ The forest, the tundra forest and the desert each have a landscape behind the su
 
 - **Images**: `Tools/GenerateSurfaceBackgrounds.ps1` draws them.
 - **New landscape**: put its three images in a folder of `Content/Layers` and in `Content.mgcb`, and add the folder to `BackgroundManager.LandscapeFolders`.
+
+Below the surface, the caverns, the underground and the underworld each have their own images: `Back`, `Middle` and `Front`. They repeat in every direction, so they cover the screen at any depth. They show where there is no block and no [background](#background) one: the large caverns of new worlds have no wall in the middle (`CavernWallPass`), and the player can remove more. What shows is as dark as a wall there would be, so it has to be lit too. One place fades into the next.
+
+All of this is only from `Global.OpenSkyDepth` rows below the ground on. Further up, a missing wall is a hole to the sky: it lets in the light and the rain, and shows as sky on the world map.
+
+The main menu shows the landscape of the forest.
+
+- **Images**: `Tools/GenerateCaveBackgrounds.ps1` draws them.
 
 ## Trees
 
@@ -320,7 +330,7 @@ Recipes are defined in `Data/Recipes.json`. Items and stations are written with 
 
 A mistake, like an item that doesn't exist, stops the game at startup with a message that says which recipe is wrong.
 
-It starts with wood, which tree trunks drop: a crafting table is made by hand, and so are torches, from wood and the gel that slimes drop; the furnace and the anvil at the crafting table, the bow and its arrows also at the crafting table, and the sword at the anvil. Cactus dyes torches green by hand, and makes the cactus sword at the crafting table: weaker than the sword, but faster. A tile drops the item that places it, unless `DropItem` in `Tiles.json` names another one. `DropMin` and `DropMax` say how many, and `BonusDropItem` with `BonusDropChance` adds another item now and then.
+It starts with wood, which tree trunks drop: a crafting table is made by hand, and so are torches, from wood and the gel that slimes drop; the furnace and the anvil at the crafting table, the bow and its arrows also at the crafting table, and the swords of metal at the anvil. Cactus dyes torches green by hand, and makes the cactus sword at the crafting table: weaker than the others, but faster. A tile drops the item that places it, unless `DropItem` in `Tiles.json` names another one. `DropMin` and `DropMax` say how many, and `BonusDropItem` with `BonusDropChance` adds another item now and then.
 
 - **New crafting station**: add a placeable item with `"IsInteractive": true` and `"InteractionType": 0` to `Items.json`, and use its name as the `Station` of its recipes.
 - **Sprites**: `Tools/GenerateCraftingTableSprites.ps1` draws the crafting table and the wood, `Tools/GenerateAnvilSprites.ps1` the anvil, and `Tools/GenerateGelSprites.ps1` the gel.
@@ -385,7 +395,7 @@ Lights also work in the hand: while one is selected in the action bar, the playe
 A light with an `UprightTextureName` is drawn according to what holds it: upright on the floor, on a background wall or under a ceiling, and with `TextureName` leaning away from a block at its side. That texture is drawn for a block on the left, and mirrored for one on the right. The pose comes from the neighboring tiles (`Map.GetAttachedPose`), so it isn't saved.
 
 - **Sprites**: `Tools/GenerateLanternSprites.ps1` draws the lantern, `Tools/GenerateGraniteSprites.ps1` the three textures of the granite and its icon, and `Tools/GenerateTorchSprites.ps1` the upright torch and the green one.
-- **Testing**: the command `add item lantern cur` places a lantern at the cursor. It takes the name or id of any item, and `(x,y)` instead of `cur` for another tile. Items that can't be placed, like tools, go to the action bar or the inventory instead.
+- **Testing**: the command `add item lantern cur` places a lantern at the cursor. It takes the name or id of any item, and `(x,y)` instead of `cur` for another tile. Items that can't be placed, like tools, go to the action bar or the inventory instead. So does everything when the position is left out, or with an amount: `add item bronze ingot 20`.
 
 ## Stations
 
@@ -422,7 +432,25 @@ A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `Biom
 - **Worn items**: `WornItem` is the `Name` of an item that all the mobs of a kind wear. A light source lights the way, like the helmet of the miner zombie. It has to be drawn in the sprite, and only drops if it is also in `Drops`.
 - **Drops**: `Drops` lists what a mob can leave when it is defeated, like `{ "Item": "Pebble", "Chance": 0.5, "Min": 1, "Max": 3 }`. `Item` is a `Name` from `Items.json`. Each line has its own chance, so a mob can leave several items or none. `Chance`, `Min` and `Max` are 1 when left out. Mobs that leave or despawn drop nothing, and mistakes in the file are reported when the game starts.
 - **Debuffs**: `HitDebuff` gives a debuff to the player with each hit, like `{ "Type": "Frozen", "Seconds": 4 }` (see [Debuffs](#debuffs)).
-- **Testing**: the command `add mob 2 cur` places a zombie at the cursor, `add mob 2 cur item` one that always carries its item, and `set time night` brings the night.
+- **Testing**: the command `add mob 2 cur` places a zombie at the cursor, `add mob 2 5 cur` five of them side by side (up to 50), `add mob 2 cur item` one that always carries its item, and `set time night` brings the night.
+
+## Ages
+
+The player goes through ages by working better metals. Mobs only drop the ores of the ages up to theirs:
+
+| Age | Reached by making | Mobs also drop |
+|---|---|---|
+| Copper | The start | Copper ore |
+| Bronze | Anything of bronze at the anvil | Tin ore |
+| Iron | Anything of iron at the anvil, or the steel sword | Iron ore |
+
+Only making an item counts, not smelting ingots nor finding it. Making something of iron first skips the Bronze Age, and unlocks its drops too. Slimes have a 5% chance of leaving each ore, zombies 8%, and miner zombies, which leave up to 3, 25% for copper and tin and 40% for iron. A banner and a sound announce each new age.
+
+The age is in `Player.Age` and is saved with the player, so each world has its own. In saves from before there were ages, it is that of the gear the player carries and wears (`Player.GuessAge`).
+
+- **Items**: `Age` in `Items.json` is the age that making the item brings, and mobs don't drop the item before it, whatever their `Drops` say. Leave it out for items that don't belong to any.
+- **New age**: add it to the `Age` enum, in order, and set it on its ore and its gear. Then add the ore to the `Drops` of the mobs.
+- **Sound**: `Tools/GenerateAgeSound.ps1` makes it.
 
 ## Difficulty
 

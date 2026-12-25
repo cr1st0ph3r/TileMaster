@@ -231,3 +231,12 @@
 			New players start with only a copper pickaxe. Everything else has to be found or made.
 			The copper pickaxe swings slower than the others, so that the ones of bronze and iron are better in everything.
 			Add abandoned buildings to the surface of new worlds, a few in each. They can be repaired or mined. One of them is a workshop with a furnace, an anvil and a chest with items.
+			Add a button to the window of chests that takes everything at once. What does not fit stays in the chest.
+			The sword is now the steel sword, the best one. Those that players already have turn into it. It is made from 12 iron ingots and 1 wood instead of stone. Zombies drop a copper sword instead.
+			Add the ages of copper, bronze and iron. Slimes and zombies can now drop ore: copper at first, tin after making something of bronze, and iron after making something of iron. Miner zombies also keep their iron until then, and drop copper and tin.
+			Reaching an age is announced with a banner and a sound. It is saved in each world. In worlds from before, it depends on the gear that the player has.
+			The commands add item and add mob can take an amount. Items go to the inventory when it is given, or when the position is left out.
+			The caverns, the underground and the underworld now have pixel art backgrounds in three depths, like the surface. They take much less space.
+			Large caverns deep in new worlds have openings in their walls, which show the caves in the distance. They are dark until they are lit. Without a wall it is now also dark deep in worlds from before.
+			The backgrounds of the caves fade into each other.
+			The main menu shows the landscape of the game, moving, instead of an image.

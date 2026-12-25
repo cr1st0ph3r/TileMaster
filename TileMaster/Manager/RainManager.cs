@@ -106,7 +106,7 @@ namespace TileMaster.Manager
         {
             int x = ToTile(position.X);
             int y = ToTile(position.Y);
-            if (map.GetBackgroundTileAt(x, y) is { TileId: not 0 }) return false;
+            if (Global.IsBelowSky(y) || map.GetBackgroundTileAt(x, y) is { TileId: not 0 }) return false;
 
             // Null while the chunk is not loaded, which is only far above
             for (; y >= 0; y--)

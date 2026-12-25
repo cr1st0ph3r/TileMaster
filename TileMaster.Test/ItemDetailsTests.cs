@@ -16,7 +16,7 @@ namespace TileMaster.Test
             ItemDetails.For(Global.ReferenceItems.First(i => i.Id == (int)item), Global.ReferenceItems, new CraftingManager().Recipes);
 
         [Theory]
-        [InlineData(Items.Sword, "Melee weapon", "Damage: 12", "Knockback: 2", "Use time: 0.4 s")]
+        [InlineData(Items.SteelSword, "Melee weapon", "Damage: 24", "Knockback: 2", "Use time: 0.4 s")]
         [InlineData(Items.Slingshot, "Ranged weapon", "Damage: 5", "Knockback: 2", "Range: up to 100 blocks", "Ammo: Pebble", "Use time: 1 s")]
         [InlineData(Items.Pebble, "Ammunition", "Ammo for: Slingshot")]
         [InlineData(Items.WoodenBow, "Ranged weapon", "Damage: 6", "Knockback: 2", "Range: up to 100 blocks", "Ammo: Wooden Arrow, Fire Arrow", "Use time: 0.8 s")]
@@ -40,11 +40,11 @@ namespace TileMaster.Test
         [InlineData(Items.Torch, "Light source", "Light: orange, flickering", "Used to make: Green Torch")]
         [InlineData(Items.GreenTorch, "Light source", "Light: light green, flickering")]
         [InlineData(Items.Chest, "Container", "Size: 2 x 2 blocks")]
-        [InlineData(Items.Anvil, "Crafting station", "Size: 2 x 1 blocks", "Makes: Sword, Lantern, Iron Bucket, Copper Helmet, Copper Chestplate, Copper Leggings, Copper Boots, Copper Gloves, Copper Sword, Copper Pickaxe, Bronze Helmet, Bronze Chestplate, Bronze Leggings, Bronze Boots, Bronze Gloves, Bronze Sword, Bronze Pickaxe, Iron Helmet, Iron Chestplate, Iron Leggings, Iron Boots, Iron Gloves, Iron Sword, Iron Pickaxe")]
+        [InlineData(Items.Anvil, "Crafting station", "Size: 2 x 1 blocks", "Makes: Lantern, Iron Bucket, Copper Helmet, Copper Chestplate, Copper Leggings, Copper Boots, Copper Gloves, Copper Sword, Copper Pickaxe, Bronze Helmet, Bronze Chestplate, Bronze Leggings, Bronze Boots, Bronze Gloves, Bronze Sword, Bronze Pickaxe, Iron Helmet, Iron Chestplate, Iron Leggings, Iron Boots, Iron Gloves, Iron Sword, Steel Sword, Iron Pickaxe")]
         [InlineData(Items.Furnace, "Crafting station", "Size: 2 x 3 blocks", "Light: orange, flickering, only while working", "Makes: Stone Brick, Sandstone Brick, Glass, Clay, Roof Tiles, Iron Ingot, Copper Ingot, Tin Ingot, Bronze Ingot")]
-        [InlineData(Items.Stone, "Block", "Hardness: 50", "Used to make: Furnace, Anvil, Wooden Arrow, Sword, Stone Brick")]
+        [InlineData(Items.Stone, "Block", "Hardness: 50", "Used to make: Furnace, Anvil, Wooden Arrow, Stone Brick")]
         [InlineData(Items.IronBucket, "Tool", "Use time: 0.2 s")]
-        [InlineData(Items.IronIngot, "Material", "Used to make: Iron Bucket, Iron Helmet, Iron Chestplate, Iron Leggings, Iron Boots, Iron Gloves, Iron Sword, Iron Pickaxe")]
+        [InlineData(Items.IronIngot, "Material", "Used to make: Iron Bucket, Iron Helmet, Iron Chestplate, Iron Leggings, Iron Boots, Iron Gloves, Iron Sword, Steel Sword, Iron Pickaxe")]
         [InlineData(Items.IronChestplate, "Chestpiece", "Defense: 1", "Iron armor: +5 defense with all 5 pieces")]
         [InlineData(Items.TinIngot, "Material", "Used to make: Bronze Ingot")]
         [InlineData(Items.BronzeSword, "Melee weapon", "Damage: 17", "Knockback: 2", "Use time: 0.4 s")]

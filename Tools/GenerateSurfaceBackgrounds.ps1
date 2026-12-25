@@ -49,20 +49,6 @@ public static class SurfaceArt
         }
     }
 
-    static Bitmap Sky(int w, int h, int top, int bottom, int steps)
-    {
-        Color a = C(top), z = C(bottom);
-        Color[] p = new Color[steps];
-        for (int i = 0; i < steps; i++)
-        {
-            double t = i / (steps - 1.0);
-            p[i] = Color.FromArgb(255, (int)(a.R + (z.R - a.R) * t), (int)(a.G + (z.G - a.G) * t), (int)(a.B + (z.B - a.B) * t));
-        }
-        Bitmap b = new Bitmap(w, h, PixelFormat.Format32bppArgb);
-        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) b.SetPixel(x, y, Shade(p, y / (h - 1.0), x, y));
-        return b;
-    }
-
     static void Cloud(Bitmap b, Random r, int cx, int baseY, int width, Color[] p)
     {
         int n = 4 + width / 14;
@@ -372,8 +358,6 @@ public static class SurfaceArt
 
     public static void Generate(string dir)
     {
-        Save(Sky(64, 540, 0x5AD2D2, 0xC4F5E8, 14), dir, "Background");
-
         Color[] cloud = P(0xFFFFFF, 0xEFFBFA, 0xD3EFF0, 0xB2DFE4);
         Save(Clouds(11, 800, 130, 6, 40, 85, P(0xF4FEFC, 0xDDF7F4, 0xC3ECEC, 0xACE0E3)), dir, "Clouds_Slow");
         Save(Clouds(5, 1000, 170, 4, 85, 135, cloud), dir, "Clouds_Fast");

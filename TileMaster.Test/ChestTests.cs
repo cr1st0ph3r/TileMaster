@@ -1,3 +1,4 @@
+using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Manager;
@@ -35,6 +36,46 @@ namespace TileMaster.Test
             Assert.Equal("Chest", Assert.Single(map.PerformActionOnTile(1, Id(X + dx, Y + dy), ToolAction.MineBlock)).Name);
             Assert.Null(tile.PlacedItem);
             Assert.Null(ContainerManager.GetContainer(container.Id));
+        }
+
+        [Fact]
+        public void TakeAll_EmptiesTheChest()
+        {
+            TestHelper.Initialize();
+            var stone = Global.ReferenceItems[(int)Items.Stone];
+            var player = new Player();
+            player.ActionBar[0] = new InventoryItem(stone, 1);
+            var container = new Container();
+            container.Items[0] = new InventoryItem(stone, 5);
+            container.Items[39] = new InventoryItem(Global.ReferenceItems[(int)Items.Anvil], 1);
+
+            player.TakeAll(container);
+
+            Assert.Equal(40, container.Items.Count);
+            Assert.All(container.Items.Values, Assert.Null);
+            Assert.Equal(6, player.ActionBar[0].Quantity);
+            Assert.Equal("Anvil", player.ActionBar[1].Item.Name);
+        }
+
+        [Fact]
+        public void TakeAll_LeavesWhatDoesNotFit()
+        {
+            TestHelper.Initialize();
+            var stone = Global.ReferenceItems[(int)Items.Stone];
+            var anvil = Global.ReferenceItems[(int)Items.Anvil];
+            var player = new Player();
+            for (int i = 0; i < 10; i++) player.ActionBar[i] = new InventoryItem(stone, stone.StackSize);
+            for (int i = 0; i < Player.InventorySlots; i++) player.Inventory[i] = new InventoryItem(stone, stone.StackSize);
+            player.Inventory[7].Quantity -= 2;
+            var container = new Container();
+            container.Items[0] = new InventoryItem(anvil, 1);
+            container.Items[1] = new InventoryItem(stone, 5);
+
+            player.TakeAll(container);
+
+            Assert.Equal(1, container.Items[0].Quantity);
+            Assert.Equal(3, container.Items[1].Quantity);
+            Assert.Equal(stone.StackSize, player.Inventory[7].Quantity);
         }
     }
 }

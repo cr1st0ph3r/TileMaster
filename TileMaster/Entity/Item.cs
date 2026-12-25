@@ -17,6 +17,10 @@ namespace TileMaster.Entity
         public int StackSize { get; set; } = 1000;
         public bool IsTile { get; set; }
         /// <summary>
+        /// Making the item brings the player to this age, and mobs don't drop it before. Null if it doesn't belong to any.
+        /// </summary>
+        public Age? Age { get; set; }
+        /// <summary>
         /// Whether the item is a tool (e.g., pickaxe, axe).
         /// </summary>
         public bool IsTool { get; set; }

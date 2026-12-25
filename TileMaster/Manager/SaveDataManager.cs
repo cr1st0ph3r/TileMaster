@@ -24,6 +24,8 @@ namespace TileMaster.Manager
         public Dictionary<int, InventoryItem> Equipment { get; set; }
         /// <summary>Null in saves made before items could stay on the ground.</summary>
         public List<GroundItem> GroundItems { get; set; }
+        /// <summary>Null in saves made before there were ages.</summary>
+        public Age? Age { get; set; }
     }
 
     /// <summary>An item that is not in the inventory yet, see <see cref="PickupManager"/>.</summary>
@@ -448,7 +450,8 @@ namespace TileMaster.Manager
                         Inventory = player.Inventory,
                         ActionBar = player.ActionBar,
                         Equipment = player.Equipment,
-                        GroundItems = groundItems
+                        GroundItems = groundItems,
+                        Age = player.Age
                     };
 
                     var options = new JsonSerializerOptions { IncludeFields = true, WriteIndented = true };

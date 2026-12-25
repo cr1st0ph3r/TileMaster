@@ -13,9 +13,14 @@ namespace TileMaster.Manager
         public Dictionary<Layer, List<ScrollingBackground>> Backgrounds;
         private Player _player;
         private Layer _currentLayer;
+        /// <summary>The cave that fades into the current one, while <see cref="_caveFade"/> is below 1.</summary>
+        private Layer _lastLayer;
+        private float _caveFade = 1f;
+        /// <summary>Seconds that one cave takes to turn into the next.</summary>
+        private const float CaveFadeSeconds = 1.5f;
 
-        /// <summary>Screen pixels per texture pixel of the surface art.</summary>
-        private const int SurfaceScale = 2;
+        /// <summary>Screen pixels per texture pixel of the art.</summary>
+        private const int ArtScale = 2;
 
         private SkyRenderer _sky;
         private WeatherCycle _weather;
@@ -47,11 +52,11 @@ namespace TileMaster.Manager
                 // Clouds - move on their own
                 new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Clouds_Slow"), player, 0.03f, true, 6f)
                 {
-                    Layer = 0.2f, Haze = 1f, Scale = SurfaceScale, GroundAnchor = 0.03f, VerticalParallax = 0.02f,
+                    Layer = 0.2f, Haze = 1f, Scale = ArtScale, GroundAnchor = 0.03f, VerticalParallax = 0.02f,
                 },
                 new ScrollingBackground(Content.Load<Texture2D>("Layers/Surface/Clouds_Fast"), player, 0.06f, true, 14f)
                 {
-                    Layer = 0.3f, Haze = 1f, Scale = SurfaceScale, GroundAnchor = 0.08f, VerticalParallax = 0.04f,
+                    Layer = 0.3f, Haze = 1f, Scale = ArtScale, GroundAnchor = 0.08f, VerticalParallax = 0.04f,
                 },
             };
 
@@ -62,7 +67,7 @@ namespace TileMaster.Manager
                 {
                     var background = new ScrollingBackground(Content.Load<Texture2D>($"Layers/{folder}/{texture}"), player, parallax)
                     {
-                        Layer = depth, Haze = haze, Scale = SurfaceScale, GroundAnchor = anchor, VerticalParallax = verticalParallax, ExtendDown = true,
+                        Layer = depth, Haze = haze, Scale = ArtScale, GroundAnchor = anchor, VerticalParallax = verticalParallax, ExtendDown = true,
                     };
                     _landscapes.Add((biome, background));
                     Backgrounds[Layer.Surface].Add(background);
@@ -75,23 +80,22 @@ namespace TileMaster.Manager
             // 2. Sky - the same layers, so the landscape stays in view (and sinks) while climbing the mountains
             Backgrounds[Layer.Sky] = Backgrounds[Layer.Surface];
 
-            // 3. Caverns
-            Backgrounds[Layer.Caverns] = new List<ScrollingBackground>()
+            // 3. Caves - low-res pixel art made by Tools/GenerateCaveBackgrounds.ps1, which repeats in every direction
+            foreach (var layer in new[] { Layer.Caverns, Layer.Underground, Layer.Underworld })
             {
-                 new ScrollingBackground(Content.Load<Texture2D>("Layers/Caverns/Background"), player, 0.1f) { Layer = 0.1f }
-            };
+                ScrollingBackground CreateCave(string texture, float parallax, float depth) =>
+                    new ScrollingBackground(Content.Load<Texture2D>($"Layers/{layer}/{texture}"), player, parallax)
+                    {
+                        Layer = depth, Scale = ArtScale, VerticalParallax = parallax,
+                    };
 
-            // 4. Underground
-            Backgrounds[Layer.Underground] = new List<ScrollingBackground>()
-            {
-                 new ScrollingBackground(Content.Load<Texture2D>("Layers/Underground/Background"), player, 0.1f) { Layer = 0.1f }
-            };
-
-            // 5. Underworld
-            Backgrounds[Layer.Underworld] = new List<ScrollingBackground>()
-            {
-                 new ScrollingBackground(Content.Load<Texture2D>("Layers/Underworld/Background"), player, 0.1f) { Layer = 0.1f }
-            };
+                Backgrounds[layer] = new List<ScrollingBackground>()
+                {
+                    CreateCave("Back", 0.08f, 0.1f),
+                    CreateCave("Middle", 0.2f, 0.2f),
+                    CreateCave("Front", 0.38f, 0.3f),
+                };
+            }
         }
 
         public void Dispose() => _sky?.Dispose();
@@ -99,7 +103,7 @@ namespace TileMaster.Manager
         /// <param name="biome">The biome the player is in, which picks the landscape of the surface.</param>
         public void Update(GameTime gameTime, Biome? biome)
         {
-            _currentLayer = _player.Layer;
+            UpdateLayer((float)gameTime.ElapsedGameTime.TotalSeconds);
 
             _sceneryFade.Update(biome, (float)gameTime.ElapsedGameTime.TotalSeconds);
             foreach (var (landscape, background) in _landscapes) background.Opacity = _sceneryFade.GetOpacity(landscape);
@@ -117,6 +121,23 @@ namespace TileMaster.Manager
             }
         }
 
+        private void UpdateLayer(float seconds)
+        {
+            if (_player.Layer != _currentLayer)
+            {
+                _lastLayer = _currentLayer;
+                _currentLayer = _player.Layer;
+                _caveFade = IsCave(_lastLayer) && IsCave(_currentLayer) ? 0f : 1f;
+            }
+            _caveFade = System.Math.Min(1f, _caveFade + seconds / CaveFadeSeconds);
+        }
+
+        private static bool IsCave(Layer layer) => layer is Layer.Caverns or Layer.Underground or Layer.Underworld;
+
+        /// <summary>The height for the camera that shows the most of the landscape, for when there is no ground in front.</summary>
+        public float GetScenicCameraY() =>
+            _landscapes[^1].Background.GetCameraYToShowAll(Global.WindowHeight, Global.GroundLevel * Global.TileSize);
+
         /// <summary>
         /// Draws the backgrounds of the current layer in their own sprite batches.
         /// Leading fully opaque layers (cave walls) are drawn without blending, which is cheaper on weak GPUs;
@@ -129,6 +150,18 @@ namespace TileMaster.Manager
             if (_currentLayer == Layer.Surface || _currentLayer == Layer.Sky)
             {
                 _sky.Draw(gameTime, spriteBatch, Game.camera.Position.Y);
+            }
+
+            if (_caveFade < 1f) DrawLayers(gameTime, spriteBatch, transform, Backgrounds[_lastLayer], 1f);
+            DrawLayers(gameTime, spriteBatch, transform, layers, _caveFade);
+        }
+
+        /// <param name="caveOpacity">Only for caves: the landscapes have their own, see <see cref="SceneryFade"/>.</param>
+        private static void DrawLayers(GameTime gameTime, SpriteBatch spriteBatch, Matrix transform, List<ScrollingBackground> layers, float caveOpacity)
+        {
+            foreach (var layer in layers)
+            {
+                if (!layer.GroundAnchor.HasValue) layer.Opacity = caveOpacity;
             }
 
             int i = 0;

@@ -49,6 +49,18 @@ namespace TileMaster
         public static int GroundLevel = (int)(MapHeight * 0.3);
 
         /// <summary>
+        /// Rows below <see cref="GroundLevel"/> where a missing background wall stops being a hole to the sky, and shows
+        /// distant caves instead. It is further down than what is on screen from <see cref="Entity.Enums.Layer.Surface"/>,
+        /// where the landscape is drawn behind the walls
+        /// </summary>
+        public const int OpenSkyDepth = 120;
+
+        /// <summary>
+        /// Whether the sky can't be seen from a row, not even without a background wall. See <see cref="OpenSkyDepth"/>
+        /// </summary>
+        public static bool IsBelowSky(int gridY) => gridY >= GroundLevel + OpenSkyDepth;
+
+        /// <summary>
         /// Defines where the grass is allowed to grow (world generation)
         /// </summary>
         public static int GrassLevel = GroundLevel + 5;

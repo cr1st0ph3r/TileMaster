@@ -123,7 +123,7 @@ namespace TileMaster.Map
                     // The background gets more light than the blocks, but can only be seen where there is none in front
                     if (!IsLit(tile) && (tile.IsSolid || wall == null || !IsLit(wall))) continue;
 
-                    byte cell = GetCell(tile, wall);
+                    byte cell = GetCell(tile, wall, Global.IsBelowSky(y));
                     int i = y * Width + x;
                     if (_cells[i] == cell) continue;
 
@@ -146,12 +146,13 @@ namespace TileMaster.Map
         private static bool IsLit(Tile tile) =>
             tile.ColorFilter is Color light && Math.Max(light.R, Math.Max(light.G, light.B)) >= MinLight;
 
-        private static byte GetCell(CollisionTile tile, BackgroundTile wall)
+        /// <param name="belowSky">A missing wall is shown as one of dirt instead of as sky.</param>
+        private static byte GetCell(CollisionTile tile, BackgroundTile wall, bool belowSky)
         {
             if (tile.TileId != (int)TileType.Air) return (byte)(FirstBlock + tile.TileId);
             if (tile.IsSubmerged) return (byte)(FirstBlock + (int)(tile.IsLava ? TileType.Lava : TileType.Water));
             if (wall != null && wall.TileId != (int)TileType.Air) return (byte)(FirstWall + wall.TileId);
-            return Sky;
+            return belowSky ? (byte)(FirstWall + (int)TileType.Dirt) : Sky;
         }
 
         private static Color[] BuildCellColors()

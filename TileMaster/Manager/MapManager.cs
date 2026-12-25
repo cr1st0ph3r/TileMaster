@@ -99,6 +99,7 @@ namespace TileMaster.Manager
                     player.Inventory = playerData.Inventory;
                     player.ActionBar = playerData.ActionBar;
                     if (playerData.Equipment != null) player.Equipment = playerData.Equipment;
+                    player.Age = playerData.Age ?? player.GuessAge();
                 }
                 else
                 {
@@ -392,7 +393,7 @@ namespace TileMaster.Manager
             var first = chunk.Tiles[0];
             for (int x = first.X; x < first.X + Global.ChunkSize; x++)
             {
-                for (int y = System.Math.Max(0, first.Y - 1); y < first.Y + Global.ChunkSize; y++)
+                for (int y = System.Math.Max(0, first.Y - 1); y < first.Y + Global.ChunkSize && !Global.IsBelowSky(y); y++)
                 {
                     if (world.Walls[x, y] == (int)TileType.Air) return true;
                 }

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TileMaster.Data;
 using TileMaster.Entity;
+using TileMaster.Entity.Enums;
 using TileMaster.Model;
 
 namespace TileMaster.Manager
@@ -62,6 +63,7 @@ namespace TileMaster.Manager
                 int left = player.AddItem(itemRef, recipe.OutputQuantity);
                 // What doesn't fit falls at the player's feet. No Game instance exists when running headless (e.g. unit tests)
                 if (left > 0) Game.GetInstance()?.PickupManager.Spawn(player.GetRectangle().Center.ToVector2(), itemRef, left, player);
+                if (itemRef.Age is Age age) player.ReachAge(age);
             }
 
             return true;

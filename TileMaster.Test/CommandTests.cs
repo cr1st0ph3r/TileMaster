@@ -34,6 +34,30 @@ namespace TileMaster.Test
         }
 
         [Theory]
+        [InlineData("bronze ingot", "bronze ingot", null, false)]
+        [InlineData("bronze ingot 20", "bronze ingot", 20, false)]
+        [InlineData("stone brick cur", "stone brick", null, true)]
+        [InlineData("stone 5 cur", "stone", 5, true)]
+        [InlineData("stone (3,4) 5", "stone", 5, true)]
+        [InlineData("16", "16", null, false)]
+        [InlineData("16 5", "16", 5, false)]
+        public void AddArguments_HaveAnOptionalAmountAndPosition(string text, string expectedName, int? expectedAmount, bool hasPosition)
+        {
+            Assert.True(CommandHelper.TryParseAddArguments(text.Split(' '), new Point(3, 4), out var name, out var amount, out var position));
+            Assert.Equal((expectedName, expectedAmount), (name, amount));
+            Assert.Equal(hasPosition ? new Point(3, 4) : null, position);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("stone 0")]
+        [InlineData("stone -5")]
+        public void AddArguments_NeedANameAndAPositiveAmount(string text)
+        {
+            Assert.False(CommandHelper.TryParseAddArguments(text.Split(' '), new Point(3, 4), out _, out _, out _));
+        }
+
+        [Theory]
         [InlineData("cur", 3, 4)]
         [InlineData("cursor", 3, 4)]
         [InlineData("c", 3, 4)]

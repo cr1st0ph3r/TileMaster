@@ -187,7 +187,7 @@ namespace TileMaster.Manager
                     solid[i] = Map.Map.BlocksLight(tile);
 
                     var bgTile = map.GetBackgroundTileAt(rx + lx, ry + ly);
-                    skyHole[i] = bgTile == null || bgTile.TileId == 0 || Map.Map.IsTransparent(bgTile);
+                    skyHole[i] = !Global.IsBelowSky(ry + ly) && (bgTile == null || bgTile.TileId == 0 || Map.Map.IsTransparent(bgTile));
 
                     light[i] = Vector3.Zero;
                     backgroundLight[i] = Vector3.Zero;
