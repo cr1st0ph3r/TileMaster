@@ -63,8 +63,8 @@ namespace TileMaster.Manager
 
         private DifficultyRules Rules => DifficultyRules.Of(Difficulty);
 
-        /// <summary>Whether it is too bright on the surface for the mobs that fear the day. While it rains it never is.</summary>
-        private bool IsDaylight => map.dayNight.IsSunUp && !map.weather.IsRaining;
+        /// <summary>Whether the sun drives away the mobs that fear the day. Clouds keep it off them, also without rain.</summary>
+        private bool IsDaylight => map.dayNight.IsSunUp && !map.weather.IsCloudy;
 
         /// <summary>Raised when one of the mobs makes a sound.</summary>
         public event Action<Mob, Sound> SoundMade;
@@ -209,8 +209,8 @@ namespace TileMaster.Manager
         }
 
         /// <summary>
-        /// At sunrise, or when the rain stops during the day, sends the mobs of the surface layer that fear the day towards the closest side of the screen.
-        /// Those still around at sunset, or when it starts to rain, go back to chasing the player.
+        /// At sunrise, or when the sky clears during the day, sends the mobs of the surface layer that fear the day towards the closest side of the screen.
+        /// Those still around at sunset, or when clouds come, go back to chasing the player.
         /// </summary>
         private void UpdateRetreats(bool isDaylight, Rectangle visibleArea)
         {

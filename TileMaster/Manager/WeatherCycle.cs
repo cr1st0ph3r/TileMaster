@@ -60,6 +60,9 @@ namespace TileMaster.Manager
         /// <summary>Whether it rains where the player is. Changes halfway through the fade.</summary>
         public bool IsRaining => RainAmount > 0.5f;
 
+        /// <summary>Whether clouds hide the sun, with or without rain. Changes around halfway through the fade.</summary>
+        public bool IsCloudy => CloudCover > 0.5f;
+
         /// <summary>Light that reaches the tiles from the sky.</summary>
         public Color Sunlight => Dim(dayNight.Sunlight);
 

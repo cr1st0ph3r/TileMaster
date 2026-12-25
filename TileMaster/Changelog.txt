@@ -213,3 +213,4 @@
 			Blocks take several blows of the pickaxe again, depending on their hardness: two for dirt, three for stone, four for iron ore.
 			Add sounds for each blow to dirt, clay and mud.
 			Add the wooden door, made at the crafting table. Right-click opens and closes it. Mobs can't get through a closed one, but on hard difficulty zombies destroy it.
+			Zombies no longer leave at sunrise, or when the rain stops, while the sky is overcast. They leave when it clears.

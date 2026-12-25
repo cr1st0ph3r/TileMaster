@@ -165,30 +165,49 @@ namespace TileMaster.Test
             }
         }
 
-        [Fact]
-        public void Zombies_StayWhileItRains_AndLeaveWhenItStops()
+        /// <summary>A zombie on the surface, just before sunrise.</summary>
+        private static (Map.Map Map, Func<bool> IsRetreating) StartBeforeSunrise(Weather weather)
         {
             Global.GroundLevel = GroundRow;
             var map = CreateMap();
             var player = new Player();
             player.SetPosition(new Vector2(110 * Tile, (GroundRow - 3) * Tile));
-            map.weather.Restore(Weather.Rainy, 1000f);
+            map.weather.Restore(weather, 1000f);
             map.dayNight.TimeOfDay = DayNightCycle.Sunrise - 0.01f;
             var mobs = new MobManager(map, player, null);
             var zombie = mobs.Spawn(Zombie, new Vector2(90 * Tile, GroundRow * Tile - Zombie.HitboxHeight));
-
-            void Check(bool isRetreating)
+            return (map, () =>
             {
                 mobs.Update(Frame(1 / 60f), Screen, Persistence);
-                Assert.Equal(isRetreating, zombie.IsRetreating);
-            }
-            Check(false);
+                return zombie.IsRetreating;
+            });
+        }
+
+        [Theory]
+        [InlineData(Weather.Sunny, true)]
+        [InlineData(Weather.Overcast, false)]
+        [InlineData(Weather.Rainy, false)]
+        public void AtSunrise_ZombiesOnlyLeaveUnderAClearSky(Weather weather, bool expected)
+        {
+            var (map, isRetreating) = StartBeforeSunrise(weather);
+            Assert.False(isRetreating());
+
+            map.dayNight.TimeOfDay = DayNightCycle.Sunrise;
+            Assert.Equal(expected, isRetreating());
+        }
+
+        [Fact]
+        public void DuringTheDay_ZombiesLeaveWhenTheSkyClears_NotWhenTheRainStops()
+        {
+            var (map, isRetreating) = StartBeforeSunrise(Weather.Rainy);
             map.dayNight.TimeOfDay = 0.5f;
-            Check(false);
+            Assert.False(isRetreating());
             map.weather.Restore(Weather.Overcast, 1000f);
-            Check(true);
-            map.weather.Restore(Weather.Rainy, 1000f);
-            Check(false);
+            Assert.False(isRetreating());
+            map.weather.Restore(Weather.Sunny, 1000f);
+            Assert.True(isRetreating());
+            map.weather.Restore(Weather.Overcast, 1000f);
+            Assert.False(isRetreating());
         }
 
         [Fact]
