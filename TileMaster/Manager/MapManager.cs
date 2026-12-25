@@ -24,6 +24,13 @@ namespace TileMaster.Manager
        
         private HashSet<int> _loadingChunks = new HashSet<int>();
 
+        /// <summary>
+        /// Chunks that changed and are not in the file yet, by their 1-based id, as they will be saved. The ones that go out of
+        /// range wait here for the next save, which writes them together with the player and the chests: if each were
+        /// saved at its own time, a crash could duplicate items or lose them.
+        /// </summary>
+        private readonly ConcurrentDictionary<int, byte[]> _unsavedChunks = new ConcurrentDictionary<int, byte[]>();
+
         public MapManager(Map.Map map)
         {
             this.map = map;
@@ -31,9 +38,17 @@ namespace TileMaster.Manager
 
         #region Map Loading
         /// <summary>
-        /// Saves the currently loaded chunks to the save file
+        /// Saves the world, on the current thread
         /// </summary>
-        public void SaveMap(Player player = null)
+        public void SaveMap(Player player = null) => WriteSnapshot(TakeSnapshot(player));
+
+        /// <summary>
+        /// Takes everything that has to be saved, as it is now. Must be called on the thread that updates the game, and
+        /// be followed by <see cref="WriteSnapshot"/>, which can run on another one.
+        /// </summary>
+        /// <param name="player">If null, the one in the file stays.</param>
+        /// <param name="onlyModified">Leaves out the loaded chunks that didn't change since they were last saved, which is faster.</param>
+        public WorldSnapshot TakeSnapshot(Player player = null, bool onlyModified = false)
         {
             if (worldData == null)
             {
@@ -49,24 +64,40 @@ namespace TileMaster.Manager
             worldData.WeatherTimeLeft = map.weather.TimeLeft;
             worldData.Saplings = map.saplings.TimeLeft;
 
-            // Save all currently loaded chunks
-            var loadedChunks = new Dictionary<int, Chunk>();
-            if (map.Chunks != null)
+            for (int i = 0; i < (map.Chunks?.Length ?? 0); i++)
             {
-                for (int i = 0; i < map.Chunks.Length; i++)
-                {
-                    if (map.Chunks[i] != null)
-                    {
-                        loadedChunks[i + 1] = map.Chunks[i]; // 1-based key
-                    }
-                }
+                if (map.Chunks[i] != null && (!onlyModified || map.Chunks[i].HasBeenModified)) KeepUnsaved(i);
             }
-            SaveDataManager.SaveGame(worldData, loadedChunks, map.explored.GetSaveData());
 
+            List<GroundItem> groundItems = null;
             if (player != null)
             {
-                SaveDataManager.SavePlayerData(player, Game.GetInstance()?.PickupManager?.GetItems());
+                groundItems = Game.GetInstance()?.PickupManager?.GetItems() ?? new List<GroundItem>();
+                // The cursor is not saved, so what it carries is saved as if it had been dropped
+                if (Global.HeldItem != null)
+                {
+                    var center = player.GetRectangle().Center;
+                    groundItems.Add(new GroundItem { X = center.X, Y = center.Y, Stack = Global.HeldItem });
+                }
             }
+            return SaveDataManager.CreateSnapshot(worldData, new Dictionary<int, byte[]>(_unsavedChunks), map.explored.GetSaveData(), player, groundItems);
+        }
+
+        /// <summary>Saves a snapshot. If it fails, the save from before stays, and the next snapshot has these chunks too.</summary>
+        public void WriteSnapshot(WorldSnapshot snapshot)
+        {
+            SaveDataManager.Write(snapshot);
+            // Not those that changed again in the meantime, which have other bytes by now
+            foreach (var chunk in snapshot.Chunks) _unsavedChunks.TryRemove(chunk);
+        }
+
+        /// <summary>Keeps a loaded chunk as it is now for the next save.</summary>
+        /// <param name="chunkIndex">0-based chunk index</param>
+        private void KeepUnsaved(int chunkIndex)
+        {
+            var chunk = map.Chunks[chunkIndex];
+            _unsavedChunks[chunkIndex + 1] = SaveDataManager.SerializeChunk(chunk);
+            chunk.HasBeenModified = false;
         }
 
         /// <summary>
@@ -77,6 +108,7 @@ namespace TileMaster.Manager
         {
             var gameInstance = Game.GetInstance();
             worldData = SaveDataManager.LoadGame();
+            _unsavedChunks.Clear();
 
             if (worldData == null) throw new System.IO.InvalidDataException("The world could not be read");
 
@@ -192,28 +224,14 @@ namespace TileMaster.Manager
                 }
             }
 
-            // 1. Unload distant chunks
-            var modifiedChunks = new Dictionary<int, Chunk>();
-            var unloadedChunks = new List<int>();
+            // 1. Unload distant chunks. Nothing is written to the file here, which would take too long for a frame
             for (int i = 0; i < map.Chunks.Length; i++)
             {
-                if (map.Chunks[i] != null && !chunksToKeep.Contains(i))
-                {
-                    unloadedChunks.Add(i);
-                    if (map.Chunks[i].HasBeenModified) modifiedChunks.Add(i + 1, map.Chunks[i]);
-                }
-            }
+                if (map.Chunks[i] == null || chunksToKeep.Contains(i)) continue;
 
-            // Save the modified ones before unloading. All at once, because each save rewrites the whole file
-            if (modifiedChunks.Count > 0)
-            {
-                worldData.TimeOfDay = map.dayNight.TimeOfDay;
-                worldData.Weather = map.weather.Current;
-                worldData.WeatherTimeLeft = map.weather.TimeLeft;
-                worldData.Saplings = map.saplings.TimeLeft;
-                SaveDataManager.SaveGame(worldData, modifiedChunks);
+                if (map.Chunks[i].HasBeenModified) KeepUnsaved(i);
+                map.Chunks[i] = null;
             }
-            foreach (int i in unloadedChunks) map.Chunks[i] = null;
 
             // 2. Load missing chunks asynchronously
             foreach (var chunkIndex in chunksToKeep)
@@ -234,11 +252,13 @@ namespace TileMaster.Manager
 
                     if (startLoad)
                     {
-                        Task.Run(async () =>
+                        // The file has an older one, if any
+                        _unsavedChunks.TryGetValue(chunkId, out var unsaved);
+                        Task.Run(() =>
                         {
                             try
                             {
-                                var chunk = await SaveDataManager.LoadChunkAsync(chunkId);
+                                var chunk = unsaved != null ? SaveDataManager.DeserializeChunk(unsaved, chunkId) : SaveDataManager.LoadChunk(chunkId);
                                 if (chunk != null)
                                 {
                                     _loadedChunksQueue.Enqueue((chunkIndex, chunk));

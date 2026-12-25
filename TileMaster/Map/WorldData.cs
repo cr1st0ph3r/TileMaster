@@ -2,6 +2,9 @@
 {
     public class WorldData
     {
+        /// <summary>The <see cref="Manager.SaveDataManager.CurrentVersion"/> of the game that saved it. 0 in saves from before there were versions.</summary>
+        public int Version { get; set; }
+
         public int WorldHeight { get; set; }
         public int WorldWidth { get; set; }
 

@@ -13,7 +13,7 @@ namespace TileMaster.Test
     public class SaveDataConcurrencyTests
     {
         [Fact]
-        public void ChunksOutOfRange_AreSavedAndUnloaded()
+        public void ChunksOutOfRange_AreUnloaded_AndInTheNextSave()
         {
             var map = TestHelper.CreateTestMap(10, 1);
             map.mapManager.SaveMap();
@@ -23,6 +23,7 @@ namespace TileMaster.Test
             map.mapManager.UpdateChunks(new Vector2((9 * Global.ChunkSize + 5) * Global.TileSize, 5 * Global.TileSize));
 
             for (int i = 0; i < 10; i++) Assert.Equal(i < 6, map.Chunks[i] == null);
+            map.mapManager.SaveMap();
             int local = Map.Map.GlobalToLocalIndex(5, 5);
             for (int i = 0; i < 6; i++)
             {
@@ -31,7 +32,7 @@ namespace TileMaster.Test
         }
 
         /// <summary>
-        /// Chunks load in the background while modified ones are saved as they go out of range. Both use the
+        /// Chunks load in the background while the world is saved. Both use the
         /// same file, so a save must not crash and a load must not come back empty.
         /// </summary>
         [Fact]

@@ -245,3 +245,6 @@
 			Add fungal trees, giant mushrooms that give fungus, a new material. Planted on fungal grass, it grows into a new tree.
 			Add the fungus lamp, made from fungus and wood at the crafting table. It gives a steady green light.
 			Add the fungal zombie and the fungal slime, which only appear in the fungal biome and leave fungus.
+			The world is now saved every 2 minutes. Saves no longer stop the game while walking, and a crash can't damage a world, nor duplicate or lose items that were moved to or from a chest.
+			Fix chests and other large items at the edge of a chunk leaving a part behind after being removed.
+			Remove the load, save and quit buttons from the top of the screen. The pause menu saves and exits.

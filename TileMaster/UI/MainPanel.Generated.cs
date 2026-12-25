@@ -19,23 +19,11 @@ namespace TileMaster.UI
             _debugButton.Content = new Label { Text = "Debug" };
             _debugButton.Id = "_button1";
 
-            _loadMapButton = new ToggleButton();
-            _loadMapButton.Content = new Label { Text = "Load Map" };
-            _loadMapButton.Id = "_button4";
-
-            _saveMapButton = new ToggleButton();
-            _saveMapButton.Content = new Label { Text = "Save Map" };
-            _saveMapButton.Id = "_button5";
-
             _openInventoryButton = new ToggleButton();
             var _openInventoryButtonLabel = new Label();
             _openInventoryButtonLabel.Text = "Open Inventory";
             _openInventoryButton.Content = _openInventoryButtonLabel;
             _openInventoryButton.Id = "_openInventoryButton";
-
-            _quitButtonGameplay = new ToggleButton();
-            _quitButtonGameplay.Content = new Label { Text = "Quit" };
-            _quitButtonGameplay.Id = "_buttonQuitGameplay";
 
             CommandBox = new TextBox();
             CommandBox.Visible = false;
@@ -73,10 +61,7 @@ namespace TileMaster.UI
             var horizontalStackPanel1 = new HorizontalStackPanel();
             horizontalStackPanel1.Spacing = 8;
             horizontalStackPanel1.Widgets.Add(_debugButton);
-            horizontalStackPanel1.Widgets.Add(_loadMapButton);
-            horizontalStackPanel1.Widgets.Add(_saveMapButton);
             horizontalStackPanel1.Widgets.Add(_openInventoryButton);
-            horizontalStackPanel1.Widgets.Add(_quitButtonGameplay);
 
             HealthBar = new HealthBar();
             DebuffBar = new DebuffBar();
@@ -148,10 +133,7 @@ namespace TileMaster.UI
         }
 
         public ToggleButton _debugButton;  
-        public ToggleButton _loadMapButton;
-        public ToggleButton _saveMapButton;
         public static ToggleButton _openInventoryButton;
-        public ToggleButton _quitButtonGameplay;
         public Button _startButton;
         public Button _settingsButton;
         public Button _quitButtonMenu;

@@ -38,10 +38,7 @@ namespace TileMaster.UI
             BuildUI();
 
             _debugButton.PressedChanged += _button1_PressedChanged;
-            _loadMapButton.PressedChanged += _loadMapButton_PressedChanged;
-            _saveMapButton.PressedChanged += _saveMapButton_PressedChanged;
             _openInventoryButton.PressedChanged += _openInventoryButton_PressedChanged;
-            _quitButtonGameplay.PressedChanged += _quitButtonGameplay_PressedChanged;
 
             _startButton.Click += (s, e) => OpenWorldMenu();
             _quitButtonMenu.Click += (s, e) => QuitGame();
@@ -515,24 +512,6 @@ namespace TileMaster.UI
             }
         }
 
-        private void _loadMapButton_PressedChanged(object sender, EventArgs e)
-        {
-            if (_loadMapButton.IsPressed)
-            {
-                CloseAll();
-                // As it was last saved
-                Game.GetInstance().LoadWorld(SaveDataManager.CurrentWorld);
-            }
-        }
-
-        private void _saveMapButton_PressedChanged(object sender, EventArgs e)
-        {
-            if (_saveMapButton.IsPressed)
-            {
-                Game.GetInstance().SaveMap();
-            }
-        }
-
         /// <summary>
         /// Handles the opening and closing of the inventory, and of the equipment with it
         /// </summary>
@@ -550,15 +529,6 @@ namespace TileMaster.UI
                 inventoryWindow.Close();
                 _equipmentWindow.Close();
             }
-        }
-
-        private void _quitButtonGameplay_PressedChanged(object sender, EventArgs e)
-        {
-            if (!_quitButtonGameplay.IsPressed) return;
-
-            // Released, to work again in the next world
-            _quitButtonGameplay.IsPressed = false;
-            Game.GetInstance().ExitToMenu();
         }
 
         private static void QuitGame()

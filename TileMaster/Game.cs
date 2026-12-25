@@ -6,6 +6,7 @@ using Myra;
 using Myra.Graphics2D.TextureAtlases;
 using Myra.Graphics2D.UI;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -58,8 +59,13 @@ namespace TileMaster
         private MobManager mobManager;
         /// <summary>The creation of a world, on another thread. Null if there is none going on.</summary>
         private Task _worldCreation;
-        /// <summary>The last save from the button, on another thread.</summary>
+        /// <summary>The last save while playing, on another thread. It never fails: see <see cref="_saveErrors"/>.</summary>
         private Task _saving = Task.CompletedTask;
+        /// <summary>Why saves failed, from the threads they ran on, to tell the player.</summary>
+        private readonly ConcurrentQueue<string> _saveErrors = new ConcurrentQueue<string>();
+        /// <summary>Milliseconds of play between automatic saves, which is the most that a crash can undo.</summary>
+        private const float AutosaveTime = 2 * 60 * 1000;
+        private float _autosaveTimer = AutosaveTime;
         private Mob hoveredMob;
         /// <summary>The landscape behind the menu. Apart from the one of the world, which is replaced each time one is entered.</summary>
         private BackgroundManager _menuBackground;
@@ -333,24 +339,34 @@ namespace TileMaster
             hoveredMob = null;
             playerBiome = null;
             lastPlayerChunk = 0;
+            _autosaveTimer = AutosaveTime;
         }
 
-        public void SaveMap()
+        /// <summary>Saves the world as it is now, while the game goes on. The player is only told if it fails.</summary>
+        private void Autosave()
         {
-            if (!_saving.IsCompleted) return;
+            _autosaveTimer = AutosaveTime;
+            var mapManager = map.mapManager;
+            WorldSnapshot snapshot;
+            try
+            {
+                snapshot = mapManager.TakeSnapshot(player, onlyModified: true);
+            }
+            catch (Exception e)
+            {
+                _saveErrors.Enqueue(e.Message);
+                return;
+            }
 
-            var (mapManager, savedPlayer) = (map.mapManager, player);
-            // On another thread, to not block the UI
             _saving = Task.Run(() =>
             {
                 try
                 {
-                    mapManager.SaveMap(savedPlayer);
-                    LogMessage("Map saved successfully", Color.Green);
+                    mapManager.WriteSnapshot(snapshot);
                 }
                 catch (Exception e)
                 {
-                    LogMessage($"The world could not be saved: {e.Message}", Color.Red);
+                    _saveErrors.Enqueue(e.Message);
                 }
             });
         }
@@ -421,6 +437,8 @@ namespace TileMaster
         /// <param name="gameTime">Provides a snapshot of timing values.</param>
         protected override void Update(GameTime gameTime)
         {
+            while (_saveErrors.TryDequeue(out string error)) LogMessage($"The world could not be saved: {error}", Color.Red);
+
             if (_settingsChanged)
             {
                 _settingsChanged = false;
@@ -580,6 +598,10 @@ namespace TileMaster
             soundManager.UpdateBackground(gameTime, SoundManager.GetAmbience(player.Layer, playerBiome, map.weather.IsRaining), !map.dayNight.IsSunUp);
             DamageNumberManager.Update(gameTime);
             PickupManager.Update(gameTime, map);
+
+            // At the end, when nothing is halfway between two places
+            _autosaveTimer -= elapsed;
+            if (_autosaveTimer <= 0 && _saving.IsCompleted) Autosave();
         }
         private void RespawnPlayer()
         {

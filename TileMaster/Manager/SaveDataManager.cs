@@ -44,8 +44,31 @@ namespace TileMaster.Manager
         public string DisplayName => FileName == SaveDataManager.FirstWorld ? "World 1" : FileName;
     }
 
+    /// <summary>
+    /// A world at one moment, already turned into bytes. The game can go on changing the world while it is written.
+    /// </summary>
+    public sealed class WorldSnapshot
+    {
+        /// <summary>The file it belongs to. Another world may be the current one by the time it is written.</summary>
+        internal string Path { get; init; }
+        internal byte[] WorldData { get; init; }
+        /// <summary>By their 1-based id. The chunks that are not here stay as they are in the file.</summary>
+        internal IReadOnlyDictionary<int, byte[]> Chunks { get; init; }
+        internal byte[] Containers { get; init; }
+        internal byte[] Stations { get; init; }
+        internal byte[] Explored { get; init; }
+        /// <summary>If null, the one in the file stays.</summary>
+        internal byte[] Player { get; init; }
+    }
+
     public static class SaveDataManager
     {
+        /// <summary>
+        /// Written to every save, see <see cref="WorldData.Version"/>. Raise it when older versions of the game could not
+        /// read the new saves.
+        /// </summary>
+        public const int CurrentVersion = 1;
+
         public static int Progress;
 
         /// <summary>The file of the only world there was before there could be several.</summary>
@@ -107,8 +130,8 @@ namespace TileMaster.Manager
         }
 
         /// <summary>
-        /// Chunks are loaded on background threads while others are saved, all from the same file.
-        /// Loads may run together, but a save needs the file to itself.
+        /// Chunks are loaded on background threads while the world is saved. Loads may run together, and also while a save
+        /// is being written, but not while it takes the place of the last one.
         /// </summary>
         private static readonly ReaderWriterLockSlim _archiveLock = new ReaderWriterLockSlim();
 
@@ -134,92 +157,123 @@ namespace TileMaster.Manager
             }
         }
 
+        /// <summary>Only one save is written at a time.</summary>
+        private static readonly object _writeLock = new object();
+
         /// <summary>
-        /// Saves the map data. Updates the existing archive with active chunks.
+        /// Saves chunks and everything else of the world but the player. What is not given stays as it is in the file.
         /// </summary>
         /// <param name="activeChunks">By their 1-based id. They are saved one at a time, in order.</param>
         /// <param name="explored">See <see cref="ExploredMap.GetSaveData"/>. If null, the one in the file stays.</param>
         public static void SaveGame(WorldData worldData, IEnumerable<KeyValuePair<int, Chunk>> activeChunks, byte[] explored = null)
         {
-            if (Directory.Exists(Global.SaveDataFolderName) == false)
+            var chunks = activeChunks.Where(entry => entry.Value != null)
+                .Select(entry => new KeyValuePair<int, byte[]>(entry.Key, SerializeChunk(entry.Value)));
+            WriteWorld(WorldPath, SerializeWorldData(worldData), chunks, SerializeContainers(), SerializeStations(), explored, null);
+        }
+
+        /// <summary>
+        /// Takes a snapshot of the current world. Must be called on the thread that changes the world.
+        /// </summary>
+        /// <param name="chunks">See <see cref="SerializeChunk"/>. They must not change afterwards.</param>
+        /// <param name="player">If null, the one in the file stays.</param>
+        public static WorldSnapshot CreateSnapshot(WorldData worldData, IReadOnlyDictionary<int, byte[]> chunks, byte[] explored, Player player, List<GroundItem> groundItems) => new WorldSnapshot
+        {
+            Path = WorldPath,
+            WorldData = SerializeWorldData(worldData),
+            Chunks = chunks,
+            Containers = SerializeContainers(),
+            Stations = SerializeStations(),
+            Explored = (byte[])explored?.Clone(),
+            Player = player == null ? null : SerializePlayer(player, groundItems)
+        };
+
+        /// <summary>Writes a snapshot to its file. Can be called on any thread.</summary>
+        public static void Write(WorldSnapshot snapshot) =>
+            WriteWorld(snapshot.Path, snapshot.WorldData, snapshot.Chunks, snapshot.Containers, snapshot.Stations, snapshot.Explored, snapshot.Player);
+
+        private static byte[] SerializeWorldData(WorldData worldData)
+        {
+            worldData.Version = CurrentVersion;
+            return JsonSerializer.SerializeToUtf8Bytes(worldData, new JsonSerializerOptions { IncludeFields = true });
+        }
+
+        private static byte[] SerializeContainers() =>
+            JsonSerializer.SerializeToUtf8Bytes(ContainerManager.Containers, new JsonSerializerOptions { IncludeFields = true, WriteIndented = true });
+
+        private static byte[] SerializeStations()
+        {
+            using (var stream = new MemoryStream())
             {
-                Directory.CreateDirectory(Global.SaveDataFolderName);
-            }
-
-            var archivePath = WorldPath;
-
-            using (new ArchiveAccess(write: true))
-            {
-                if (File.Exists(archivePath))
-                {
-                    // Open in Update mode to preserve unloaded chunks that are already on disk
-                    WriteWorld(archivePath, FileMode.Open, ZipArchiveMode.Update, worldData, activeChunks, explored);
-                    return;
-                }
-
-                // Create mode writes each entry straight to the file, while Update would hold the whole world in memory.
-                // It only gets its name once complete, so that closing the game meanwhile doesn't leave half a world
-                string unfinishedPath = archivePath + ".tmp";
-                WriteWorld(unfinishedPath, FileMode.Create, ZipArchiveMode.Create, worldData, activeChunks, explored);
-                File.Move(unfinishedPath, archivePath);
+                StationManager.Save(stream);
+                return stream.ToArray();
             }
         }
 
-        private static void WriteWorld(string path, FileMode fileMode, ZipArchiveMode archiveMode, WorldData worldData, IEnumerable<KeyValuePair<int, Chunk>> activeChunks, byte[] explored)
+        /// <param name="chunks">Taken one at a time, so that a new world never has all of them in memory.</param>
+        /// <param name="explored">If null, the one in the file stays. The same goes for the player.</param>
+        private static void WriteWorld(string path, byte[] worldData, IEnumerable<KeyValuePair<int, byte[]>> chunks, byte[] containers, byte[] stations, byte[] explored, byte[] player)
         {
-            // Entries can only be looked up in Update mode. A new file has none to replace
-            ZipArchiveEntry Replace(ZipArchive archive, string name, CompressionLevel level)
+            UpdateFile(path, write =>
             {
-                if (archiveMode == ZipArchiveMode.Update) archive.GetEntry(name)?.Delete();
-                return archive.CreateEntry(name, level);
-            }
+                write("worlddata.json", worldData, CompressionLevel.Optimal);
+                foreach (var (id, chunk) in chunks) write($"chunks/{id}.bin", chunk, CompressionLevel.Fastest);
+                write("containers.json", containers, CompressionLevel.Optimal);
+                write("stations.json", stations, CompressionLevel.Optimal);
+                if (explored != null) write(ExploredEntry, explored, CompressionLevel.Fastest);
+                if (player != null) write(PlayerEntry, player, CompressionLevel.Optimal);
+            });
+        }
 
-            using (var fs = File.Open(path, fileMode, FileAccess.ReadWrite, FileShare.None))
-            using (var archive = new ZipArchive(fs, archiveMode))
+        /// <summary>
+        /// Changes entries of a world, or creates it. All of it is done in a copy, which takes the place of the file once it is
+        /// complete and on the disk: whenever the game or the computer stops, either the old save or the new one is there.
+        /// </summary>
+        /// <param name="writeEntries">Gets the function that writes an entry, replacing the one with the same name.</param>
+        private static void UpdateFile(string path, System.Action<System.Action<string, byte[], CompressionLevel>> writeEntries)
+        {
+            lock (_writeLock)
             {
-                // 1. Save World Data
-                using (var entryStream = Replace(archive, "worlddata.json", CompressionLevel.Optimal).Open())
-                {
-                    var options = new JsonSerializerOptions { IncludeFields = true };
-                    var worldBytes = JsonSerializer.SerializeToUtf8Bytes(worldData, options);
-                    entryStream.Write(worldBytes, 0, worldBytes.Length);
-                }
+                Directory.CreateDirectory(Global.SaveDataFolderName);
+                string unfinishedPath = path + ".tmp";
+                bool exists = File.Exists(path);
+                if (exists) File.Copy(path, unfinishedPath, overwrite: true);
 
-                // 2. Save Active Chunks
-                foreach (var kvp in activeChunks)
+                using (var file = File.Open(unfinishedPath, exists ? FileMode.Open : FileMode.Create, FileAccess.ReadWrite, FileShare.None))
                 {
-                    if (kvp.Value == null) continue;
-
-                    using (var stream = Replace(archive, $"chunks/{kvp.Key}.bin", CompressionLevel.Fastest).Open())
-                    using (var writer = new BinaryWriter(stream))
+                    // Create mode writes each entry straight to the file, while Update would hold a whole new world in memory
+                    using (var archive = new ZipArchive(file, exists ? ZipArchiveMode.Update : ZipArchiveMode.Create, leaveOpen: true))
                     {
-                        WriteChunkEntry(writer, kvp.Value);
+                        writeEntries((name, bytes, level) =>
+                        {
+                            // Entries can only be looked up in Update mode. A new file has none to replace
+                            if (exists) archive.GetEntry(name)?.Delete();
+                            using (var stream = archive.CreateEntry(name, level).Open()) stream.Write(bytes, 0, bytes.Length);
+                        });
                     }
+                    file.Flush(flushToDisk: true);
                 }
 
-                // 3. Save Containers
-                using (var entryStream = Replace(archive, "containers.json", CompressionLevel.Optimal).Open())
-                {
-                    var options = new JsonSerializerOptions { IncludeFields = true, WriteIndented = true };
-                    var containerBytes = JsonSerializer.SerializeToUtf8Bytes(ContainerManager.Containers, options);
-                    entryStream.Write(containerBytes, 0, containerBytes.Length);
-                }
-
-                // 4. Save Stations
-                using (var entryStream = Replace(archive, "stations.json", CompressionLevel.Optimal).Open())
-                {
-                    StationManager.Save(entryStream);
-                }
-
-                // 5. Save what the player has explored
-                if (explored != null)
-                {
-                    using (var entryStream = Replace(archive, ExploredEntry, CompressionLevel.Fastest).Open())
-                    {
-                        entryStream.Write(explored, 0, explored.Length);
-                    }
-                }
+                using (new ArchiveAccess(write: true)) File.Move(unfinishedPath, path, overwrite: true);
             }
+        }
+
+        /// <summary>The bytes that are saved for a chunk. <see cref="DeserializeChunk"/> turns them back into one.</summary>
+        public static byte[] SerializeChunk(Chunk chunk)
+        {
+            using (var stream = new MemoryStream())
+            using (var writer = new BinaryWriter(stream))
+            {
+                WriteChunkEntry(writer, chunk);
+                writer.Flush();
+                return stream.ToArray();
+            }
+        }
+
+        /// <param name="chunkId">1-based</param>
+        public static Chunk DeserializeChunk(byte[] bytes, int chunkId)
+        {
+            using (var reader = new BinaryReader(new MemoryStream(bytes))) return ReadChunkEntry(reader, chunkId);
         }
 
         private static void WriteChunkEntry(BinaryWriter writer, Chunk chunk)
@@ -369,6 +423,9 @@ namespace TileMaster.Manager
             using (var fs = File.OpenRead(archivePath))
             using (var archive = new ZipArchive(fs, ZipArchiveMode.Read, leaveOpen: false))
             {
+                var worldData = ReadWorldData(archive);
+                if (worldData?.Version > CurrentVersion) throw new InvalidDataException("It was saved by a newer version of the game");
+
                 var containerEntry = archive.GetEntry("containers.json");
                 if (containerEntry != null)
                 {
@@ -394,11 +451,12 @@ namespace TileMaster.Manager
                     }
                 }
 
-                return ReadWorldData(archive);
+                return worldData;
             }
         }
 
         private const string ExploredEntry = "explored.bin";
+        private const string PlayerEntry = "player.json";
 
         /// <summary>What was saved of <see cref="ExploredMap"/>. Null in saves from before it was added.</summary>
         public static byte[] LoadExplored()
@@ -423,42 +481,27 @@ namespace TileMaster.Manager
         }
 
         #region Player Data
+        /// <summary>Saves only the player. The rest of the world stays as it is in the file.</summary>
         public static void SavePlayerData(Player player, List<GroundItem> groundItems = null)
         {
-            if (Directory.Exists(Global.SaveDataFolderName) == false)
+            var bytes = SerializePlayer(player, groundItems);
+            UpdateFile(WorldPath, write => write(PlayerEntry, bytes, CompressionLevel.Optimal));
+        }
+
+        private static byte[] SerializePlayer(Player player, List<GroundItem> groundItems)
+        {
+            var playerData = new PlayerData
             {
-                Directory.CreateDirectory(Global.SaveDataFolderName);
-            }
-
-            var archivePath = WorldPath;
-
-            using (new ArchiveAccess(write: true))
-            using (var fs = File.Open(archivePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
-            using (var archive = new ZipArchive(fs, ZipArchiveMode.Update))
-            {
-                var playerEntry = archive.GetEntry("player.json");
-                if (playerEntry != null) playerEntry.Delete();
-
-                playerEntry = archive.CreateEntry("player.json", CompressionLevel.Optimal);
-                using (var entryStream = playerEntry.Open())
-                {
-                    var playerData = new PlayerData
-                    {
-                        X = player.GetPosition().X,
-                        Y = player.GetPosition().Y,
-                        Layer = player.Layer,
-                        Inventory = player.Inventory,
-                        ActionBar = player.ActionBar,
-                        Equipment = player.Equipment,
-                        GroundItems = groundItems,
-                        Age = player.Age
-                    };
-
-                    var options = new JsonSerializerOptions { IncludeFields = true, WriteIndented = true };
-                    var playerBytes = JsonSerializer.SerializeToUtf8Bytes(playerData, options);
-                    entryStream.Write(playerBytes, 0, playerBytes.Length);
-                }
-            }
+                X = player.GetPosition().X,
+                Y = player.GetPosition().Y,
+                Layer = player.Layer,
+                Inventory = player.Inventory,
+                ActionBar = player.ActionBar,
+                Equipment = player.Equipment,
+                GroundItems = groundItems,
+                Age = player.Age
+            };
+            return JsonSerializer.SerializeToUtf8Bytes(playerData, new JsonSerializerOptions { IncludeFields = true, WriteIndented = true });
         }
 
         public static PlayerData LoadPlayerData()
@@ -470,7 +513,7 @@ namespace TileMaster.Manager
             using (var fs = File.OpenRead(archivePath))
             using (var archive = new ZipArchive(fs, ZipArchiveMode.Read, leaveOpen: false))
             {
-                var playerEntry = archive.GetEntry("player.json");
+                var playerEntry = archive.GetEntry(PlayerEntry);
                 if (playerEntry != null)
                 {
                     using (var stream = playerEntry.Open())
@@ -497,14 +540,6 @@ namespace TileMaster.Manager
             }
         }
         #endregion
-
-        /// <summary>
-        /// Loads a specific chunk asynchronously.
-        /// </summary>
-        public static Task<Chunk> LoadChunkAsync(int chunkId)
-        {
-            return Task.Run(() => LoadChunk(chunkId));
-        }
 
         /// <summary>
         /// Loads a specific chunk from the save file.

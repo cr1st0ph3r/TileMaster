@@ -130,6 +130,14 @@ New worlds have one of the sizes in `WorldSize`, each with twice the area of the
 
 The surface is at the same height in all of them, so what larger worlds add is width and depth. Creating a big one takes about half a minute and 2 GB of memory; playing in it takes no more than in a small one.
 
+### Saving
+
+The world is saved every 2 minutes of play (`Game.AutosaveTime`), and when leaving it. Each save has the chunks, the chests, the stations and the player as they were at the same moment (`WorldSnapshot`), so a crash can undo the last minutes but not duplicate or lose items. The snapshot is taken between two frames and written on another thread.
+
+Chunks that changed and went out of range are kept in memory until the next save (`MapManager._unsavedChunks`); walking around never writes to the file. A save is written to a copy of the file, `World 2.tlm.tmp`, which replaces it once it is complete. An item carried by the cursor is saved as if it had been dropped.
+
+`WorldData.Version` is the version of the format. A world saved by a newer version than `SaveDataManager.CurrentVersion` is not opened.
+
 ## World Generation
 
 A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, tundra forest, clay and mud patches, fungal chambers, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, the beds of the ones under the open sky, fungal caves, ores, grass, moss pockets, the sandstone that holds the sand over caves and the openings in the walls of large caverns. The same seed always gives the same blocks, caves and lakes.

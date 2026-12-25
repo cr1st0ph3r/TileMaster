@@ -750,6 +750,8 @@ namespace TileMaster.Map
                                     part.MiningProgress = 0;
                                     // Every tile of a closed door blocks the way
                                     SetTileAsAir(item.IsDoor ? part : targetTile);
+                                    // It can be in another chunk than the target
+                                    if (GetChunk(part.ChunkId) is Chunk partChunk) partChunk.HasBeenModified = true;
                                 }
                             }
                         }
