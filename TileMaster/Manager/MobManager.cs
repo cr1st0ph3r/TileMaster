@@ -11,7 +11,7 @@ using TileMaster.Model;
 namespace TileMaster.Manager
 {
     /// <summary>
-    /// Owns the living mobs: spawns enemies around the screen, updates them, lets them hurt the player
+    /// Owns the living mobs: spawns enemies and critters around the screen, updates them, lets the enemies hurt the player (and nothing else)
     /// and removes the ones that died or were left behind.
     /// </summary>
     /// <remarks>
@@ -22,6 +22,9 @@ namespace TileMaster.Manager
     {
         /// <summary>No more enemies appear on their own while this many are alive, on normal difficulty.</summary>
         public const int MaxEnemies = 5;
+
+        /// <summary>No more critters appear on their own while this many are alive, on any difficulty. They take no room from the enemies.</summary>
+        public const int MaxCritters = 3;
 
         /// <summary>How far from the screen mobs can appear. Has to stay below <see cref="TileShadeManager.LightMarginTiles"/>.</summary>
         private const int SpawnRangeTiles = 40;
@@ -136,7 +139,8 @@ namespace TileMaster.Manager
                 if (IsOutsidePersistenceArea(mob, persistenceArea))
                 {
                     mobs.RemoveAt(i);
-                    map.Notify($"{mob.Name} despawned", Color.Yellow, 1.7f);
+                    // Critters stay where they are when the player leaves, so this would be on the screen all the time
+                    if (mob.MobType == MobType.Enemy) map.Notify($"{mob.Name} despawned", Color.Yellow, 1.7f);
                     continue;
                 }
 
@@ -159,7 +163,7 @@ namespace TileMaster.Manager
             if (spawnTimer <= 0)
             {
                 spawnTimer = SpawnInterval;
-                SpawnEnemies(visibleArea, persistenceArea);
+                SpawnMobs(visibleArea, persistenceArea);
             }
             return drops;
         }
@@ -283,13 +287,17 @@ namespace TileMaster.Manager
             if (mob.HitDebuff != null) player.AddDebuff(mob.HitDebuff.Type, mob.HitDebuff.Seconds);
         }
 
-        private void SpawnEnemies(Rectangle visibleArea, Rectangle persistenceArea)
+        private void SpawnMobs(Rectangle visibleArea, Rectangle persistenceArea)
         {
             foreach (var reference in Global.ReferenceMobs)
             {
                 if (reference.Spawn == null) continue;
-                if (CountEnemies() >= Rules.GetEnemyLimit(Math.Min(MaxEnemies, reference.Spawn.MaxEnemies))) continue;
-                if (random.NextDouble() >= reference.Spawn.Chance * Rules.SpawnChance) continue;
+
+                // The difficulty is only about the enemies
+                bool isCritter = reference.MobType == MobType.Critter;
+                int limit = isCritter ? MaxCritters : Rules.GetEnemyLimit(Math.Min(MaxEnemies, reference.Spawn.MaxEnemies));
+                float chance = isCritter ? reference.Spawn.Chance : reference.Spawn.Chance * Rules.SpawnChance;
+                if (Count(reference.MobType) >= limit || random.NextDouble() >= chance) continue;
 
                 if (TryFindSpawnPosition(reference, visibleArea, persistenceArea, out Vector2 position))
                 {
@@ -298,12 +306,12 @@ namespace TileMaster.Manager
             }
         }
 
-        private int CountEnemies()
+        private int Count(MobType type)
         {
             int count = 0;
             foreach (var mob in mobs)
             {
-                if (mob.MobType == MobType.Enemy) count++;
+                if (mob.MobType == type) count++;
             }
             return count;
         }

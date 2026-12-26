@@ -35,22 +35,9 @@ namespace TileMaster.Entity.MobMovement
                 mob.velocity.Y = 0f;
             }
 
-            float targetVelX = 0;
+            float targetVelX = GetDirection(mob, dt) * mob.MoveSpeed;
             if (mob.Target != null)
             {
-                // Calculate direction towards target
-                Vector2 targetPos = mob.Target.GetPosition();
-                Vector2 mobPos = mob.GetPosition();
-
-                if (targetPos.X > mobPos.X + 10) // Tolerance to prevent jitter
-                {
-                    targetVelX = mob.MoveSpeed;
-                }
-                else if (targetPos.X < mobPos.X - 10)
-                {
-                    targetVelX = -mob.MoveSpeed;
-                }
-
                 // Apply acceleration/friction (Lerp toward target velocity)
                 // It only advances in the air, and rests on the ground until the next hop
                 if (mob.IsOnSolidBlock) Rest(mob, dt);

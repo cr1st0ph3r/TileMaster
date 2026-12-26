@@ -35,9 +35,16 @@
     "Movement": "Snail",
     "WalkFrames": 1,
     "MoveSpeed": 10,
+    "HitboxWidth": 16,
+    "HitboxHeight": 16,
     "MobType": 1,
     "Health": 10,
-    "Defense": 2
+    "Defense": 2,
+    "Spawn": {
+      "Chance": 0.08,
+      "Layer": "Surface",
+      "Biome": "Forest"
+    }
   },
   {
     "Id": 2,
@@ -323,5 +330,23 @@
       { "Item": "Tin Ore", "Chance": 0.05 },
       { "Item": "Iron Ore", "Chance": 0.05 }
     ]
+  },
+  {
+    "Id": 11,
+    "Name": "Glowing Snail",
+    "Movement": "Snail",
+    "WalkFrames": 1,
+    "MoveSpeed": 10,
+    "HitboxWidth": 16,
+    "HitboxHeight": 16,
+    "MobType": 1,
+    "Health": 10,
+    "Defense": 2,
+    "WornItem": "Fungus Lamp",
+    "Spawn": {
+      "Chance": 0.04,
+      "MaxLight": 0.5,
+      "Layer": "Caverns"
+    }
   }
 ]

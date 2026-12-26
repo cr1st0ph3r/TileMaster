@@ -25,7 +25,7 @@ namespace TileMaster.Model
 
         /// <summary>
         /// It doesn't appear while this many enemies are alive, of any kind. Below <see cref="Manager.MobManager.MaxEnemies"/>,
-        /// it leaves room for the others.
+        /// it leaves room for the others. Critters don't use it, see <see cref="Manager.MobManager.MaxCritters"/>.
         /// </summary>
         public int MaxEnemies { get; set; } = Manager.MobManager.MaxEnemies;
     }

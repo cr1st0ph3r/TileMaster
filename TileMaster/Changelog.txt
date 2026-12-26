@@ -251,3 +251,8 @@
 			The game now runs the same at any framerate. Before, jumps and walking changed a bit with it, and below 25 FPS everything slowed down. The picture is still as smooth as the framerate allows.
 			Fix saves failing now and then because another program, like an antivirus, was reading the file.
 			Fix the number of arrows not changing on the screen after a shot.
+			Mobs that get stuck, like behind a wall or right above the player, now go a few tiles away and come back, instead of gathering in one place.
+			Snails now appear on their own, on the surface of the forest. They are harmless, and enemies leave them alone.
+			Add the glowing snail, which lights the dark caverns with a green light as it crawls over their walls and ceilings.
+			Fix snails getting inside blocks after being hit.
+			The snail has a new, sharper sprite.

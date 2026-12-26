@@ -12,6 +12,7 @@
         IceSlime = 7,
         MinerZombie = 8,
         FungalZombie = 9,
-        FungalSlime = 10
+        FungalSlime = 10,
+        GlowingSnail = 11
     }
 }
