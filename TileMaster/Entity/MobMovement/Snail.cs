@@ -6,6 +6,8 @@ namespace TileMaster.Entity.MobMovement
     {
         private Vector2 _gravityDir = new Vector2(0, 1); // Points towards the surface
         private float _currentRotation = 0f;
+        /// <summary>Speed away from its surface, in pixels per second, above which it was knocked off instead of crawling.</summary>
+        private const float MinThrowSpeed = 1f;
 
         public Snail()
         {
@@ -13,6 +15,8 @@ namespace TileMaster.Entity.MobMovement
         }
 
         private float _lastMoveDir = 0;
+        // Whether it left the surface without crawling around its edge, like when it is hit. It holds on to whatever it touches next
+        private bool _isFalling = false;
 
         public override void Move(GameTime gameTime, Mob mob, Map.Map map)
         {
@@ -66,29 +70,25 @@ namespace TileMaster.Entity.MobMovement
             Vector2 targetVelocity = tangentDir * _lastMoveDir * speed;
 
             // Lerp towards target velocity to allow knockback to persist
-            mob.velocity = Vector2.Lerp(mob.velocity, targetVelocity, 10f * dt);
+            mob.velocity = Vector2.Lerp(mob.velocity, targetVelocity, System.Math.Min(1f, 10f * dt));
 
-            Vector2 position = mob.GetPosition();
-            Vector2 nextPos = position + mob.velocity * dt;
-
-            // 3. Simple Forward Collision (Concave Corners)
-            Rectangle nextRect = new Rectangle((int)nextPos.X, (int)nextPos.Y, bounds.Width, bounds.Height);
-            if (mob.IsRectCollidingWithMap(nextRect, map, out int hitX, out int hitY))
+            _isFalling = false;
+            float awaySpeed = -Vector2.Dot(mob.velocity, _gravityDir);
+            if (awaySpeed > MinThrowSpeed)
             {
-                // We hit a wall. Instead of stopping, we "climb" it.
-                // We snap to the wall and our new gravity becomes the direction we were just moving.
-                SnapToWall(mob, hitX, hitY, tangentDir, position, bounds);
- 
-                // New gravity is into the wall we just hit
-                _gravityDir = Vector2.Normalize(mob.velocity);
-
-                // Stop current velocity so we don't 'jitter' through the wall
-                mob.velocity = Vector2.Zero;
+                // Knocked off the surface
+                MoveAndHold(mob, map, -_gravityDir * awaySpeed * dt);
             }
             else
             {
-                mob.SetPosition(nextPos);
+                // Rests right on the surface, also after a knock that didn't get it off
+                mob.velocity += _gravityDir * awaySpeed;
+                mob.SetPosition(SnapToTile(mob.GetPosition(), bounds, _gravityDir, gHitX, gHitY));
             }
+
+            // 3. Along the surface. Walls in the way are climbed
+            tangentDir = new Vector2(System.Math.Abs(tangentDir.X), System.Math.Abs(tangentDir.Y));
+            MoveAndHold(mob, map, tangentDir * Vector2.Dot(mob.velocity, tangentDir) * dt);
 
             // Update visuals
             UpdateRotation(map.GetTileAt(gHitX, gHitY));
@@ -109,7 +109,8 @@ namespace TileMaster.Entity.MobMovement
 
             bool foundCorner = false;
 
-            if (_lastMoveDir != 0)
+            bool isThrown = Vector2.Dot(mob.velocity, _gravityDir) < -MinThrowSpeed;
+            if (_lastMoveDir != 0 && !_isFalling && !isThrown)
             {
                 Vector2 tangentDir = new Vector2(_gravityDir.Y, -_gravityDir.X);
                 Vector2 backTangent = -Vector2.Normalize(tangentDir * _lastMoveDir);
@@ -178,31 +179,18 @@ namespace TileMaster.Entity.MobMovement
                 // True Air / Falling
                 // Reset Gravity to Global Down
                 _gravityDir = new Vector2(0, 1);
+                _isFalling = true;
+                _currentRotation = 0;
 
                 // Apply Global Gravity
                 mob.velocity.Y += 1000f * dt; // Gravity
                 
                 // Gradually slow down horizontal movement if in air (friction)
-                mob.velocity.X = MathHelper.Lerp(mob.velocity.X, 0, 2f * dt);
+                mob.velocity.X = MathHelper.Lerp(mob.velocity.X, 0, System.Math.Min(1f, 2f * dt));
+                mob.velocity.Y = System.Math.Min(mob.velocity.Y, mob.MaxFallSpeed);
 
-                Vector2 nextPos = mob.GetPosition() + mob.velocity * dt;
-
-                Rectangle nextRect = new Rectangle((int)nextPos.X, (int)nextPos.Y, bounds.Width, bounds.Height);
-                if (mob.IsRectCollidingWithMap(nextRect, map, out int hitX, out int hitY))
-                {
-                    // Hit floor
-                    if (mob.velocity.Y > 0)
-                    {
-                        mob.SetPosition(new Vector2(nextPos.X, hitY * Global.TileSize - bounds.Height));
-                        mob.velocity.Y = 0;
-                    }
-                }
-                else
-                {
-                    mob.SetPosition(nextPos);
-                }
-
-                _currentRotation = 0;
+                if (!MoveAndHold(mob, map, new Vector2(mob.velocity.X * dt, 0)))
+                    MoveAndHold(mob, map, new Vector2(0, mob.velocity.Y * dt));
             }
         }
 
@@ -225,20 +213,39 @@ namespace TileMaster.Entity.MobMovement
         }
 
         /// <summary>
-        /// Defines how to snap the mob to the wall it has collided with.
+        /// Moves the mob along one axis. If a block is in the way, it stops there and holds on to it.
         /// </summary>
-        /// <param name="mob"></param>
-        /// <param name="hitX"></param>
-        /// <param name="hitY"></param>
-        /// <param name="tangentDir"></param>
-        /// <param name="position"></param>
-        /// <param name="bounds"></param>
-        private void SnapToWall(Mob mob, int hitX, int hitY, Vector2 tangentDir, Vector2 position, Rectangle bounds)
+        /// <returns>Whether there was a block.</returns>
+        private bool MoveAndHold(Mob mob, Map.Map map, Vector2 step)
         {
-            if (tangentDir.X > 0.5f) mob.SetPosition(new Vector2(hitX * Global.TileSize - bounds.Width, position.Y));
-            else if (tangentDir.X < -0.5f) mob.SetPosition(new Vector2((hitX + 1) * Global.TileSize, position.Y));
-            else if (tangentDir.Y > 0.5f) mob.SetPosition(new Vector2(position.X, hitY * Global.TileSize - bounds.Height));
-            else if (tangentDir.Y < -0.5f) mob.SetPosition(new Vector2(position.X, (hitY + 1) * Global.TileSize));
+            if (step == Vector2.Zero) return false;
+
+            Vector2 nextPos = mob.GetPosition() + step;
+            Rectangle bounds = mob.GetRectangle();
+            Rectangle nextRect = new Rectangle((int)nextPos.X, (int)nextPos.Y, bounds.Width, bounds.Height);
+            // The nearest block in the direction of the move
+            if (!mob.IsRectCollidingWithMap(nextRect, map, out int hitX, out int hitY, findRightmost: step.X < 0, findBottommost: step.Y < 0))
+            {
+                mob.SetPosition(nextPos);
+                return false;
+            }
+
+            _gravityDir = Vector2.Normalize(step);
+            mob.SetPosition(SnapToTile(mob.GetPosition(), bounds, _gravityDir, hitX, hitY));
+            // Stop, so that it doesn't jitter through the wall
+            mob.velocity = Vector2.Zero;
+            return true;
+        }
+
+        /// <summary>Where the mob touches the side of a tile that faces it.</summary>
+        /// <param name="direction">From the mob to the tile, along one axis.</param>
+        private static Vector2 SnapToTile(Vector2 position, Rectangle bounds, Vector2 direction, int tileX, int tileY)
+        {
+            if (direction.X > 0.5f) position.X = tileX * Global.TileSize - bounds.Width;
+            else if (direction.X < -0.5f) position.X = (tileX + 1) * Global.TileSize;
+            else if (direction.Y > 0.5f) position.Y = tileY * Global.TileSize - bounds.Height;
+            else position.Y = (tileY + 1) * Global.TileSize;
+            return position;
         }
     }
 }

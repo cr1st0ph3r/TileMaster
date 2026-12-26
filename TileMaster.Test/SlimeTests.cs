@@ -111,8 +111,9 @@ namespace TileMaster.Test
             for (int i = 0; i < 300; i++)
             {
                 mobs.Update(Frame(1f), Screen, everywhere);
-                most = Math.Max(most, mobs.Mobs.Count);
-                Assert.All(mobs.Mobs, mob => Assert.EndsWith("Slime", mob.Name));
+                var enemies = mobs.Mobs.Where(mob => mob.MobType == MobType.Enemy).ToList();
+                most = Math.Max(most, enemies.Count);
+                Assert.All(enemies, mob => Assert.EndsWith("Slime", mob.Name));
             }
             Assert.Equal(Reference(Mobs.Slime).Spawn.MaxEnemies, most);
             Assert.True(most < MobManager.MaxEnemies);
@@ -124,7 +125,7 @@ namespace TileMaster.Test
             for (int i = 0; i < 300; i++)
             {
                 mobs.Update(Frame(1f), Screen, everywhere);
-                most = Math.Max(most, mobs.Mobs.Count);
+                most = Math.Max(most, mobs.Mobs.Count(mob => mob.MobType == MobType.Enemy));
                 zombies |= mobs.Mobs.Any(mob => mob.Name == "Zombie");
             }
             Assert.Equal(MobManager.MaxEnemies, most);

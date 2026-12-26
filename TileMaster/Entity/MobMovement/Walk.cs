@@ -24,7 +24,7 @@ namespace TileMaster.Entity.MobMovement
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
             _jumpCooldown -= dt;
 
-            float targetVelX = GetTargetSpeed(mob);
+            float targetVelX = GetDirection(mob, dt) * mob.MoveSpeed;
             float accel = mob.IsOnSolidBlock ? 10f : 6f; // Faster on ground, slower in air
             mob.velocity.X = MathHelper.Lerp(mob.velocity.X, targetVelX, Math.Min(1f, accel * dt));
             if (targetVelX == 0 && Math.Abs(mob.velocity.X) < 1f) mob.velocity.X = 0f;
@@ -38,7 +38,7 @@ namespace TileMaster.Entity.MobMovement
             }
 
             bool hitWall = MoveHorizontally(mob, map, dt);
-            if (hitWall || IsTargetAbove(mob))
+            if (hitWall || !IsOnDetour && IsTargetAbove(mob))
             {
                 TryJump(mob);
             }
@@ -49,15 +49,6 @@ namespace TileMaster.Entity.MobMovement
             }
 
             mob.UpdateGridPosition(map);
-        }
-
-        private static float GetTargetSpeed(Mob mob)
-        {
-            if (mob.Target == null) return 0f;
-
-            float distance = mob.Target.GetPosition().X - mob.GetPosition().X;
-            if (Math.Abs(distance) <= 10) return 0f; // Tolerance to prevent jitter
-            return Math.Sign(distance) * mob.MoveSpeed;
         }
 
         private static bool IsTargetAbove(Mob mob)
