@@ -55,6 +55,7 @@ namespace TileMaster.Test
         [Theory]
         [InlineData("add mob 0 3 cur", 3)]
         [InlineData("add mob 0 cur", 1)]
+        [InlineData("add mob 14 2 cur roost", 2)]
         [InlineData("add mob 0 51 cur", 0)] // too many
         [InlineData("add mob 999 cur", 0)]
         [InlineData("add mob 0", 0)] // where?

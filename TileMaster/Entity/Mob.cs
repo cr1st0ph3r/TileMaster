@@ -102,6 +102,9 @@ namespace TileMaster.Entity
         /// <summary>Whether the mob is leaving the screen instead of chasing. Kept by <see cref="MobManager"/>.</summary>
         public bool IsRetreating { get; set; }
 
+        /// <summary>Whether it hangs still from a ceiling, see <see cref="Fly.Roost"/>.</summary>
+        public bool IsRoosting => Movement is Fly { IsRoosting: true };
+
         /// <summary>Seconds since the mob was last on screen. Kept by <see cref="MobManager"/>.</summary>
         public float OffScreenTime { get; set; }
 
@@ -275,7 +278,13 @@ namespace TileMaster.Entity
             else
             {
                 // Mobs that hop still slide a bit after landing, but only the air counts as moving
-                bool isMoving = Movement is Hop ? !IsOnSolidBlock : velocity.X != 0;
+                // Those that fly never stop flapping
+                bool isMoving = Movement switch
+                {
+                    Hop => !IsOnSolidBlock,
+                    Fly => !IsRoosting,
+                    _ => velocity.X != 0,
+                };
                 if (isMoving)
                     _animationManager.Play(_animations.ContainsKey("Walk") ? _animations["Walk"] : _animations["Idle"]);
                 else

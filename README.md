@@ -316,9 +316,9 @@ The fungal biome is a stretch of the caves of every new world, far below the sur
 
 Fungal grass covers the mud that touches the air, also on ceilings and under blocks, where other grass doesn't grow. It grows, spreads and is scraped off like the grass of the surface, but only on mud (`GrassManager.GetGrassOf`), and it gives off green light. So do its small plants and the caps of the fungal trees.
 
-Fungal trees are giant mushrooms (`TreeShape.Mushroom`), planted when the world is made (`WorldDecorator.PlantFungalTrees`). They come down like the other trees, and each piece of stem gives 1 or 2 fungus. Fungus is also their seed: planted on flat fungal grass, it grows into a new one in the same time as a [sapling](#trees), if there is room for it. The fungal zombie and the fungal slime only appear here, and leave fungus too. At the crafting table, 5 fungus and 2 wood make a fungus lamp: a steady green light at full brightness, placed or in the hand like the [lantern](#light-sources).
+Fungal trees are giant mushrooms (`TreeShape.Mushroom`), planted when the world is made (`WorldDecorator.PlantFungalTrees`). They come down like the other trees, and each piece of stem gives 1 or 2 fungus. Fungus is also their seed: planted on flat fungal grass, it grows into a new one in the same time as a [sapling](#trees), if there is room for it. The fungal zombie, slime and bat only appear here, and leave fungus too. At the crafting table, 5 fungus and 2 wood make a fungus lamp: a steady green light at full brightness, placed or in the hand like the [lantern](#light-sources).
 
-- **Sprites**: `Tools/GenerateFungalSprites.ps1` draws the grass slope, the plants, the fungus, also planted, its lamp and the zombie, and `Tools/GenerateSlimeSprites.ps1` the slime. `GrassAutotile` recolors the grass and `TreeAutotile` draws the trees when the game starts.
+- **Sprites**: `Tools/GenerateFungalSprites.ps1` draws the grass slope, the plants, the fungus, also planted, its lamp and the zombie, `Tools/GenerateSlimeSprites.ps1` the slime and `Tools/GenerateCaveBatSprites.ps1` the bat. `GrassAutotile` recolors the grass and `TreeAutotile` draws the trees when the game starts.
 
 ## Landscapes
 
@@ -547,22 +547,28 @@ A `Spawn` rule can also have a `Layer`, the only one where the mob appears, and 
 
 `TopLayer` is the highest layer where a mob appears; it also appears in those below. The miner zombie uses `Underground`, so it only appears below the caverns, down to the depths.
 
-A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`, snow or ice is `TundraForest`. Air doesn't count, and where another block is the most common, there is no biome. These three are only on the surface layer. Below it the only one is `Fungal`, where mud is the most common and there are at least 10 blocks of fungal grass (`MinFungalGrass`). The sand, ice and fungal slimes, the frozen and fungal zombies and the evil snowman use it. The fungal ones have a `MaxLight` of 0.8, because the grass of their caves shines.
+A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`, snow or ice is `TundraForest`. Air doesn't count, and where another block is the most common, there is no biome. These three are only on the surface layer. Below it the only one is `Fungal`, where mud is the most common and there are at least 10 blocks of fungal grass (`MinFungalGrass`). The sand, ice and fungal slimes, the frozen and fungal zombies, the fungal bat and the evil snowman use it. The fungal ones have a `MaxLight` of 0.8, because the grass of their caves shines.
 
 
 Mobs with `"MobType": 1` are critters: harmless, and only the player hurts them, enemies leave them alone. They use the same `Spawn` rules, except that `MaxEnemies` and the difficulty don't count for them: at most `MobManager.MaxCritters` are alive at once, besides the enemies, and they stay until the player goes away. The snail appears on the surface of the forest. The glowing snail appears in the dark of the caverns, and lights them because its `WornItem` is the fungus lamp.
 
+The cave bat (id 14) appears in the dark of the caverns and everything below. It is weak, with 15 health, 5 attack and no defense, but it is fast and passes over the player again and again. Half of them (`RoostChance`) appear hanging from a ceiling. They stay there until the player is within 10 tiles (`Fly.WakeDistance`), something hurts them or the block above is gone, and from then on they never stop flying. At most `MobManager.MaxRoosting` hang at once. They don't count as enemies for `MaxEnemies` until they wake, and are not removed for being off-screen.
+
+The fungal bat (id 15) is its variant of the [fungal caves](#fungal-caves), and only appears there. It is a bit slower but stronger, with 22 health, 8 attack and 1 defense, and half of the time it leaves a fungus.
+
 - **New enemy**: add it to `Mobs.json` with its hitbox size and a `Spawn` rule, and its sprites to `Content/Entities/<Name>`. Enemies with `AttackPower` hurt the player on contact.
 - **New slime color**: add it to `Tools/GenerateSlimeSprites.ps1`, which recolors the blue slime, and run it. Then add the mob to `Mobs.json` and its sprites to `Content.mgcb`.
+- **Bat sprites**: `Tools/GenerateCaveBatSprites.ps1` draws both bats, the fungal one with other colors and a mushroom on its head.
 - **Snail sprites**: `Tools/GenerateSnailSprites.ps1` draws both snails, the same drawing with other colors. There is one frame: the game turns it to the side it is on, also on the diagonals of slopes, and swings it around outer corners (`Snail.Slopes.cs`).
 - **Stuck mobs**: a mob that chases the player but gets nowhere for 3 seconds (`Movement.StuckTime`), like behind a high wall or right above the player, goes 4 to 8 tiles away and then chases again. Zombies that are breaking a door stay at it.
+- **Flying**: mobs with the movement `Fly` never stop in mid-air. Their speed changes only little by little, so to turn back they first slow down, and swoop around. They bounce off blocks, water and lava, pass through platforms, and when a block is between them and the player they fly along it for a moment to look for a way around. They appear in the air, and with a `RoostChance` in their `Spawn` rule some of them hang from a ceiling instead. The sprite `<Name>` is the one hanging, and `Walk` the flapping.
 - **Leaving at dawn**: mobs with `RetreatsAtDawn` that are on the surface layer at sunrise, or when the sky clears during the day, walk off the screen, and are removed as soon as they are out of sight.
 - **Held items**: a mob with a `HeldItem` rule has `Chance` of spawning with that item in its hand, held at `HandX`, `HandY` of its sprite. Light sources light the way as the mob moves; 5% of the zombies carry a torch. The item is in `Mob.HeldItem`, and always drops when the mob is defeated.
 - **Worn items**: `WornItem` is the `Name` of an item that all the mobs of a kind wear. A light source lights the way, like the helmet of the miner zombie. It has to be drawn in the sprite, and only drops if it is also in `Drops`.
 - **Drops**: `Drops` lists what a mob can leave when it is defeated, like `{ "Item": "Pebble", "Chance": 0.5, "Min": 1, "Max": 3 }`. `Item` is a `Name` from `Items.json`. Each line has its own chance, so a mob can leave several items or none. `Chance`, `Min` and `Max` are 1 when left out. Mobs that leave or despawn drop nothing, and mistakes in the file are reported when the game starts.
 - **Debuffs**: `HitDebuff` gives a debuff to the player with each hit, like `{ "Type": "Frozen", "Seconds": 4 }` (see [Status effects](#status-effects)).
 - **Throwing**: `Throw` lets a mob throw something at the player from a distance, like the snowballs of the evil snowman. It needs a `Name`, `Damage`, `Speed`, `Interval`, and the `MinDistance` and `MaxDistance` to the player in tiles; `Knockback` and `Sound` are optional. The mob has to be on screen with no block between it and the player. It aims at where the player is when it lets go, so moving away dodges it. The level and the difficulty change the damage as they do for hits. The sprites `Throw` (one frame, with the arm up) and `<Name>` go with the others of the mob. Only mobs that walk stand still to throw.
-- **Testing**: the command `add mob 2 cur` places a zombie at the cursor, `add mob 2 5 cur` five of them side by side (up to 50), `add mob 2 cur item` one that always carries its item, and `set time night` brings the night.
+- **Testing**: the command `add mob 2 cur` places a zombie at the cursor, `add mob 2 5 cur` five of them side by side (up to 50), `add mob 2 cur item` one that always carries its item, `add mob 14 cur roost` a bat hanging from the block above the cursor, and `set time night` brings the night.
 
 ## Ages
 
@@ -574,7 +580,7 @@ The player goes through ages by working better metals. Mobs only drop the ores o
 | Bronze | Anything of bronze at the anvil | Tin ore |
 | Iron | Anything of iron at the anvil, or the steel sword | Iron ore |
 
-Only making an item counts, not smelting ingots nor finding it. Making something of iron first skips the Bronze Age, and unlocks its drops too. Slimes have a 5% chance of leaving each ore, zombies and evil snowmen 8%, and miner zombies, which leave up to 3, 25% for copper and tin and 40% for iron. A banner and a sound announce each new age.
+Only making an item counts, not smelting ingots nor finding it. Making something of iron first skips the Bronze Age, and unlocks its drops too. Slimes and bats have a 5% chance of leaving each ore, zombies and evil snowmen 8%, and miner zombies, which leave up to 3, 25% for copper and tin and 40% for iron. A banner and a sound announce each new age.
 
 The age is in `Player.Age` and is saved with the player, so each world has its own. In saves from before there were ages, it is that of the gear the player carries and wears (`Player.GuessAge`).
 

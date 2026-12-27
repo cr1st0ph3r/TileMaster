@@ -444,5 +444,61 @@
       { "Item": "Tin Ore", "Chance": 0.08 },
       { "Item": "Iron Ore", "Chance": 0.08 }
     ]
+  },
+  {
+    "Id": 14,
+    "Name": "Cave Bat",
+    "Movement": "Fly",
+    "MoveSpeed": 170,
+    "WalkFrames": 4,
+    "WalkFrameSpeed": 0.07,
+    "DamageFrames": 1,
+    "HitboxWidth": 16,
+    "HitboxHeight": 16,
+    "MobType": 0,
+    "Health": 15,
+    "AttackPower": 5,
+    "Defense": 0,
+    "Spawn": {
+      "Chance": 0.12,
+      "MaxLight": 0.5,
+      "TopLayer": "Caverns",
+      "MaxEnemies": 4,
+      "RoostChance": 0.5
+    },
+    "Drops": [
+      { "Item": "Copper Ore", "Chance": 0.05 },
+      { "Item": "Tin Ore", "Chance": 0.05 },
+      { "Item": "Iron Ore", "Chance": 0.05 }
+    ]
+  },
+  {
+    "Id": 15,
+    "Name": "Fungal Bat",
+    "Movement": "Fly",
+    "MoveSpeed": 160,
+    "WalkFrames": 4,
+    "WalkFrameSpeed": 0.07,
+    "DamageFrames": 1,
+    "HitboxWidth": 16,
+    "HitboxHeight": 16,
+    "MobType": 0,
+    "Health": 22,
+    "AttackPower": 8,
+    "Defense": 1,
+    "Spawn": {
+      "Chance": 0.12,
+      "MaxLight": 0.8,
+      "TopLayer": "Caverns",
+      "Biome": "Fungal",
+      "MaxEnemies": 3,
+      "RoostChance": 0.5
+    },
+    "Drops": [
+      { "Item": "Fungus", "Chance": 0.5 },
+      { "Item": "Copper Ore", "Chance": 0.05 },
+      { "Item": "Tin Ore", "Chance": 0.05 },
+      { "Item": "Iron Ore", "Chance": 0.05 }
+    ]
   }
 ]

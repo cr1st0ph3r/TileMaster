@@ -395,10 +395,12 @@ namespace TileMaster.Test
         [Theory]
         [InlineData(Mobs.FungalZombie)]
         [InlineData(Mobs.FungalSlime)]
+        [InlineData(Mobs.FungalBat)]
         public void FungalMobs_OnlyAppearInTheirBiome_AlsoInTheLightOfTheGrass_AndLeaveFungus(Mobs id)
         {
             const int GroundRow = 60;
-            var mob = DataLoader.LoadMobs(Global.ReferenceItems ?? DataLoader.LoadItems(null))[(int)id];
+            TestHelper.Initialize();
+            var mob = DataLoader.LoadMobs(Global.ReferenceItems)[(int)id];
             var screen = new Rectangle(80 * 16, 45 * 16, 32 * 16, 20 * 16);
             var persistence = new Rectangle(50 * 16, 25 * 16, 92 * 16, 60 * 16);
 

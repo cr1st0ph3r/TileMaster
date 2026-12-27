@@ -9,6 +9,9 @@ namespace TileMaster.Model
         public int Id { get; set; }
         public string Name { get; set; }
         public string Movement { get; set; }
+        /// <summary>Whether it flies, and so needs no ground to appear on.</summary>
+        [JsonIgnore]
+        public bool Flies => Movement == "Fly";
         public int MoveSpeed { get; set; }
         /// <summary>Upward speed of its jumps, in pixels per second. 0 means the default of <see cref="Entity.Entity.JumpVelocity"/>.</summary>
         public int JumpVelocity { get; set; }

@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
+using TileMaster.Entity.MobMovement;
 using TileMaster.Entity.Tiles;
 using TileMaster.Model;
 
@@ -25,6 +26,12 @@ namespace TileMaster.Manager
 
         /// <summary>No more critters appear on their own while this many are alive, on any difficulty. They take no room from the enemies.</summary>
         public const int MaxCritters = 3;
+
+        /// <summary>
+        /// No more mobs appear hanging from the ceilings while this many do, on normal difficulty. They take no room from those that
+        /// already chase the player, and wait until the player comes near or goes away.
+        /// </summary>
+        public const int MaxRoosting = 3;
 
         /// <summary>How far from the screen mobs can appear. Has to stay below <see cref="TileShadeManager.LightMarginTiles"/>.</summary>
         private const int SpawnRangeTiles = 40;
@@ -91,10 +98,12 @@ namespace TileMaster.Manager
         /// <summary>Adds a mob with its top-left corner at a position in world pixels.</summary>
         /// <param name="holdsItem">Whether it carries its <see cref="ReferenceMob.HeldItem"/>, or null to leave it to chance.</param>
         /// <param name="level">See <see cref="PickLevel"/>.</param>
-        public Mob Spawn(ReferenceMob reference, Vector2 position, bool? holdsItem = null, int level = 1)
+        /// <param name="roosts">Whether it hangs from the block above, see <see cref="Fly.Roost"/>. Only for mobs that fly.</param>
+        public Mob Spawn(ReferenceMob reference, Vector2 position, bool? holdsItem = null, int level = 1, bool roosts = false)
         {
             var mob = new Mob();
             mob.Load(content, position, reference, level);
+            if (roosts && mob.Movement is Fly fly) fly.Roost();
             mob.SoundMade += (source, sound) => SoundMade?.Invoke(source, sound);
             mob.Damaged += (source, damage) => MobDamaged?.Invoke(source, damage);
             if (reference.HeldItem != null && (holdsItem ?? random.NextDouble() < reference.HeldItem.Chance))
@@ -152,12 +161,13 @@ namespace TileMaster.Manager
                 if (IsOutsidePersistenceArea(mob, persistenceArea))
                 {
                     mobs.RemoveAt(i);
-                    // Critters stay where they are when the player leaves, so this would be on the screen all the time
-                    if (mob.MobType == MobType.Enemy) map.Notify($"{mob.Name} despawned", Color.Yellow, 1.7f);
+                    // Critters and those that roost stay where they are when the player leaves, so this would be on the screen all the time
+                    if (mob.MobType == MobType.Enemy && !mob.IsRoosting) map.Notify($"{mob.Name} despawned", Color.Yellow, 1.7f);
                     continue;
                 }
 
-                mob.OffScreenTime = mob.GetRectangle().Intersects(screen) ? 0f : mob.OffScreenTime + (float)gameTime.ElapsedGameTime.TotalSeconds;
+                // Those that roost wait for the player, however long it takes
+                mob.OffScreenTime = mob.IsRoosting || mob.GetRectangle().Intersects(screen) ? 0f : mob.OffScreenTime + (float)gameTime.ElapsedGameTime.TotalSeconds;
                 if (mob.MobType == MobType.Enemy)
                 {
                     if (mob.OffScreenTime > (mob.IsRetreating ? 0f : MaxOffScreenTime))
@@ -364,31 +374,36 @@ namespace TileMaster.Manager
 
                 // The difficulty is only about the enemies
                 bool isCritter = reference.MobType == MobType.Critter;
-                int limit = isCritter ? MaxCritters : Rules.GetEnemyLimit(Math.Min(MaxEnemies, reference.Spawn.MaxEnemies));
+                bool roosts = reference.Spawn.RoostChance > 0 && random.NextDouble() < reference.Spawn.RoostChance;
+                int limit = roosts ? Rules.GetEnemyLimit(MaxRoosting)
+                    : isCritter ? MaxCritters
+                    : Rules.GetEnemyLimit(Math.Min(MaxEnemies, reference.Spawn.MaxEnemies));
                 float chance = isCritter ? reference.Spawn.Chance : reference.Spawn.Chance * Rules.SpawnChance;
-                if (Count(reference.MobType) >= limit || random.NextDouble() >= chance) continue;
+                if (Count(reference.MobType, roosts) >= limit || random.NextDouble() >= chance) continue;
 
-                if (TryFindSpawnPosition(reference, visibleArea, persistenceArea, out Vector2 position))
+                if (TryFindSpawnPosition(reference, visibleArea, persistenceArea, out Vector2 position, roosts))
                 {
-                    Spawn(reference, position, level: PickLevel(reference, position));
+                    Spawn(reference, position, level: PickLevel(reference, position), roosts: roosts);
                 }
             }
         }
 
-        private int Count(MobType type)
+        /// <param name="roosting">Whether to count those that hang from a ceiling, or the rest.</param>
+        private int Count(MobType type, bool roosting)
         {
             int count = 0;
             foreach (var mob in mobs)
             {
-                if (mob.MobType == type) count++;
+                if (mob.MobType == type && mob.IsRoosting == roosting) count++;
             }
             return count;
         }
 
         /// <summary>
         /// Picks random spots around the screen, drops each one to the ground, and returns the first where the mob can appear.
+        /// Mobs that fly stay in the air, or go up to the ceiling to roost.
         /// </summary>
-        public bool TryFindSpawnPosition(ReferenceMob reference, Rectangle visibleArea, Rectangle persistenceArea, out Vector2 position)
+        public bool TryFindSpawnPosition(ReferenceMob reference, Rectangle visibleArea, Rectangle persistenceArea, out Vector2 position, bool roosts = false)
         {
             position = Vector2.Zero;
             int tileSize = Global.TileSize;
@@ -406,14 +421,25 @@ namespace TileMaster.Manager
             {
                 int x = random.Next(spawnArea.Left, spawnArea.Right) / tileSize;
                 int y = random.Next(spawnArea.Top, spawnArea.Bottom) / tileSize;
-                while ((y + 1) * tileSize < spawnArea.Bottom && map.GetTileAt(x, y + 1)?.IsOccupied == false) y++;
+                if (roosts)
+                {
+                    while (y * tileSize > spawnArea.Top && map.GetTileAt(x, y - 1)?.IsOccupied == false) y--;
+                }
+                else if (!reference.Flies)
+                {
+                    while ((y + 1) * tileSize < spawnArea.Bottom && map.GetTileAt(x, y + 1)?.IsOccupied == false) y++;
+                }
 
-                var bounds = new Rectangle(x * tileSize, (y + 1) * tileSize - reference.HitboxHeight, reference.HitboxWidth, reference.HitboxHeight);
+                int top = roosts ? y * tileSize : (y + 1) * tileSize - reference.HitboxHeight;
+                var bounds = new Rectangle(x * tileSize, top, reference.HitboxWidth, reference.HitboxHeight);
                 if (!spawnArea.Contains(bounds) || bounds.Intersects(screen)) continue;
                 if (reference.Spawn.Layer is Layer layer && map.GetLayer(y) != layer) continue;
-                if (reference.Spawn.TopLayer is Layer top && map.GetLayer(y) < top) continue;
+                if (reference.Spawn.TopLayer is Layer topLayer && map.GetLayer(y) < topLayer) continue;
 
-                if (CanSpawnAt(bounds, reference.Spawn.MaxLight)
+                bool fits = roosts ? CanRoostAt(bounds, reference.Spawn.MaxLight)
+                    : reference.Flies ? IsFreeAndDark(bounds, reference.Spawn.MaxLight)
+                    : CanSpawnAt(bounds, reference.Spawn.MaxLight);
+                if (fits
                     && (reference.Spawn.Biome is not Biome biome || Map.BiomeFinder.GetBiome(map, x, y) == biome))
                 {
                     position = new Vector2(bounds.X, bounds.Y);
@@ -426,13 +452,30 @@ namespace TileMaster.Manager
         /// <summary>Whether a mob fits in <paramref name="bounds"/> (world pixels), standing on a block, out of the water and of cacti, and in the dark.</summary>
         public bool CanSpawnAt(Rectangle bounds, float maxLight)
         {
+            var ground = map.GetTileAt(bounds.Left / Global.TileSize, (bounds.Bottom - 1) / Global.TileSize + 1);
+            return ground != null && ground.IsOccupied && !ground.IsSlope && IsFreeAndDark(bounds, maxLight);
+        }
+
+        /// <summary>Whether a mob fits in <paramref name="bounds"/> (world pixels), hanging from a flat block with nothing else on it, like a stalactite, and in the dark.</summary>
+        public bool CanRoostAt(Rectangle bounds, float maxLight)
+        {
+            int row = bounds.Top / Global.TileSize;
+            for (int x = bounds.Left / Global.TileSize; x <= (bounds.Right - 1) / Global.TileSize; x++)
+            {
+                var ceiling = map.GetTileAt(x, row - 1);
+                if (ceiling == null || !ceiling.IsOccupied || ceiling.IsSlope || map.GetTileAt(x, row)?.TileId != (int)TileType.Air) return false;
+            }
+            return IsFreeAndDark(bounds, maxLight);
+        }
+
+        private bool IsFreeAndDark(Rectangle bounds, float maxLight)
+        {
+            if (map.GetContactDamage(bounds) > 0) return false;
+
             int left = bounds.Left / Global.TileSize;
             int right = (bounds.Right - 1) / Global.TileSize;
             int top = bounds.Top / Global.TileSize;
             int bottom = (bounds.Bottom - 1) / Global.TileSize;
-
-            var ground = map.GetTileAt(left, bottom + 1);
-            if (ground == null || !ground.IsOccupied || ground.IsSlope || map.GetContactDamage(bounds) > 0) return false;
 
             for (int y = top; y <= bottom; y++)
             {

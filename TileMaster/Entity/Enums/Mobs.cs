@@ -15,6 +15,8 @@
         FungalSlime = 10,
         GlowingSnail = 11,
         FrozenZombie = 12,
-        EvilSnowman = 13
+        EvilSnowman = 13,
+        CaveBat = 14,
+        FungalBat = 15
     }
 }

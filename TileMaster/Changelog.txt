@@ -285,3 +285,5 @@
 			Add the evil snowman, a rare and strong enemy of the tundra forest that appears at night and while it snows. It throws snowballs from a distance and hits up close. It leaves snow, and sometimes the new frozen core.
 			Add achievements, like wearing armor in every slot or defeating one of each type of zombie. They are listed in the pause menu, and each world has its own.
 			Add the broken armor debuff, from the hits of sand slimes: for 8 seconds the player has half the defense.
+			Add the cave bat, a weak but annoying enemy of the caves. It never stops flying and hits a little on every pass. Some hang from the ceilings, and wake when the player comes near.
+			Add the fungal bat, a stronger bat with a mushroom on its head that only appears in the fungal caves, and leaves fungus.

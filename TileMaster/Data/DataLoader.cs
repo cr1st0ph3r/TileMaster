@@ -271,7 +271,7 @@ namespace TileMaster.Data
         /// Reads mobs from JSON, finding the ids of the items they drop.
         /// </summary>
         /// <exception cref="JsonException">The JSON is malformed, or has missing, unknown or repeated properties.</exception>
-        /// <exception cref="System.IO.InvalidDataException">A drop, debuff or throw is not valid, e.g. it refers to an item that doesn't exist.</exception>
+        /// <exception cref="System.IO.InvalidDataException">A drop, debuff, throw or spawn rule is not valid, e.g. it refers to an item that doesn't exist.</exception>
         public static List<ReferenceMob> ParseMobs(string json, IReadOnlyList<Item> items)
         {
             // Strict, so that a typo is reported instead of being ignored
@@ -291,6 +291,8 @@ namespace TileMaster.Data
                     if (!(thrown.Interval > 0)) throw InvalidThrow("Interval must be above 0.");
                     if (!(thrown.MinDistance >= 0 && thrown.MaxDistance > thrown.MinDistance)) throw InvalidThrow("MaxDistance must be above MinDistance, and neither below 0.");
                 }
+                if (mob.Spawn != null && !(mob.Spawn.RoostChance >= 0 && mob.Spawn.RoostChance <= 1)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": RoostChance must be from 0 to 1.");
+                if (mob.Spawn?.RoostChance > 0 && !mob.Flies) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": only mobs that fly can have a RoostChance.");
                 if (mob.WornItem != null)
                 {
                     mob.WornItemId = items.FirstOrDefault(i => i.Name == mob.WornItem)?.Id

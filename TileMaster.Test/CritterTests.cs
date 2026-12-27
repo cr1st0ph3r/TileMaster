@@ -113,6 +113,8 @@ namespace TileMaster.Test
             {
                 var player = new StillPlayer();
                 player.SetPosition(new Vector2(150 * Tile, GroundRow * Tile - 42));
+                // Those that fly would pass over the snails, but not when the player is among them
+                if (enemy.Flies) player.SetPosition(new Vector2(64 * Tile, player.GetPosition().Y));
                 var mobs = new MobManager(CreateMap(Color.White), player, null) { Difficulty = Difficulty.Hard };
                 var snails = Enumerable.Range(0, 10).Select(i => mobs.Spawn(Reference(Mobs.Snail), new Vector2((60 + i) * Tile, (GroundRow - 1) * Tile))).ToList();
                 var hunter = mobs.Spawn(enemy, new Vector2(56 * Tile, GroundRow * Tile - enemy.HitboxHeight));

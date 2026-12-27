@@ -173,12 +173,14 @@ namespace TileMaster.Manager
         {
             // "add mob 2 cur item": always with the item it can carry
             bool? holdsItem = commandParts.Contains("item") ? true : null;
-            var arguments = commandParts.Where(part => part != "item").ToArray();
+            // "add mob 14 cur roost": hanging from the block above, if it is one that flies
+            bool roosts = commandParts.Contains("roost");
+            var arguments = commandParts.Where(part => part != "item" && part != "roost").ToArray();
             if (!CommandHelper.TryParseAddArguments(arguments, cursor, out string id, out int? amount, out Point? target)
                 || target is not Point position || amount > MaxAddedMobs
                 || !int.TryParse(id, out int mobId) || mobId < 0 || mobId >= Global.ReferenceMobs.Count)
             {
-                _map.Notify($"Usage: add mob <id> [amount, up to {MaxAddedMobs}] <(x,y)|cur> [item]", Color.Red);
+                _map.Notify($"Usage: add mob <id> [amount, up to {MaxAddedMobs}] <(x,y)|cur> [item] [roost]", Color.Red);
                 return;
             }
 
@@ -187,7 +189,7 @@ namespace TileMaster.Manager
             for (int i = 0; i < count; i++)
             {
                 var place = new Vector2(position.X - count / 2 + i, position.Y) * Global.TileSize;
-                _mobs.Spawn(Global.ReferenceMobs[mobId], place, holdsItem, _mobs.PickLevel(Global.ReferenceMobs[mobId], place));
+                _mobs.Spawn(Global.ReferenceMobs[mobId], place, holdsItem, _mobs.PickLevel(Global.ReferenceMobs[mobId], place), roosts);
             }
         }
     }
