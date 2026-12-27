@@ -184,9 +184,9 @@ The map (M key) starts black. Tiles are revealed when they are on screen with so
 
 ## Weather
 
-`WeatherCycle` holds the weather of the world: sunny, overcast or rainy. It changes on its own every few minutes, day and night, with clouds always before the rain, and is saved with the world. During the day an overcast sky lets 75% of the light through, and a rainy one 50%; nights are as dark as always. It only rains in the forest: in the other biomes a rainy world is overcast. In caves the last biome of the surface still counts.
+`WeatherCycle` holds the weather of the world: sunny, overcast or rainy. It changes on its own every few minutes, day and night, with clouds always before the rain, and is saved with the world. During the day an overcast sky lets 75% of the light through, and a rainy one 50%; nights are as dark as always. It only rains in the forest: in the tundra forest it snows instead, just as dark, and in the desert a rainy world is overcast. In caves the last biome of the surface still counts.
 
-Rain lets zombies appear on the surface during the day, because its light is within their `MaxLight` (see [Mobs](#mobs)). An overcast day is too bright for that, but those already there stay until the sky clears. The drops (`RainManager`) are only for show: they stop at blocks and water, and leave no water behind. Its sound replaces the one of the forest, but is not heard in caves. The command `set weather <sunny|overcast|rainy>` changes the weather.
+Rain lets zombies appear on the surface during the day, because its light is within their `MaxLight` (see [Mobs](#mobs)). An overcast day is too bright for that, but those already there stay until the sky clears. The drops (`RainManager`) are only for show: they stop at blocks and water, and leave no water behind. So do the flakes of snow (`SnowManager`), which are slower and make no sound. The sound of the rain replaces the one of the forest, but is not heard in caves. The command `set weather <sunny|overcast|rainy>` changes the weather.
 
 ## Water
 
@@ -304,7 +304,7 @@ Snow is as soft as sand but doesn't fall, and ice is as hard as stone, but recip
 
 The landscape behind it is also its own, with snowy mountains, snowfields and pines (see [Landscapes](#landscapes)).
 
-At night, and while it rains, the frozen zombie appears here besides the normal one. It is slower but tougher, its hits [freeze](#status-effects) the player, and it leaves snow and ice.
+At night, and while it [snows](#weather), the frozen zombie appears here besides the normal one. It is slower but tougher, its hits [freeze](#status-effects) the player, and it leaves snow and ice.
 
 - **Sprites**: `Tools/GenerateTundraSprites.ps1` draws the snow, its slope, the ice and their icons, and `Tools/GenerateFrozenZombieSprites.ps1` the zombie.
 

@@ -102,18 +102,31 @@ namespace TileMaster.Test
         }
 
         [Theory]
-        [InlineData(Biome.Forest, Weather.Rainy)]
-        [InlineData(Biome.Desert, Weather.Overcast)]
-        [InlineData(Biome.TundraForest, Weather.Overcast)]
-        public void ItOnlyRainsInTheForest(Biome biome, Weather expected)
+        [InlineData(Biome.Forest, Weather.Rainy, 1f, 0f)]
+        [InlineData(Biome.Desert, Weather.Overcast, 0f, 0f)]
+        [InlineData(Biome.TundraForest, Weather.Rainy, 0f, 1f)]
+        public void ItRainsInTheForest_AndSnowsInTheTundra(Biome biome, Weather expected, float rain, float snow)
         {
             var cycle = Create(Weather.Rainy);
             cycle.Update(Frame(1f), biome);
             Assert.Equal(expected, cycle.Local);
-            Assert.Equal(expected == Weather.Rainy, cycle.IsRaining); // at once after loading, without a fade
+            Assert.Equal((rain, snow), (cycle.RainAmount, cycle.SnowAmount)); // at once after loading, without a fade
 
             cycle.Update(Frame(1f), null); // in a cave, or up a mountain
             Assert.Equal(expected, cycle.Local);
+            Assert.Equal((rain, snow), (cycle.RainAmount, cycle.SnowAmount));
+        }
+
+        [Fact]
+        public void Rain_FadesIntoSnow_WhenEnteringTheTundra()
+        {
+            var cycle = Create(Weather.Rainy);
+            cycle.Update(Frame(1f), Biome.Forest);
+
+            cycle.Update(Frame(WeatherCycle.FadeSeconds * 0.4f), Biome.TundraForest);
+            Assert.InRange(cycle.RainAmount, 0.59f, 0.61f);
+            Assert.InRange(cycle.SnowAmount, 0.39f, 0.41f);
+            Assert.Equal(WeatherCycle.RainBrightness, cycle.Brightness);
         }
 
         [Fact]
@@ -241,6 +254,30 @@ namespace TileMaster.Test
             Assert.All(Enumerable.Range(0, map.TilesWide), x => Assert.Equal(100, map.GetTileAt(x, GroundRow - 5).Water));
         }
 
+        [Fact]
+        public void Snow_FillsTheScreen_AlsoWhenTheCameraMoves_AndStopsAtBlocksAndWater()
+        {
+            var map = CreateMap();
+            for (int x = 0; x < map.TilesWide; x++) map.GetTileAt(x, GroundRow - 1).Water = 100;
+            var snow = new SnowManager(map, new Random(1));
+
+            var screen = Screen;
+            for (int i = 0; i < 300; i++)
+            {
+                snow.Update(Frame(1 / 25f), screen, 1f);
+                // Each quarter of what is seen of the sky, at its left and right, top and bottom
+                int halfWidth = screen.Width / 2, halfHeight = 7 * Tile;
+                foreach (int x in new[] { screen.Left, screen.Left + halfWidth })
+                    foreach (int y in new[] { screen.Top, screen.Top + halfHeight })
+                        Assert.InRange(snow.Flakes.Count(flake => new Rectangle(x, y, halfWidth, halfHeight).Contains(flake.Position)), 1, 40);
+                screen.X += i < 150 ? 10 : -10;
+            }
+            Assert.All(snow.Flakes, flake => Assert.True(flake.Position.Y < (GroundRow - 1) * Tile));
+
+            for (int i = 0; i < 300; i++) snow.Update(Frame(1 / 25f), screen, 0f);
+            Assert.Empty(snow.Flakes);
+        }
+
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
@@ -254,9 +291,16 @@ namespace TileMaster.Test
             }
             var rain = new RainManager(map, new Random(1));
 
-            for (int i = 0; i < 60; i++) rain.Update(Frame(1 / 60f), Screen, 1f);
+            var snow = new SnowManager(map, new Random(1));
+
+            for (int i = 0; i < 60; i++)
+            {
+                rain.Update(Frame(1 / 60f), Screen, 1f);
+                snow.Update(Frame(1 / 60f), Screen, 1f);
+            }
 
             Assert.Empty(rain.Drops);
+            Assert.Empty(snow.Flakes);
         }
     }
 }

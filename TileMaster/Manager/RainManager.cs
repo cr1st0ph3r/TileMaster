@@ -18,10 +18,10 @@ namespace TileMaster.Manager
         private const float MaxSpeed = 1000f;
 
         /// <summary>The most the wind slants the rain, in radians from straight down.</summary>
-        private const float MaxWindAngle = 0.35f;
+        internal const float MaxWindAngle = 0.35f;
 
         /// <summary>How much each drop can differ from the wind, in radians.</summary>
-        private const float AngleVariation = 0.12f;
+        internal const float AngleVariation = 0.12f;
 
         public const float MaxAngle = MaxWindAngle + AngleVariation;
 
@@ -65,7 +65,9 @@ namespace TileMaster.Manager
             int kept = 0;
             for (int i = 0; i < drops.Count; i++)
             {
-                if (Fall(drops[i], seconds) is Drop drop && area.Contains(drop.Position)) drops[kept++] = drop;
+                var drop = drops[i];
+                Vector2 position = drop.Position;
+                if (TryFall(map, ref position, drop.Velocity * seconds) && area.Contains(position)) drops[kept++] = drop with { Position = position };
             }
             drops.RemoveRange(kept, drops.Count - kept);
 
@@ -80,29 +82,28 @@ namespace TileMaster.Manager
                 float speed = MathHelper.Lerp(MinSpeed, MaxSpeed, random.NextSingle());
                 // At different heights, or the drops of a frame would fall in a row
                 var position = new Vector2(random.Next(area.Left, area.Right), visibleArea.Top - random.Next(Global.TileSize));
-                if (!IsUnderOpenSky(position)) continue;
+                if (!IsUnderOpenSky(map, position)) continue;
                 drops.Add(new Drop(position, new Vector2(MathF.Sin(angle), MathF.Cos(angle)) * speed, random.Next(8, 17)));
             }
         }
 
-        /// <returns>The drop further down, or null if something stopped it on the way.</returns>
-        private Drop? Fall(Drop drop, float seconds)
+        /// <summary>Moves something that falls from the sky.</summary>
+        /// <returns>Whether nothing stopped it on the way.</returns>
+        internal static bool TryFall(Map.Map map, ref Vector2 position, Vector2 movement)
         {
-            Vector2 movement = drop.Velocity * seconds;
             // Less than a tile at a time, to not go through any
             int steps = (int)(movement.Length() / Global.TileSize) + 1;
-            Vector2 position = drop.Position;
             for (int i = 0; i < steps; i++)
             {
                 position += movement / steps;
                 var tile = map.GetTileAt(ToTile(position.X), ToTile(position.Y));
-                if (tile != null && (tile.IsSolid || tile.Water > 0)) return null;
+                if (tile != null && (tile.IsSolid || tile.Water > 0)) return false;
             }
-            return drop with { Position = position };
+            return true;
         }
 
         /// <summary>Whether there is no background wall at a place, as in caves and houses, and no block above it.</summary>
-        private bool IsUnderOpenSky(Vector2 position)
+        internal static bool IsUnderOpenSky(Map.Map map, Vector2 position)
         {
             int x = ToTile(position.X);
             int y = ToTile(position.Y);

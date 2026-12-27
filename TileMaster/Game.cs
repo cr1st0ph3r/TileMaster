@@ -115,6 +115,7 @@ namespace TileMaster
         private DamageNumberManager DamageNumberManager;
         private SoundManager soundManager;
         private RainManager rainManager;
+        private SnowManager snowManager;
         #endregion
 
         #endregion
@@ -325,6 +326,7 @@ namespace TileMaster
                     soundManager.PlayAt(sound, (position.ToVector2() + new Vector2(0.5f)) * Global.TileSize, player.GetRectangle().Center.ToVector2());
             };
             rainManager = new RainManager(map);
+            snowManager = new SnowManager(map);
             DamageNumberManager = new DamageNumberManager();
             soundManager.StopBackground();
 
@@ -507,6 +509,7 @@ namespace TileMaster
             _mainPanel.HealthBar.SetLevel(player.Level, player.Experience);
             _mainPanel.EffectBar.SetEffects(player.Effects);
             rainManager.Update(gameTime, camera.VisibleArea, map.weather.RainAmount);
+            snowManager.Update(gameTime, camera.VisibleArea, map.weather.SnowAmount);
             //update background
             backgroundManager.Update(gameTime, playerBiome);
             float elapsed = (float)gameTime.ElapsedGameTime.TotalMilliseconds;
@@ -695,6 +698,7 @@ namespace TileMaster
                     player.Draw(spriteBatch, GetLight(player));
                 }
                 rainManager.Draw(spriteBatch, map.weather.Sunlight);
+                snowManager.Draw(spriteBatch, map.weather.Sunlight);
 
                 if (hoveredMob != null && _state == GameState.Running)
                 {

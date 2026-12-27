@@ -8,8 +8,9 @@ namespace TileMaster.Manager
     /// The weather of the world, and the colours of the sky and the sunlight once they went through the clouds.
     /// </summary>
     /// <remarks>
-    /// There is one weather for the whole world, which goes on day and night. It only rains in the forest: in the other
-    /// biomes a rainy world is overcast. Clouds always come before the rain, and each change fades in.
+    /// There is one weather for the whole world, which goes on day and night. It only rains in the forest: in the
+    /// tundra forest it snows instead, and in the desert a rainy world is overcast. Clouds always come before the rain,
+    /// and each change fades in.
     /// </remarks>
     public class WeatherCycle
     {
@@ -20,7 +21,7 @@ namespace TileMaster.Manager
         public const float OvercastBrightness = 0.75f;
 
         /// <summary>
-        /// The same while it rains. Mobs whose <see cref="Model.MobSpawnRule.MaxLight"/> is at least this, like zombies,
+        /// The same while it rains or snows. Mobs whose <see cref="Model.MobSpawnRule.MaxLight"/> is at least this, like zombies,
         /// can appear on the surface then.
         /// </summary>
         public const float RainBrightness = 0.5f;
@@ -45,8 +46,8 @@ namespace TileMaster.Manager
         /// <summary>Seconds until the weather changes.</summary>
         public float TimeLeft { get; private set; }
 
-        /// <summary>The weather where the player is.</summary>
-        public Weather Local => Current == Weather.Rainy && biome is not (null or Biome.Forest) ? Weather.Overcast : Current;
+        /// <summary>The weather where the player is. In the tundra forest, the rain is snow.</summary>
+        public Weather Local => Current == Weather.Rainy && biome is not (null or Biome.Forest or Biome.TundraForest) ? Weather.Overcast : Current;
 
         /// <summary>How much of the sunlight gets through the clouds during the day, from 0 to 1.</summary>
         public float Brightness { get; private set; }
@@ -56,6 +57,9 @@ namespace TileMaster.Manager
 
         /// <summary>How hard it rains where the player is, from 0 to 1.</summary>
         public float RainAmount { get; private set; }
+
+        /// <summary>How hard it snows where the player is, from 0 to 1.</summary>
+        public float SnowAmount { get; private set; }
 
         /// <summary>Whether it rains where the player is. Changes halfway through the fade.</summary>
         public bool IsRaining => RainAmount > 0.5f;
@@ -136,7 +140,9 @@ namespace TileMaster.Manager
             };
             Brightness = MoveTowards(Brightness, brightness, amount * (1f - RainBrightness));
             CloudCover = MoveTowards(CloudCover, cloudCover, amount);
-            RainAmount = MoveTowards(RainAmount, rain, amount);
+            bool isSnow = biome == Biome.TundraForest;
+            RainAmount = MoveTowards(RainAmount, isSnow ? 0f : rain, amount);
+            SnowAmount = MoveTowards(SnowAmount, isSnow ? rain : 0f, amount);
         }
 
         /// <summary>Darkens a colour of the day. Those of the night are dark enough already, and stay the same.</summary>
