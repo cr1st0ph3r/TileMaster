@@ -677,19 +677,21 @@ namespace TileMaster
 
                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, camera.Transform);
 
+                mobManager.Draw(spriteBatch, GetLight);
+                projectiles.Draw(spriteBatch, GetLight);
+                map.pickups.Draw(spriteBatch, map, _clock.Alpha);
+
+                // Last of the entities, so the player is never hidden behind one
                 if (drawMap)
                 {
                     player.Draw(spriteBatch, GetLight(player));
                 }
-                mobManager.Draw(spriteBatch, GetLight);
                 rainManager.Draw(spriteBatch, map.weather.Sunlight);
 
                 if (hoveredMob != null && _state == GameState.Running)
                 {
                     hoveredMob.DrawHealthDisplay(spriteBatch, _debugFont, hoveredMob.DrawPosition);
                 }
-
-                projectiles.Draw(spriteBatch, GetLight);
 
                 if (drawMap)
                 {
@@ -702,7 +704,6 @@ namespace TileMaster
                 }
 
                 DamageNumberManager.Draw(spriteBatch, _debugFont);
-                map.pickups.Draw(spriteBatch, map, _clock.Alpha);
 
                 if (Global.isDebugging)
                 {
