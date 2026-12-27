@@ -82,7 +82,7 @@ namespace TileMaster
         /// <summary>
         /// The least light the player, mobs and other moving things are drawn with, from 0 to 1
         /// </summary>
-        public static readonly float MinEntityLight = 0.25f;
+        public static readonly float MinEntityLight = 0.08f;
 
         /// <summary>
         /// Mobs are despawned once they leave the persistence area: the visible area expanded on each side
