@@ -79,9 +79,10 @@ namespace TileMaster
         private TextureRegion _cachedHeldItemTexture;
         private string _cachedHeldItemIcon;
 
+        /// <summary>For the debug window.</summary>
+        private readonly FrameTimings _timings = new FrameTimings();
+
         //timers
-        float timer2s = 1500;
-        const float TIMER2S = 2500;
         float timer100ms = 0;
         const float TIMER_100MS = 100;
         /// <summary>Milliseconds between checks of the biome the player is in, which counts the blocks around.</summary>
@@ -290,6 +291,12 @@ namespace TileMaster
             player = new Player();
             player.Load(Content);
             player.Hurt += () => soundManager.Play(Sound.PlayerHurt);
+            player.Fell += () => soundManager.Play(Sound.HumanoidFall);
+            player.Drank += () => soundManager.Play(Sound.Drink);
+            player.Swung += item =>
+            {
+                if (SoundManager.GetSwingSound(item) is Sound sound) soundManager.Play(sound);
+            };
             player.AgeReached += AnnounceAge;
             player.Damaged += ShowDamage;
             map.Notified += LogMessage;
@@ -452,6 +459,8 @@ namespace TileMaster
                 updateRunningState(gameTime);
             }
 
+            if (_state != GameState.Running) _timings.Stop();
+
             base.Update(gameTime);
         }
         void updateMenuState(GameTime gameTime)
@@ -467,8 +476,12 @@ namespace TileMaster
         /// </summary>
         void updateRunningState(GameTime gameTime)
         {
+            _timings.NextFrame();
+            _timings.Add(TimedPart.Light, map.tileShadeMgr.TakePassTime());
+            using var updateTime = _timings.Measure(TimedPart.Update);
+
             // Process pending chunk loads/unloads
-            map.mapManager.ProcessPendingChunks();
+            using (_timings.Measure(TimedPart.LoadChunks)) map.mapManager.ProcessPendingChunks(camera.GetVisibleTileBounds());
             
             // Input handling
             UpdateInputHandling(gameTime);
@@ -484,7 +497,7 @@ namespace TileMaster
             camera.Update(player.DrawPosition, map.Width, map.Height);
 
             _mainPanel.HealthBar.SetHealth(player.Health, player.MaxHealth);
-            _mainPanel.DebuffBar.SetDebuffs(player.Debuffs);
+            _mainPanel.EffectBar.SetEffects(player.Effects);
             rainManager.Update(gameTime, camera.VisibleArea, map.weather.RainAmount);
             //update background
             backgroundManager.Update(gameTime, playerBiome);
@@ -511,7 +524,7 @@ namespace TileMaster
             _mainPanel.UpdateWorldMap(map.explored, player);
 
             // Lighting runs on a worker thread, only when tiles or the sunlight changed, the view moved, or torches flicker or are carried around
-            map.tileShadeMgr.Update(gameTime, player.Layer, visibleTiles, map.weather.Sunlight, carriedLights);
+            map.tileShadeMgr.Update(gameTime, player.Layer, visibleTiles, map.weather.Sunlight, carriedLights, player.GetOreGlow());
             soundManager.UpdateCaveDrops(gameTime, player.Layer);
             soundManager.UpdateBackground(gameTime, SoundManager.GetAmbience(player.Layer, playerBiome, map.weather.IsRaining), !map.dayNight.IsSunUp);
             DamageNumberManager.Update(gameTime);
@@ -542,7 +555,7 @@ namespace TileMaster
             // Check if player changed chunk to update loaded areas
             if (player.OnChunk != lastPlayerChunk)
             {
-                map.mapManager.UpdateChunks(player.GetPosition());
+                using (_timings.Measure(TimedPart.UnloadChunks)) map.mapManager.UpdateChunks(player.GetPosition());
                 lastPlayerChunk = player.OnChunk;
                 LogMessage($"Updated chunks around chunk {player.OnChunk}", Color.LightGreen);
             }
@@ -571,12 +584,7 @@ namespace TileMaster
             }
             map.dayNight.Update(step);
             map.weather.Update(step, playerBiome);
-            timer2s -= elapsed;
-            if (timer2s < 0)
-            {
-                UpdateEvery2000ms(step);
-                timer2s = TIMER2S;
-            }
+            using (_timings.Measure(TimedPart.Plants)) map.UpdatePlants(step.ElapsedGameTime.TotalSeconds, Global.updatePlayerChunkOnly ? player.OnChunk : null);
 
             if (map.stations.Update(step.ElapsedGameTime.TotalSeconds, CraftingManager.Recipes))
             {
@@ -604,13 +612,7 @@ namespace TileMaster
         {
             //Frame rate figure
             _mainPanel.UpdateFPS((int)(Math.Round(1 / gameTime.ElapsedGameTime.TotalSeconds)));
-            //reset timer
-
-        }
-        void UpdateEvery2000ms(GameTime gameTime)
-        {
-            //check chunks for updates
-            map.GrowPlants(Global.updatePlayerChunkOnly ? player.OnChunk : null);
+            _mainPanel.UpdateTimings(_timings);
         }
         void UpdateInputHandling(GameTime gameTime)
         {
@@ -653,6 +655,7 @@ namespace TileMaster
         #endregion
         protected override void Draw(GameTime gameTime)
         {
+            using var drawTime = _timings.Measure(TimedPart.Draw);
             GraphicsDevice.Clear(Color.Black);
 
             if (_state == GameState.Menu || _state == GameState.Loading)

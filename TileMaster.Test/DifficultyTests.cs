@@ -60,7 +60,7 @@ namespace TileMaster.Test
             player.SetPosition(new Vector2(200, 200));
             var reference = CreateReference();
             reference.AttackPower = 14;
-            reference.HitDebuff = new MobDebuff { Type = Debuff.Frozen, Seconds = 4 };
+            reference.HitDebuff = new MobDebuff { Type = StatusEffect.Frozen, Seconds = 4 };
             var mobs = new MobManager(TestHelper.CreateTestMap(), player, null) { Difficulty = difficulty };
             mobs.Spawn(reference, player.GetPosition());
 
@@ -68,7 +68,7 @@ namespace TileMaster.Test
 
             Assert.Equal(expected, player.MaxHealth - player.Health);
             Assert.Equal(expected > 0, player.IsImmune);
-            Assert.Equal(expected > 0, player.Debuffs.Count > 0);
+            Assert.Equal(expected > 0, player.Effects.Count > 0);
         }
 
         [Theory]

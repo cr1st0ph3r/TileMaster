@@ -24,6 +24,12 @@ namespace TileMaster.Manager
        
         private HashSet<int> _loadingChunks = new HashSet<int>();
 
+        /// <summary>Chunks that are loaded but not in the map yet, see <see cref="ProcessPendingChunks"/>.</summary>
+        private readonly List<(int index, Chunk chunk)> _waitingChunks = new List<(int index, Chunk chunk)>();
+
+        /// <summary>Tiles around the screen where chunks are needed at once. Light from further away doesn't reach the screen.</summary>
+        private const int NearMarginTiles = 24;
+
         /// <summary>
         /// Chunks that changed and are not in the file yet, by their 1-based id, as they will be saved. The ones that go out of
         /// range wait here for the next save, which writes them together with the player and the chests: if each were
@@ -63,6 +69,8 @@ namespace TileMaster.Manager
             worldData.Weather = map.weather.Current;
             worldData.WeatherTimeLeft = map.weather.TimeLeft;
             worldData.Saplings = map.saplings.TimeLeft;
+            worldData.PlayTime = map.growth.Time;
+            worldData.LastGrown = map.growth.GetSaveData();
 
             for (int i = 0; i < (map.Chunks?.Length ?? 0); i++)
             {
@@ -116,6 +124,7 @@ namespace TileMaster.Manager
             map.dayNight.TimeOfDay = worldData.TimeOfDay;
             map.weather.Restore(worldData.Weather, worldData.WeatherTimeLeft);
             map.saplings.TimeLeft = worldData.Saplings;
+            map.growth.Restore(worldData.PlayTime, worldData.LastGrown);
 
             if (player != null)
             {
@@ -147,30 +156,56 @@ namespace TileMaster.Manager
             map.IsLoaded = true;
         }
 
-        public void ProcessPendingChunks()
+        /// <summary>
+        /// Puts the chunks that finished loading in the map. Those on the screen or close to it go in at once, but only one of
+        /// the others does in each call: a whole column or row of them takes long enough to be seen as a stutter.
+        /// </summary>
+        /// <param name="visibleTiles">The tiles on screen, or null to put them all in.</param>
+        public void ProcessPendingChunks(Rectangle? visibleTiles = null)
         {
-            while (_loadedChunksQueue.TryDequeue(out var result))
+            while (_loadedChunksQueue.TryDequeue(out var result)) _waitingChunks.Add(result);
+            if (_waitingChunks.Count == 0) return;
+
+            bool needsLight = false, addedFar = false;
+            for (int i = 0; i < _waitingChunks.Count;)
             {
-                if (map.Chunks != null && result.index >= 0 && result.index < map.Chunks.Length)
+                var (index, chunk) = _waitingChunks[i];
+                bool isNear = visibleTiles is not Rectangle visible || IsNear(index, visible);
+                if (!isNear && addedFar)
                 {
-                    map.Chunks[result.index] = result.chunk;
-                    // Grass edges and trees depend on neighbours, including tiles of chunks loaded before this one
-                    map.RefreshChunkVisuals(result.index);
-                    map.water.WakeChunk(result.index);
-                    map.falling.WakeChunk(result.index);
-                    // Newly loaded tiles need lighting
-                    map.tileShadeMgr.MarkDirty();
+                    i++;
+                    continue;
                 }
 
-                // Remove from loading set based on chunk ID (1-based)
-                if (result.chunk != null)
-                {
-                    // We could track by ID here, but removing by index logic is tricky since we only have index here easily
-                    // Actually we can reconstruct ID
-                    int id = result.index + 1;
-                    lock (_loadingChunks) { _loadingChunks.Remove(id); }
-                }
+                _waitingChunks.RemoveAt(i);
+                AddLoadedChunk(index, chunk);
+                if (isNear) needsLight = true;
+                else addedFar = true;
             }
+
+            // Newly loaded tiles need lighting. Those far away wait for the last one, instead of a pass for each
+            if (needsLight || _waitingChunks.Count == 0) map.tileShadeMgr.MarkDirty();
+        }
+
+        private bool IsNear(int chunkIndex, Rectangle visibleTiles)
+        {
+            int size = Global.ChunkSize;
+            visibleTiles.Inflate(NearMarginTiles, NearMarginTiles);
+            return visibleTiles.Intersects(new Rectangle(chunkIndex % map.ChunksPerRow * size, chunkIndex / map.ChunksPerRow * size, size, size));
+        }
+
+        private void AddLoadedChunk(int index, Chunk chunk)
+        {
+            if (map.Chunks != null && index >= 0 && index < map.Chunks.Length)
+            {
+                map.Chunks[index] = chunk;
+                // Grass edges and trees depend on neighbours, including tiles of chunks loaded before this one
+                map.RefreshChunkVisuals(index);
+                map.water.WakeChunk(index);
+                map.falling.WakeChunk(index);
+                map.growth.OnChunkLoaded(index + 1);
+            }
+            lock (_loadingChunks) { _loadingChunks.Remove(index + 1); } // by 1-based id
         }
 
         /// <summary>
@@ -228,6 +263,7 @@ namespace TileMaster.Manager
 
                 if (map.Chunks[i].HasBeenModified) KeepUnsaved(i);
                 map.Chunks[i] = null;
+                map.growth.OnChunkUnloaded(i + 1);
             }
 
             // 2. Load missing chunks asynchronously
@@ -326,6 +362,10 @@ namespace TileMaster.Manager
             // After the trees, which need full blocks under them
             reportProgress?.Invoke("Smoothing slopes");
             WorldDecorator.AddSlopes(map, random, reserved);
+
+            // After the slopes, where they don't grow
+            reportProgress?.Invoke("Scattering plants");
+            map.plants.PlantWorld(random, reserved);
             // these chunks are only saved; textures are chosen when they are loaded again
             map.ModifiedTiles.Clear();
             map.water.Sleep();

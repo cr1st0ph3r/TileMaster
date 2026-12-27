@@ -95,6 +95,41 @@ namespace TileMaster.Test
         }
 
         [Theory]
+        [InlineData(Mobs.Zombie)]
+        [InlineData(Mobs.MinerZombie)]
+        [InlineData(Mobs.FungalZombie)]
+        public void Zombies_SoundOncePerHit_AlsoTheLastOne(Mobs type)
+        {
+            var mobs = new MobManager(CreateMap(), null, null);
+            var sounds = new List<Sound>();
+            mobs.SoundMade += (_, sound) => sounds.Add(sound);
+            var zombie = mobs.Spawn(Global.ReferenceMobs[(int)type], new Vector2(30 * Tile, GroundRow * Tile - 48));
+
+            zombie.TakeDamage(1, Vector2.Zero);
+            Assert.Equal(new[] { Sound.ZombieHurt }, sounds);
+            zombie.TakeDamage(1000, Vector2.Zero);
+            Assert.Equal(new[] { Sound.ZombieHurt, Sound.ZombieHurt }, sounds);
+        }
+
+        [Fact]
+        public void EverySword_SoundsOncePerSwing_AndToolsDont()
+        {
+            var items = DataLoader.LoadItems(null).Where(item => item.SwingTime > 0).ToList();
+            Assert.Equal(5, items.Count(item => item.Name.EndsWith("Sword")));
+            foreach (var item in items)
+            {
+                var player = new Player();
+                var sounds = new List<Sound?>();
+                player.Swung += swung => sounds.Add(SoundManager.GetSwingSound(swung));
+
+                player.Swing(item, Vector2.Zero);
+                // While the first swing goes on, which only asks for another one
+                player.Swing(item, Vector2.Zero);
+                Assert.Equal(new Sound?[] { item.Name.EndsWith("Sword") ? Sound.SwordSwing : null }, sounds);
+            }
+        }
+
+        [Theory]
         [InlineData(Layer.Sky, false)]
         [InlineData(Layer.Surface, false)]
         [InlineData(Layer.Caverns, true)]

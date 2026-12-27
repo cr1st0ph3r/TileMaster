@@ -109,8 +109,28 @@ namespace TileMaster.Test
         [InlineData(TileType.DirtWithGrass, Sound.DigDirt)]
         [InlineData(TileType.Clay, Sound.DigDirt)]
         [InlineData(TileType.Mud, Sound.DigDirt)]
-        [InlineData(TileType.Stone, null)]
-        public void DirtlikeBlocks_ShareTheirSound(TileType type, Sound? expected)
+        [InlineData(TileType.Stone, Sound.MineRock)]
+        [InlineData(TileType.Granite, Sound.MineRock)]
+        [InlineData(TileType.Sandstone, Sound.MineRock)]
+        [InlineData(TileType.Stalactite, Sound.MineRock)]
+        [InlineData(TileType.Stalagmite, Sound.MineRock)]
+        [InlineData(TileType.IronOre, Sound.MineRock)]
+        [InlineData(TileType.CopperOre, Sound.MineRock)]
+        [InlineData(TileType.TinOre, Sound.MineRock)]
+        [InlineData(TileType.StoneBrick, Sound.MineRock)]
+        [InlineData(TileType.SandstoneBrick, Sound.MineRock)]
+        [InlineData(TileType.ClayBrick, Sound.MineRock)]
+        [InlineData(TileType.MudBrick, Sound.MineRock)]
+        [InlineData(TileType.RoofTiles, Sound.MineRock)]
+        [InlineData(TileType.RedMoss, Sound.MineRock)]
+        [InlineData(TileType.GreenMoss, Sound.MineRock)]
+        [InlineData(TileType.PurpleMoss, Sound.MineRock)]
+        [InlineData(TileType.TealMoss, Sound.MineRock)]
+        [InlineData(TileType.BlueMoss, Sound.MineRock)]
+        [InlineData(TileType.LavaMoss, Sound.MineRock)]
+        [InlineData(TileType.WoodenBlock, null)]
+        [InlineData(TileType.Sand, null)]
+        public void DirtlikeAndRocklikeBlocks_ShareTheirSounds(TileType type, Sound? expected)
         {
             Assert.Equal(expected, SoundManager.GetHitSound((int)type));
         }

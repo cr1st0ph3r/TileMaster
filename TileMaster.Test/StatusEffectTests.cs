@@ -12,7 +12,7 @@ using Xunit;
 
 namespace TileMaster.Test
 {
-    public class DebuffTests
+    public class StatusEffectTests
     {
         private const int GroundRow = 60;
         private const int Tile = 16;
@@ -66,7 +66,7 @@ namespace TileMaster.Test
         {
             var map = CreateMap();
             var player = new TestPlayer();
-            if (frozen) player.AddDebuff(Debuff.Frozen, 10f);
+            if (frozen) player.AddEffect(StatusEffect.Frozen, 10f);
             Run(player, map, 1f, key);
             return Math.Abs(player.GetPosition().X - 40 * Tile);
         }
@@ -75,7 +75,7 @@ namespace TileMaster.Test
         {
             var map = CreateMap();
             var player = new TestPlayer();
-            if (frozen) player.AddDebuff(Debuff.Frozen, 10f);
+            if (frozen) player.AddEffect(StatusEffect.Frozen, 10f);
             Run(player, map, 0.1f);
             float start = player.GetPosition().Y, highest = start;
             for (int i = 0; i < Fps; i++)
@@ -107,12 +107,12 @@ namespace TileMaster.Test
         {
             var map = CreateMap();
             var player = new TestPlayer();
-            player.AddDebuff(Debuff.Frozen, 2f);
+            player.AddEffect(StatusEffect.Frozen, 2f);
 
             Run(player, map, 1.8f);
-            Assert.InRange(player.Debuffs[Debuff.Frozen], 0.1f, 0.3f);
+            Assert.InRange(player.Effects[StatusEffect.Frozen], 0.1f, 0.3f);
             Run(player, map, 0.4f);
-            Assert.Empty(player.Debuffs);
+            Assert.Empty(player.Effects);
 
             float x = player.GetPosition().X;
             Run(player, map, 1f, Keys.D);
@@ -123,22 +123,22 @@ namespace TileMaster.Test
         public void AddingItAgain_StartsItOver_ButNeverMakesItShorterOrStronger()
         {
             var player = new TestPlayer();
-            player.AddDebuff(Debuff.Frozen, 4f);
-            player.AddDebuff(Debuff.Frozen, 1f);
-            Assert.Equal(4f, Assert.Single(player.Debuffs).Value);
+            player.AddEffect(StatusEffect.Frozen, 4f);
+            player.AddEffect(StatusEffect.Frozen, 1f);
+            Assert.Equal(4f, Assert.Single(player.Effects).Value);
 
             Run(player, CreateMap(), 2f);
-            player.AddDebuff(Debuff.Frozen, 4f);
-            Assert.Equal(4f, player.Debuffs[Debuff.Frozen]);
+            player.AddEffect(StatusEffect.Frozen, 4f);
+            Assert.Equal(4f, player.Effects[StatusEffect.Frozen]);
         }
 
         [Fact]
         public void Respawn_ClearsDebuffs()
         {
             var player = new TestPlayer();
-            player.AddDebuff(Debuff.Frozen, 4f);
+            player.AddEffect(StatusEffect.Frozen, 4f);
             player.Respawn(Vector2.Zero);
-            Assert.Empty(player.Debuffs);
+            Assert.Empty(player.Effects);
         }
 
         [Theory]
@@ -155,7 +155,7 @@ namespace TileMaster.Test
             mobs.Update(Frame(), Rectangle.Empty, new Rectangle(0, 0, 10000, 10000));
 
             Assert.Equal(player.MaxHealth - reference.AttackPower, player.Health);
-            Assert.Equal(freezes, player.Debuffs.ContainsKey(Debuff.Frozen));
+            Assert.Equal(freezes, player.Effects.ContainsKey(StatusEffect.Frozen));
         }
 
         [Fact]
@@ -169,7 +169,7 @@ namespace TileMaster.Test
 
             mobs.Update(Frame(), Rectangle.Empty, new Rectangle(0, 0, 10000, 10000));
 
-            Assert.Empty(player.Debuffs);
+            Assert.Empty(player.Effects);
         }
 
         [Theory]
@@ -199,9 +199,89 @@ namespace TileMaster.Test
         }
 
         [Fact]
-        public void EveryDebuff_HasAnEffect()
+        public void Swiftness_SpeedsUpWalking_AlsoWhileFrozen()
         {
-            Assert.All(Enum.GetValues<Debuff>(), debuff => Assert.NotNull(DebuffEffect.For(debuff)));
+            float Walk(params StatusEffect[] effects)
+            {
+                var player = new TestPlayer();
+                foreach (var effect in effects) player.AddEffect(effect, 10f);
+                Run(player, CreateMap(), 1f, Keys.D);
+                return player.GetPosition().X - 40 * Tile;
+            }
+
+            Assert.InRange(Walk(StatusEffect.Swiftness) / Walk(), 1.2f, 1.3f);
+            Assert.InRange(Walk(StatusEffect.Swiftness, StatusEffect.Frozen) / Walk(), 0.58f, 0.67f);
+        }
+
+        [Fact]
+        public void Ironskin_AddsDefense_ButNotAgainstFalls()
+        {
+            var player = new TestPlayer();
+            player.AddEffect(StatusEffect.Ironskin, 1f);
+            Assert.Equal(4, player.Defense);
+            player.TakeDamage(10, Vector2.Zero);
+            Assert.Equal(player.MaxHealth - 6, player.Health);
+
+            Run(player, CreateMap(), 1.1f);
+            Assert.Equal(0, player.Defense);
+        }
+
+        [Fact]
+        public void LavaWard_StopsLava_UntilItEnds()
+        {
+            var map = CreateMap();
+            for (int x = 35; x < 46; x++)
+                for (int y = GroundRow - 4; y < GroundRow; y++) map.water.SetWater(map.GetTileAt(x, y), WaterManager.Full, true);
+            var player = new TestPlayer();
+            player.AddEffect(StatusEffect.LavaWard, 1f);
+
+            Run(player, map, 0.8f);
+            Assert.Equal(player.MaxHealth, player.Health);
+            Run(player, map, 0.4f);
+            Assert.True(player.Health < player.MaxHealth);
+        }
+
+        [Fact]
+        public void Glow_GivesLight_WithNothingInTheHand()
+        {
+            var player = new TestPlayer();
+            Assert.Empty(player.GetLights());
+            player.AddEffect(StatusEffect.Glow, 1f);
+            Assert.Equal(1f, Assert.Single(player.GetLights()).Item.LightIntensity);
+            Run(player, CreateMap(), 1.1f);
+            Assert.Empty(player.GetLights());
+        }
+
+        [Theory]
+        [InlineData(0.2f, "1")]
+        [InlineData(59f, "59")]
+        [InlineData(59.5f, "1:00")]
+        [InlineData(124.1f, "2:05")]
+        public void Bar_ShowsTheTimeLeft(float seconds, string expected)
+        {
+            Assert.Equal(expected, UI.EffectBar.FormatTime(seconds));
+        }
+
+        [Fact]
+        public void Bar_WithEveryEffect_FitsBetweenTheWindows()
+        {
+            int free = UI.WindowLayout.Crafting(1366).X - UI.WindowLayout.Inventory(1366).X - UI.WindowLayout.SlotWindowWidth;
+            Assert.InRange(UI.EffectBar.GetWidth(Enum.GetValues<StatusEffect>().Length), 1, free);
+        }
+
+        [Fact]
+        public void Bar_PutsTheEffectsThatDontFit_InARowAbove()
+        {
+            Assert.Equal(UI.EffectBar.GetHeight(1), UI.EffectBar.GetHeight(6));
+            Assert.Equal(new Point(0, 0), UI.EffectBar.GetBoxPosition(0, 6));
+            Assert.Equal(new Point(0, 0), UI.EffectBar.GetBoxPosition(6, 7));
+            Assert.Equal(new Point(0, UI.EffectBar.GetHeight(7) - UI.EffectBar.GetHeight(1)), UI.EffectBar.GetBoxPosition(0, 7));
+        }
+
+        [Fact]
+        public void EveryEffect_HasRules()
+        {
+            Assert.All(Enum.GetValues<StatusEffect>(), effect => Assert.NotNull(StatusEffectRules.For(effect)));
         }
     }
 }

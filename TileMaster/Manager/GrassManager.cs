@@ -24,8 +24,10 @@ namespace TileMaster.Manager
         private readonly Map.Map map;
         private readonly Random random;
 
+        private static readonly (int X, int Y)[] Sides = { (0, -1), (-1, 0), (1, 0), (0, 1) };
+
         /// <summary>Chance per tick that eligible dirt next to grass turns to grass.</summary>
-        public double SpreadChance { get; set; } = 0.2;
+        public double SpreadChance { get; set; } = 0.02;
 
         /// <summary>Chance per tick that tall grass grows on uncovered grass.</summary>
         public double TallGrassChance { get; set; } = 0.05;
@@ -70,11 +72,14 @@ namespace TileMaster.Manager
         /// Runs one grass tick on a chunk: spread, die back, grow and clean up tall grass.
         /// </summary>
         /// <param name="chunkId">1-based chunk ID</param>
+        /// <param name="ticks">How many ticks this one counts as. The chances are those of all of them, but grass still moves one tile.</param>
         /// <returns>True if any tile changed.</returns>
-        public bool GrowGrass(int chunkId)
+        public bool GrowGrass(int chunkId, double ticks = 1)
         {
             var chunk = map.GetChunk(chunkId);
             if (chunk == null || chunk.Tiles == null) return false;
+
+            double spreadChance = GrowthManager.GetChance(SpreadChance, ticks);
 
             // Decide everything from the state at the start of the tick, so grass moves at most one tile per tick.
             var toGrass = new List<Tile>();
@@ -91,7 +96,7 @@ namespace TileMaster.Manager
                          IsExposed(tile) == true &&
                          Touches(tile, grass) &&
                          !IsNearLava(tile) &&
-                         random.NextDouble() < SpreadChance)
+                         random.NextDouble() < spreadChance)
                 {
                     toGrass.Add(tile);
                 }
@@ -101,7 +106,7 @@ namespace TileMaster.Manager
             foreach (var tile in toDirt) SetGrass(tile, false);
 
             bool changed = toGrass.Count > 0 || toDirt.Count > 0;
-            changed |= GrowTallGrass(chunk);
+            changed |= GrowTallGrass(chunk, GrowthManager.GetChance(TallGrassChance, ticks));
             changed |= CleanupTallGrass(chunk);
             return changed;
         }
@@ -114,7 +119,7 @@ namespace TileMaster.Manager
         private bool? IsExposed(Tile tile)
         {
             bool unknown = false;
-            foreach (var (dx, dy) in new[] { (0, -1), (-1, 0), (1, 0), (0, 1) })
+            foreach (var (dx, dy) in Sides)
             {
                 if (dy > 0 && !IsFungal(tile.TileId)) continue;
                 int x = tile.X + dx, y = tile.Y + dy;
@@ -142,7 +147,7 @@ namespace TileMaster.Manager
         }
 
         /// <summary>Whether there is lava in the tile or up to <see cref="LavaRange"/> tiles away. Blocks in between don't matter.</summary>
-        private bool IsNearLava(Tile tile)
+        internal bool IsNearLava(Tile tile)
         {
             for (int dy = -LavaRange; dy <= LavaRange; dy++)
             {
@@ -175,7 +180,7 @@ namespace TileMaster.Manager
         /// <summary>
         /// Grows tall grass on grass tiles with air above.
         /// </summary>
-        private bool GrowTallGrass(Map.Chunk chunk)
+        private bool GrowTallGrass(Map.Chunk chunk, double chance)
         {
             bool changed = false;
             foreach (var tile in chunk.Tiles)
@@ -185,7 +190,7 @@ namespace TileMaster.Manager
                 var tileAbove = map.GetTileAt(tile.X, tile.Y - 1);
                 if (tileAbove != null && tileAbove.TileId == (int)TileType.Air && tileAbove.PlacedItem == null &&
                     tileAbove.MultiTileOffset == Microsoft.Xna.Framework.Point.Zero && tileAbove.Water == 0 &&
-                    random.NextDouble() < TallGrassChance && !IsNearLava(tileAbove))
+                    random.NextDouble() < chance && !IsNearLava(tileAbove))
                 {
                     map.SetTile(tileAbove.ChunkId, tileAbove.GlobalId, (int)GetTallGrassOf(tile.TileId));
                     changed = true;
@@ -195,7 +200,7 @@ namespace TileMaster.Manager
         }
 
         /// <summary>
-        /// Removes tall grass that is near lava or does not have a grass block of its kind underneath.
+        /// Removes tall grass that is near lava or does not have a full grass block of its kind underneath. Over a slope it would float.
         /// </summary>
         private bool CleanupTallGrass(Map.Chunk chunk)
         {
@@ -205,7 +210,7 @@ namespace TileMaster.Manager
                 if (tile == null || !IsTallGrass(tile.TileId)) continue;
 
                 var tileBelow = map.GetTileAt(tile.X, tile.Y + 1);
-                if ((tileBelow != null && (!IsGrass(tileBelow.TileId) || (int)GetTallGrassOf(tileBelow.TileId) != tile.TileId)) || IsNearLava(tile))
+                if ((tileBelow != null && (tileBelow.IsSlope || !IsGrass(tileBelow.TileId) || (int)GetTallGrassOf(tileBelow.TileId) != tile.TileId)) || IsNearLava(tile))
                 {
                     map.SetTileAsAir(tile);
                     changed = true;

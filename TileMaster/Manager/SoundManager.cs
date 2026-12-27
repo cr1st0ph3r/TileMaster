@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
+using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Misc;
 
@@ -37,11 +38,16 @@ namespace TileMaster.Manager
         {
             [Sound.SlimeJump] = new Definition(new[] { "slime_jump" }, 0.5f, 0.15f),
             [Sound.ZombieGrowl] = new Definition(new[] { "zombie_growl_1", "zombie_growl_2", "zombie_growl_3", "zombie_growl_4" }, 1f, 0.08f),
+            [Sound.ZombieHurt] = new Definition(new[] { "zombie_hurt_1", "zombie_hurt_2", "zombie_hurt_3" }, 0.5f, 0.08f),
             [Sound.CaveDrop] = new Definition(new[] { "cave_drop_1", "cave_drop_2", "cave_drop_3", "cave_drop_4", "cave_drop_5", "cave_drop_6" }, 0.6f, 0.05f),
             [Sound.ItemPickup] = new Definition(new[] { "drop_loot" }, 0.2f, 0.08f),
             [Sound.PlayerHurt] = new Definition(new[] { "take_damage" }, 0.2f, 0.08f),
+            [Sound.HumanoidFall] = new Definition(new[] { "fall_damage" }, 0.5f, 0.08f),
             [Sound.DigDirt] = new Definition(new[] { "dig_dirt_1", "dig_dirt_2", "dig_dirt_3", "dig_dirt_4", "dig_dirt_5", "dig_dirt_6", "dig_dirt_7", "dig_dirt_8" }, 1f, 0.12f),
-            [Sound.AgeReached] = new Definition(new[] { "age_reached" }, 0.5f, 0f)
+            [Sound.MineRock] = new Definition(new[] { "rock_mine_1", "rock_mine_2", "rock_mine_3", "rock_mine_4" }, 0.2f, 0.12f),
+            [Sound.SwordSwing] = new Definition(new[] { "sword_swing" }, 0.3f, 0.12f),
+            [Sound.AgeReached] = new Definition(new[] { "age_reached" }, 0.5f, 0f),
+            [Sound.Drink] = new Definition(new[] { "consume" }, 1f, 0.08f)
         };
 
         /// <summary>Seconds the background of a place takes to fade in or out.</summary>
@@ -145,8 +151,16 @@ namespace TileMaster.Manager
         public static Sound? GetHitSound(int tileId) => (TileType)tileId switch
         {
             TileType.Dirt or TileType.DirtWithGrass or TileType.Clay or TileType.Mud or TileType.FungalGrass => Sound.DigDirt,
+            TileType.Stone or TileType.Granite or TileType.Sandstone or TileType.Stalactite or TileType.Stalagmite
+                or TileType.IronOre or TileType.CopperOre or TileType.TinOre
+                or TileType.StoneBrick or TileType.SandstoneBrick or TileType.ClayBrick or TileType.MudBrick or TileType.RoofTiles
+                // Moss is a thin cover on stone
+                or TileType.RedMoss or TileType.GreenMoss or TileType.PurpleMoss or TileType.TealMoss or TileType.BlueMoss or TileType.LavaMoss => Sound.MineRock,
             _ => null
         };
+
+        /// <summary>What is heard with each swing of an item, or null for those that are silent. All the swords sound the same.</summary>
+        public static Sound? GetSwingSound(Item item) => item.ToolAction == ToolAction.MeleeWeapon ? Sound.SwordSwing : null;
 
         /// <summary>Plays a sound made at a place in the world, in world pixels, as heard by the player.</summary>
         public void PlayAt(Sound sound, Vector2 source, Vector2 listener)

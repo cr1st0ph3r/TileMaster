@@ -50,10 +50,12 @@ namespace TileMaster.Entity
         // Health is a whole number: the fraction recovered so far waits here
         private float _recoveredHealth;
 
-        private readonly Dictionary<Debuff, float> _debuffs = new Dictionary<Debuff, float>();
+        private readonly Dictionary<StatusEffect, float> _effects = new Dictionary<StatusEffect, float>();
 
-        /// <summary>The debuffs of the player, with the seconds left of each. They are not saved.</summary>
-        public IReadOnlyDictionary<Debuff, float> Debuffs => _debuffs;
+        /// <summary>The status effects of the player, with the seconds left of each. They are not saved.</summary>
+        public IReadOnlyDictionary<StatusEffect, float> Effects => _effects;
+
+        private IEnumerable<StatusEffectRules> EffectRules => _effects.Keys.Select(StatusEffectRules.For);
 
         // The character is narrower than its 32x48 sprite frame. The hitbox spans the feet of the idle pose (pixels 7-24)
         // and is centered in the frame, so it also fits when the sprite is flipped. Position is the hitbox's top-left corner.
@@ -94,13 +96,44 @@ namespace TileMaster.Entity
         /// <summary>The sets the player wears all the items of. Each one gives its bonus.</summary>
         public IEnumerable<ItemSet> CompleteSets => Global.ItemSets.Where(set => set.IsComplete(WornItems));
 
-        /// <summary>The defense of everything the player wears, with the bonus of the complete sets.</summary>
-        public override int Defense => WornItems.Sum(item => item.Defense) + CompleteSets.Sum(set => set.Defense);
+        /// <summary>The defense of everything the player wears, with the bonus of the complete sets, and of the status effects.</summary>
+        public override int Defense => WornItems.Sum(item => item.Defense) + CompleteSets.Sum(set => set.Defense) + EffectRules.Sum(effect => effect.Defense);
+
+        protected override bool IsImmuneToLava => EffectRules.Any(effect => effect.StopsLava);
+
+        public override IEnumerable<LightSource> GetLights() =>
+            base.GetLights().Concat(EffectRules.Where(effect => effect.Light != null).Select(effect => CreateLight(effect.Light)));
+
+        /// <summary>What makes the ores around the player glow, or null without an effect that does.</summary>
+        public OreGlow? GetOreGlow()
+        {
+            int radius = EffectRules.Select(effect => effect.OreGlowRadius).DefaultIfEmpty().Max();
+            if (radius == 0) return null;
+
+            var center = rectangle.Center;
+            return new OreGlow(center.X / Global.TileSize, center.Y / Global.TileSize, radius);
+        }
 
         protected override IEnumerable<Item> WornItems => Equipment.Values.Where(stack => stack?.Item != null).Select(stack => stack.Item);
 
         /// <summary>Raised each time the player loses health, but not by what they are immune to.</summary>
         public event Action Hurt;
+
+        /// <summary>Health lost in a fall for each tile of its height. Shorter drops than <see cref="Entity.MinFallHeight"/> don't hurt.</summary>
+        public const float FallDamagePerTile = 2f;
+
+        /// <summary>Raised when the player lands from a fall.</summary>
+        public event Action Fell;
+
+        /// <summary>Raised when the player drinks a potion, but not when it is kept.</summary>
+        public event Action Drank;
+
+        /// <summary>Raised at the start of each swing of a tool or a weapon, with the item.</summary>
+        public event Action<Item> Swung
+        {
+            add => _swing.Started += value;
+            remove => _swing.Started -= value;
+        }
 
         /// <summary>The latest age the player has reached, by making something of it. Mobs only drop the items of the ages up to it.</summary>
         public Age Age { get; set; }
@@ -136,6 +169,20 @@ namespace TileMaster.Entity
         {
             if (IsImmune || Health <= 0) return;
 
+            LoseHealth(damage, knockback);
+        }
+
+        /// <summary>Hurts for the height of the fall alone: armor doesn't help, nor does having just been hit.</summary>
+        protected override void OnFell(float height)
+        {
+            if (Health <= 0) return;
+
+            Fell?.Invoke();
+            LoseHealth((int)MathF.Round(height / Global.TileSize * FallDamagePerTile) + Defense, Vector2.Zero);
+        }
+
+        private void LoseHealth(int damage, Vector2 knockback)
+        {
             _immunityTimer = HurtImmunityDuration;
             _regenerationDelayTimer = RegenerationDelay;
             _recoveredHealth = 0f;
@@ -150,28 +197,50 @@ namespace TileMaster.Entity
             _canCutJump = false;
         }
 
-        /// <summary>Gives a debuff to the player. One they already have starts over, but never gets shorter.</summary>
-        public void AddDebuff(Debuff debuff, float seconds)
+        /// <summary>Gives a status effect to the player. One they already have starts over, but never gets shorter.</summary>
+        public void AddEffect(StatusEffect effect, float seconds)
         {
-            _debuffs[debuff] = Math.Max(seconds, _debuffs.GetValueOrDefault(debuff));
+            _effects[effect] = Math.Max(seconds, _effects.GetValueOrDefault(effect));
         }
 
-        private void UpdateDebuffs(float dt)
+        /// <summary>Drinks a potion, unless it would be wasted. The caller takes it from the inventory.</summary>
+        /// <param name="problem">Why it was not drunk, for the player, or null if it was.</param>
+        public bool Drink(Potion potion, out string problem)
         {
-            if (_debuffs.Count == 0) return;
-            foreach (var debuff in _debuffs.Keys.ToList())
+            problem = null;
+            if (Health <= 0) return false;
+            if (potion.Heals > 0)
             {
-                _debuffs[debuff] -= dt;
-                if (_debuffs[debuff] <= 0) _debuffs.Remove(debuff);
+                if (_effects.TryGetValue(StatusEffect.HealingCooldown, out float left))
+                    problem = $"You can't drink another healing potion for {(int)MathF.Ceiling(left)} s.";
+                else if (Health >= MaxHealth)
+                    problem = "You are already at full health.";
+                if (problem != null) return false;
+
+                Health = Math.Min(MaxHealth, Health + potion.Heals);
+                AddEffect(StatusEffect.HealingCooldown, Potion.HealingCooldown);
+            }
+            if (potion.Effect is StatusEffect effect) AddEffect(effect, potion.Seconds);
+            Drank?.Invoke();
+            return true;
+        }
+
+        private void UpdateEffects(float dt)
+        {
+            if (_effects.Count == 0) return;
+            foreach (var effect in _effects.Keys.ToList())
+            {
+                _effects[effect] -= dt;
+                if (_effects[effect] <= 0) _effects.Remove(effect);
             }
         }
 
-        /// <summary>How fast the player walks compared to normal, with the debuffs they have.</summary>
-        private float SpeedFactor => _debuffs.Keys.Aggregate(1f, (factor, debuff) => factor * DebuffEffect.For(debuff).SpeedFactor);
+        /// <summary>How fast the player walks compared to normal, with the status effects they have.</summary>
+        private float SpeedFactor => EffectRules.Aggregate(1f, (factor, effect) => factor * effect.SpeedFactor);
 
-        /// <summary>Speed of a jump with the debuffs. The height grows with its square.</summary>
+        /// <summary>Speed of a jump with the status effects. The height grows with its square.</summary>
         private float CurrentJumpVelocity =>
-            JumpVelocity * MathF.Sqrt(_debuffs.Keys.Aggregate(1f, (factor, debuff) => factor * DebuffEffect.For(debuff).JumpHeightFactor));
+            JumpVelocity * MathF.Sqrt(EffectRules.Aggregate(1f, (factor, effect) => factor * effect.JumpHeightFactor));
 
         /// <summary>Letting go of the jump key while rising slows the player down to this part of the jump speed, so short presses give lower jumps.</summary>
         private const float ReleasedJumpSpeedFactor = 0.5f;
@@ -204,7 +273,7 @@ namespace TileMaster.Entity
             hasJumped = false;
             _canCutJump = false;
             _immunityTimer = 0f;
-            _debuffs.Clear();
+            _effects.Clear();
             _swing.Cancel();
             Teleport(spawnPoint);
         }
@@ -219,7 +288,7 @@ namespace TileMaster.Entity
 
         public override void Draw(SpriteBatch spriteBatch, Color light)
         {
-            foreach (var debuff in _debuffs.Keys) light = new Color(light.ToVector4() * DebuffEffect.For(debuff).Tint.ToVector4());
+            foreach (var effect in EffectRules) light = new Color(light.ToVector4() * effect.Tint.ToVector4());
 
             // Blinks after a hit, for as long as nothing else can hurt the player
             bool faded = IsImmune && (int)(_immunityTimer / BlinkInterval) % 2 == 0;
@@ -548,7 +617,7 @@ namespace TileMaster.Entity
 
             _immunityTimer = Math.Max(0f, _immunityTimer - dt);
             Regenerate(dt);
-            UpdateDebuffs(dt);
+            UpdateEffects(dt);
             // The time it is immune after each hit sets the pace
             int damage = GetDamageFromTiles(map);
             if (damage > 0) TakeDamage(damage, Vector2.Zero);
@@ -823,6 +892,7 @@ namespace TileMaster.Entity
 
             // update grid indices to reflect new position
             UpdateGridPosition(map);
+            TrackFall(map);
 
             // set layers
             UpdateLayer(map);
@@ -833,6 +903,7 @@ namespace TileMaster.Entity
 
         private void UpdateStationaryState(GameTime gameTime, Map.Map map)
         {
+            TrackFall(map);
             UpdateLayer(map);
             UpdateAnimation(gameTime);
             _animationManager.Position = position - SpriteOffset;
@@ -866,8 +937,8 @@ namespace TileMaster.Entity
             else
                 _animationManager.Play(_animations["Idle"]);
 
-            // The steps slow down with the player
-            _animationManager.Update(_debuffs.Count == 0 ? gameTime : new GameTime(gameTime.TotalGameTime, gameTime.ElapsedGameTime * SpeedFactor));
+            // The steps are as fast as the player
+            _animationManager.Update(_effects.Count == 0 ? gameTime : new GameTime(gameTime.TotalGameTime, gameTime.ElapsedGameTime * SpeedFactor));
             _animationManager.Position = position - SpriteOffset;
         }
 

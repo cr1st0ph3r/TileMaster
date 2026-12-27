@@ -5,10 +5,15 @@ namespace TileMaster.Entity.Enums
     {
         SlimeJump,
         ZombieGrowl,
+        ZombieHurt,
         CaveDrop,
         ItemPickup,
         PlayerHurt,
+        HumanoidFall,
         DigDirt,
-        AgeReached
+        MineRock,
+        SwordSwing,
+        AgeReached,
+        Drink
     }
 }

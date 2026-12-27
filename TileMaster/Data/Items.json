@@ -907,5 +907,161 @@
     "LightColorName": "LightGreen",
     "LightIntensity": 1.0,
     "Hardness": 10
+  },
+  {
+    "Id": 76,
+    "Name": "Sunpetal",
+    "TextureName": "UISunpetal",
+    "UIIcon": "UISunpetal",
+    "Description": "A bright flower that grows wild on the grass of the surface."
+  },
+  {
+    "Id": 77,
+    "Name": "Sunpetal Seed",
+    "TextureName": "UISunpetalSeed",
+    "UIIcon": "UISunpetalSeed",
+    "Description": "Plant it on grass and a sunpetal grows after a while.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 53,
+    "UseTime": 200
+  },
+  {
+    "Id": 78,
+    "Name": "Paleroot",
+    "TextureName": "UIPaleroot",
+    "UIIcon": "UIPaleroot",
+    "Description": "A pale bulb with a faint glow. Grows wild on the stone and the dirt of the caves."
+  },
+  {
+    "Id": 79,
+    "Name": "Paleroot Seed",
+    "TextureName": "UIPalerootSeed",
+    "UIIcon": "UIPalerootSeed",
+    "Description": "Plant it on stone or dirt and a paleroot grows after a while.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 55,
+    "UseTime": 200
+  },
+  {
+    "Id": 80,
+    "Name": "Emberbloom",
+    "TextureName": "UIEmberbloom",
+    "UIIcon": "UIEmberbloom",
+    "Description": "A flower as warm as an ember. Grows wild on fungal grass, but rarely."
+  },
+  {
+    "Id": 81,
+    "Name": "Emberbloom Seed",
+    "TextureName": "UIEmberbloomSeed",
+    "UIIcon": "UIEmberbloomSeed",
+    "Description": "Plant it on fungal grass and an emberbloom grows after a while.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 57,
+    "UseTime": 200
+  },
+  {
+    "Id": 82,
+    "Name": "Glass Bottle",
+    "TextureName": "UIGlassBottle",
+    "UIIcon": "UIGlassBottle",
+    "Description": "Holds a potion. Used up when the potion is drunk."
+  },
+  {
+    "Id": 83,
+    "Name": "Alchemy Table",
+    "TextureName": "AlchemyTable",
+    "UIIcon": "UIAlchemyTable",
+    "Description": "Place it to brew potions from plants.",
+    "IsPlaceable": true,
+    "IsInteractive": true,
+    "InteractionType": 0,
+    "Width": 2,
+    "Height": 2,
+    "Hardness": 50
+  },
+  {
+    "Id": 84,
+    "Name": "Healing Potion",
+    "TextureName": "UIHealingPotion",
+    "UIIcon": "UIHealingPotion",
+    "Description": "Closes light wounds at once.",
+    "StackSize": 20,
+    "Potion": {
+      "Heals": 40
+    }
+  },
+  {
+    "Id": 85,
+    "Name": "Swiftness Potion",
+    "TextureName": "UISwiftnessPotion",
+    "UIIcon": "UISwiftnessPotion",
+    "Description": "You walk a quarter faster.",
+    "StackSize": 20,
+    "Potion": {
+      "Effect": "Swiftness",
+      "Seconds": 120
+    }
+  },
+  {
+    "Id": 86,
+    "Name": "Ironskin Potion",
+    "TextureName": "UIIronskinPotion",
+    "UIIcon": "UIIronskinPotion",
+    "Description": "Adds 4 to your defense.",
+    "StackSize": 20,
+    "Potion": {
+      "Effect": "Ironskin",
+      "Seconds": 180
+    }
+  },
+  {
+    "Id": 87,
+    "Name": "Glow Potion",
+    "TextureName": "UIGlowPotion",
+    "UIIcon": "UIGlowPotion",
+    "Description": "You shine, and light the way with your hands free.",
+    "StackSize": 20,
+    "Potion": {
+      "Effect": "Glow",
+      "Seconds": 240
+    }
+  },
+  {
+    "Id": 88,
+    "Name": "Greater Healing Potion",
+    "TextureName": "UIGreaterHealingPotion",
+    "UIIcon": "UIGreaterHealingPotion",
+    "Description": "Closes deep wounds at once.",
+    "StackSize": 20,
+    "Potion": {
+      "Heals": 80
+    }
+  },
+  {
+    "Id": 89,
+    "Name": "Lava Ward Potion",
+    "TextureName": "UILavaWardPotion",
+    "UIIcon": "UILavaWardPotion",
+    "Description": "Lava does nothing to you. Get out before it ends.",
+    "StackSize": 20,
+    "Potion": {
+      "Effect": "LavaWard",
+      "Seconds": 30
+    }
+  },
+  {
+    "Id": 90,
+    "Name": "Spelunker Potion",
+    "TextureName": "UISpelunkerPotion",
+    "UIIcon": "UISpelunkerPotion",
+    "Description": "The ores around you glow faintly, even inside the rock.",
+    "StackSize": 20,
+    "Potion": {
+      "Effect": "Spelunker",
+      "Seconds": 180
+    }
   }
 ]

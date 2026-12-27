@@ -53,6 +53,12 @@
         TallFungalGrass = 48,
         FungalTrunk = 49,
         FungalCap = 50,
-        FungalSapling = 51
+        FungalSapling = 51,
+        Sunpetal = 52,
+        SunpetalSprout = 53,
+        Paleroot = 54,
+        PalerootSprout = 55,
+        Emberbloom = 56,
+        EmberbloomSprout = 57
     }
 }

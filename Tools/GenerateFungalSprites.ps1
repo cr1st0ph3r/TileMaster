@@ -179,17 +179,24 @@ if ($atlas.Height -lt $height) {
 Set-Sprite $atlas $sapling 0 (16 * $Tile) 1
 for ($i = 0; $i -lt $plants.Count; $i++) { Set-Sprite $atlas $plants[$i] (5 * $Tile) ((13 + $i) * $Tile) 1 }
 
-# The slope: that of the mud, with a strip of grass along its diagonal
-$blades = @('w', 'C', 'c', 'c', 'd')
-for ($x = 0; $x -lt $Tile; $x++) {
-    $depth = 0
-    # Some blades reach further down
-    $length = 3 + (1, 0, 2, 1, 0, 1, 2, 0)[$x % 8]
-    for ($y = 0; $y -lt $Tile; $y++) {
-        $color = $atlas.GetPixel(3 * $Tile + $x, 15 * $Tile + $y)
+# The slope: that of the normal grass (2, 2), with mud (3, 15) in place of the dirt and the blades in the colors
+# of the fungal grass. Same as ToFungal in GrassAutotile, which makes the full blocks, so that both look alike
+$shadow = New-Color 16 84 78
+$middle = New-Color 58 190 132
+$highlight = New-Color 196 255 206
+
+function Get-Mix([System.Drawing.Color]$from, [System.Drawing.Color]$to, [double]$amount) {
+    return New-Color ([Math]::Floor($from.R + ($to.R - $from.R) * $amount)) ([Math]::Floor($from.G + ($to.G - $from.G) * $amount)) ([Math]::Floor($from.B + ($to.B - $from.B) * $amount))
+}
+
+for ($y = 0; $y -lt $Tile; $y++) {
+    for ($x = 0; $x -lt $Tile; $x++) {
+        $color = $atlas.GetPixel(2 * $Tile + $x, 2 * $Tile + $y)
         if ($color.A -gt 0) {
-            if ($depth -lt $length) { $color = $colors[$blades[$depth]] }
-            $depth++
+            $light = $color.G / 255
+            if ($color.G -le $color.R) { $color = $atlas.GetPixel(3 * $Tile + $x, 15 * $Tile + $y) }
+            elseif ($light -lt 0.6) { $color = Get-Mix $shadow $middle ($light / 0.6) }
+            else { $color = Get-Mix $middle $highlight (($light - 0.6) / 0.4) }
         }
         $atlas.SetPixel(3 * $Tile + $x, 12 * $Tile + $y, $color)
     }

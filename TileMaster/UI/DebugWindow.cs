@@ -1,4 +1,6 @@
 using Myra.Graphics2D.UI;
+using System;
+using TileMaster.Helper;
 
 namespace TileMaster.UI
 {
@@ -33,6 +35,9 @@ namespace TileMaster.UI
         public Label LblTileIsSolid = new Label();
         public Label lblTextureId = new Label();
 
+        /// <summary>One for each <see cref="TimedPart"/>, in the same order.</summary>
+        private readonly Label[] _timingLabels = Array.ConvertAll(Enum.GetValues<TimedPart>(), _ => new Label());
+
         private readonly Game _game;
 
         public DebugWindow(Game game)
@@ -40,6 +45,24 @@ namespace TileMaster.UI
 			_game = game;
 			BuildUI();			
 		}
+
+        public void UpdateTimings(FrameTimings timings)
+        {
+            for (int i = 0; i < _timingLabels.Length; i++)
+            {
+                var part = (TimedPart)i;
+                _timingLabels[i].Text = $"{GetTitle(part)}: {timings.GetSlowest(part):0.0} ms";
+            }
+        }
+
+        private static string GetTitle(TimedPart part) => part switch
+        {
+            TimedPart.LoadChunks => "Load chunks",
+            TimedPart.UnloadChunks => "Unload chunks",
+            TimedPart.Light => "Light (thread)",
+            TimedPart.GarbageCollection => "GC pause",
+            _ => part.ToString()
+        };
 
         public void UpdateDebugInfo(
             string cameraPos, string mapSize, string playerGrid, string cursorGrid,

@@ -84,7 +84,7 @@ namespace TileMaster.UI
             _backgroundModeToggle.Left = ActionBarPanel.Left + ActionBarPanel.Width.Value + 4;
             _backgroundModeToggle.Top = ActionBarPanel.Top;
             HealthBar.UpdateLayout();
-            DebuffBar.UpdateLayout();
+            EffectBar.UpdateLayout();
             // The other windows get their place when they open, and none is open while the settings are
             _craftingWindow.Height = WindowLayout.CraftingHeight(Global.WindowHeight);
         }
@@ -441,6 +441,7 @@ namespace TileMaster.UI
         {
             _debugWindow.SPFramesPerSecond.Value = value;
         }
+        public void UpdateTimings(Helper.FrameTimings timings) => _debugWindow.UpdateTimings(timings);
         public void UpdatePlayerPos(int x, int y)
         {
             _debugWindow.SPPlayerPositionX.Value = x;

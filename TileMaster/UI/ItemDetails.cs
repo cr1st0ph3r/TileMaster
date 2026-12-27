@@ -51,6 +51,12 @@ namespace TileMaster.UI
                 stats.Add($"{set.Name}: +{set.Defense} defense with all {set.ItemIds.Count} pieces");
             }
             if (item.IsLightSource) stats.Add(DescribeLight(item));
+            if (item.Potion?.Heals > 0)
+            {
+                stats.Add($"Heals: {item.Potion.Heals}");
+                stats.Add($"Next healing after: {Number(Potion.HealingCooldown)} s");
+            }
+            if (item.Potion?.Effect != null) stats.Add($"Lasts: {(item.Potion.Seconds < 60 ? $"{Number(item.Potion.Seconds)} s" : $"{Number(item.Potion.Seconds / 60)} min")}");
 
             AddNames(stats, "Makes", recipes.Where(r => r.RequiredStation == item.Name).Select(r => GetName(r.OutputItemId, items)));
             AddNames(stats, "Used to make", recipes.Where(r => r.Ingredients.Any(i => i.ItemId == item.Id)).Select(r => GetName(r.OutputItemId, items)));
@@ -63,6 +69,7 @@ namespace TileMaster.UI
             if (item.EquipmentType is EquipmentType worn) return GetName(worn);
             if (item.IsWeapon) return item.IsRangedWeapon ? "Ranged weapon" : "Melee weapon";
             if (item.IsAmmo) return "Ammunition";
+            if (item.Potion != null) return "Potion";
             if (item.IsContainer) return "Container";
             if (item.IsDoor) return "Door";
             if (item.IsInteractive) return "Crafting station";

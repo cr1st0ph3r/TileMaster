@@ -127,11 +127,47 @@
 /processorParam:Quality=Best
 /build:Audio/drop_loot.ogg
 
+#begin Audio/consume.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/consume.ogg
+
+#begin Audio/fall_damage.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/fall_damage.ogg
+
 #begin Audio/forest_day.ogg
 /copy:Audio/forest_day.ogg
 
 #begin Audio/forest_night.ogg
 /copy:Audio/forest_night.ogg
+
+#begin Audio/rock_mine_1.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/rock_mine_1.ogg
+
+#begin Audio/rock_mine_2.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/rock_mine_2.ogg
+
+#begin Audio/rock_mine_3.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/rock_mine_3.ogg
+
+#begin Audio/rock_mine_4.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/rock_mine_4.ogg
 
 #begin Audio/slime_jump.wav
 /importer:WavImporter
@@ -147,6 +183,12 @@
 
 #begin Audio/rain_bg.ogg
 /copy:Audio/rain_bg.ogg
+
+#begin Audio/sword_swing.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/sword_swing.ogg
 
 #begin Audio/tundra_bg.ogg
 /copy:Audio/tundra_bg.ogg
@@ -174,6 +216,24 @@
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Audio/zombie_growl_4.wav
+
+#begin Audio/zombie_hurt_1.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/zombie_hurt_1.ogg
+
+#begin Audio/zombie_hurt_2.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/zombie_hurt_2.ogg
+
+#begin Audio/zombie_hurt_3.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/zombie_hurt_3.ogg
 
 #begin Entities/Green Slime/Damage.png
 /importer:TextureImporter
@@ -663,6 +723,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Items/Chest/Chest.png
+
+#begin Items/Alchemy Table/AlchemyTable.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Alchemy Table/AlchemyTable.png
 
 #begin Items/Crafting Table/CraftingTable.png
 /importer:TextureImporter

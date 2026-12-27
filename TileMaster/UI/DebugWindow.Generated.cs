@@ -122,6 +122,18 @@ namespace TileMaster.UI
             AddDebugLabel("Mouse Pos:", LblMousePos);
             AddDebugLabel("Mouse Block:", LblMouseBlockIn);
 
+            // Next to the others, because the window is already as tall as a small screen
+            var timingHeader = new Label { Text = $"Slowest in {Helper.FrameTimings.Seconds} s" };
+            Grid.SetRow(timingHeader, 3);
+            Grid.SetColumn(timingHeader, 3);
+            grid1.Widgets.Add(timingHeader);
+            for (int i = 0; i < _timingLabels.Length; i++)
+            {
+                Grid.SetRow(_timingLabels[i], 4 + i);
+                Grid.SetColumn(_timingLabels[i], 3);
+                grid1.Widgets.Add(_timingLabels[i]);
+            }
+
             // Tile Info Section
             var tileHeader = new Label { Text = "--- Tile Info ---", HorizontalAlignment = HorizontalAlignment.Center };
             Grid.SetRow(tileHeader, row);

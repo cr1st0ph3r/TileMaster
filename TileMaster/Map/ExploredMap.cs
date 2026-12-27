@@ -78,7 +78,13 @@ namespace TileMaster.Map
             [TileType.TallFungalGrass] = new Color(110, 226, 170),
             [TileType.FungalTrunk] = new Color(196, 200, 176),
             [TileType.FungalCap] = new Color(44, 168, 140),
-            [TileType.FungalSapling] = new Color(110, 226, 170)
+            [TileType.FungalSapling] = new Color(110, 226, 170),
+            [TileType.Sunpetal] = new Color(250, 178, 34),
+            [TileType.SunpetalSprout] = new Color(62, 150, 48),
+            [TileType.Paleroot] = new Color(200, 208, 240),
+            [TileType.PalerootSprout] = new Color(144, 152, 204),
+            [TileType.Emberbloom] = new Color(255, 98, 64),
+            [TileType.EmberbloomSprout] = new Color(132, 58, 112)
         };
 
         /// <summary>The color of every possible cell.</summary>

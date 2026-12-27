@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
 using TileMaster.Entity.Enums;
@@ -20,7 +22,7 @@ namespace TileMaster.Manager
     /// camera movement between passes.
     /// A pass runs only when something changed: tiles were modified (<see cref="MarkDirty"/>), the camera
     /// moved to a new tile, the player changed layer, the sunlight changed colour (dawn and dusk),
-    /// a carried light moved to a new tile, or flickering lights are in range.
+    /// a carried light or the player who makes ores glow moved to a new tile, or flickering lights are in range.
     /// Sunlight is spread as plain brightness, apart from the placed lights, and gets its colour at the end.
     /// That way it reaches as far at night as during the day, and torches keep their own colour.
     /// </remarks>
@@ -33,9 +35,9 @@ namespace TileMaster.Manager
         private const double MinIntervalSeconds = 0.1;
 
         /// <summary>
-        /// Minimum time between passes caused by moving lava. It can flow for minutes, and would need one on every step.
+        /// Minimum time between passes caused by moving lava or growing plants. They can go on for minutes, and would need one on every step.
         /// </summary>
-        public const double LavaIntervalSeconds = 0.25;
+        public const double SoonIntervalSeconds = 0.25;
 
         /// <summary>The light lava gives, from every tile that has some.</summary>
         private static readonly Vector3 LavaLight = new Vector3(1f, 0.5f, 0.15f);
@@ -45,14 +47,16 @@ namespace TileMaster.Manager
         // State used by the main thread to decide when to run a pass
         private volatile bool isUpdating;
         private volatile bool dirty = true;
-        private volatile bool lavaMoved;
+        private volatile bool dirtySoon;
         private volatile bool lastPassHadFlicker;
         private bool passTaken = true;
         private Rectangle lastRegion;
         private Layer lastLayer;
         private Color lastSunlight;
         private IReadOnlyList<LightSource> lastMovingLights = Array.Empty<LightSource>();
+        private OreGlow? lastOreGlow;
         private double lastRunTime = double.NegativeInfinity;
+        private long passTime;
 
         // Buffers reused between passes, indexed [localY * regionWidth + localX]
         private Vector3[] light = Array.Empty<Vector3>();
@@ -81,10 +85,10 @@ namespace TileMaster.Manager
             dirty = true;
         }
 
-        /// <summary>Requests a lighting pass because lava moved, which can wait a moment. See <see cref="LavaIntervalSeconds"/>.</summary>
-        public void MarkLavaMoved()
+        /// <summary>Requests a lighting pass for changes that can wait a moment: lava that moved, or plants that grew. See <see cref="SoonIntervalSeconds"/>.</summary>
+        public void MarkDirtySoon()
         {
-            lavaMoved = true;
+            dirtySoon = true;
         }
 
         /// <summary>
@@ -99,13 +103,17 @@ namespace TileMaster.Manager
             return true;
         }
 
+        /// <summary>Milliseconds the last lighting pass took, only once for each. 0 if none finished since the last call.</summary>
+        public double TakePassTime() => Stopwatch.GetElapsedTime(0, Interlocked.Exchange(ref passTime, 0)).TotalMilliseconds;
+
         /// <summary>
         /// Call every frame. Starts a background lighting pass when one is needed.
         /// </summary>
         /// <param name="visibleTiles">The tiles visible on screen, in tile coordinates.</param>
         /// <param name="sunlight">Colour of the light coming from the sky.</param>
         /// <param name="movingLights">Lights that are not placed on tiles. Read by the worker thread, so it must not be modified afterwards.</param>
-        public void Update(GameTime gameTime, Layer currentLayer, Rectangle visibleTiles, Color sunlight, IReadOnlyList<LightSource> movingLights = null)
+        /// <param name="oreGlow">What makes the ores of a place glow, or null for nothing.</param>
+        public void Update(GameTime gameTime, Layer currentLayer, Rectangle visibleTiles, Color sunlight, IReadOnlyList<LightSource> movingLights = null, OreGlow? oreGlow = null)
         {
             if (isUpdating) return;
 
@@ -113,35 +121,38 @@ namespace TileMaster.Manager
             double now = gameTime.TotalGameTime.TotalSeconds;
             Rectangle region = ExpandToMap(visibleTiles, LightMarginTiles);
             bool viewChanged = region != lastRegion || currentLayer != lastLayer || sunlight != lastSunlight
-                || !movingLights.SequenceEqual(lastMovingLights);
+                || oreGlow != lastOreGlow || !movingLights.SequenceEqual(lastMovingLights);
             bool due = now - lastRunTime >= MinIntervalSeconds;
 
-            bool lavaDue = lavaMoved && now - lastRunTime >= LavaIntervalSeconds;
+            bool soonDue = dirtySoon && now - lastRunTime >= SoonIntervalSeconds;
 
-            if (!dirty && !lavaDue && !(due && (viewChanged || lastPassHadFlicker)))
+            if (!dirty && !soonDue && !(due && (viewChanged || lastPassHadFlicker)))
             {
                 return;
             }
 
             // Clear before starting so modifications made during the pass trigger another one
             dirty = false;
-            lavaMoved = false;
+            dirtySoon = false;
             lastRegion = region;
             lastLayer = currentLayer;
             lastSunlight = sunlight;
             lastMovingLights = movingLights;
+            lastOreGlow = oreGlow;
             lastRunTime = now;
             passTaken = false;
             isUpdating = true;
 
             Task.Run(() =>
             {
+                long start = Stopwatch.GetTimestamp();
                 try
                 {
-                    ComputeLighting(region, currentLayer, now, sunlight, movingLights);
+                    ComputeLighting(region, currentLayer, now, sunlight, movingLights, oreGlow);
                 }
                 finally
                 {
+                    Interlocked.Exchange(ref passTime, Stopwatch.GetTimestamp() - start);
                     isUpdating = false;
                 }
             });
@@ -151,7 +162,7 @@ namespace TileMaster.Manager
         /// Computes and applies lighting for every tile inside <paramref name="region"/> (tile coordinates).
         /// Runs synchronously.
         /// </summary>
-        public void ComputeLighting(Rectangle region, Layer currentLayer, double totalSeconds, Color sunlight, IReadOnlyList<LightSource> movingLights = null)
+        public void ComputeLighting(Rectangle region, Layer currentLayer, double totalSeconds, Color sunlight, IReadOnlyList<LightSource> movingLights = null, OreGlow? oreGlow = null)
         {
             int rx = region.X;
             int ry = region.Y;
@@ -203,7 +214,9 @@ namespace TileMaster.Manager
                     }
                     if (tile != null)
                     {
-                        Vector3 glow = Global.ReferenceTiles[tile.TileId].Light;
+                        var reference = Global.ReferenceTiles[tile.TileId];
+                        Vector3 glow = reference.Light;
+                        if (reference.IsOre && oreGlow is OreGlow ores) glow = Vector3.Max(glow, ores.GetLight(tile.X, tile.Y));
                         if (glow != Vector3.Zero)
                         {
                             if (RaiseTo(ref light[i], glow)) lightQueue.Enqueue(i);

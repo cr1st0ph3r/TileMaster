@@ -17,6 +17,8 @@ namespace TileMaster.Map
         public TileInspector tileInspector;
         public GrassManager grass;
         public MossManager moss;
+        public PlantManager plants;
+        public GrowthManager growth;
         public WaterManager water;
         public SaplingManager saplings;
         public FallingBlockManager falling;
@@ -44,6 +46,9 @@ namespace TileMaster.Map
         /// The list of modified tiles
         /// </summary>
         public List<CollisionTile> ModifiedTiles { get; set; }
+
+        // How many of the modified tiles are only because of growing plants
+        private int _grownTiles;
 
         // What came down with felled trees since the last UpdateModifiedTiles
         private readonly List<(Item Item, int Quantity, Point Tile)> _fallen = new List<(Item Item, int Quantity, Point Tile)>();
@@ -80,6 +85,8 @@ namespace TileMaster.Map
             TileMgr = new TileManager();
             grass = new GrassManager(this);
             moss = new MossManager(this);
+            plants = new PlantManager(this);
+            growth = new GrowthManager(this);
             water = new WaterManager(this);
             saplings = new SaplingManager(this);
             falling = new FallingBlockManager(this);
@@ -275,23 +282,24 @@ namespace TileMaster.Map
         {
             var targetTile = GetTileByGlobalId(globalId);
             if (targetTile == null) return false;
-            if (TreeSpecies.FromSapling(referenceTileId) is TreeSpecies species) return PlantSapling(targetTile, species);
+            if (TreeSpecies.FromSapling(referenceTileId) is TreeSpecies species) return PlantSeed(targetTile, species.GrowsOn, species.Sapling);
+            if (PlantSpecies.FromSprout(referenceTileId) is PlantSpecies plant) return PlantSeed(targetTile, plant.GrowsOn, plant.Sprout);
             if (referenceTileId == (int)TileType.Cactus) return PlantCactus(targetTile);
             if (!IsOpenForBlock(targetTile)) return false;
             return SetTile(chunkId, globalId, referenceTileId);
         }
 
         /// <summary>
-        /// Plants a sapling on a full block where its species grows: grass, also sand and snow for the common trees, and fungal grass for the mushrooms. Either the block or the open tile above it can be given.
+        /// Plants a sapling or a sprout on a full block where its species grows. Either the block or the open tile above it can be given.
         /// </summary>
-        private bool PlantSapling(CollisionTile tile, TreeSpecies species)
+        private bool PlantSeed(CollisionTile tile, Func<int, bool> growsOn, TileType planted)
         {
-            if (species.GrowsOn(tile.TileId)) tile = GetTileAt(tile.X, tile.Y - 1);
+            if (growsOn(tile.TileId)) tile = GetTileAt(tile.X, tile.Y - 1);
             if (tile == null || !IsOpenForBlock(tile) || tile.Water > 0) return false;
 
             var ground = GetTileAt(tile.X, tile.Y + 1);
-            if (ground == null || !species.GrowsOn(ground.TileId) || ground.IsSlope) return false;
-            return SetTile(tile.ChunkId, tile.GlobalId, (int)species.Sapling);
+            if (ground == null || !growsOn(ground.TileId) || ground.IsSlope) return false;
+            return SetTile(tile.ChunkId, tile.GlobalId, (int)planted);
         }
 
         /// <summary>
@@ -395,7 +403,7 @@ namespace TileMaster.Map
                     }
 
                     // Check if already occupied by a solid block or another item
-                    if ((currentTile.IsSolid && currentTile.TileId != (int)TileType.Air) || PlatformHelper.IsPlatform(currentTile) || currentTile.PlacedItem != null || currentTile.MultiTileOffset != Point.Zero
+                    if ((currentTile.IsSolid && currentTile.TileId != (int)TileType.Air) || PlatformHelper.IsPlatform(currentTile) || PlantSpecies.IsPlant(currentTile.TileId) || currentTile.PlacedItem != null || currentTile.MultiTileOffset != Point.Zero
                         || (item.AttachesToBlocks && !IsOpenForAttachedItem(currentTile)) || (item.IsDoor && !IsOpenForBlock(currentTile)))
                     {
                         Notify("Area is already occupied.", Color.Red);
@@ -709,19 +717,17 @@ namespace TileMaster.Map
         public event Action<int, Point> BlockHit;
 
         /// <summary>
-        /// Runs a grass and moss tick (spread, die back, tall grass) on the loaded chunks.
+        /// Lets the grass and the moss grow, see <see cref="GrowthManager"/>.
         /// Texture and lighting updates follow through the modified-tile tracker.
         /// </summary>
+        /// <param name="seconds">The time since the last call.</param>
         /// <param name="onlyChunk">The 1-based id of the only chunk to do it in, or null for all.</param>
-        public void GrowPlants(int? onlyChunk = null)
+        public void UpdatePlants(double seconds, int? onlyChunk = null)
         {
             if (Chunks == null) return;
-            for (int i = 0; i < Chunks.Length; i++)
-            {
-                if (Chunks[i] == null || onlyChunk is int chunk && chunk != i + 1) continue;
-                grass.GrowGrass(i + 1);
-                moss.GrowMoss(i + 1);
-            }
+            int modified = ModifiedTiles.Count;
+            growth.Update(seconds, onlyChunk);
+            _grownTiles += ModifiedTiles.Count - modified;
         }
 
         /// <summary>Raised when there is something to tell the player: the text, its color and for how many seconds to show it.</summary>
@@ -876,11 +882,11 @@ namespace TileMaster.Map
             if (reference.BonusDropItem != null && Random.Shared.NextDouble() < reference.BonusDropChance)
             {
                 var bonus = Global.ReferenceItems.FirstOrDefault(i => i.Name == reference.BonusDropItem);
-                if (bonus != null) yield return (bonus, 1);
+                if (bonus != null) yield return (bonus, Random.Shared.Next(reference.BonusDropMin, reference.BonusDropMax + 1));
             }
         }
 
-        /// <summary>Brings down the tree or sapling that stood on, or was held by, a block that was mined.</summary>
+        /// <summary>Brings down the tree, sapling or plant that stood on, or was held by, a block that was mined.</summary>
         /// <param name="minedId">What the tile was before.</param>
         private void DropUnsupported(CollisionTile mined, int minedId)
         {
@@ -889,7 +895,7 @@ namespace TileMaster.Map
 
             var unsupported = TreeFelling.FindFalling(this, new Point(mined.X, mined.Y), minedId);
             var above = GetTileAt(mined.X, mined.Y - 1);
-            if (TreeSpecies.IsSapling(above?.TileId)) unsupported.Add(above);
+            if (TreeSpecies.IsSapling(above?.TileId) || PlantSpecies.IsPlant(above?.TileId)) unsupported.Add(above);
 
             foreach (var tile in unsupported)
             {
@@ -939,7 +945,7 @@ namespace TileMaster.Map
 
         /// <summary>
         /// Turns a full block into a slope, a slope into the next one, and the last slope back into a full block.
-        /// Blocks without a slope texture don't change.
+        /// Blocks without a slope texture don't change. Tall grass over the block is removed, or it would float, and a plant drops what it gives.
         /// </summary>
         public void HammerTile(Tile targetTile)
         {
@@ -956,6 +962,14 @@ namespace TileMaster.Map
             else if (!SetSlope(targetTile, targetTile.IsSlope ? targetTile.SlopeRotation + 1 : 0))
             {
                 return;
+            }
+
+            var above = GetTileAt(targetTile.X, targetTile.Y - 1);
+            if (above != null && GrassManager.IsTallGrass(above.TileId)) SetTileAsAir(above);
+            if (PlantSpecies.IsPlant(above?.TileId))
+            {
+                foreach (var (item, quantity) in RollDrops(above.TileId)) _fallen.Add((item, quantity, new Point(above.X, above.Y)));
+                SetTileAsAir(above);
             }
 
             var chunk = GetChunk(targetTile.ChunkId);
@@ -1446,8 +1460,9 @@ namespace TileMaster.Map
             _fallen.Clear();
             if (ModifiedTiles.Count > 0)
             {
-                // Tiles changed, so lighting needs to be recomputed
-                tileShadeMgr.MarkDirty();
+                // Tiles changed, so lighting needs to be recomputed. Plants change little of it, and all the time
+                if (ModifiedTiles.Count > _grownTiles) tileShadeMgr.MarkDirty();
+                else tileShadeMgr.MarkDirtySoon();
             }
             foreach (var tile in ModifiedTiles)
             {
@@ -1463,6 +1478,7 @@ namespace TileMaster.Map
                 }
             }
             ModifiedTiles.Clear();
+            _grownTiles = 0;
             return fallen;
         }
 

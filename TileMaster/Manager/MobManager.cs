@@ -284,7 +284,7 @@ namespace TileMaster.Manager
 
             int direction = playerBounds.Center.X < mobBounds.Center.X ? -1 : 1;
             player.TakeDamage(damage, new Vector2(ContactKnockback.X * direction, ContactKnockback.Y));
-            if (mob.HitDebuff != null) player.AddDebuff(mob.HitDebuff.Type, mob.HitDebuff.Seconds);
+            if (mob.HitDebuff != null) player.AddEffect(mob.HitDebuff.Type, mob.HitDebuff.Seconds);
         }
 
         private void SpawnMobs(Rectangle visibleArea, Rectangle persistenceArea)

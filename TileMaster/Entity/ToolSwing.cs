@@ -43,6 +43,9 @@ namespace TileMaster.Entity
         private bool _nextFacingLeft;
         private float _nextTimer;
 
+        /// <summary>Raised at the start of each swing, with the item. Not by the uses that only ask for another swing.</summary>
+        public event Action<Item> Started;
+
         public Item Item { get; private set; }
         public bool FacingLeft { get; private set; }
         public bool IsActive => Item != null;
@@ -147,6 +150,7 @@ namespace TileMaster.Entity
             _hitEntities.Clear();
             _duration = item.SwingTime / 1000f;
             _nextItem = null;
+            Started?.Invoke(item);
         }
 
         /// <param name="shoulder">Where the arm starts, in world pixels.</param>

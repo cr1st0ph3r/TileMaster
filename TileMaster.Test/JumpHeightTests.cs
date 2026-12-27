@@ -49,7 +49,7 @@ namespace TileMaster.Test
         private float JumpHeight(int fps, float held, bool frozen = false)
         {
             var player = new TestPlayer();
-            if (frozen) player.AddDebuff(Debuff.Frozen, 10f);
+            if (frozen) player.AddEffect(StatusEffect.Frozen, 10f);
             for (int i = 0; i < fps / 10; i++) Update(player, fps);
 
             float start = player.GetPosition().Y, highest = start;

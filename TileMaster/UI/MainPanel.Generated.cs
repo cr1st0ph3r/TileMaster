@@ -64,11 +64,11 @@ namespace TileMaster.UI
             horizontalStackPanel1.Widgets.Add(_openInventoryButton);
 
             HealthBar = new HealthBar();
-            DebuffBar = new DebuffBar();
+            EffectBar = new EffectBar();
 
             _gameUIContainer.Widgets.Add(horizontalStackPanel1);
             _gameUIContainer.Widgets.Add(HealthBar);
-            _gameUIContainer.Widgets.Add(DebuffBar);
+            _gameUIContainer.Widgets.Add(EffectBar);
             _gameUIContainer.Widgets.Add(CommandBox);
 
             // Menu UI
@@ -151,7 +151,7 @@ namespace TileMaster.UI
         public HorizontalProgressBar _loadMapProgressBar;
         public TextBox CommandBox;
         public HealthBar HealthBar;
-        public DebuffBar DebuffBar;
+        public EffectBar EffectBar;
 
     }
 }

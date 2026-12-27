@@ -8,7 +8,7 @@ using TileMaster.Map;
 namespace TileMaster.Manager
 {
     /// <summary>
-    /// Turns saplings into trees, and planted segments of cactus into whole ones, once enough time has passed. The time also
+    /// Turns saplings into trees, sprouts into grown plants, and planted segments of cactus into whole ones, once enough time has passed. The time also
     /// passes for those in chunks that are
     /// not loaded; those grow as soon as the player comes back.
     /// </summary>
@@ -30,7 +30,7 @@ namespace TileMaster.Manager
         private readonly Random random;
         private double elapsed;
 
-        /// <summary>Seconds left for each sapling or planted cactus, by the global id of its tile.</summary>
+        /// <summary>Seconds left for each sapling, sprout or planted cactus, by the global id of its tile.</summary>
         public Dictionary<int, double> TimeLeft { get; set; } = new Dictionary<int, double>();
 
         public SaplingManager(Map.Map map, Random random = null)
@@ -43,13 +43,16 @@ namespace TileMaster.Manager
         public void OnTileChanged(Tile tile)
         {
             if (TreeSpecies.IsSapling(tile.TileId)) Plant(tile);
+            else if (PlantSpecies.FromSprout(tile.TileId) is PlantSpecies plant) Plant(tile, plant.MinGrowTime, plant.MaxGrowTime);
             // Other cacti don't grow, so the planted ones are added with Plant
             else if (tile.TileId != (int)TileType.Cactus) TimeLeft.Remove(tile.GlobalId);
         }
 
         /// <summary>Starts counting the time of a sapling or a segment of cactus, unless it already is.</summary>
-        public void Plant(Tile tile) =>
-            TimeLeft.TryAdd(tile.GlobalId, MinGrowTime + random.NextDouble() * (MaxGrowTime - MinGrowTime));
+        public void Plant(Tile tile) => Plant(tile, MinGrowTime, MaxGrowTime);
+
+        private void Plant(Tile tile, double minTime, double maxTime) =>
+            TimeLeft.TryAdd(tile.GlobalId, minTime + random.NextDouble() * (maxTime - minTime));
 
         public void Update(double seconds)
         {
@@ -62,6 +65,12 @@ namespace TileMaster.Manager
                 if (TimeLeft[id] > 0) continue;
 
                 int x = id % map.TilesWide, y = id / map.TilesWide;
+                if (map.GetTileAt(x, y) is Tile sprout && PlantSpecies.FromSprout(sprout.TileId) is PlantSpecies plant)
+                {
+                    // Like a sapling, the sprout is removed from the list when it is replaced
+                    map.SetTile(sprout, (int)plant.Grown);
+                    continue;
+                }
                 if (!IsAreaLoaded(x, y)) continue;
 
                 // A planted tree replaces the sapling, which removes it from the list

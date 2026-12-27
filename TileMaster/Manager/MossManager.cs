@@ -37,11 +37,14 @@ namespace TileMaster.Manager
 
         /// <summary>Runs one moss tick on a chunk. Moss at its border also spreads to the chunks around it.</summary>
         /// <param name="chunkId">1-based chunk ID</param>
+        /// <param name="ticks">How many ticks this one counts as. The chances are those of all of them, but moss still moves one tile.</param>
         /// <returns>True if any tile changed.</returns>
-        public bool GrowMoss(int chunkId)
+        public bool GrowMoss(int chunkId, double ticks = 1)
         {
             var chunk = map.GetChunk(chunkId);
             if (chunk?.Tiles == null) return false;
+
+            double spreadChance = GrowthManager.GetChance(SpreadChance, ticks);
 
             // Decide everything from the state at the start of the tick, so moss moves at most one tile per tick
             var changes = new Dictionary<Tile, int>();
@@ -66,7 +69,7 @@ namespace TileMaster.Manager
                 if (!exposed && !unknown) changes[tile] = (int)TileType.Stone;
                 foreach (var stone in reachable)
                 {
-                    if (random.NextDouble() < SpreadChance) changes[stone] = tile.TileId;
+                    if (random.NextDouble() < spreadChance) changes[stone] = tile.TileId;
                 }
             }
 

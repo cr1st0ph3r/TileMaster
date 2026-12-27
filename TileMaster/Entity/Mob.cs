@@ -36,6 +36,8 @@ namespace TileMaster.Entity
         public const float MaxIdleSoundInterval = 18f;
         private Sound? _jumpSound;
         private Sound? _idleSound;
+        private Sound? _hurtSound;
+        private Sound? _fallSound;
         private float _idleSoundTimer;
 
         /// <summary>Raised when the mob makes a sound.</summary>
@@ -98,6 +100,8 @@ namespace TileMaster.Entity
             if (reference.JumpVelocity > 0) JumpVelocity = reference.JumpVelocity;
             _jumpSound = reference.JumpSound;
             _idleSound = reference.IdleSound;
+            _hurtSound = reference.HurtSound;
+            _fallSound = reference.FallSound;
             // Anywhere in the interval, so that mobs that appear together don't sound together
             _idleSoundTimer = Random.Shared.NextSingle() * MaxIdleSoundInterval;
             WalkFrames = reference.WalkFrames;
@@ -141,6 +145,7 @@ Health = reference.Health;
         {
             Movement.Move(gameTime, this, map);
             base.Update(gameTime, map);
+            TrackFall(map);
             HurtByTiles(gameTime, map);
             UpdateIdleSound(gameTime);
             if (velocity.X != 0) _facingLeft = velocity.X < 0;
@@ -153,6 +158,12 @@ Health = reference.Health;
             velocity.Y = -JumpVelocity;
             IsOnSolidBlock = false;
             if (_jumpSound is Sound sound) SoundMade?.Invoke(this, sound);
+        }
+
+        /// <summary>Falls are only heard. They don't hurt mobs.</summary>
+        protected override void OnFell(float height)
+        {
+            if (_fallSound is Sound sound) SoundMade?.Invoke(this, sound);
         }
 
         private void UpdateIdleSound(GameTime gameTime)
@@ -230,6 +241,7 @@ Health = reference.Health;
         {
             base.TakeDamage(damage, knockback);
             _damageTimer = DamageAnimationDuration;
+            if (_hurtSound is Sound sound) SoundMade?.Invoke(this, sound);
         }
 
         public void DrawHealthDisplay(SpriteBatch spriteBatch, SpriteFont font, Vector2 worldPosition)

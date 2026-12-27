@@ -37,6 +37,33 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void UpdatePlants_GrowsEachChunkOncePerInterval_OneAtATime()
+        {
+            var map = CreateMap(); // 2 x 2 chunks
+            const int Steps = 60 * (int)GrowthManager.Interval;
+            var corners = new[] { (X: 5, Y: 5), (X: 37, Y: 5), (X: 5, Y: 37), (X: 37, Y: 37) };
+            foreach (var (x, y) in corners)
+            {
+                Set(map, x, y, TileType.DirtWithGrass);
+                for (int i = 1; i <= 5; i++) Set(map, x + i, y, TileType.Dirt);
+            }
+            int CountGrass() => corners.Sum(c => Enumerable.Range(0, 6).Count(i => Tile(map, c.X + i, c.Y) == (int)TileType.DirtWithGrass));
+
+            int before = CountGrass();
+            for (int step = 0; step < Steps + 1; step++)
+            {
+                map.UpdatePlants(1.0 / 60);
+                int after = CountGrass();
+                Assert.InRange(after - before, 0, 1);
+                before = after;
+            }
+
+            // Spread by one tile in each chunk, and not twice in any
+            Assert.All(corners, c => Assert.Equal((int)TileType.DirtWithGrass, Tile(map, c.X + 1, c.Y)));
+            Assert.All(corners, c => Assert.Equal((int)TileType.Dirt, Tile(map, c.X + 2, c.Y)));
+        }
+
+        [Fact]
         public void GrowGrass_DirtOneStepDown_SpreadsDiagonally()
         {
             var map = CreateMap();
@@ -199,6 +226,41 @@ namespace TileMaster.Test
             Assert.Equal((int)TileType.Air, Tile(map, 5, 4));
         }
 
+        [Theory]
+        [InlineData(TileType.DirtWithGrass, TileType.TallGrass)]
+        [InlineData(TileType.FungalGrass, TileType.TallFungalGrass)]
+        public void HammerGrass_TallGrassAbove_RemovesTallGrassAtOnce(TileType grass, TileType tallGrass)
+        {
+            var map = CreateMap();
+            Set(map, 5, 5, grass);
+            Set(map, 5, 4, tallGrass);
+            Set(map, 6, 5, grass);
+            Set(map, 6, 4, tallGrass);
+
+            map.HammerTile(map.GetTileAt(5, 5));
+
+            Assert.True(map.GetTileAt(5, 5).IsSlope);
+            Assert.Equal((int)grass, Tile(map, 5, 5));
+            Assert.Equal((int)TileType.Air, Tile(map, 5, 4));
+            Assert.Equal((int)tallGrass, Tile(map, 6, 4)); // over the full block next to it
+        }
+
+        [Theory]
+        [InlineData(TileType.DirtWithGrass, TileType.TallGrass)]
+        [InlineData(TileType.FungalGrass, TileType.TallFungalGrass)]
+        public void GrowGrass_TallGrassOverSlope_IsRemoved(TileType grass, TileType tallGrass)
+        {
+            // like in worlds saved before the hammer removed it
+            var map = CreateMap();
+            Set(map, 5, 5, grass);
+            Assert.True(Map.Map.SetSlope(map.GetTileAt(5, 5), 0));
+            Set(map, 5, 4, tallGrass);
+
+            map.grass.GrowGrass(1);
+
+            Assert.Equal((int)TileType.Air, Tile(map, 5, 4));
+        }
+
         [Fact]
         public void GrowGrass_NearLava_KillsGrassAndTallGrass()
         {
@@ -335,6 +397,35 @@ namespace TileMaster.Test
             FillRow(map, 7, 2, 7, TileType.Dirt);
 
             Assert.Equal(new[] { Q.InnerCorner, Q.None, Q.None, Q.None }, Quadrants(map, 5, 6));
+        }
+
+        [Theory]
+        [InlineData(0, 0)]  // the slopes rise to the right, and face the top left
+        [InlineData(1, 1)]  // turned a quarter, clockwise
+        [InlineData(2, 2)]
+        [InlineData(3, 3)]
+        [InlineData(1, -1)] // they face away from the open corner of the block
+        public void FungalSlopes_ContinueInTheBlockBehindTheirJoint(int rotation, int corner)
+        {
+            // rotation 0:  air  /
+            //               /  mud
+            var map = CreateMap();
+            FillRow(map, 4, 4, 6, TileType.Mud);
+            FillRow(map, 5, 4, 6, TileType.Mud);
+            FillRow(map, 6, 4, 6, TileType.Mud);
+            int side = corner < 0 ? 0 : corner;
+            int dx = side is 0 or 3 ? -1 : 1;
+            int dy = side is 0 or 1 ? -1 : 1;
+            Set(map, 5 + dx, 5 + dy, TileType.Air);
+            foreach (var (x, y) in new[] { (5 + dx, 5), (5, 5 + dy) })
+            {
+                Set(map, x, y, TileType.FungalGrass);
+                Assert.True(Map.Map.SetSlope(map.GetTileAt(x, y), rotation));
+            }
+
+            var expected = new Q[4];
+            if (corner >= 0) expected[corner] = Q.InnerCorner;
+            Assert.Equal(expected, Quadrants(map, 5, 5));
         }
 
         [Fact]

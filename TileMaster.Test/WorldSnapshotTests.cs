@@ -51,6 +51,27 @@ namespace TileMaster.Test
             Assert.True(loaded, "the chunks were not loaded");
         }
 
+        [Fact]
+        public void ChunksNearTheScreen_GoInAtOnce_AndTheOthersOneAtATime()
+        {
+            WalkTo(11);
+            int[] Missing() => Enumerable.Range(2, 7).Where(i => _map.Chunks[i] == null).ToArray();
+            Assert.Equal(new[] { 2, 3, 4, 5, 6, 7 }, Missing());
+
+            _map.mapManager.UpdateChunks(new Vector2((5 * Global.ChunkSize + 5) * Global.TileSize, 5 * Global.TileSize));
+            var queue = (System.Collections.ICollection)typeof(MapManager)
+                .GetField("_loadedChunksQueue", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(_map.mapManager)!;
+            Assert.True(SpinWait.SpinUntil(() => queue.Count == 6, 10000), "the chunks were not loaded");
+
+            var screen = new Rectangle(5 * Global.ChunkSize, 0, Global.ChunkSize, 20);
+            for (int left = 2; left >= 0; left--)
+            {
+                _map.mapManager.ProcessPendingChunks(screen);
+                Assert.Equal(left, Missing().Length);
+                Assert.DoesNotContain(Missing(), i => i is 4 or 5 or 6);
+            }
+        }
+
         private void PlaceStone() => _map.SetTile(_map.GetTileAt(5, 5), (int)TileType.Stone);
 
         private static int GetSavedTile() => SaveDataManager.LoadChunk(1, 12).Tiles[Map.Map.GlobalToLocalIndex(5, 5)].TileId;

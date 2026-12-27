@@ -19,5 +19,11 @@
 
         /// <summary>See <see cref="Manager.SaplingManager.TimeLeft"/>. Older saves don't have it.</summary>
         public System.Collections.Generic.Dictionary<int, double> Saplings { get; set; } = new System.Collections.Generic.Dictionary<int, double>();
+
+        /// <summary>See <see cref="Manager.GrowthManager.Time"/>. Older saves start counting when they are loaded.</summary>
+        public double PlayTime { get; set; }
+
+        /// <summary>See <see cref="Manager.GrowthManager.GetSaveData"/>. Older saves don't have it.</summary>
+        public System.Collections.Generic.Dictionary<int, double> LastGrown { get; set; } = new System.Collections.Generic.Dictionary<int, double>();
     }
 }

@@ -90,9 +90,90 @@ public int Health { get; protected set; }
             SetPosition(newPosition);
             RememberPosition();
             DrawOffset = Vector2.Zero;
+            _fallTop = null;
+            _wasHighUp = false;
         }
 
         public virtual void Update(GameTime gameTime, Map.Map map)
+        {
+        }
+
+        /// <summary>
+        /// The highest it has been since it last stood somewhere, or null until it stands for the first time after being put
+        /// somewhere: the player appears high above the ground, and that must not count as a fall.
+        /// </summary>
+        private float? _fallTop;
+
+        /// <summary>
+        /// Whether the ground has been further below than a jump reaches since it last stood somewhere. When running down a
+        /// slope it isn't, although the feet barely touch it all the way down.
+        /// </summary>
+        private bool _wasHighUp;
+
+        /// <summary>Coming down at least this much, in world pixels, is a fall and not a jump: twice the height of its full jump.</summary>
+        public float MinFallHeight => 2f * FullJumpHeight;
+
+        private float FullJumpHeight => JumpVelocity * JumpVelocity / (2f * Gravity);
+
+        /// <summary>Call after each move, to notice when it lands from a fall. Water breaks falls.</summary>
+        protected void TrackFall(Map.Map map)
+        {
+            if (map.IsUnderwater(rectangle.Center.ToVector2()))
+            {
+                _fallTop = position.Y;
+                _wasHighUp = false;
+            }
+            else if (!IsOnSolidBlock)
+            {
+                if (_fallTop is not float top) return;
+                _fallTop = System.Math.Min(top, position.Y);
+                _wasHighUp = _wasHighUp || IsHighUp(map);
+                // The way down along a slope doesn't add to the drop at its end
+                if (!_wasHighUp) _fallTop = System.Math.Max(_fallTop.Value, position.Y - FullJumpHeight);
+            }
+            else if (IsGroundMissing(map))
+            {
+                // Held in the air until the chunk is loaded. The drop that follows is not a fall
+                _fallTop = null;
+            }
+            else
+            {
+                float height = position.Y - (_fallTop ?? position.Y);
+                bool isFall = _wasHighUp && height >= MinFallHeight;
+                _fallTop = position.Y;
+                _wasHighUp = false;
+                if (isFall) OnFell(height);
+            }
+        }
+
+        /// <summary>Whether there is nothing to stand on as far below its feet as it can jump.</summary>
+        private bool IsHighUp(Map.Map map)
+        {
+            int lastRow = (int)(rectangle.Bottom + FullJumpHeight) / Global.TileSize;
+            for (int y = rectangle.Bottom / Global.TileSize; y <= lastRow; y++)
+            {
+                for (int x = rectangle.Left / Global.TileSize; x <= (rectangle.Right - 1) / Global.TileSize; x++)
+                {
+                    var tile = map.GetTileAt(x, y);
+                    if (tile == null || tile.IsOccupied || PlatformHelper.IsPlatform(tile)) return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>Whether any of the tiles under its feet is in a chunk that is not loaded.</summary>
+        private bool IsGroundMissing(Map.Map map)
+        {
+            int row = rectangle.Bottom / Global.TileSize;
+            if (row >= map.TilesHigh) return false;
+            int left = System.Math.Max(0, rectangle.Left / Global.TileSize);
+            int right = System.Math.Min(map.TilesWide - 1, (rectangle.Right - 1) / Global.TileSize);
+            return map.GetTileAt(left, row) == null || map.GetTileAt(right, row) == null;
+        }
+
+        /// <summary>Called when it lands from a fall.</summary>
+        /// <param name="height">How far it came down from the highest point, in world pixels. At least <see cref="MinFallHeight"/>.</param>
+        protected virtual void OnFell(float height)
         {
         }
 
@@ -211,7 +292,7 @@ public int Health { get; protected set; }
         protected virtual IEnumerable<Item> WornItems => Enumerable.Empty<Item>();
 
         /// <summary>The lights of the held item and of the worn ones.</summary>
-        public IEnumerable<LightSource> GetLights()
+        public virtual IEnumerable<LightSource> GetLights()
         {
             if (GetLight() is LightSource held) yield return held;
             foreach (var item in WornItems)
@@ -221,7 +302,7 @@ public int Health { get; protected set; }
         }
 
         // At head height inside the hitbox, not at the hand: the hand reaches into walls, and would light their other side
-        private LightSource CreateLight(Item item) =>
+        protected LightSource CreateLight(Item item) =>
             new LightSource(rectangle.Center.X / Global.TileSize, (rectangle.Top + rectangle.Height / 5) / Global.TileSize, item);
 
         public void UpdateGridPosition(Map.Map map)
@@ -280,9 +361,12 @@ public int Health { get; protected set; }
         /// <summary>Whether tiles that hurt when touched, like cactus, do nothing to it. Lava still burns it.</summary>
         protected virtual bool IsImmuneToContactDamage => false;
 
+        /// <summary>Whether lava does nothing to it.</summary>
+        protected virtual bool IsImmuneToLava => false;
+
         /// <summary>What it loses for where it is: burnt by lava, or hurt by tiles like cactus. 0 if nothing hurts.</summary>
         protected int GetDamageFromTiles(Map.Map map) =>
-            map.IsTouchingLava(GetRectangle()) ? LavaDamage
+            !IsImmuneToLava && map.IsTouchingLava(GetRectangle()) ? LavaDamage
             : IsImmuneToContactDamage ? 0
             : map.GetContactDamage(GetRectangle());
 

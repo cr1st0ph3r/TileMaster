@@ -27,6 +27,11 @@ namespace TileMaster.Entity.Tiles
         public bool IsTransparent { get; set; }
 
         /// <summary>
+        /// Whether it is a valuable block that glows near a player with the spelunker effect. See <see cref="Model.OreGlow"/>.
+        /// </summary>
+        public bool IsOre { get; set; }
+
+        /// <summary>
         /// Name of the item it gives when mined, if that isn't the item that places it (e.g., trunks give "Wood").
         /// </summary>
         public string DropItem { get; set; }
@@ -40,6 +45,10 @@ namespace TileMaster.Entity.Tiles
         /// </summary>
         public string BonusDropItem { get; set; }
         public double BonusDropChance { get; set; }
+
+        /// <summary>How many of the bonus item it gives when it does: a random number between both.</summary>
+        public int BonusDropMin { get; set; } = 1;
+        public int BonusDropMax { get; set; } = 1;
 
         /// <summary>
         /// Name of the XNA color of the light it gives off, like fungal grass, or null if it gives none. <see cref="LightIntensity"/> goes up to 1.

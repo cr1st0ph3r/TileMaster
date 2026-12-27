@@ -173,7 +173,7 @@ namespace TileMaster.Test
 
             // The last change is never missed, and everything else is lit at once
             map.water.SetWater(map.GetTileAt(8, Floor - 1), Full, lava: true);
-            Assert.True(IsLit(lastPass + TileShadeManager.LavaIntervalSeconds));
+            Assert.True(IsLit(lastPass + TileShadeManager.SoonIntervalSeconds));
             Assert.False(IsLit(lastPass + 1));
             map.tileShadeMgr.MarkDirty();
             Assert.True(IsLit(lastPass + 0.01));

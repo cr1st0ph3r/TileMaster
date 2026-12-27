@@ -331,6 +331,27 @@ Cave moss comes in six colors and grows on stone only: on floors, walls and ceil
 
 - **New moss**: add it to `TileType`, `Data/Tiles.json`, `MossManager.Types` and `ImageHelper.MapColors`, and give it colors in `MossAutotile.GetPalette`, which draws it.
 
+## Plants growing
+
+`GrowthManager` gives each loaded chunk a tick of grass, moss and [wild plants](#wild-plants) every 5 seconds (`Interval`), a few chunks at a time so the game doesn't stutter. Chunks that are not loaded don't grow, but it keeps when each one last did (`WorldData.LastGrown`, in seconds played). Once loaded again, they make up for that time in up to 10 passes (`MaxCatchUpPasses`), each with the chances of several ticks, so grass and moss spread up to 10 tiles however long the player was away. Saplings, sprouts and cacti count their own time, see [trees](#trees).
+
+## Wild plants
+
+Three plants are collected for their products, the ingredients of [potions](#potions).
+
+| Plant | Grows on | Chance per block and tick | A seed grows in |
+|---|---|---|---|
+| Sunpetal | grass | 0.02% | 5 to 10 minutes |
+| Paleroot | stone, also with moss, and dirt; wild only in the caverns and the underground | 0.01% | 7.5 to 15 minutes |
+| Emberbloom | fungal grass | 0.005% | 10 to 20 minutes |
+
+New worlds have some of each (`PlantManager.PlantWorld`), and later others appear fully grown on flat ground, so those that were collected are replaced over time (`PlantManager`). They also take the place of tall grass, which would otherwise soon leave them no room. None appears with another plant up to 12 tiles away (`Spacing`), planted ones included, so they stay rare however long the player is away. Worlds made before they were added get them this way too.
+
+A grown plant gives 1 or 2 of its product, and half of the time 1 or 2 seeds (`Tiles.json`, `BonusDropChance`, `BonusDropMin` and `BonusDropMax`). That is less than one seed per plant, so a farm needs seeds from wild ones now and then. A seed used on flat ground of its kind becomes a sprout, and `SaplingManager` turns it into a grown plant. A sprout only gives its seed back. Unlike tall grass, plants are in the way of blocks and items, and drop what they give when the ground under them is mined or made a slope. Lava burns them.
+
+- **Sprites**: `Tools/GeneratePlantSprites.ps1` draws the plants, their sprouts, products and seeds.
+- **New plant**: add the grown plant and its sprout to `TileType`, `Data/Tiles.json` and `ExploredMap.BlockColors`, its product and seed to `Items` and `Data/Items.json`, and both sprites to the atlas and `Data/TileMap.json`. Then add it to `PlantSpecies`, with its ground in `GrowsOn`, and to the hint in `PlayerActions.PlaceTile`.
+
 ## Mining
 
 Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which breaks when that reaches its `Hardness` (`Tiles.json`). The table is for the plain pickaxe, which has 20 and new players no longer get. Copper has 30, bronze 40 and iron 50, which need fewer. Each swing is a blow, and those of the copper pickaxe are slower: 0.3 seconds instead of 0.25.
@@ -482,7 +503,7 @@ Mobs with `"MobType": 1` are critters: harmless, and only the player hurts them,
 - **Held items**: a mob with a `HeldItem` rule has `Chance` of spawning with that item in its hand, held at `HandX`, `HandY` of its sprite. Light sources light the way as the mob moves; 5% of the zombies carry a torch. The item is in `Mob.HeldItem`, and always drops when the mob is defeated.
 - **Worn items**: `WornItem` is the `Name` of an item that all the mobs of a kind wear. A light source lights the way, like the helmet of the miner zombie. It has to be drawn in the sprite, and only drops if it is also in `Drops`.
 - **Drops**: `Drops` lists what a mob can leave when it is defeated, like `{ "Item": "Pebble", "Chance": 0.5, "Min": 1, "Max": 3 }`. `Item` is a `Name` from `Items.json`. Each line has its own chance, so a mob can leave several items or none. `Chance`, `Min` and `Max` are 1 when left out. Mobs that leave or despawn drop nothing, and mistakes in the file are reported when the game starts.
-- **Debuffs**: `HitDebuff` gives a debuff to the player with each hit, like `{ "Type": "Frozen", "Seconds": 4 }` (see [Debuffs](#debuffs)).
+- **Debuffs**: `HitDebuff` gives a debuff to the player with each hit, like `{ "Type": "Frozen", "Seconds": 4 }` (see [Status effects](#status-effects)).
 - **Testing**: the command `add mob 2 cur` places a zombie at the cursor, `add mob 2 5 cur` five of them side by side (up to 50), `add mob 2 cur item` one that always carries its item, and `set time night` brings the night.
 
 ## Ages
@@ -517,12 +538,34 @@ The difficulty is chosen in the settings menu, is the same for every world, and 
 
 Drops that are certain, like gel from slimes, stay certain on every difficulty. A drop chance above 1 is a chance to leave the drop twice. On peaceful, mobs still appear, because torches need gel, but they don't hit or give debuffs. Lava, cacti and the items that mobs carry are the same on all of them.
 
-## Debuffs
+## Potions
 
-Debuffs hinder the player for a while. They tint the player, and are shown above the health bar with the seconds left. Getting one again starts its time over, but doesn't make it stronger. They are not saved, and end when the player respawns.
+Potions are brewed at the alchemy table from [wild plants](#wild-plants), a glass bottle and something else. The alchemy table (10 wood, 5 glass and 5 stone) and the bottles (2 from one glass) are made at the crafting table.
 
-- **Frozen**: the player walks at half speed and jumps half as high, which is still enough to get onto a block. The hits of the ice slime give it for 4 seconds.
-- **New debuff**: add it to `Debuff`, and what it does to `DebuffEffect`. Then give it with `HitDebuff` in `Mobs.json`, or with `Player.AddDebuff`.
+| Potion | Ingredients | What it does |
+|---|---|---|
+| Healing | 2 sunpetal, 1 gel | +40 health |
+| Swiftness | 2 sunpetal, 1 cactus | 25% faster walking for 2 minutes |
+| Ironskin | 2 paleroot, 1 iron ore | +4 defense for 3 minutes |
+| Glow | 2 paleroot, 1 fungus | The player gives off light for 4 minutes |
+| Spelunker | 2 paleroot, 1 copper ore | Ores up to 20 tiles away glow faintly for 3 minutes, also inside the rock |
+| Greater healing | 1 emberbloom, 2 sunpetal | +80 health |
+| Lava ward | 2 emberbloom, 1 paleroot | Lava does nothing for 30 seconds |
+
+Left click drinks the selected one, wherever the cursor is, once per click. After a potion that heals, no other can be drunk for 30 seconds (`Potion.HealingCooldown`), and at full health they are kept. The bottle is used up.
+
+- **New potion**: add it to `Items` and `Items.json` with a `Potion`, like `{ "Heals": 40 }` or `{ "Effect": "Swiftness", "Seconds": 120 }`, and its recipe to `Recipes.json`.
+- **Sprites**: `Tools/GeneratePotionSprites.ps1` draws the potions, the bottle, the alchemy table and the icon of the cooldown.
+
+## Status effects
+
+Status effects help or hinder the player for a while. They are shown above the health bar as icons with the time left: green boxes for the good ones and red for the harmful ones, the debuffs. Getting one again starts its time over, but doesn't make it stronger. Different ones add up. They are not saved, and end when the player respawns.
+
+- **Frozen**: the player turns blue, walks at half speed and jumps half as high, which is still enough to get onto a block. The hits of the ice slime give it for 4 seconds.
+- **Swiftness, Ironskin, Glow, Spelunker and Lava ward**: from [potions](#potions).
+- **Ores that glow**: those with `"IsOre": true` in `Tiles.json`. `OreGlow` has how bright they are, and the light fades over the last 5 tiles.
+- **Healing cooldown**: no potion that heals can be drunk.
+- **New effect**: add it to `StatusEffect`, and what it does to `StatusEffectRules`. Then give it with a `Potion` in `Items.json`, with `HitDebuff` in `Mobs.json`, or with `Player.AddEffect`.
 
 ## Development
 

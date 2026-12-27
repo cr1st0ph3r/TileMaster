@@ -117,7 +117,7 @@ namespace TileMaster.Map
                 bool aSolid = a == null || a.IsSolid;
                 bool bSolid = b == null || b.IsSolid;
                 if (aSolid && bSolid && IsOpen(map, tile.X + Diagonal[q].X, tile.Y + Diagonal[q].Y) &&
-                    (IsGrassBlock(a, tile) || IsGrassBlock(b, tile)))
+                    (IsGrassBlock(a, tile) || IsGrassBlock(b, tile) || IsFungalSlope(a, q) || IsFungalSlope(b, q)))
                 {
                     return QuadrantState.InnerCorner;
                 }
@@ -131,6 +131,13 @@ namespace TileMaster.Map
         /// <summary>Whether a tile is a full block of the grass that grows on, or is, the block next to it.</summary>
         private static bool IsGrassBlock(Tile tile, Tile next) =>
             tile != null && GrassManager.IsGrass(tile.TileId) && !tile.IsSlope && IsFungal(tile) == IsFungal(next);
+
+        /// <summary>
+        /// Whether a tile is a slope of fungal grass facing the corner of a quadrant. The block behind the joint of two slopes
+        /// continues their grass there. The rotations of slopes go clockwise from the top left, like the quadrants.
+        /// </summary>
+        private static bool IsFungalSlope(Tile tile, int q) =>
+            tile != null && tile.IsSlope && tile.SlopeRotation == q && tile.TileId == (int)TileType.FungalGrass;
 
         private static bool IsFungal(Tile tile) => GrassManager.IsFungal(tile.TileId);
 

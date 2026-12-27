@@ -41,6 +41,12 @@
     "Output": "Anvil"
   },
   {
+    "Name": "Alchemy Table",
+    "Station": "Crafting Table",
+    "Ingredients": { "Wood": 10, "Glass": 5, "Stone": 5 },
+    "Output": "Alchemy Table"
+  },
+  {
     "Name": "Wooden Door",
     "Station": "Crafting Table",
     "Ingredients": { "Wood": 6 },
@@ -89,6 +95,55 @@
     "Station": "Crafting Table",
     "Ingredients": { "Fungus": 5, "Wood": 2 },
     "Output": "Fungus Lamp"
+  },
+  {
+    "Name": "Glass Bottle",
+    "Station": "Crafting Table",
+    "Ingredients": { "Glass": 1 },
+    "Output": "Glass Bottle",
+    "OutputQuantity": 2
+  },
+  {
+    "Name": "Healing Potion",
+    "Station": "Alchemy Table",
+    "Ingredients": { "Glass Bottle": 1, "Sunpetal": 2, "Gel": 1 },
+    "Output": "Healing Potion"
+  },
+  {
+    "Name": "Swiftness Potion",
+    "Station": "Alchemy Table",
+    "Ingredients": { "Glass Bottle": 1, "Sunpetal": 2, "Cactus": 1 },
+    "Output": "Swiftness Potion"
+  },
+  {
+    "Name": "Ironskin Potion",
+    "Station": "Alchemy Table",
+    "Ingredients": { "Glass Bottle": 1, "Paleroot": 2, "Iron Ore": 1 },
+    "Output": "Ironskin Potion"
+  },
+  {
+    "Name": "Glow Potion",
+    "Station": "Alchemy Table",
+    "Ingredients": { "Glass Bottle": 1, "Paleroot": 2, "Fungus": 1 },
+    "Output": "Glow Potion"
+  },
+  {
+    "Name": "Spelunker Potion",
+    "Station": "Alchemy Table",
+    "Ingredients": { "Glass Bottle": 1, "Paleroot": 2, "Copper Ore": 1 },
+    "Output": "Spelunker Potion"
+  },
+  {
+    "Name": "Greater Healing Potion",
+    "Station": "Alchemy Table",
+    "Ingredients": { "Glass Bottle": 1, "Emberbloom": 1, "Sunpetal": 2 },
+    "Output": "Greater Healing Potion"
+  },
+  {
+    "Name": "Lava Ward Potion",
+    "Station": "Alchemy Table",
+    "Ingredients": { "Glass Bottle": 1, "Emberbloom": 2, "Paleroot": 1 },
+    "Output": "Lava Ward Potion"
   },
   {
     "Name": "Lantern",

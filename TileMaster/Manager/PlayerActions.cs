@@ -55,6 +55,11 @@ namespace TileMaster.Manager
                 {
                     RemoveBackgroundTile(cursor, item);
                 }
+                else if (item.Potion != null)
+                {
+                    // Once per click, or holding the button would drink the whole stack
+                    if (isClick) Drink(item, slotIndex);
+                }
                 else if (item.IsTile)
                 {
                     PlaceTile(cursor, item, slotIndex);
@@ -157,6 +162,11 @@ namespace TileMaster.Manager
                 string seed = species == TreeSpecies.Fungal ? "Fungus" : species == TreeSpecies.Common ? "Tree seeds" : "Ipe seeds";
                 Hint($"{seed} can only be planted on flat {soil} with nothing above it.");
             }
+            else if (PlantSpecies.FromSprout(item.TileId) is PlantSpecies plant)
+            {
+                string soil = plant == PlantSpecies.Sunpetal ? "grass" : plant == PlantSpecies.Emberbloom ? "fungal grass" : "stone or dirt";
+                Hint($"{item.Name}s can only be planted on flat {soil} with nothing above it.");
+            }
             else if (item.TileId == (int)TileType.Cactus)
             {
                 Hint("Cacti can only be planted on flat sand, with nothing above it and no other cactus next to it.");
@@ -171,6 +181,17 @@ namespace TileMaster.Manager
                 _map.tileShadeMgr.MarkDirty();
             }
             // Also after a failed attempt, so holding the button doesn't flood the log
+            _player.UseCooldown = item.UseTime;
+        }
+
+        private void Drink(Item item, int slotIndex)
+        {
+            if (!_player.Drink(item.Potion, out string problem))
+            {
+                if (problem != null) Hint(problem);
+                return;
+            }
+            _player.RemoveItemFromSlot(slotIndex, 1);
             _player.UseCooldown = item.UseTime;
         }
 

@@ -597,5 +597,41 @@
     "Name": "FungalSapling1",
     "X": 0,
     "Y": 16
+  },
+  {
+    "Id": 97,
+    "Name": "Sunpetal1",
+    "X": 1,
+    "Y": 16
+  },
+  {
+    "Id": 98,
+    "Name": "Paleroot1",
+    "X": 2,
+    "Y": 16
+  },
+  {
+    "Id": 99,
+    "Name": "Emberbloom1",
+    "X": 3,
+    "Y": 16
+  },
+  {
+    "Id": 100,
+    "Name": "SunpetalSprout1",
+    "X": 4,
+    "Y": 16
+  },
+  {
+    "Id": 101,
+    "Name": "PalerootSprout1",
+    "X": 5,
+    "Y": 16
+  },
+  {
+    "Id": 102,
+    "Name": "EmberbloomSprout1",
+    "X": 0,
+    "Y": 17
   }
 ]

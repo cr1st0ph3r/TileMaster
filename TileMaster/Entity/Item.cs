@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using TileMaster.Entity.Enums;
+using TileMaster.Model;
 
 namespace TileMaster.Entity
 {
@@ -168,6 +169,9 @@ namespace TileMaster.Entity
         public EquipmentType? EquipmentType { get; set; }
         /// <summary>How much less each hit hurts while it is worn. The defense of everything worn adds up.</summary>
         public int Defense { get; set; }
+
+        /// <summary>What drinking it does, or null if it can't be drunk.</summary>
+        public Potion Potion { get; set; }
 
         // Lighting properties
         public bool IsLightSource { get; set; }
