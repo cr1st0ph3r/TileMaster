@@ -306,7 +306,9 @@ The landscape behind it is also its own, with snowy mountains, snowfields and pi
 
 At night, and while it [snows](#weather), the frozen zombie appears here besides the normal one. It is slower but tougher, its hits [freeze](#status-effects) the player, and it leaves snow and ice.
 
-- **Sprites**: `Tools/GenerateTundraSprites.ps1` draws the snow, its slope, the ice and their icons, and `Tools/GenerateFrozenZombieSprites.ps1` the zombie.
+The evil snowman appears at the same times, but only about a third as often. It is stronger than any zombie: 90 health, 22 attack and 5 defense. From 5 to 22 tiles away it stops to throw snowballs at the player, each doing 12 damage, and in between it keeps coming. Up close it hits on contact, which also freezes. It always leaves 3 to 6 snow, and 15% of the time a frozen core, a material that no recipe uses yet.
+
+- **Sprites**: `Tools/GenerateTundraSprites.ps1` draws the snow, its slope, the ice and their icons, `Tools/GenerateFrozenZombieSprites.ps1` the zombie, and `Tools/GenerateEvilSnowmanSprites.ps1` the snowman, its snowball and the frozen core.
 
 ## Fungal caves
 
@@ -544,7 +546,7 @@ A `Spawn` rule can also have a `Layer`, the only one where the mob appears, and 
 
 `TopLayer` is the highest layer where a mob appears; it also appears in those below. The miner zombie uses `Underground`, so it only appears below the caverns, down to the depths.
 
-A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`, snow or ice is `TundraForest`. Air doesn't count, and where another block is the most common, there is no biome. These three are only on the surface layer. Below it the only one is `Fungal`, where mud is the most common and there are at least 10 blocks of fungal grass (`MinFungalGrass`). The sand, ice and fungal slimes and the frozen and fungal zombies use it. The fungal ones have a `MaxLight` of 0.8, because the grass of their caves shines.
+A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`, snow or ice is `TundraForest`. Air doesn't count, and where another block is the most common, there is no biome. These three are only on the surface layer. Below it the only one is `Fungal`, where mud is the most common and there are at least 10 blocks of fungal grass (`MinFungalGrass`). The sand, ice and fungal slimes, the frozen and fungal zombies and the evil snowman use it. The fungal ones have a `MaxLight` of 0.8, because the grass of their caves shines.
 
 
 Mobs with `"MobType": 1` are critters: harmless, and only the player hurts them, enemies leave them alone. They use the same `Spawn` rules, except that `MaxEnemies` and the difficulty don't count for them: at most `MobManager.MaxCritters` are alive at once, besides the enemies, and they stay until the player goes away. The snail appears on the surface of the forest. The glowing snail appears in the dark of the caverns, and lights them because its `WornItem` is the fungus lamp.
@@ -558,6 +560,7 @@ Mobs with `"MobType": 1` are critters: harmless, and only the player hurts them,
 - **Worn items**: `WornItem` is the `Name` of an item that all the mobs of a kind wear. A light source lights the way, like the helmet of the miner zombie. It has to be drawn in the sprite, and only drops if it is also in `Drops`.
 - **Drops**: `Drops` lists what a mob can leave when it is defeated, like `{ "Item": "Pebble", "Chance": 0.5, "Min": 1, "Max": 3 }`. `Item` is a `Name` from `Items.json`. Each line has its own chance, so a mob can leave several items or none. `Chance`, `Min` and `Max` are 1 when left out. Mobs that leave or despawn drop nothing, and mistakes in the file are reported when the game starts.
 - **Debuffs**: `HitDebuff` gives a debuff to the player with each hit, like `{ "Type": "Frozen", "Seconds": 4 }` (see [Status effects](#status-effects)).
+- **Throwing**: `Throw` lets a mob throw something at the player from a distance, like the snowballs of the evil snowman. It needs a `Name`, `Damage`, `Speed`, `Interval`, and the `MinDistance` and `MaxDistance` to the player in tiles; `Knockback` and `Sound` are optional. The mob has to be on screen with no block between it and the player. It aims at where the player is when it lets go, so moving away dodges it. The level and the difficulty change the damage as they do for hits. The sprites `Throw` (one frame, with the arm up) and `<Name>` go with the others of the mob. Only mobs that walk stand still to throw.
 - **Testing**: the command `add mob 2 cur` places a zombie at the cursor, `add mob 2 5 cur` five of them side by side (up to 50), `add mob 2 cur item` one that always carries its item, and `set time night` brings the night.
 
 ## Ages
@@ -570,7 +573,7 @@ The player goes through ages by working better metals. Mobs only drop the ores o
 | Bronze | Anything of bronze at the anvil | Tin ore |
 | Iron | Anything of iron at the anvil, or the steel sword | Iron ore |
 
-Only making an item counts, not smelting ingots nor finding it. Making something of iron first skips the Bronze Age, and unlocks its drops too. Slimes have a 5% chance of leaving each ore, zombies 8%, and miner zombies, which leave up to 3, 25% for copper and tin and 40% for iron. A banner and a sound announce each new age.
+Only making an item counts, not smelting ingots nor finding it. Making something of iron first skips the Bronze Age, and unlocks its drops too. Slimes have a 5% chance of leaving each ore, zombies and evil snowmen 8%, and miner zombies, which leave up to 3, 25% for copper and tin and 40% for iron. A banner and a sound announce each new age.
 
 The age is in `Player.Age` and is saved with the player, so each world has its own. In saves from before there were ages, it is that of the gear the player carries and wears (`Player.GuessAge`).
 

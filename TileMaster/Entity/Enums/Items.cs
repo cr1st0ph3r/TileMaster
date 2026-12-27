@@ -109,5 +109,6 @@
         CactusLeggings = 104,
         CactusBoots = 105,
         Cobweb = 106,
+        FrozenCore = 107,
     }
 }

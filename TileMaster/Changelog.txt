@@ -282,3 +282,4 @@
 			Some of the structures in the caves of new worlds have a torch or a lantern at the entrance, so that they are easier to find.
 			Add the frozen zombie, which appears at night in the tundra forest. Its hits freeze the player, and it leaves snow and ice.
 			It now snows in the tundra forest when it rains elsewhere. It is as dark as the rain, so zombies also appear there meanwhile.
+			Add the evil snowman, a rare and strong enemy of the tundra forest that appears at night and while it snows. It throws snowballs from a distance and hits up close. It leaves snow, and sometimes the new frozen core.

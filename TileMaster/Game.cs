@@ -318,6 +318,7 @@ namespace TileMaster
             mobManager.SoundMade += (mob, sound) => soundManager.PlayAt(sound, mob.GetRectangle().Center.ToVector2(), player.GetRectangle().Center.ToVector2());
             mobManager.MobDamaged += ShowDamage;
             projectiles = new ProjectileManager(map, player, mobManager.Mobs);
+            mobManager.Thrown += projectiles.Add;
             actions = new PlayerActions(map, player, projectiles);
             commands = new CommandManager(map, player, mobManager);
             map.BlockHit += (tileId, position) =>

@@ -65,6 +65,27 @@ namespace TileMaster.Entity
         /// <summary>What it gives to the player with each hit, or null.</summary>
         public MobDebuff HitDebuff { get; private set; }
 
+        /// <summary>See <see cref="ReferenceMob.Throw"/>.</summary>
+        public MobThrow Throw { get; private set; }
+
+        /// <summary>What a throw does before the difficulty, at the level of the mob.</summary>
+        public int ThrowPower { get; private set; }
+
+        /// <summary>What flies when it throws. Only for its looks and its name: it is not in Items.json.</summary>
+        public Item ThrownItem { get; private set; }
+
+        /// <summary>Seconds it stands still with the arm up before it lets go.</summary>
+        public const float ThrowWindUp = 0.4f;
+
+        /// <summary>Seconds until it can throw again.</summary>
+        private float _throwCooldown;
+        private float _windUpLeft;
+
+        /// <summary>Whether it stands with the arm up, about to throw.</summary>
+        public bool IsThrowing => _windUpLeft > 0;
+
+        public bool CanThrow => Throw != null && !IsThrowing && _throwCooldown <= 0;
+
         private Item _wornItem;
 
         protected override IEnumerable<Item> WornItems
@@ -105,6 +126,12 @@ namespace TileMaster.Entity
             DoorDamage = reference.DoorDamage;
             Drops = reference.Drops;
             HitDebuff = reference.HitDebuff;
+            Throw = reference.Throw;
+            if (Throw != null)
+            {
+                ThrowPower = LevelRules.GetMobAttack(Throw.Damage, level);
+                ThrownItem = new Item { Name = Throw.Name, Texture = content?.Load<Texture2D>($"Entities/{reference.Name}/{Throw.Name}") };
+            }
             _wornItem = reference.WornItem == null ? null : Global.ReferenceItems[reference.WornItemId];
             if (reference.HeldItem != null) _hand = new Vector2(reference.HeldItem.HandX, reference.HeldItem.HandY);
             MoveSpeed = reference.MoveSpeed;
@@ -150,6 +177,11 @@ namespace TileMaster.Entity
                 _animations.Add("Damage", new Animation(content.Load<Texture2D>($"Entities/{reference.Name}/Damage"), reference.DamageFrames, isLooping: false));
             }
 
+            if (Throw != null)
+            {
+                _animations.Add("Throw", new Animation(content.Load<Texture2D>($"Entities/{reference.Name}/Throw"), 1));
+            }
+
             _animationManager = new AnimationManager(_animations["Idle"]);
         }
 
@@ -160,7 +192,8 @@ namespace TileMaster.Entity
             TrackFall(map);
             HurtByTiles(gameTime, map);
             UpdateIdleSound(gameTime);
-            if (velocity.X != 0) _facingLeft = velocity.X < 0;
+            // It may still slide while it throws to the other side
+            if (velocity.X != 0 && !IsThrowing) _facingLeft = velocity.X < 0;
             if (_animationManager != null) UpdateAnimation(gameTime);
         }
 
@@ -170,6 +203,27 @@ namespace TileMaster.Entity
             velocity.Y = -JumpVelocity;
             IsOnSolidBlock = false;
             if (_jumpSound is Sound sound) SoundMade?.Invoke(this, sound);
+        }
+
+        /// <summary>Raises the arm to throw at a target. <see cref="UpdateThrow"/> tells when it lets go.</summary>
+        public void StartThrow(Entity target)
+        {
+            _windUpLeft = ThrowWindUp;
+            _throwCooldown = Throw.Interval;
+            _facingLeft = target.GetRectangle().Center.X < GetRectangle().Center.X;
+        }
+
+        /// <returns>Whether it lets go now of what it was about to throw.</returns>
+        public bool UpdateThrow(float dt)
+        {
+            if (_throwCooldown > 0) _throwCooldown -= dt;
+            if (!IsThrowing) return false;
+
+            _windUpLeft -= dt;
+            if (IsThrowing) return false;
+
+            if (Throw.Sound is Sound sound) SoundMade?.Invoke(this, sound);
+            return true;
         }
 
         /// <summary>Falls are only heard. They don't hurt mobs.</summary>
@@ -209,6 +263,10 @@ namespace TileMaster.Entity
                 {
                     _animationManager.Play(_animations["Damage"]);
                 }
+            }
+            else if (IsThrowing)
+            {
+                _animationManager.Play(_animations["Throw"]);
             }
             else
             {

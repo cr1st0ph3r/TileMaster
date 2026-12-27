@@ -271,7 +271,7 @@ namespace TileMaster.Data
         /// Reads mobs from JSON, finding the ids of the items they drop.
         /// </summary>
         /// <exception cref="JsonException">The JSON is malformed, or has missing, unknown or repeated properties.</exception>
-        /// <exception cref="System.IO.InvalidDataException">A drop or debuff is not valid, e.g. it refers to an item that doesn't exist.</exception>
+        /// <exception cref="System.IO.InvalidDataException">A drop, debuff or throw is not valid, e.g. it refers to an item that doesn't exist.</exception>
         public static List<ReferenceMob> ParseMobs(string json, IReadOnlyList<Item> items)
         {
             // Strict, so that a typo is reported instead of being ignored
@@ -282,6 +282,15 @@ namespace TileMaster.Data
             foreach (var mob in mobs)
             {
                 if (mob.HitDebuff != null && !(mob.HitDebuff.Seconds > 0)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the Seconds of HitDebuff must be above 0.");
+                if (mob.Throw is MobThrow thrown)
+                {
+                    Exception InvalidThrow(string problem) => new System.IO.InvalidDataException($"Mob \"{mob.Name}\", Throw: {problem}");
+
+                    if (thrown.Damage <= 0) throw InvalidThrow("Damage must be above 0.");
+                    if (!(thrown.Speed > 0)) throw InvalidThrow("Speed must be above 0.");
+                    if (!(thrown.Interval > 0)) throw InvalidThrow("Interval must be above 0.");
+                    if (!(thrown.MinDistance >= 0 && thrown.MaxDistance > thrown.MinDistance)) throw InvalidThrow("MaxDistance must be above MinDistance, and neither below 0.");
+                }
                 if (mob.WornItem != null)
                 {
                     mob.WornItemId = items.FirstOrDefault(i => i.Name == mob.WornItem)?.Id

@@ -144,6 +144,7 @@ namespace TileMaster.Test
         [Theory]
         [InlineData(Mobs.IceSlime, true)]
         [InlineData(Mobs.FrozenZombie, true)]
+        [InlineData(Mobs.EvilSnowman, true)]
         [InlineData(Mobs.Zombie, false)]
         [InlineData(Mobs.Slime, false)]
         [InlineData(Mobs.SandSlime, false)]

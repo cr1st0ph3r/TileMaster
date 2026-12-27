@@ -72,6 +72,9 @@ namespace TileMaster.Manager
         /// <summary>Raised when one of the mobs makes a sound.</summary>
         public event Action<Mob, Sound> SoundMade;
 
+        /// <summary>Raised when one of the mobs throws something, which is already flying to the player. See <see cref="ReferenceMob.Throw"/>.</summary>
+        public event Action<Projectile> Thrown;
+
         /// <summary>Raised when one of the mobs loses health, see <see cref="Entity.Entity.Damaged"/>.</summary>
         public event Action<Entity.Entity, int> MobDamaged;
 
@@ -163,6 +166,7 @@ namespace TileMaster.Manager
                 mob.Update(gameTime, map);
                 HitDoor(mob, (float)gameTime.ElapsedGameTime.TotalSeconds);
                 HurtPlayerOnContact(mob);
+                ThrowAtPlayer(mob, (float)gameTime.ElapsedGameTime.TotalSeconds);
             }
 
             spawnTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
@@ -294,6 +298,58 @@ namespace TileMaster.Manager
             // A hit always does at least 1, so not without the bonus
             int returned = player.ActiveBonuses.AttackerDamage;
             if (returned > 0) mob.TakeDamage(returned, Vector2.Zero);
+        }
+
+        /// <summary>Lets a mob that throws do it, while it is on screen and sees the player neither too close nor too far away.</summary>
+        private void ThrowAtPlayer(Mob mob, float dt)
+        {
+            if (mob.Throw == null || mob.Health < 1) return;
+
+            int damage = Rules.GetDamage(mob.ThrowPower);
+            if (mob.UpdateThrow(dt))
+            {
+                if (damage > 0) Thrown?.Invoke(CreateThrown(mob, damage));
+                return;
+            }
+            if (!mob.CanThrow || damage <= 0 || mob.IsRetreating || !mob.IsOnSolidBlock || mob.OffScreenTime > 0 || player.Health <= 0) return;
+
+            float distance = Vector2.Distance(GetThrowStart(mob), player.GetRectangle().Center.ToVector2()) / Global.TileSize;
+            if (distance < mob.Throw.MinDistance || distance > mob.Throw.MaxDistance || !CanSeePlayer(mob)) return;
+
+            mob.StartThrow(player);
+        }
+
+        /// <summary>The height of a raised arm, in world pixels.</summary>
+        private static Vector2 GetThrowStart(Mob mob)
+        {
+            Rectangle bounds = mob.GetRectangle();
+            return new Vector2(bounds.Center.X, bounds.Top + bounds.Height / 4);
+        }
+
+        /// <summary>Something thrown in an arc that ends where the player is now, so a moving player can dodge it.</summary>
+        private Projectile CreateThrown(Mob mob, int damage)
+        {
+            Vector2 start = GetThrowStart(mob);
+            Vector2 way = player.GetRectangle().Center.ToVector2() - start;
+            float time = Math.Max(way.Length() / mob.Throw.Speed, 0.1f);
+            var velocity = new Vector2(way.X / time, way.Y / time - Entity.Entity.Gravity * time / 2f);
+            // The arc is longer than the straight way, and it goes on if it misses
+            float maxDistance = mob.Throw.MaxDistance * Global.TileSize * 4f;
+            return new Projectile(mob.ThrownItem, start, velocity, maxDistance, damage, mob.Throw.Knockback) { TargetPlayer = player };
+        }
+
+        /// <summary>Whether no block is on the straight line from the mob to the player.</summary>
+        private bool CanSeePlayer(Mob mob)
+        {
+            Vector2 start = GetThrowStart(mob);
+            Vector2 way = player.GetRectangle().Center.ToVector2() - start;
+            int steps = (int)MathF.Ceiling(way.Length() / (Global.TileSize / 2f));
+            for (int i = 0; i <= steps; i++)
+            {
+                Vector2 point = start + way * i / Math.Max(1, steps);
+                if (map.GetTileAt((int)point.X / Global.TileSize, (int)point.Y / Global.TileSize)?.IsOccupied != false) return false;
+            }
+            return true;
         }
 
         private void SpawnMobs(Rectangle visibleArea, Rectangle persistenceArea)

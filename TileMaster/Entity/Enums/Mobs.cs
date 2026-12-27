@@ -14,6 +14,7 @@
         FungalZombie = 9,
         FungalSlime = 10,
         GlowingSnail = 11,
-        FrozenZombie = 12
+        FrozenZombie = 12,
+        EvilSnowman = 13
     }
 }

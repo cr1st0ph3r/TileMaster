@@ -46,6 +46,8 @@ namespace TileMaster.Model
         public Sound? FallSound { get; set; }
         /// <summary>What it does to the player with each hit besides the damage, or null for nothing.</summary>
         public MobDebuff HitDebuff { get; set; }
+        /// <summary>What it throws at the player from a distance, or null when it only hits on contact.</summary>
+        public MobThrow Throw { get; set; }
         /// <summary>When it appears on its own, or null when it never does. Needs the hitbox size.</summary>
         public MobSpawnRule Spawn { get; set; }
         /// <summary>What some of them carry, or null when they never carry anything.</summary>

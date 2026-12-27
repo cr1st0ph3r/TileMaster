@@ -7,7 +7,7 @@ using TileMaster.Model;
 
 namespace TileMaster.Manager
 {
-    /// <summary>The arrows and the like that are flying, or stuck in a block.</summary>
+    /// <summary>The arrows, snowballs and the like that are flying, or stuck in a block.</summary>
     public class ProjectileManager
     {
         /// <summary>Pixels per second for each point of <see cref="Item.RangedVelocity"/>.</summary>
@@ -46,6 +46,9 @@ namespace TileMaster.Manager
             _projectiles.Add(new Projectile(ammo, start, direction * weapon.RangedVelocity * VelocityScale, maxDistance,
                 weapon.WeaponDamage + ammo.WeaponDamage, weapon.WeaponKnockback + ammo.WeaponKnockback) { Targets = _mobs, Bonuses = _player.GetAttackBonuses(weapon, ammo) });
         }
+
+        /// <summary>Adds one that is already flying, like those thrown by mobs.</summary>
+        public void Add(Projectile projectile) => _projectiles.Add(projectile);
 
         public void Update(GameTime step)
         {

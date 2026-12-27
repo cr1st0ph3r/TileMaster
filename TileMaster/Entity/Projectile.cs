@@ -33,6 +33,9 @@ namespace TileMaster.Entity
         /// <summary>The mobs it can hit. The list can change while it flies.</summary>
         public IReadOnlyList<Mob> Targets { get; init; } = Array.Empty<Mob>();
 
+        /// <summary>The player it can hit, for those thrown by mobs, or null.</summary>
+        public Player TargetPlayer { get; init; }
+
         private float _stuckTimeLeft;
         /// <summary>Where the hitbox would be one step further, inside the block that holds it.</summary>
         private Rectangle _stuckIn;
@@ -118,7 +121,7 @@ namespace TileMaster.Entity
 
                 position = next;
                 rectangle = nextRectangle;
-                if (TryHitMob())
+                if (TryHitMob() || TryHitPlayer())
                 {
                     IsActive = false;
                     return;
@@ -153,19 +156,32 @@ namespace TileMaster.Entity
             return PickupManager.IsNear(player, rectangle) && player.GetRoomFor(AmmunitionItem) > 0;
         }
 
+        /// <summary>It also breaks on a player that nothing can hurt right now.</summary>
+        private bool TryHitPlayer()
+        {
+            if (TargetPlayer == null || TargetPlayer.Health <= 0 || !rectangle.Intersects(TargetPlayer.GetRectangle())) return false;
+
+            TargetPlayer.TakeDamage(Damage, GetKnockback(TargetPlayer));
+            return true;
+        }
+
+        /// <summary>Repelled horizontally with a slight upward pop.</summary>
+        private Vector2 GetKnockback(Entity target)
+        {
+            Vector2 direction = new Vector2(Math.Sign(velocity.X), -0.4f);
+            if (direction.X == 0) direction.X = (position.X < target.GetPosition().X) ? 1 : -1;
+            direction.Normalize();
+            return direction * Knockback * 150f; // Scaling knockback
+        }
+
         private bool TryHitMob()
         {
             foreach (var mob in Targets)
             {
                 if (rectangle.Intersects(mob.GetRectangle()))
                 {
-                    // Calculate knockback direction (repelled horizontally with a slight upward pop)
-                    Vector2 knockbackDir = new Vector2(System.Math.Sign(velocity.X), -0.4f);
-                    if (knockbackDir.X == 0) knockbackDir.X = (position.X < mob.GetPosition().X) ? 1 : -1;
-                    knockbackDir.Normalize();
-
                     int damage = Damage + Bonuses.GetBonusDamage(mob);
-                    mob.TakeDamage(damage, knockbackDir * Knockback * 150f); // Scaling knockback
+                    mob.TakeDamage(damage, GetKnockback(mob));
                     return true;
                 }
             }

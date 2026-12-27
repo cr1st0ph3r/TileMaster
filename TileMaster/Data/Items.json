@@ -1210,5 +1210,11 @@
     "IsTile": true,
     "TileId": 63,
     "UseTime": 200
+  },
+  {
+    "Id": 107,
+    "Name": "Frozen Core",
+    "UIIcon": "UIFrozenCore",
+    "Description": "The heart of an evil snowman. It never melts, and something in it still beats."
   }
 ]

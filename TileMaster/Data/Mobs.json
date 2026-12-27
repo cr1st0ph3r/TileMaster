@@ -401,5 +401,47 @@
       { "Item": "Tin Ore", "Chance": 0.08 },
       { "Item": "Iron Ore", "Chance": 0.08 }
     ]
+  },
+  {
+    "Id": 13,
+    "Name": "Evil Snowman",
+    "Movement": "Walk",
+    "MoveSpeed": 65,
+    "WalkFrames": 4,
+    "WalkFrameSpeed": 0.15,
+    "HurtSound": "DigDirt",
+    "FallSound": "HumanoidFall",
+    "DamageFrames": 1,
+    "HitboxWidth": 20,
+    "HitboxHeight": 46,
+    "MobType": 0,
+    "Health": 90,
+    "AttackPower": 22,
+    "Defense": 5,
+    "DoorDamage": 5,
+    "RetreatsAtDawn": true,
+    "HitDebuff": { "Type": "Frozen", "Seconds": 4 },
+    "Throw": {
+      "Name": "Snowball",
+      "Damage": 12,
+      "Speed": 380,
+      "Interval": 2.5,
+      "MinDistance": 5,
+      "MaxDistance": 22,
+      "Sound": "SwordSwing"
+    },
+    "Spawn": {
+      "Chance": 0.04,
+      "MaxLight": 0.5,
+      "Layer": "Surface",
+      "Biome": "TundraForest"
+    },
+    "Drops": [
+      { "Item": "Snow", "Min": 3, "Max": 6 },
+      { "Item": "Frozen Core", "Chance": 0.15 },
+      { "Item": "Copper Ore", "Chance": 0.08 },
+      { "Item": "Tin Ore", "Chance": 0.08 },
+      { "Item": "Iron Ore", "Chance": 0.08 }
+    ]
   }
 ]

@@ -179,6 +179,7 @@ namespace TileMaster.Test
         [InlineData(Mobs.MinerZombie, 20, true)]
         [InlineData(Mobs.FungalZombie, 20, true)]
         [InlineData(Mobs.FrozenZombie, 20, true)]
+        [InlineData(Mobs.EvilSnowman, 20, true)]
         [InlineData(Mobs.Zombie, 7, false)]
         [InlineData(Mobs.GreenSlime, 20, false)]
         [InlineData(Mobs.Snail, 20, false)]

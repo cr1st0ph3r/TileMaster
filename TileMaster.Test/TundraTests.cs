@@ -122,16 +122,21 @@ namespace TileMaster.Test
         }
 
         [Theory]
-        [InlineData(TileType.Snow, 40, true)]
-        [InlineData(TileType.Ice, 40, true)]
-        [InlineData(TileType.Snow, 255, false)]
-        [InlineData(TileType.Dirt, 40, false)]
-        [InlineData(TileType.Sand, 40, false)]
-        public void FrozenZombie_OnlyAppearsInTheDarkOfTheTundra(TileType ground, byte light, bool appears)
+        [InlineData(Mobs.FrozenZombie, TileType.Snow, 40, true)]
+        [InlineData(Mobs.FrozenZombie, TileType.Ice, 40, true)]
+        [InlineData(Mobs.FrozenZombie, TileType.Snow, 255, false)]
+        [InlineData(Mobs.FrozenZombie, TileType.Dirt, 40, false)]
+        [InlineData(Mobs.FrozenZombie, TileType.Sand, 40, false)]
+        [InlineData(Mobs.EvilSnowman, TileType.Snow, 40, true)]
+        [InlineData(Mobs.EvilSnowman, TileType.Ice, 40, true)]
+        [InlineData(Mobs.EvilSnowman, TileType.Snow, 255, false)]
+        [InlineData(Mobs.EvilSnowman, TileType.Dirt, 40, false)]
+        [InlineData(Mobs.EvilSnowman, TileType.Sand, 40, false)]
+        public void FrozenEnemies_OnlyAppearInTheDarkOfTheTundra(Mobs type, TileType ground, byte light, bool appears)
         {
             const int GroundRow = 60;
-            var zombie = DataLoader.LoadMobs(Global.ReferenceItems ?? DataLoader.LoadItems(null))[(int)Mobs.FrozenZombie];
-            Assert.Equal("Frozen Zombie", zombie.Name);
+            var reference = DataLoader.LoadMobs(Global.ReferenceItems ?? DataLoader.LoadItems(null))[(int)type];
+            Assert.Equal((int)type, reference.Id);
             var screen = new Rectangle(80 * 16, 45 * 16, 32 * 16, 20 * 16);
             var persistence = new Rectangle(50 * 16, 25 * 16, 92 * 16, 60 * 16);
             var map = TestHelper.CreateTestMap(6, 4, GroundRow);
@@ -140,7 +145,7 @@ namespace TileMaster.Test
             foreach (var chunk in map.Chunks) foreach (var tile in chunk.Tiles) tile.SetColor(light, light, light);
             var mobs = new MobManager(map, null, null, new Random(1));
 
-            Assert.Equal(appears, Enumerable.Range(0, 20).Any(_ => mobs.TryFindSpawnPosition(zombie, screen, persistence, out Vector2 _)));
+            Assert.Equal(appears, Enumerable.Range(0, 20).Any(_ => mobs.TryFindSpawnPosition(reference, screen, persistence, out Vector2 _)));
         }
     }
 }
