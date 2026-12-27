@@ -1,8 +1,9 @@
 ﻿using Microsoft.Xna.Framework;
+using TileMaster.Helper;
 
 namespace TileMaster.Entity.MobMovement
 {
-    public class Snail : Movement
+    public partial class Snail : Movement
     {
         private Vector2 _gravityDir = new Vector2(0, 1); // Points towards the surface
         private float _currentRotation = 0f;
@@ -27,11 +28,20 @@ namespace TileMaster.Entity.MobMovement
                 mob.Origin = new Vector2(mob.Texture.Width / 2f, mob.Texture.Height / 2f);
             }
 
+            // Diagonals and outer corners have their own way of moving, see Snail.Slopes.cs
+            if (_isOnSlope || _isPivoting || TryLeaveFlatSide(mob, map))
+            {
+                if (_isPivoting) HandlePivot(dt, mob, map);
+                else HandleSlopeMovement(dt, mob, map);
+                mob.Rotation = _currentRotation;
+                return;
+            }
+
             // 1. Check Ground Status First
             Rectangle bounds = mob.GetRectangle();
             Vector2 gravCheckPos = mob.GetPosition() + _gravityDir * 5f;
             Rectangle gravRect = new Rectangle((int)gravCheckPos.X, (int)gravCheckPos.Y, bounds.Width, bounds.Height);
-            bool onGround = mob.IsRectCollidingWithMap(gravRect, map, out int gHitX, out int gHitY);
+            bool onGround = mob.IsRectCollidingWithMap(gravRect, map, out int gHitX, out int gHitY, ignoresTile: IgnoreSlopes(map, bounds, _gravityDir));
 
             // 2. Decide Mode: Attached vs Air
             if (onGround)
@@ -91,7 +101,7 @@ namespace TileMaster.Entity.MobMovement
             MoveAndHold(mob, map, tangentDir * Vector2.Dot(mob.velocity, tangentDir) * dt);
 
             // Update visuals
-            UpdateRotation(map.GetTileAt(gHitX, gHitY));
+            UpdateRotation();
         }
 
         /// <summary>
@@ -104,7 +114,7 @@ namespace TileMaster.Entity.MobMovement
         private void HandleAirMovement(float dt, Mob mob, Map.Map map, Rectangle bounds)
         {
             // We are in the air.
-            // Check if we just walked off a ledge (Convex Corner).
+            // Check if we just went past a ledge (Convex Corner) too fast to pivot around it.
             // We verify this by looking "Diagonally Inwards" from our previous movement.
 
             bool foundCorner = false;
@@ -121,7 +131,7 @@ namespace TileMaster.Entity.MobMovement
                 Vector2 offset = diagonalDir * 10f;
 
                 Rectangle checkRect = new Rectangle((int)(mob.GetPosition().X + offset.X), (int)(mob.GetPosition().Y + offset.Y), bounds.Width, bounds.Height);
-                if (mob.IsRectCollidingWithMap(checkRect, map, out int cHitX, out int cHitY))
+                if (mob.IsRectCollidingWithMap(checkRect, map, out int cHitX, out int cHitY, ignoresTile: IgnoreSlopes(map, bounds, backTangent)))
                 {
                     // Found corner block!
                     foundCorner = true;
@@ -170,7 +180,7 @@ namespace TileMaster.Entity.MobMovement
 
                     mob.SetPosition(new Vector2(newX, newY));
 
-                    UpdateRotation(null);
+                    UpdateRotation();
                 }
             }
 
@@ -194,22 +204,10 @@ namespace TileMaster.Entity.MobMovement
             }
         }
 
-        /// <summary>
-        /// Updates the mob's rotation based on the ground tile's slope and current gravity direction.
-        /// </summary>
-        /// <param name="groundTile"></param>
-        private void UpdateRotation(Tiles.CollisionTile groundTile)
+        /// <summary>Turns the mob so that its foot points towards the surface, which can be a diagonal.</summary>
+        private void UpdateRotation()
         {
-            if (groundTile != null && groundTile.IsSlope)
-            {
-                float baseRot = (float)System.Math.Atan2(_gravityDir.Y, _gravityDir.X) - MathHelper.PiOver2;
-                float slopeOffset = (groundTile.SlopeRotation == 0 || groundTile.SlopeRotation == 2) ? MathHelper.PiOver4 : -MathHelper.PiOver4;
-                _currentRotation = baseRot + slopeOffset;
-            }
-            else
-            {
-                _currentRotation = (float)System.Math.Atan2(_gravityDir.Y, _gravityDir.X) - MathHelper.PiOver2;
-            }
+            _currentRotation = (float)System.Math.Atan2(_gravityDir.Y, _gravityDir.X) - MathHelper.PiOver2;
         }
 
         /// <summary>
@@ -224,8 +222,10 @@ namespace TileMaster.Entity.MobMovement
             Rectangle bounds = mob.GetRectangle();
             Rectangle nextRect = new Rectangle((int)nextPos.X, (int)nextPos.Y, bounds.Width, bounds.Height);
             // The nearest block in the direction of the move
-            if (!mob.IsRectCollidingWithMap(nextRect, map, out int hitX, out int hitY, findRightmost: step.X < 0, findBottommost: step.Y < 0))
+            if (!mob.IsRectCollidingWithMap(nextRect, map, out int hitX, out int hitY, findRightmost: step.X < 0, findBottommost: step.Y < 0,
+                ignoresTile: IgnoreSlopes(map, bounds, Vector2.Normalize(step))))
             {
+                if (IsStoppedByDiagonal(mob, map, nextRect, step)) return true;
                 mob.SetPosition(nextPos);
                 return false;
             }

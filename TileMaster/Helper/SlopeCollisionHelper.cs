@@ -64,6 +64,19 @@ namespace TileMaster.Helper
         }
 
         /// <summary>
+        /// The corner of the tile that a slope fills, from its center: (1, 1) is the bottom right.
+        /// The two sides of the tile that meet there are solid, the other two are open.
+        /// </summary>
+        /// <param name="slopeRotation">See <see cref="Entity.Tiles.BaseTile.SlopeRotation"/></param>
+        public static Point GetFilledCorner(int slopeRotation) => slopeRotation switch
+        {
+            1 => new Point(-1, 1),
+            2 => new Point(-1, -1),
+            3 => new Point(1, -1),
+            _ => new Point(1, 1)
+        };
+
+        /// <summary>
         /// Whether a rectangle overlaps the filled half of a slope.
         /// </summary>
         /// <param name="rect">The rectangle in world coordinates. It must overlap the tile</param>

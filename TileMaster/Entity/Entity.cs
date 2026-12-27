@@ -179,7 +179,8 @@ public int Health { get; protected set; }
 
         // checks whether 'rect' overlaps any occupied tile in the map.
         // If a collision is found, returns true and outputs the tile coordinates (tileX, tileY) of the first colliding tile.
-        internal bool IsRectCollidingWithMap(Rectangle rect, Map.Map map, out int tileX, out int tileY, bool findRightmost = false, bool findBottommost = false)
+        internal bool IsRectCollidingWithMap(Rectangle rect, Map.Map map, out int tileX, out int tileY, bool findRightmost = false, bool findBottommost = false,
+            System.Func<int, int, bool> ignoresTile = null)
         {
             tileX = -1;
             tileY = -1;
@@ -210,7 +211,7 @@ public int Health { get; protected set; }
                 {
                     // Use GetTileAt for direct access via the new array structure
                     var tile = map.GetTileAt(x, y);
-                    if (tile != null && tile.IsOccupied)
+                    if (tile != null && tile.IsOccupied && (ignoresTile == null || !ignoresTile(x, y)))
                     {
                         if (!found)
                         {

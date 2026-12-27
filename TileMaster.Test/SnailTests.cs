@@ -100,7 +100,7 @@ namespace TileMaster.Test
             mob.Target.SetPosition(new Vector2(100, -50)); // Right and Up
             
             // Move it close to wall
-            mob.SetPosition(new Vector2(30, 0)); // Nearly touching x=32
+            mob.SetPosition(new Vector2(14, 0)); // 16 wide, so nearly touching x=32
             
             var gameTime = new GameTime(System.TimeSpan.FromSeconds(0.1), System.TimeSpan.FromSeconds(0.1));
             
