@@ -227,6 +227,8 @@ namespace TileMaster.Data
                 if (data.Ingredients.Count == 0) throw Invalid("it has no ingredients.");
                 if (data.OutputQuantity <= 0) throw Invalid("OutputQuantity must be at least 1.");
 
+                if (data.Level < 1 || data.Level > LevelRules.MaxLevel) throw Invalid($"Level must be from 1 to {LevelRules.MaxLevel}.");
+
                 if (data.Station != null)
                 {
                     var station = Find(data.Station);
@@ -236,9 +238,10 @@ namespace TileMaster.Data
                         throw Invalid($"\"{data.Station}\" is not a station.");
                     }
                     if (worksOverTime && !(data.Time > 0)) throw Invalid($"it needs a Time, because \"{data.Station}\" works over time.");
+                    if (worksOverTime && data.Level > 1) throw Invalid($"it can't have a Level, because \"{data.Station}\" works without the player.");
                 }
 
-                var recipe = new Recipe(data.Name, Find(data.Output).Id, data.OutputQuantity, data.Station, data.Time);
+                var recipe = new Recipe(data.Name, Find(data.Output).Id, data.OutputQuantity, data.Station, data.Time) { RequiredLevel = data.Level };
                 foreach (var (name, quantity) in data.Ingredients)
                 {
                     if (quantity <= 0) throw Invalid($"the amount of \"{name}\" must be at least 1.");

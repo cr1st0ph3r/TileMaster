@@ -298,6 +298,12 @@ namespace TileMaster
                 if (SoundManager.GetSwingSound(item) is Sound sound) soundManager.Play(sound);
             };
             player.AgeReached += AnnounceAge;
+            player.ExperienceGained += amount => DamageNumberManager.Add(GetPlaceOverPlayer(), $"+{amount} experience", Color.Gold);
+            player.LevelReached += () =>
+            {
+                LogMessage($"You are now level {player.Level}! Your health is {player.MaxHealth}", Color.Gold);
+                soundManager.Play(Sound.LevelUp);
+            };
             player.Damaged += ShowDamage;
             map.Notified += LogMessage;
             map.pickups.PickedUp += ShowPickup;
@@ -497,6 +503,7 @@ namespace TileMaster
             camera.Update(player.DrawPosition, map.Width, map.Height);
 
             _mainPanel.HealthBar.SetHealth(player.Health, player.MaxHealth);
+            _mainPanel.HealthBar.SetLevel(player.Level, player.Experience);
             _mainPanel.EffectBar.SetEffects(player.Effects);
             rainManager.Update(gameTime, camera.VisibleArea, map.weather.RainAmount);
             //update background
@@ -923,8 +930,11 @@ namespace TileMaster
         private void ShowPickup(Player player, Item item, int quantity)
         {
             soundManager.Play(Sound.ItemPickup);
-            DamageNumberManager.Add(player.GetPosition() + new Vector2(player.GetRectangle().Width / 2f, -20f), $"{item.Name} ({quantity})", CommonComponents.GetNameColor(item.Quality));
+            DamageNumberManager.Add(GetPlaceOverPlayer(), $"{item.Name} ({quantity})", CommonComponents.GetNameColor(item.Quality));
         }
+
+        /// <summary>Where the texts about what the player gets appear.</summary>
+        private Vector2 GetPlaceOverPlayer() => player.GetPosition() + new Vector2(player.GetRectangle().Width / 2f, -20f);
 
         /// <summary>The light at the centre of an entity.</summary>
         private Color GetLight(Entity.Entity entity)

@@ -48,6 +48,12 @@ namespace TileMaster.Entity
         /// <summary>See <see cref="ReferenceMob.Family"/>.</summary>
         public MobFamily? Family { get; private set; }
 
+        /// <summary>How strong it is for its kind, see <see cref="LevelRules"/>. Always 1 for critters.</summary>
+        public int Level { get; private set; } = 1;
+
+        /// <summary>Whether the player hurt it, and not only lava or cacti. Without it, its defeat gives no experience.</summary>
+        public bool WasAttacked { get; private set; }
+
         public bool RetreatsAtDawn { get; private set; }
 
         /// <summary>See <see cref="ReferenceMob.DoorDamage"/>.</summary>
@@ -82,7 +88,8 @@ namespace TileMaster.Entity
         protected override bool IsImmuneToContactDamage => _immuneToContactDamage;
 
         /// <param name="content">Where the sprites are loaded from, or null to run without graphics.</param>
-        public void Load(ContentManager content, Vector2 position, ReferenceMob reference)
+        /// <param name="level">Makes it stronger than its reference, which has the values of level 1.</param>
+        public void Load(ContentManager content, Vector2 position, ReferenceMob reference, int level = 1)
         {
             // Load textures (Ideally these are SpriteSheets with multiple frames)
             var idleTexture = content?.Load<Texture2D>($"Entities/{reference.Name}/{reference.Name}");
@@ -110,9 +117,10 @@ namespace TileMaster.Entity
             _idleSoundTimer = Random.Shared.NextSingle() * MaxIdleSoundInterval;
             WalkFrames = reference.WalkFrames;
             MobType = reference.MobType;
-Health = reference.Health;
-            MaxHealth = reference.Health;
-            AttackPower = reference.AttackPower;
+            Level = level;
+            MaxHealth = LevelRules.GetMobHealth(reference.Health, level);
+            Health = MaxHealth;
+            AttackPower = LevelRules.GetMobAttack(reference.AttackPower, level);
             Defense = reference.Defense;
             _immuneToContactDamage = reference.ImmuneToContactDamage;
             Movement = reference.Movement switch
@@ -189,7 +197,7 @@ Health = reference.Health;
             int damage = GetDamageFromTiles(map);
             if (damage == 0) return;
             _tileDamageTimer = TileDamageInterval;
-            TakeDamage(damage, Vector2.Zero);
+            LoseHealth(damage, Vector2.Zero);
         }
 
         private void UpdateAnimation(GameTime gameTime)
@@ -241,7 +249,14 @@ Health = reference.Health;
             spriteBatch.Draw(texture, DrawPosition + _spriteOffset + hand, null, HeldItem.IsLightSource ? Color.White : light, 0f, grip, 1f, effects, 0f);
         }
 
+        /// <summary>For the attacks of the player. What it touches hurts it on its own.</summary>
         public override void TakeDamage(int damage, Vector2 knockback)
+        {
+            WasAttacked = true;
+            LoseHealth(damage, knockback);
+        }
+
+        private void LoseHealth(int damage, Vector2 knockback)
         {
             base.TakeDamage(damage, knockback);
             _damageTimer = DamageAnimationDuration;
@@ -250,7 +265,7 @@ Health = reference.Health;
 
         public void DrawHealthDisplay(SpriteBatch spriteBatch, SpriteFont font, Vector2 worldPosition)
         {
-            string healthText = $"{Health}/{MaxHealth}";
+            string healthText = MobType == MobType.Enemy ? $"Level {Level}: {Health}/{MaxHealth}" : $"{Health}/{MaxHealth}";
             Vector2 textSize = font.MeasureString(healthText);
             float centerX = worldPosition.X + (GetRectangle().Width / 2f) - (textSize.X / 2f);
             Vector2 textPosition = new Vector2(centerX, worldPosition.Y + GetRectangle().Height + 5);

@@ -29,14 +29,17 @@ namespace TileMaster.Manager
                 .ToList();
         }
 
-        /// <summary>Those of <see cref="GetRecipes"/> that the player has the ingredients for.</summary>
+        /// <summary>Those of <see cref="GetRecipes"/> that the player has the level and the ingredients for.</summary>
         public List<Recipe> GetAvailableRecipes(Player player, string nearbyStation = null)
         {
             return GetRecipes(nearbyStation).Where(r => CanCraft(player, r)).ToList();
         }
 
+        /// <summary>Whether the player has the level and the ingredients for it.</summary>
         public bool CanCraft(Player player, Recipe recipe)
         {
+            if (player.Level < recipe.RequiredLevel) return false;
+
             foreach (var ingredient in recipe.Ingredients)
             {
                 if (GetOwnedQuantity(player, ingredient) < ingredient.Quantity)

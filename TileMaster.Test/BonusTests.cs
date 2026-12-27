@@ -72,7 +72,7 @@ namespace TileMaster.Test
 
             Assert.Equal((1.1f, 1.2f, true), (_player.SpeedFactor, _player.JumpHeightFactor, _player.ResistsLava));
             Assert.NotNull(_player.GetOreGlow());
-            Assert.Equal(new[] { "0 defense", "+10% walking speed", "+20% jump height", "Immune to lava", "Ores glow up to 7 tiles away" }, PlayerStats.For(_player));
+            Assert.Equal(new[] { "Level 1 (0 / 100 experience)", "0 defense", "+10% walking speed", "+20% jump height", "Immune to lava", "Ores glow up to 7 tiles away" }, PlayerStats.For(_player));
 
             _player.Equipment[3] = null;
             Assert.Equal((1f, 1f, false), (_player.SpeedFactor, _player.JumpHeightFactor, _player.ResistsLava));
@@ -127,7 +127,7 @@ namespace TileMaster.Test
             var sword = Global.ReferenceItems[(int)Items.SlimeSlayer];
             _player.HeldItem = sword;
             Assert.Equal(5, _player.GetAttackBonuses(sword).BonusDamage[MobFamily.Slime]);
-            Assert.Equal(new[] { "0 defense", "+5 damage against slimes" }, PlayerStats.For(_player));
+            Assert.Equal(new[] { "Level 1 (0 / 100 experience)", "0 defense", "+5 damage against slimes" }, PlayerStats.For(_player));
         }
 
         [Theory]

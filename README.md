@@ -264,12 +264,12 @@ The anvil makes armor (see [Equipment](#equipment)), a sword and a pickaxe of co
 
 | | Ingots | Wood | Plain, for comparison | Copper | Bronze | Iron |
 |---|---|---|---|---|---|---|
-| Sword, damage | 6 | 1 | - | 14 | 17 | 20 |
+| Sword, damage | 6 | 1 | - | 15 | 20 | 26 |
 | Pickaxe, mining power | 8 | 3 | 20 | 30 | 40 | 50 |
 
 Before any metal there is the wooden sword, with a damage of 5, made from 8 wood at the crafting table.
 
-The steel sword is the best one, with a damage of 24. It takes twice the iron of the iron sword: 12 iron ingots and 1 wood.
+The steel sword is the best one, with a damage of 32. It takes twice the iron of the iron sword: 12 iron ingots and 1 wood.
 
 - **Sprites**: `Tools/GenerateCopperAndTinOreSprites.ps1` draws the ores from those of the iron ore, and `Tools/GenerateMetalGearSprites.ps1` everything made of metal.
 - **New metal**: add its colors to `GenerateMetalGearSprites.ps1`, its ore as any other block (see [World Generation](#world-generation)), and its items, recipes and set to the files in `Data`.
@@ -410,6 +410,7 @@ Recipes are defined in `Data/Recipes.json`. Items and stations are written with 
 - `Ingredients` can also name a group of materials, like `"Any Wood"`: every item with that `MaterialGroup` in `Items.json`. They can be mixed, and are used up in the order of that file, so the common wood goes first.
 - `OutputQuantity` is 1 if left out.
 - `Time` is the seconds each craft takes. Stations that work over time (`"InteractionType": 2`) need it; the others ignore it.
+- `Level` is the [level](#levels) the player needs, 1 if left out. The window shows the recipe before, with "Needs level 5" in red. Stations that work over time can't have it, because they work without the player.
 
 A mistake, like an item that doesn't exist, stops the game at startup with a message that says which recipe is wrong.
 
@@ -432,25 +433,21 @@ The panel below the inventory sums up the stats of the player (`PlayerStats`). "
 
 Armor is made at the anvil from ingots of copper, bronze or iron, 20 for the whole set:
 
-| Piece | Ingots | Defense |
-|---|---|---|
-| Helmet | 4 | 1 |
-| Chestplate | 6 | 1 |
-| Leggings | 5 | 1 |
-| Boots | 3 | 1 |
-| Gloves | 2 | 1 |
+| Piece | Ingots | Copper | Bronze | Iron |
+|---|---|---|---|---|
+| Helmet | 4 | 1 | 2 | 2 |
+| Chestplate | 6 | 2 | 2 | 3 |
+| Leggings | 5 | 2 | 2 | 2 |
+| Boots | 3 | 1 | 1 | 1 |
+| Gloves | 2 | 1 | 1 | 1 |
+| Bonus of the whole set | | 1 | 3 | 5 |
+| **Total defense** | **20** | **8** | **11** | **14** |
 
-A single piece protects the same in every metal. The bonus of the whole set is what makes a better metal worth it:
-
-| Set | Pieces | Bonus | Total |
-|---|---|---|---|
-| Copper | 5 | 1 | 6 |
-| Bronze | 5 | 3 | 8 |
-| Iron | 5 | 5 | 10 |
+A piece of a better metal never protects less, but the bonus of the whole set is most of what makes it worth it.
 
 The first armor is of wood, made at the crafting table: a helmet (5 wood), a chestplate (8) and leggings (7), with a defense of 1 each. There are no wooden boots or gloves, and no set bonus, so its total of 3 stays well below copper.
 
-The cactus armor has the same three pieces for the same amounts, but of cactus instead of wood, and boots (4 cactus), also with a defense of 1. Its set needs all four, and adds 2 defense, for a total of 6, the same as copper. Every enemy that hits the player gets 1 damage back.
+The cactus armor has the same three pieces for the same amounts, but of cactus instead of wood, and boots (4 cactus), also with a defense of 1. Making them takes level 5. Its set needs all four, and adds 2 defense, for a total of 6, a bit less than copper. Every enemy that hits the player gets 1 damage back.
 
 The mining helmet has a defense of 1. Its lamp gives white light while it is worn, also with something else in the hand. It is dropped by miner zombies (see [Mobs](#mobs)).
 
@@ -468,7 +465,7 @@ Items are normal or magical (`Quality` in `Items.json`). Magical ones have a spe
 |---|---|---|
 | Slime Slayer | Wooden Sword | +5 damage against slimes |
 
-The slime slayer is made at the crafting table from a wooden sword and 10 gel.
+The slime slayer is made at the crafting table from a wooden sword and 10 gel, from level 3.
 
 - **New variant**: add an item to `Items.json` with an `Id`, a `Name`, `"VariantOf": "Wooden Sword"` and `"Quality": "Magical"`, and its id to `Items.cs`. Give it a recipe or a drop, because it doesn't take those of the other item. It takes everything else from that item, also its textures and icon, so only write what is different. A variant can't be of another variant.
 - **Attributes**: any of the [bonuses](#bonuses).
@@ -579,6 +576,27 @@ The age is in `Player.Age` and is saved with the player, so each world has its o
 - **New age**: add it to the `Age` enum, in order, and set it on its ore and its gear. Then add the ore to the `Drops` of the mobs.
 - **Sound**: `Tools/GenerateAgeSound.ps1` makes it.
 
+## Levels
+
+The player starts at level 1 and gains experience by defeating enemies, up to level 30. Each level gives 3 health. The level is at the left of the health bar, with the experience towards the next one in a line below, and in the stats under the inventory.
+
+Enemies have levels too, shown with their health under the cursor. A new one is at most 1 level away from the player, but always within the range of its layer, so the surface gets safer with time and going deep early is dangerous:
+
+| Layer | Levels |
+|---|---|
+| Sky and surface | 1 to 8 |
+| Caverns | 5 to 15 |
+| Underground and underworld | 10 to 30 |
+
+On hard they are 1 to 3 levels higher than that. The values in `Mobs.json` are those of level 1. Each level after it adds 8% of the health and 5% of the attack, but no defense, which would make weak weapons useless. That is more than the player gains, so better gear is what keeps the player ahead. Critters have no levels.
+
+- **Experience**: an enemy gives as much as its health and its attack together, with its level. From more than 2 levels below the player it gives 20% less for each one, down to 10%. The next level takes 100 for each level the player has. Enemies that only lava or cacti hurt give none, and neither do critters.
+- **Recipes**: some special ones need a level (`Level` in `Recipes.json`): the slime slayer 3, the cactus armor 5, the greater healing potion 8 and the lava ward potion 10. Metals need none, because going down for the ore is what makes them hard to get.
+- **Saves**: the level is saved with the player. In saves from before there were levels, it is 1, 5 or 10 for the Copper, Bronze and Iron [Age](#ages).
+- **Sound**: `Player.LevelReached` plays `level_up`, once even if several levels are gained together.
+- **Balance**: all the numbers are in `LevelRules`, and what hard adds in `DifficultyRules`.
+- **Testing**: the command `set level 10` changes the level of the player. `add mob` picks the level of the mobs as when they appear on their own.
+
 ## Difficulty
 
 The difficulty is chosen in the settings menu, is the same for every world, and takes effect right away. The values in `Mobs.json` are those of normal, and `DifficultyRules` multiplies them for the others:
@@ -589,6 +607,7 @@ The difficulty is chosen in the settings menu, is the same for every world, and 
 | Enemies at once (slimes stop at) | 2 (1) | 4 (2) | 5 (3) | 8 (5) |
 | Mob damage | none | x0.5 | x1 | x1.5 |
 | Drop chance | x0.5 | x0.75 | x1 | x1.5 |
+| Levels of enemies (see [Levels](#levels)) | +0 | +0 | +0 | +1 to 3 |
 | Zombies break [doors](#doors) | no | no | no | yes |
 
 Drops that are certain, like gel from slimes, stay certain on every difficulty. A drop chance above 1 is a chance to leave the drop twice. On peaceful, mobs still appear, because torches need gel, but they don't hit or give debuffs. Lava, cacti and the items that mobs carry are the same on all of them.
@@ -604,8 +623,8 @@ Potions are brewed at the alchemy table from [wild plants](#wild-plants), a glas
 | Ironskin | 2 paleroot, 1 iron ore | +4 defense for 3 minutes |
 | Glow | 2 paleroot, 1 fungus | The player gives off light for 4 minutes |
 | Spelunker | 2 paleroot, 1 copper ore | Ores up to 20 tiles away glow faintly for 3 minutes, also inside the rock |
-| Greater healing | 1 emberbloom, 2 sunpetal | +80 health |
-| Lava ward | 2 emberbloom, 1 paleroot | Lava does nothing for 30 seconds |
+| Greater healing | 1 emberbloom, 2 sunpetal | +80 health. Needs level 8 |
+| Lava ward | 2 emberbloom, 1 paleroot | Lava does nothing for 30 seconds. Needs level 10 |
 
 Left click drinks the selected one, wherever the cursor is, once per click. After a potion that heals, no other can be drunk for 30 seconds (`Potion.HealingCooldown`), and at full health they are kept. The bottle is used up.
 

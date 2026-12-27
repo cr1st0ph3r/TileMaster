@@ -4,6 +4,7 @@ using System.Linq;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Helper;
+using TileMaster.Model;
 
 namespace TileMaster.Manager
 {
@@ -54,7 +55,7 @@ namespace TileMaster.Manager
         {
             if (commandParts.Length < 2)
             {
-                _map.Notify("Usage: set <tile|time|weather> <value>", Color.Red);
+                _map.Notify("Usage: set <tile|time|weather|level> <value>", Color.Red);
                 return;
             }
 
@@ -72,6 +73,18 @@ namespace TileMaster.Manager
                 else
                 {
                     _map.Notify("Usage: set time <dawn|day|noon|dusk|night|midnight|hh:mm>", Color.Red);
+                }
+            }
+            else if (commandParts[0] == "level")
+            {
+                if (int.TryParse(commandParts[1], out int level) && level >= 1 && level <= LevelRules.MaxLevel)
+                {
+                    _player.RestoreLevel(level);
+                    _map.Notify($"Level set to {level}", Color.Green);
+                }
+                else
+                {
+                    _map.Notify($"Usage: set level <1 to {LevelRules.MaxLevel}>", Color.Red);
                 }
             }
             else if (commandParts[0] == "weather")
@@ -173,7 +186,8 @@ namespace TileMaster.Manager
             int count = amount ?? 1;
             for (int i = 0; i < count; i++)
             {
-                _mobs.Spawn(Global.ReferenceMobs[mobId], new Vector2(position.X - count / 2 + i, position.Y) * Global.TileSize, holdsItem);
+                var place = new Vector2(position.X - count / 2 + i, position.Y) * Global.TileSize;
+                _mobs.Spawn(Global.ReferenceMobs[mobId], place, holdsItem, _mobs.PickLevel(Global.ReferenceMobs[mobId], place));
             }
         }
     }

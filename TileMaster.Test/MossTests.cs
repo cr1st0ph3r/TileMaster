@@ -183,7 +183,7 @@ namespace TileMaster.Test
 
             Set(5, 5, TileType.Stone);
             map.UpdateModifiedTiles();
-            Assert.Equal(Global.AtlasMap["Stone1"].Rectangle, map.GetTileAt(5, 5).SourceRectangle);
+            Assert.Contains(map.GetTileAt(5, 5).SourceRectangle!.Value, Global.AtlasMap["Stone1"].AlternativeRectangles);
         }
 
         [Theory]

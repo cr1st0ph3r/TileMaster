@@ -15,6 +15,8 @@ namespace TileMaster.Model
         /// The time (in seconds) each craft takes in a <see cref="Entity.ProcessingStation"/>. Not used by recipes that are crafted by hand.
         /// </summary>
         public double ProcessingTime { get; set; }
+        /// <summary>The level the player needs to make it, see <see cref="Entity.Player.Level"/>. 1 for everyone.</summary>
+        public int RequiredLevel { get; set; } = 1;
 
         public Recipe(string name, int outputItemId, int outputQuantity, string requiredStation = null, double processingTime = 0)
         {

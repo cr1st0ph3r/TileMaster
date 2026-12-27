@@ -24,6 +24,8 @@ namespace TileMaster.Test
         {
             _sword = Global.ReferenceItems[(int)Items.SteelSword].Clone();
             _sword.Texture = FakeTexture(24, 24);
+            // Whatever the real one does, a zombie takes three hits
+            _sword.WeaponDamage = 10;
         }
 
         // Only the size matters, so skip the constructor that requires a graphics device

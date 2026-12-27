@@ -87,10 +87,11 @@ namespace TileMaster.Manager
 
         /// <summary>Adds a mob with its top-left corner at a position in world pixels.</summary>
         /// <param name="holdsItem">Whether it carries its <see cref="ReferenceMob.HeldItem"/>, or null to leave it to chance.</param>
-        public Mob Spawn(ReferenceMob reference, Vector2 position, bool? holdsItem = null)
+        /// <param name="level">See <see cref="PickLevel"/>.</param>
+        public Mob Spawn(ReferenceMob reference, Vector2 position, bool? holdsItem = null, int level = 1)
         {
             var mob = new Mob();
-            mob.Load(content, position, reference);
+            mob.Load(content, position, reference, level);
             mob.SoundMade += (source, sound) => SoundMade?.Invoke(source, sound);
             mob.Damaged += (source, damage) => MobDamaged?.Invoke(source, damage);
             if (reference.HeldItem != null && (holdsItem ?? random.NextDouble() < reference.HeldItem.Chance))
@@ -100,6 +101,10 @@ namespace TileMaster.Manager
             mobs.Add(mob);
             return mob;
         }
+
+        /// <summary>A level for a new mob at a position in world pixels, by the depth, the level of the player and the difficulty.</summary>
+        public int PickLevel(ReferenceMob reference, Vector2 position) => reference.MobType == MobType.Critter ? 1
+            : LevelRules.PickMobLevel(player?.Level ?? 1, map.GetLayer((int)position.Y / Global.TileSize), Rules, random);
 
         /// <summary>Removes every mob, and holds back new ones for a moment.</summary>
         public void Clear()
@@ -132,6 +137,7 @@ namespace TileMaster.Manager
                 {
                     mobs.RemoveAt(i);
                     AddDrops(mob, drops);
+                    if (mob.WasAttacked) player?.AddExperience(LevelRules.GetExperience(mob, player.Level));
                     map.Notify($"{mob.Name} defeated", Color.OrangeRed, 1.7f);
                     continue;
                 }
@@ -304,7 +310,7 @@ namespace TileMaster.Manager
 
                 if (TryFindSpawnPosition(reference, visibleArea, persistenceArea, out Vector2 position))
                 {
-                    Spawn(reference, position);
+                    Spawn(reference, position, level: PickLevel(reference, position));
                 }
             }
         }

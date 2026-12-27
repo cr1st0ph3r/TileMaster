@@ -83,6 +83,8 @@ namespace TileMaster.Test
             player.AddItem(Get(Items.Gel), 9);
             Assert.DoesNotContain(crafting.GetAvailableRecipes(player, "Crafting Table"), r => r.Name == "Slime Slayer");
             player.AddItem(Get(Items.Gel), 1);
+            Assert.DoesNotContain(crafting.GetAvailableRecipes(player, "Crafting Table"), r => r.Name == "Slime Slayer");
+            player.RestoreLevel(3);
 
             Assert.True(crafting.Craft(player, Assert.Single(crafting.GetAvailableRecipes(player, "Crafting Table"), r => r.Name == "Slime Slayer")));
 

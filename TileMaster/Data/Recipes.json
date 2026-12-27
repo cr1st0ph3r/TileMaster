@@ -79,6 +79,7 @@
   {
     "Name": "Slime Slayer",
     "Station": "Crafting Table",
+    "Level": 3,
     "Ingredients": { "Wooden Sword": 1, "Gel": 10 },
     "Output": "Slime Slayer"
   },
@@ -129,24 +130,28 @@
   {
     "Name": "Cactus Helmet",
     "Station": "Crafting Table",
+    "Level": 5,
     "Ingredients": { "Cactus": 5 },
     "Output": "Cactus Helmet"
   },
   {
     "Name": "Cactus Chestplate",
     "Station": "Crafting Table",
+    "Level": 5,
     "Ingredients": { "Cactus": 8 },
     "Output": "Cactus Chestplate"
   },
   {
     "Name": "Cactus Leggings",
     "Station": "Crafting Table",
+    "Level": 5,
     "Ingredients": { "Cactus": 7 },
     "Output": "Cactus Leggings"
   },
   {
     "Name": "Cactus Boots",
     "Station": "Crafting Table",
+    "Level": 5,
     "Ingredients": { "Cactus": 4 },
     "Output": "Cactus Boots"
   },
@@ -208,12 +213,14 @@
   {
     "Name": "Greater Healing Potion",
     "Station": "Alchemy Table",
+    "Level": 8,
     "Ingredients": { "Glass Bottle": 1, "Emberbloom": 1, "Sunpetal": 2 },
     "Output": "Greater Healing Potion"
   },
   {
     "Name": "Lava Ward Potion",
     "Station": "Alchemy Table",
+    "Level": 10,
     "Ingredients": { "Glass Bottle": 1, "Emberbloom": 2, "Paleroot": 1 },
     "Output": "Lava Ward Potion"
   },

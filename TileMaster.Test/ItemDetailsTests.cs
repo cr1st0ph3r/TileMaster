@@ -16,7 +16,7 @@ namespace TileMaster.Test
             ItemDetails.For(Global.ReferenceItems.First(i => i.Id == (int)item), Global.ReferenceItems, new CraftingManager().Recipes);
 
         [Theory]
-        [InlineData(Items.SteelSword, "Melee weapon", "Damage: 24", "Knockback: 2", "Use time: 0.4 s")]
+        [InlineData(Items.SteelSword, "Melee weapon", "Damage: 32", "Knockback: 2", "Use time: 0.4 s")]
         [InlineData(Items.Slingshot, "Ranged weapon", "Damage: 5", "Knockback: 2", "Range: up to 100 blocks", "Ammo: Pebble", "Use time: 1 s")]
         [InlineData(Items.Pebble, "Ammunition", "Ammo for: Slingshot")]
         [InlineData(Items.WoodenBow, "Ranged weapon", "Damage: 6", "Knockback: 2", "Range: up to 100 blocks", "Ammo: Wooden Arrow, Fire Arrow", "Use time: 0.8 s")]
@@ -50,9 +50,9 @@ namespace TileMaster.Test
         [InlineData(Items.Stone, "Block", "Hardness: 50", "Used to make: Furnace, Anvil, Alchemy Table, Wooden Arrow, Stone Brick")]
         [InlineData(Items.IronBucket, "Tool", "Use time: 0.2 s")]
         [InlineData(Items.IronIngot, "Material", "Used to make: Iron Bucket, Iron Helmet, Iron Chestplate, Iron Leggings, Iron Boots, Iron Gloves, Iron Sword, Steel Sword, Iron Pickaxe")]
-        [InlineData(Items.IronChestplate, "Chestpiece", "Defense: 1", "Iron armor: +5 defense with all 5 pieces")]
+        [InlineData(Items.IronChestplate, "Chestpiece", "Defense: 3", "Iron armor: +5 defense with all 5 pieces")]
         [InlineData(Items.TinIngot, "Material", "Used to make: Bronze Ingot")]
-        [InlineData(Items.BronzeSword, "Melee weapon", "Damage: 17", "Knockback: 2", "Use time: 0.4 s")]
+        [InlineData(Items.BronzeSword, "Melee weapon", "Damage: 20", "Knockback: 2", "Use time: 0.4 s")]
         [InlineData(Items.BronzePickaxe, "Tool", "Mining power: 40", "Use time: 0.25 s")]
         [InlineData(Items.MiningHelmet, "Headgear", "Defense: 1", "Light: white, only while worn")]
         [InlineData(Items.Gel, "Material", "Used to make: Torch, Slime Slayer, Fire Arrow, Healing Potion")]

@@ -17,6 +17,8 @@ namespace TileMaster.UI
         /// <summary>Name of the item whose recipes are shown, or null if crafting by hand.</summary>
         public string StationType { get; private set; }
         private bool _inventoryChanged;
+        /// <summary>The level of the player when the recipes were last shown.</summary>
+        private int _shownLevel;
         private Image _hoveredIcon;
         private Item _hoveredItem;
 
@@ -71,15 +73,16 @@ namespace TileMaster.UI
 
         private void OnInventoryChanged(int index, bool isActionBar) => _inventoryChanged = true;
 
-        /// <summary>Enables or disables recipes after the player got or lost items. Call every frame.</summary>
+        /// <summary>Enables or disables recipes after the player got or lost items, or changed level. Call every frame.</summary>
         public void Update()
         {
-            if (Visible && _inventoryChanged) RefreshRecipes();
+            if (Visible && (_inventoryChanged || _player.Level != _shownLevel)) RefreshRecipes();
         }
 
         public void RefreshRecipes()
         {
             _inventoryChanged = false;
+            _shownLevel = _player.Level;
             _recipeList.Widgets.Clear();
 
             foreach (var recipe in _craftingManager.GetRecipes(StationType))
@@ -121,6 +124,14 @@ namespace TileMaster.UI
                 Text = recipe.OutputQuantity > 1 ? $"{recipe.Name} ({recipe.OutputQuantity})" : recipe.Name,
                 TextColor = CommonComponents.GetNameColor(output.Quality)
             });
+            if (recipe.RequiredLevel > 1)
+            {
+                details.Widgets.Add(new Label
+                {
+                    Text = $"Needs level {recipe.RequiredLevel}",
+                    TextColor = GetRequirementColor(_player.Level >= recipe.RequiredLevel)
+                });
+            }
             foreach (var ingredient in recipe.Ingredients)
             {
                 details.Widgets.Add(CreateIngredientWidget(ingredient));
@@ -150,6 +161,8 @@ namespace TileMaster.UI
             return panel;
         }
 
+        private static Color GetRequirementColor(bool isMet) => isMet ? Color.LightGreen : Color.LightCoral;
+
         /// <summary>An ingredient with how many the player has and how many it takes, e.g. "Any Wood 3/10".</summary>
         private Widget CreateIngredientWidget(Ingredient ingredient)
         {
@@ -167,7 +180,7 @@ namespace TileMaster.UI
             panel.Widgets.Add(new Label
             {
                 Text = $"{ingredient.Name} {owned}/{ingredient.Quantity}",
-                TextColor = owned >= ingredient.Quantity ? Color.LightGreen : Color.LightCoral
+                TextColor = GetRequirementColor(owned >= ingredient.Quantity)
             });
             return panel;
         }

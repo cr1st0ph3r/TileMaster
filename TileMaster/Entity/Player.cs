@@ -158,6 +158,58 @@ namespace TileMaster.Entity
             remove => _swing.Started -= value;
         }
 
+        /// <summary>Health at level 1.</summary>
+        private const int BaseHealth = 100;
+
+        /// <summary>From 1 to <see cref="LevelRules.MaxLevel"/>. Gives health, and mobs follow it.</summary>
+        public int Level { get; private set; } = 1;
+
+        /// <summary>What was gained since the last level. The next one takes <see cref="LevelRules.GetExperienceToNext"/>.</summary>
+        public int Experience { get; private set; }
+
+        /// <summary>Raised when the player gains experience, with how much.</summary>
+        public event Action<int> ExperienceGained;
+
+        /// <summary>Raised when the player reaches a higher level, once even if it is several levels higher.</summary>
+        public event Action LevelReached;
+
+        /// <summary>Gives experience to the player, and the levels it is enough for. Nothing at the last level.</summary>
+        public void AddExperience(int amount)
+        {
+            if (amount <= 0 || Level >= LevelRules.MaxLevel) return;
+
+            int level = Level;
+            int experience = Experience + amount;
+            while (level < LevelRules.MaxLevel && experience >= LevelRules.GetExperienceToNext(level))
+            {
+                experience -= LevelRules.GetExperienceToNext(level);
+                level++;
+            }
+
+            bool isHigher = level > Level;
+            int healthGained = (level - Level) * LevelRules.PlayerHealthPerLevel;
+            SetLevel(level, experience);
+            // A dead player stays dead until they appear again
+            if (Health > 0) Health += healthGained;
+
+            ExperienceGained?.Invoke(amount);
+            if (isHigher) LevelReached?.Invoke();
+        }
+
+        /// <summary>Puts the player at a level with full health, for loading a world and for testing.</summary>
+        public void RestoreLevel(int level, int experience = 0)
+        {
+            SetLevel(Math.Clamp(level, 1, LevelRules.MaxLevel), Math.Max(0, experience));
+            Health = MaxHealth;
+        }
+
+        private void SetLevel(int level, int experience)
+        {
+            Level = level;
+            Experience = level < LevelRules.MaxLevel ? experience : 0;
+            MaxHealth = BaseHealth + (level - 1) * LevelRules.PlayerHealthPerLevel;
+        }
+
         /// <summary>The latest age the player has reached, by making something of it. Mobs only drop the items of the ages up to it.</summary>
         public Age Age { get; set; }
 
@@ -184,7 +236,7 @@ namespace TileMaster.Entity
         public Player()
         {   //the height of the player in blocks
             this.Height = 3;
-            this.MaxHealth = 100;
+            this.MaxHealth = BaseHealth;
             this.Health = MaxHealth;
         }
 

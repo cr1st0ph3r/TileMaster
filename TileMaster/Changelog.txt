@@ -267,3 +267,8 @@
 			The stats of the player also show the bonuses of the weapon in the hand, and the ores that glow.
 			Fix the steel sword being invisible and almost without reach, and the fungus lamp being invisible once placed.
 			Add the cactus boots. The bonus of the cactus armor now needs them too.
+			Add levels. Defeating enemies gives experience, and each level gives 3 health. Enemies have levels too: close to that of the player, but higher the deeper they are, and 1 to 3 more on hard.
+			Some special recipes now need a level: the slime slayer 3, the cactus armor 5, the greater healing potion 8 and the lava ward potion 10.
+			Metal gear is stronger. The whole armor of copper, bronze and iron now gives 8, 11 and 14 defense, and the swords of copper, bronze, iron and steel deal 15, 20, 26 and 32 damage.
+			Reaching a level now plays a sound.
+			Redraw the dirt and the stone, also under the grass, in the ores and in the stalactites. Stone now has three variants, so that it repeats less.

@@ -80,7 +80,7 @@ namespace TileMaster.Test
         [Fact]
         public void BetterMetals_MakeBetterTools()
         {
-            Assert.Equal(new[] { 14, 17, 20, 24 }, new[] { Items.CopperSword, Items.BronzeSword, Items.IronSword, Items.SteelSword }.Select(i => Get(i).WeaponDamage));
+            Assert.Equal(new[] { 15, 20, 26, 32 }, new[] { Items.CopperSword, Items.BronzeSword, Items.IronSword, Items.SteelSword }.Select(i => Get(i).WeaponDamage));
             Assert.Equal(new[] { 20, 30, 40, 50 }, new[] { Items.Pickaxe, Items.CopperPickaxe, Items.BronzePickaxe, Items.IronPickaxe }.Select(i => Get(i).ToolPower));
         }
 

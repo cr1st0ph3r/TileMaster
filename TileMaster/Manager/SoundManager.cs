@@ -47,7 +47,8 @@ namespace TileMaster.Manager
             [Sound.MineRock] = new Definition(new[] { "rock_mine_1", "rock_mine_2", "rock_mine_3", "rock_mine_4" }, 0.2f, 0.12f),
             [Sound.SwordSwing] = new Definition(new[] { "sword_swing" }, 0.3f, 0.12f),
             [Sound.AgeReached] = new Definition(new[] { "age_reached" }, 0.5f, 0f),
-            [Sound.Drink] = new Definition(new[] { "consume" }, 1f, 0.08f)
+            [Sound.Drink] = new Definition(new[] { "consume" }, 1f, 0.08f),
+            [Sound.LevelUp] = new Definition(new[] { "level_up" }, 0.5f, 0f)
         };
 
         /// <summary>Seconds the background of a place takes to fade in or out.</summary>

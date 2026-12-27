@@ -14,6 +14,7 @@ namespace TileMaster.Entity.Enums
         MineRock,
         SwordSwing,
         AgeReached,
-        Drink
+        Drink,
+        LevelUp
     }
 }

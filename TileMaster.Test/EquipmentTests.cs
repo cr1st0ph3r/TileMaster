@@ -144,10 +144,10 @@ namespace TileMaster.Test
 
         /// <summary>From the ingots to wearing the whole set.</summary>
         [Theory]
-        [InlineData("Copper", 5, 6)]
-        [InlineData("Bronze", 5, 8)]
-        [InlineData("Iron", 5, 10)]
-        public void MetalArmor_IsMadeFromTwentyIngots_AndProtectsMoreAsASet(string metal, int piecesDefense, int setDefense)
+        [InlineData("Copper", new[] { 1, 2, 2, 1, 1 }, 8)]
+        [InlineData("Bronze", new[] { 2, 2, 2, 1, 1 }, 11)]
+        [InlineData("Iron", new[] { 2, 3, 2, 1, 1 }, 14)]
+        public void MetalArmor_IsMadeFromTwentyIngots_AndProtectsMoreAsASet(string metal, int[] piecesDefense, int setDefense)
         {
             Item Find(string name) => Assert.Single(Global.ReferenceItems, i => i.Name == $"{metal} {name}");
             var pieces = new[] { "Helmet", "Chestplate", "Leggings", "Boots", "Gloves" }.Select(Find).ToList();
@@ -166,14 +166,14 @@ namespace TileMaster.Test
             }
 
             Assert.Equal(0, crafting.GetTotalItemQuantity(_player, Find("Ingot").Id));
-            Assert.Equal(piecesDefense, pieces.Sum(p => p.Defense));
+            Assert.Equal(piecesDefense, pieces.Select(p => p.Defense));
             Assert.Equal(setDefense, _player.Defense);
             Assert.Equal($"{metal} armor", Assert.Single(_player.CompleteSets).Name);
 
             // A piece of something else breaks the set
             _player.Equipment[HeadSlot] = new InventoryItem(Helmet, 1);
             Assert.Empty(_player.CompleteSets);
-            Assert.Equal(piecesDefense, _player.Defense);
+            Assert.Equal(piecesDefense.Skip(1).Sum() + Helmet.Defense, _player.Defense);
         }
 
         /// <summary>The first gear: only wood and a crafting table are needed.</summary>

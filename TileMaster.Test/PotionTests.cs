@@ -139,6 +139,8 @@ namespace TileMaster.Test
         public void Potions_AreBrewedAtTheAlchemyTable_FromPlantsAndABottle(Items potion, Items plant, int plants, Items other, int others)
         {
             var crafting = new CraftingManager();
+            // Some need a level
+            _player.RestoreLevel(10);
             _player.AddItem(Get(plant), plants);
             _player.AddItem(Get(other), others);
             Assert.DoesNotContain(crafting.GetAvailableRecipes(_player, "Alchemy Table"), r => r.OutputItemId == (int)potion);

@@ -22,5 +22,7 @@ namespace TileMaster.Model
         public int OutputQuantity { get; set; } = 1;
         /// <summary>Seconds each craft takes. Only for stations that work over time, like the furnace.</summary>
         public double Time { get; set; }
+        /// <summary>The level the player needs to make it. Not for stations that work over time, which work without the player.</summary>
+        public int Level { get; set; } = 1;
     }
 }

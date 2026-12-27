@@ -282,7 +282,12 @@ namespace TileMaster.Map
                     int qy = (q >= 2) ? half : 0;
                     for (int y = qy; y < qy + half; y++)
                         for (int x = qx; x < qx + half; x++)
-                            result[(oy + y) * width + ox + x] = SampleRotated(pixels, size, x, y, turns);
+                        {
+                            // Only the blades turn. The clods of the soil are always lit from the top left
+                            var pixel = SampleRotated(pixels, size, x, y, turns);
+                            bool isSoil = pixel.A > 0 && pixel.G <= pixel.R;
+                            result[(oy + y) * width + ox + x] = isSoil ? kind.Soil[y * size + x] : pixel;
+                        }
                 }
             }
             return result;

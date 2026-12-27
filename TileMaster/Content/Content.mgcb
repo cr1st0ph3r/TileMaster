@@ -145,6 +145,12 @@
 #begin Audio/forest_night.ogg
 /copy:Audio/forest_night.ogg
 
+#begin Audio/level_up.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/level_up.ogg
+
 #begin Audio/rock_mine_1.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor

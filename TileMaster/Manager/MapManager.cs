@@ -8,6 +8,7 @@ using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Helper;
 using TileMaster.Map;
+using TileMaster.Model;
 using TileMaster.WorldGeneration;
 
 namespace TileMaster.Manager
@@ -138,6 +139,7 @@ namespace TileMaster.Manager
                     player.ActionBar = playerData.ActionBar;
                     if (playerData.Equipment != null) player.Equipment = playerData.Equipment;
                     player.Age = playerData.Age ?? player.GuessAge();
+                    player.RestoreLevel(playerData.Level ?? LevelRules.GuessLevel(player.Age), playerData.Experience);
                 }
                 else
                 {

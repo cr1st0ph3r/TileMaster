@@ -26,6 +26,9 @@ namespace TileMaster.Manager
         public List<GroundItem> GroundItems { get; set; }
         /// <summary>Null in saves made before there were ages.</summary>
         public Age? Age { get; set; }
+        /// <summary>Null in saves made before there were levels.</summary>
+        public int? Level { get; set; }
+        public int Experience { get; set; }
     }
 
     /// <summary>An item that is not in the inventory yet, see <see cref="PickupManager"/>.</summary>
@@ -531,7 +534,9 @@ namespace TileMaster.Manager
                 ActionBar = player.ActionBar,
                 Equipment = player.Equipment,
                 GroundItems = groundItems,
-                Age = player.Age
+                Age = player.Age,
+                Level = player.Level,
+                Experience = player.Experience
             };
             return JsonSerializer.SerializeToUtf8Bytes(playerData, new JsonSerializerOptions { IncludeFields = true, WriteIndented = true });
         }

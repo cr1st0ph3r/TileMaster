@@ -45,6 +45,7 @@ namespace TileMaster.Test
             var recipe = Assert.Single(Parse("""
                 [{ "Name": "Test", "Station": "Furnace", "Ingredients": { "Stone": 3, "Dirt": 2 }, "Output": "Stone Brick", "OutputQuantity": 4, "Time": 1.5 }]
                 """));
+            Assert.Equal(1, recipe.RequiredLevel);
 
             Assert.Equal("Test", recipe.Name);
             Assert.Equal("Furnace", recipe.RequiredStation);
@@ -52,6 +53,35 @@ namespace TileMaster.Test
             Assert.Equal(4, recipe.OutputQuantity);
             Assert.Equal(1.5, recipe.ProcessingTime);
             Assert.Equal(new[] { ((int)Items.Stone, 3), ((int)Items.Dirt, 2) }, recipe.Ingredients.Select(i => (i.ItemId, i.Quantity)));
+        }
+
+        [Fact]
+        public void LockedRecipe_IsListed_ButNotMadeBelowItsLevel()
+        {
+            var crafting = new CraftingManager();
+            var recipe = Assert.Single(Parse("""[{ "Name": "Test", "Level": 4, "Ingredients": { "Stone": 3 }, "Output": "Chest" }]"""));
+            var player = new Player();
+            player.AddItem(Global.ReferenceItems[(int)Items.Stone], 3);
+
+            player.RestoreLevel(3);
+            Assert.False(crafting.Craft(player, recipe));
+            Assert.Equal(3, crafting.GetTotalItemQuantity(player, (int)Items.Stone));
+            player.RestoreLevel(4);
+            Assert.True(crafting.Craft(player, recipe));
+
+            Assert.Contains(crafting.GetRecipes("Crafting Table"), r => r.Name == "Slime Slayer");
+        }
+
+        [Fact]
+        public void OnlySpecialRecipes_NeedALevel()
+        {
+            var locked = new CraftingManager().Recipes.Where(r => r.RequiredLevel > 1).ToDictionary(r => r.Name, r => r.RequiredLevel);
+            Assert.Equal(new Dictionary<string, int>
+            {
+                ["Slime Slayer"] = 3,
+                ["Cactus Helmet"] = 5, ["Cactus Chestplate"] = 5, ["Cactus Leggings"] = 5, ["Cactus Boots"] = 5,
+                ["Greater Healing Potion"] = 8, ["Lava Ward Potion"] = 10
+            }, locked);
         }
 
         [Fact]
@@ -71,6 +101,9 @@ namespace TileMaster.Test
         [InlineData("""{ "Name": "Test", "Station": "Dirt", "Ingredients": { "Stone": 1 }, "Output": "Chest" }""", "not a station")]
         [InlineData("""{ "Name": "Test", "Station": "Chest", "Ingredients": { "Stone": 1 }, "Output": "Chest" }""", "not a station")]
         [InlineData("""{ "Name": "Test", "Station": "Furnace", "Ingredients": { "Stone": 1 }, "Output": "Chest" }""", "Time")]
+        [InlineData("""{ "Name": "Test", "Ingredients": { "Stone": 1 }, "Output": "Chest", "Level": 0 }""", "Level")]
+        [InlineData("""{ "Name": "Test", "Ingredients": { "Stone": 1 }, "Output": "Chest", "Level": 31 }""", "Level")]
+        [InlineData("""{ "Name": "Test", "Station": "Furnace", "Ingredients": { "Stone": 1 }, "Output": "Chest", "Time": 1, "Level": 2 }""", "without the player")]
         [InlineData("""{ "Name": "Test", "Ingredients": {}, "Output": "Chest" }""", "no ingredients")]
         [InlineData("""{ "Name": "Test", "Ingredients": { "Stone": 0 }, "Output": "Chest" }""", "Stone")]
         [InlineData("""{ "Name": "Test", "Ingredients": { "Any Wood": 1, "Palm Wood": 1 }, "Output": "Chest" }""", "Palm Wood")]
