@@ -199,6 +199,7 @@
     "Health": 40,
     "AttackPower": 12,
     "Defense": 3,
+    "HitDebuff": { "Type": "BrokenArmor", "Seconds": 8 },
     "ImmuneToContactDamage": true,
     "Spawn": {
       "Chance": 0.12,

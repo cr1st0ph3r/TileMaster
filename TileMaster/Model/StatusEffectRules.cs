@@ -32,7 +32,8 @@ namespace TileMaster.Model
             },
             [StatusEffect.LavaWard] = new StatusEffectRules("UILavaWardPotion") { StopsLava = true },
             [StatusEffect.Spelunker] = new StatusEffectRules("UISpelunkerPotion") { OreGlowRadius = 20 },
-            [StatusEffect.HealingCooldown] = new StatusEffectRules("UIHealingCooldown") { IsHarmful = true }
+            [StatusEffect.HealingCooldown] = new StatusEffectRules("UIHealingCooldown") { IsHarmful = true },
+            [StatusEffect.BrokenArmor] = new StatusEffectRules("UIBrokenArmor") { IsHarmful = true, DefenseFactor = 0.5f }
         };
 
         public static StatusEffectRules For(StatusEffect effect) => Rules[effect];

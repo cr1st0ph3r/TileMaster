@@ -30,6 +30,7 @@ namespace TileMaster.Test
         private static readonly Dictionary<string, Bonuses> Kinds = new()
         {
             [nameof(Bonuses.Defense)] = new() { Defense = 2 },
+            [nameof(Bonuses.DefenseFactor)] = new() { DefenseFactor = 0.5f },
             [nameof(Bonuses.AttackerDamage)] = new() { AttackerDamage = 3 },
             [nameof(Bonuses.BonusDamage)] = new() { BonusDamage = new() { [MobFamily.Slime] = 4 } },
             [nameof(Bonuses.SpeedFactor)] = new() { SpeedFactor = 1.5f },

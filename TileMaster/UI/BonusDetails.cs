@@ -7,7 +7,7 @@ namespace TileMaster.UI
     /// <summary>What the player is told about <see cref="Bonuses"/>, wherever they come from.</summary>
     public static class BonusDetails
     {
-        /// <summary>One phrase for each kind of bonus, e.g. "+5 damage against slimes". The defense is left out, because each place shows it its own way.</summary>
+        /// <summary>One phrase for each kind of bonus, e.g. "+5 damage against slimes". The amount of defense is left out, because each place shows it its own way.</summary>
         public static IEnumerable<string> Describe(Bonuses bonuses)
         {
             if (bonuses.BonusDamage != null)
@@ -15,6 +15,7 @@ namespace TileMaster.UI
                 foreach (var (family, damage) in bonuses.BonusDamage) yield return $"{damage:+0;-0} damage against {family.ToString().ToLowerInvariant()}s";
             }
             if (bonuses.AttackerDamage > 0) yield return $"attackers take {bonuses.AttackerDamage} damage";
+            if (GetChange(bonuses.DefenseFactor) is int defense and not 0) yield return $"{defense:+0;-0}% defense";
             if (GetChange(bonuses.SpeedFactor) is int speed and not 0) yield return $"{speed:+0;-0}% walking speed";
             if (GetChange(bonuses.JumpHeightFactor) is int jump and not 0) yield return $"{jump:+0;-0}% jump height";
             if (bonuses.StopsLava) yield return "immune to lava";

@@ -10,6 +10,7 @@ namespace TileMaster.Entity.Enums
         LavaWard = 4,
         /// <summary>The time after a healing potion in which no other can be drunk.</summary>
         HealingCooldown = 5,
-        Spelunker = 6
+        Spelunker = 6,
+        BrokenArmor = 7
     }
 }

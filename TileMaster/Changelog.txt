@@ -284,3 +284,4 @@
 			It now snows in the tundra forest when it rains elsewhere. It is as dark as the rain, so zombies also appear there meanwhile.
 			Add the evil snowman, a rare and strong enemy of the tundra forest that appears at night and while it snows. It throws snowballs from a distance and hits up close. It leaves snow, and sometimes the new frozen core.
 			Add achievements, like wearing armor in every slot or defeating one of each type of zombie. They are listed in the pause menu, and each world has its own.
+			Add the broken armor debuff, from the hits of sand slimes: for 8 seconds the player has half the defense.

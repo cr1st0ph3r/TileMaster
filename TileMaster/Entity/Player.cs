@@ -123,16 +123,23 @@ namespace TileMaster.Entity
         public Bonuses GetAttackBonuses(Item weapon, Item ammo = null) =>
             Bonuses.Combine(LastingBonuses.Append(weapon).Concat(ammo == null ? Enumerable.Empty<Bonuses>() : new[] { ammo }));
 
-        /// <summary>The defense of everything the player wears, with the bonus of the complete sets, and of the status effects.</summary>
-        public override int Defense => ActiveBonuses.Defense;
+        /// <summary>The defense of everything the player wears, with the bonus of the complete sets, and of the status effects. Rounded down after <see cref="Bonuses.DefenseFactor"/>.</summary>
+        public override int Defense
+        {
+            get
+            {
+                var bonuses = ActiveBonuses;
+                return (int)(bonuses.Defense * bonuses.DefenseFactor);
+            }
+        }
 
-        /// <summary>The part of <see cref="Defense"/> that each item gives on its own.</summary>
+        /// <summary>The part of <see cref="Defense"/> that each item gives on its own, before <see cref="Bonuses.DefenseFactor"/>.</summary>
         public int ItemDefense => WornItems.Sum(item => item.Defense) + (HeldWeapon?.Defense ?? 0);
 
-        /// <summary>The part of <see cref="Defense"/> from the bonus of the complete sets.</summary>
+        /// <summary>The part of <see cref="Defense"/> from the bonus of the complete sets, before <see cref="Bonuses.DefenseFactor"/>.</summary>
         public int SetDefense => CompleteSets.Sum(set => set.Defense);
 
-        /// <summary>The part of <see cref="Defense"/> from the status effects.</summary>
+        /// <summary>The part of <see cref="Defense"/> from the status effects, before <see cref="Bonuses.DefenseFactor"/>.</summary>
         public int EffectDefense => EffectRules.Sum(effect => effect.Defense);
 
         protected override bool IsImmuneToLava => ActiveBonuses.StopsLava;

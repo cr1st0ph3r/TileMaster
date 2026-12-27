@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using TileMaster.Data;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
+using TileMaster.Entity.Tiles;
 using TileMaster.Manager;
 using TileMaster.Model;
 using Xunit;
@@ -159,6 +160,43 @@ namespace TileMaster.Test
 
             Assert.Equal(player.MaxHealth - reference.AttackPower, player.Health);
             Assert.Equal(freezes, player.Effects.ContainsKey(StatusEffect.Frozen));
+        }
+
+        [Fact]
+        public void SandSlime_BreaksTheArmor_For8Seconds_AfterItsFirstHit()
+        {
+            var items = DataLoader.LoadItems(null);
+            var reference = DataLoader.LoadMobs(items)[(int)Mobs.SandSlime];
+            var player = new TestPlayer();
+            // The chest slot
+            player.Equipment[1] = new InventoryItem(items.Single(item => item.Id == (int)Items.IronChestplate), 1);
+            int defense = player.Defense;
+            Assert.True(defense > 1);
+            var mobs = new MobManager(CreateMap(), player, null, new Random(1));
+            mobs.Spawn(reference, player.GetPosition() + new Vector2(0, PlayerHeight - reference.HitboxHeight));
+
+            mobs.Update(Frame(), Rectangle.Empty, new Rectangle(0, 0, 10000, 10000));
+
+            Assert.Equal(player.MaxHealth - (reference.AttackPower - defense), player.Health);
+            Assert.Equal(8f, player.Effects[StatusEffect.BrokenArmor]);
+            Assert.Equal(defense / 2, player.Defense);
+
+            Run(player, CreateMap(), 8.1f);
+            Assert.Equal(defense, player.Defense);
+        }
+
+        [Fact]
+        public void BrokenArmor_HalvesTheDefenseOfPotionsToo_OnlyOnce_AndHitsHurtMore()
+        {
+            var player = new TestPlayer();
+            player.AddEffect(StatusEffect.Ironskin, 20f);
+            Assert.Equal(4, player.Defense);
+            player.AddEffect(StatusEffect.BrokenArmor, 8f);
+            player.AddEffect(StatusEffect.BrokenArmor, 8f);
+            Assert.Equal(2, player.Defense);
+
+            player.TakeDamage(10, Vector2.Zero);
+            Assert.Equal(player.MaxHealth - 8, player.Health);
         }
 
         [Fact]

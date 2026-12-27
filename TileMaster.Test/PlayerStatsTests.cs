@@ -53,5 +53,13 @@ namespace TileMaster.Test
             _player.AddEffect(StatusEffect.Frozen, 10);
             Assert.Equal(new[] { "Level 1 (0 / 100 experience)", "0 defense", "-50% walking speed", "-50% jump height" }, PlayerStats.For(_player));
         }
+
+        [Fact]
+        public void BrokenArmor_ShowsTheDefenseThatIsLeft()
+        {
+            WearCactus();
+            _player.AddEffect(StatusEffect.BrokenArmor, 10);
+            Assert.Equal(new[] { "Level 1 (0 / 100 experience)", "3 (4 + 2) defense", "Attackers take 1 damage", "-50% defense" }, PlayerStats.For(_player));
+        }
     }
 }

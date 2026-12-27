@@ -433,7 +433,7 @@ The equipment window ("Gear") opens and closes with the inventory (E key). It ha
 
 The `Defense` of everything worn adds up, and is taken from the damage of each hit, also from lava and cacti. A hit always does at least 1. The details of the item show it.
 
-The panel below the inventory sums up the stats of the player (`PlayerStats`). "6 (4 + 2) defense" is the total, then what the pieces, the complete sets and the potions give, without those that give nothing. The other [bonuses](#bonuses), also those of the weapon in the hand, only show when something gives them. The panel scrolls if they don't fit. An open chest takes the place of the panel.
+The panel below the inventory sums up the stats of the player (`PlayerStats`). "6 (4 + 2) defense" is the total, then what the pieces, the complete sets and the potions give, without those that give nothing. While something multiplies the defense, like [broken armor](#status-effects), the total is what is left, and a line below says by how much it changes. The other [bonuses](#bonuses), also those of the weapon in the hand, only show when something gives them. The panel scrolls if they don't fit. An open chest takes the place of the panel.
 
 Armor is made at the anvil from ingots of copper, bronze or iron, 20 for the whole set:
 
@@ -481,6 +481,7 @@ Items (`Items.json`), item sets (`ItemSets.json`) and [status effects](#status-e
 | Property | What it does | Together |
 |---|---|---|
 | `Defense` | Each hit hurts the player less | Adds up |
+| `DefenseFactor` | Multiplies the whole defense of the player, rounded down: 0.5 is half | Multiplies |
 | `AttackerDamage` | Each mob that hits the player gets this damage back, before its defense is taken from it | Adds up |
 | `BonusDamage` | More damage to a family of mobs, like `{ "Slime": 5 }`, before their defense is taken from it. The families are in `MobFamily`, and the `Family` of each mob in `Mobs.json` | Adds up |
 | `SpeedFactor` | Multiplies the walking speed: 1.1 is 10% faster | Multiplies |
@@ -668,6 +669,7 @@ Left click drinks the selected one, wherever the cursor is, once per click. Afte
 Status effects help or hinder the player for a while. They are shown above the health bar as icons with the time left: green boxes for the good ones and red for the harmful ones, the debuffs. Getting one again starts its time over, but doesn't make it stronger. Different ones add up. They are not saved, and end when the player respawns.
 
 - **Frozen**: the player turns blue, walks at half speed and jumps half as high, which is still enough to get onto a block. The hits of the ice slime give it for 4 seconds, and those of the frozen zombie for 3.
+- **Broken armor**: the player has half the defense, rounded down, also of that from sets and potions. The hits of the sand slime give it for 8 seconds. The hit that gives it still counts the whole defense. `Tools/GenerateBrokenArmorSprites.ps1` draws its icon.
 - **Swiftness, Ironskin, Glow, Spelunker and Lava ward**: from [potions](#potions).
 - **Ores that glow**: those with `"IsOre": true` in `Tiles.json`. `OreGlow` has how bright they are, and the light fades over the last 5 tiles.
 - **Healing cooldown**: no potion that heals can be drunk.

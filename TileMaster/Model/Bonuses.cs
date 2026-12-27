@@ -15,6 +15,9 @@ namespace TileMaster.Model
         /// <summary>How much less each hit hurts the player.</summary>
         public int Defense { get; init; }
 
+        /// <summary>Multiplies the whole defense of the player, wherever it comes from, see <see cref="Player.Defense"/>.</summary>
+        public float DefenseFactor { get; init; } = 1f;
+
         /// <summary>What each mob that hits the player gets back, before its own defense is taken from it.</summary>
         public int AttackerDamage { get; init; }
 
@@ -44,6 +47,7 @@ namespace TileMaster.Model
             return new Bonuses
             {
                 Defense = all.Sum(b => b.Defense),
+                DefenseFactor = all.Aggregate(1f, (factor, b) => factor * b.DefenseFactor),
                 AttackerDamage = all.Sum(b => b.AttackerDamage),
                 BonusDamage = all.Where(b => b.BonusDamage != null).SelectMany(b => b.BonusDamage)
                     .GroupBy(bonus => bonus.Key, bonus => bonus.Value).ToDictionary(family => family.Key, family => family.Sum()),
