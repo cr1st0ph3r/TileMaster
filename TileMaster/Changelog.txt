@@ -280,3 +280,4 @@
 			What the chests have is now in tiers by depth, in ChestLoot.json.
 			Fix the crowns of trees hanging over the buildings of the surface in new worlds.
 			Some of the structures in the caves of new worlds have a torch or a lantern at the entrance, so that they are easier to find.
+			Add the frozen zombie, which appears at night in the tundra forest. Its hits freeze the player, and it leaves snow and ice.

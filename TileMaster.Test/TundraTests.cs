@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using TileMaster.Data;
 using TileMaster.Entity.Enums;
 using TileMaster.Manager;
 using TileMaster.Map;
@@ -118,6 +119,28 @@ namespace TileMaster.Test
         {
             var map = CreateMap(3);
             Assert.True(Map.Map.SetSlope(map.GetTileAt(X, GroundY), 0));
+        }
+
+        [Theory]
+        [InlineData(TileType.Snow, 40, true)]
+        [InlineData(TileType.Ice, 40, true)]
+        [InlineData(TileType.Snow, 255, false)]
+        [InlineData(TileType.Dirt, 40, false)]
+        [InlineData(TileType.Sand, 40, false)]
+        public void FrozenZombie_OnlyAppearsInTheDarkOfTheTundra(TileType ground, byte light, bool appears)
+        {
+            const int GroundRow = 60;
+            var zombie = DataLoader.LoadMobs(Global.ReferenceItems ?? DataLoader.LoadItems(null))[(int)Mobs.FrozenZombie];
+            Assert.Equal("Frozen Zombie", zombie.Name);
+            var screen = new Rectangle(80 * 16, 45 * 16, 32 * 16, 20 * 16);
+            var persistence = new Rectangle(50 * 16, 25 * 16, 92 * 16, 60 * 16);
+            var map = TestHelper.CreateTestMap(6, 4, GroundRow);
+            for (int x = 0; x < map.TilesWide; x++)
+                for (int y = 0; y < map.TilesHigh; y++) map.SetTile(map.GetTileAt(x, y), (int)(y < GroundRow ? TileType.Air : ground));
+            foreach (var chunk in map.Chunks) foreach (var tile in chunk.Tiles) tile.SetColor(light, light, light);
+            var mobs = new MobManager(map, null, null, new Random(1));
+
+            Assert.Equal(appears, Enumerable.Range(0, 20).Any(_ => mobs.TryFindSpawnPosition(zombie, screen, persistence, out Vector2 _)));
         }
     }
 }

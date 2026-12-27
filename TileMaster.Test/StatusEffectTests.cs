@@ -143,9 +143,11 @@ namespace TileMaster.Test
 
         [Theory]
         [InlineData(Mobs.IceSlime, true)]
+        [InlineData(Mobs.FrozenZombie, true)]
+        [InlineData(Mobs.Zombie, false)]
         [InlineData(Mobs.Slime, false)]
         [InlineData(Mobs.SandSlime, false)]
-        public void OnlyIceSlimes_FreezeThePlayer_WhenTheyHit(Mobs mob, bool freezes)
+        public void OnlyMobsOfTheTundra_FreezeThePlayer_WhenTheyHit(Mobs mob, bool freezes)
         {
             var reference = DataLoader.LoadMobs(DataLoader.LoadItems(null))[(int)mob];
             var player = new TestPlayer();

@@ -304,7 +304,9 @@ Snow is as soft as sand but doesn't fall, and ice is as hard as stone, but recip
 
 The landscape behind it is also its own, with snowy mountains, snowfields and pines (see [Landscapes](#landscapes)).
 
-- **Sprites**: `Tools/GenerateTundraSprites.ps1` draws the snow, its slope, the ice and their icons.
+At night, and while it rains, the frozen zombie appears here besides the normal one. It is slower but tougher, its hits [freeze](#status-effects) the player, and it leaves snow and ice.
+
+- **Sprites**: `Tools/GenerateTundraSprites.ps1` draws the snow, its slope, the ice and their icons, and `Tools/GenerateFrozenZombieSprites.ps1` the zombie.
 
 ## Fungal caves
 
@@ -542,7 +544,7 @@ A `Spawn` rule can also have a `Layer`, the only one where the mob appears, and 
 
 `TopLayer` is the highest layer where a mob appears; it also appears in those below. The miner zombie uses `Underground`, so it only appears below the caverns, down to the depths.
 
-A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`, snow or ice is `TundraForest`. Air doesn't count, and where another block is the most common, there is no biome. These three are only on the surface layer. Below it the only one is `Fungal`, where mud is the most common and there are at least 10 blocks of fungal grass (`MinFungalGrass`). The sand, ice and fungal slimes and the fungal zombie use it. The last two have a `MaxLight` of 0.8, because the grass of their caves shines.
+A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`, snow or ice is `TundraForest`. Air doesn't count, and where another block is the most common, there is no biome. These three are only on the surface layer. Below it the only one is `Fungal`, where mud is the most common and there are at least 10 blocks of fungal grass (`MinFungalGrass`). The sand, ice and fungal slimes and the frozen and fungal zombies use it. The fungal ones have a `MaxLight` of 0.8, because the grass of their caves shines.
 
 
 Mobs with `"MobType": 1` are critters: harmless, and only the player hurts them, enemies leave them alone. They use the same `Spawn` rules, except that `MaxEnemies` and the difficulty don't count for them: at most `MobManager.MaxCritters` are alive at once, besides the enemies, and they stay until the player goes away. The snail appears on the surface of the forest. The glowing snail appears in the dark of the caverns, and lights them because its `WornItem` is the fungus lamp.
@@ -635,7 +637,7 @@ Left click drinks the selected one, wherever the cursor is, once per click. Afte
 
 Status effects help or hinder the player for a while. They are shown above the health bar as icons with the time left: green boxes for the good ones and red for the harmful ones, the debuffs. Getting one again starts its time over, but doesn't make it stronger. Different ones add up. They are not saved, and end when the player respawns.
 
-- **Frozen**: the player turns blue, walks at half speed and jumps half as high, which is still enough to get onto a block. The hits of the ice slime give it for 4 seconds.
+- **Frozen**: the player turns blue, walks at half speed and jumps half as high, which is still enough to get onto a block. The hits of the ice slime give it for 4 seconds, and those of the frozen zombie for 3.
 - **Swiftness, Ironskin, Glow, Spelunker and Lava ward**: from [potions](#potions).
 - **Ores that glow**: those with `"IsOre": true` in `Tiles.json`. `OreGlow` has how bright they are, and the light fades over the last 5 tiles.
 - **Healing cooldown**: no potion that heals can be drunk.

@@ -366,5 +366,40 @@
       "MaxLight": 0.5,
       "Layer": "Caverns"
     }
+  },
+  {
+    "Id": 12,
+    "Name": "Frozen Zombie",
+    "Family": "Zombie",
+    "Movement": "Walk",
+    "MoveSpeed": 75,
+    "WalkFrames": 8,
+    "WalkFrameSpeed": 0.1,
+    "IdleSound": "ZombieGrowl",
+    "HurtSound": "ZombieHurt",
+    "FallSound": "HumanoidFall",
+    "DamageFrames": 1,
+    "HitboxWidth": 18,
+    "HitboxHeight": 48,
+    "MobType": 0,
+    "Health": 45,
+    "AttackPower": 16,
+    "Defense": 3,
+    "DoorDamage": 5,
+    "RetreatsAtDawn": true,
+    "HitDebuff": { "Type": "Frozen", "Seconds": 3 },
+    "Spawn": {
+      "Chance": 0.12,
+      "MaxLight": 0.5,
+      "Layer": "Surface",
+      "Biome": "TundraForest"
+    },
+    "Drops": [
+      { "Item": "Snow", "Chance": 0.5, "Min": 1, "Max": 3 },
+      { "Item": "Ice", "Chance": 0.75, "Min": 1, "Max": 3 },
+      { "Item": "Copper Ore", "Chance": 0.08 },
+      { "Item": "Tin Ore", "Chance": 0.08 },
+      { "Item": "Iron Ore", "Chance": 0.08 }
+    ]
   }
 ]
