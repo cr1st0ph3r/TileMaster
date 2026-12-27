@@ -11,7 +11,7 @@ namespace TileMaster.Test
     public class CactusArmorTests
     {
         private static readonly Rectangle Everywhere = new Rectangle(-100000, -100000, 200000, 200000);
-        private static readonly Items[] Pieces = { Items.CactusHelmet, Items.CactusChestplate, Items.CactusLeggings };
+        private static readonly Items[] Pieces = { Items.CactusHelmet, Items.CactusChestplate, Items.CactusLeggings, Items.CactusBoots };
 
         private readonly Map.Map _map = TestHelper.CreateTestMap();
         private readonly StillPlayer _player = new StillPlayer();
@@ -25,7 +25,7 @@ namespace TileMaster.Test
 
         private static Item Get(Items item) => Global.ReferenceItems[(int)item];
 
-        // The first equipment slots are the head, the chest and the legs
+        // The first equipment slots are the head, the chest, the legs and the feet
         private void Wear(int pieces)
         {
             for (int slot = 0; slot < pieces; slot++) _player.Equipment[slot] = new InventoryItem(Get(Pieces[slot]), 1);
@@ -56,10 +56,19 @@ namespace TileMaster.Test
             }
         }
 
+        [Fact]
+        public void Boots_AreMadeOfCactus()
+        {
+            var recipe = Assert.Single(new CraftingManager().Recipes, r => r.OutputItemId == (int)Items.CactusBoots);
+            Assert.Equal("Crafting Table", recipe.RequiredStation);
+            Assert.Equal(((int)Items.Cactus, 4), (Assert.Single(recipe.Ingredients).ItemId, recipe.Ingredients[0].Quantity));
+        }
+
         [Theory]
         [InlineData(0, 0, 0)]
         [InlineData(2, 2, 0)] // not the whole set
-        [InlineData(3, 5, 1)]
+        [InlineData(3, 3, 0)] // without the boots
+        [InlineData(4, 6, 1)]
         public void WholeSet_AddsDefense_AndHurtsAttackers(int pieces, int defense, int returned)
         {
             Wear(pieces);
@@ -77,7 +86,7 @@ namespace TileMaster.Test
         [Fact]
         public void Attackers_AreHurtInSpiteOfTheirDefense()
         {
-            Wear(3);
+            Wear(Pieces.Length);
             var mobs = new MobManager(_map, _player, null);
             var mob = Touch(mobs, defense: 6);
             Update(mobs);
@@ -87,7 +96,7 @@ namespace TileMaster.Test
         [Fact]
         public void Critters_AreNotHurt()
         {
-            Wear(3);
+            Wear(Pieces.Length);
             var mobs = new MobManager(_map, _player, null);
             var mob = Touch(mobs, type: MobType.Critter);
             Update(mobs);
@@ -97,7 +106,7 @@ namespace TileMaster.Test
         [Fact]
         public void Attacker_CanBeDefeated()
         {
-            Wear(3);
+            Wear(Pieces.Length);
             var mobs = new MobManager(_map, _player, null);
             Touch(mobs, health: 1);
             Update(mobs);

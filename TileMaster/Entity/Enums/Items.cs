@@ -107,5 +107,6 @@
         CactusHelmet = 102,
         CactusChestplate = 103,
         CactusLeggings = 104,
+        CactusBoots = 105,
     }
 }

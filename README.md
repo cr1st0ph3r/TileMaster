@@ -428,7 +428,7 @@ The equipment window ("Gear") opens and closes with the inventory (E key). It ha
 
 The `Defense` of everything worn adds up, and is taken from the damage of each hit, also from lava and cacti. A hit always does at least 1. The details of the item show it.
 
-The panel below the inventory sums up the stats of the player (`PlayerStats`). "5 (3 + 2) defense" is the total, then what the pieces, the complete sets and the potions give, without those that give nothing. The other [bonuses](#bonuses), also those of the weapon in the hand, only show when something gives them. The panel scrolls if they don't fit. An open chest takes the place of the panel.
+The panel below the inventory sums up the stats of the player (`PlayerStats`). "6 (4 + 2) defense" is the total, then what the pieces, the complete sets and the potions give, without those that give nothing. The other [bonuses](#bonuses), also those of the weapon in the hand, only show when something gives them. The panel scrolls if they don't fit. An open chest takes the place of the panel.
 
 Armor is made at the anvil from ingots of copper, bronze or iron, 20 for the whole set:
 
@@ -450,7 +450,7 @@ A single piece protects the same in every metal. The bonus of the whole set is w
 
 The first armor is of wood, made at the crafting table: a helmet (5 wood), a chestplate (8) and leggings (7), with a defense of 1 each. There are no wooden boots or gloves, and no set bonus, so its total of 3 stays well below copper.
 
-The cactus armor has the same three pieces for the same amounts, but of cactus instead of wood. Its set adds 2 defense, for a total of 5, still below copper, and every enemy that hits the player gets 1 damage back.
+The cactus armor has the same three pieces for the same amounts, but of cactus instead of wood, and boots (4 cactus), also with a defense of 1. Its set needs all four, and adds 2 defense, for a total of 6, the same as copper. Every enemy that hits the player gets 1 damage back.
 
 The mining helmet has a defense of 1. Its lamp gives white light while it is worn, also with something else in the hand. It is dropped by miner zombies (see [Mobs](#mobs)).
 

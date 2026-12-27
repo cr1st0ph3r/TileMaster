@@ -12,13 +12,13 @@ namespace TileMaster.Test
 
         public PlayerStatsTests() => TestHelper.Initialize();
 
-        // The first equipment slots are the head, the chest and the legs
+        // The first equipment slots are the head, the chest, the legs and the feet
         private void Wear(params Items[] items)
         {
             for (int slot = 0; slot < items.Length; slot++) _player.Equipment[slot] = new InventoryItem(Global.ReferenceItems[(int)items[slot]], 1);
         }
 
-        private void WearCactus() => Wear(Items.CactusHelmet, Items.CactusChestplate, Items.CactusLeggings);
+        private void WearCactus() => Wear(Items.CactusHelmet, Items.CactusChestplate, Items.CactusLeggings, Items.CactusBoots);
 
         [Fact]
         public void WithNothing_OnlyTheDefenseShows() => Assert.Equal(new[] { "0 defense" }, PlayerStats.For(_player));
@@ -34,7 +34,7 @@ namespace TileMaster.Test
         public void WholeSet_ShowsItsBonus()
         {
             WearCactus();
-            Assert.Equal(new[] { "5 (3 + 2) defense", "Attackers take 1 damage" }, PlayerStats.For(_player));
+            Assert.Equal(new[] { "6 (4 + 2) defense", "Attackers take 1 damage" }, PlayerStats.For(_player));
         }
 
         [Fact]
@@ -44,7 +44,7 @@ namespace TileMaster.Test
             _player.AddEffect(StatusEffect.Ironskin, 10);
             _player.AddEffect(StatusEffect.Swiftness, 10);
             _player.AddEffect(StatusEffect.LavaWard, 10);
-            Assert.Equal(new[] { "9 (3 + 2 + 4) defense", "Attackers take 1 damage", "+25% walking speed", "Immune to lava" }, PlayerStats.For(_player));
+            Assert.Equal(new[] { "10 (4 + 2 + 4) defense", "Attackers take 1 damage", "+25% walking speed", "Immune to lava" }, PlayerStats.For(_player));
         }
 
         [Fact]

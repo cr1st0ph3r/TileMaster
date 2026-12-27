@@ -194,7 +194,7 @@ function Save-Recolored([string]$original, [string]$metal, [string]$name) {
 
 foreach ($metal in 'Iron', 'Copper', 'Bronze') { Save-Armor $metal }
 Save-Armor 'Wood' 'Wooden' @('Helmet', 'Chestplate', 'Leggings')
-Save-Armor 'Cactus' 'Cactus' @('Helmet', 'Chestplate', 'Leggings')
+Save-Armor 'Cactus' 'Cactus' @('Helmet', 'Chestplate', 'Leggings', 'Boots')
 Save-Recolored 'Steel Sword' 'Wood' 'Wooden Sword'
 foreach ($metal in 'Copper', 'Tin', 'Bronze') { Save-Recolored 'Iron Ingot' $metal "$metal Ingot" }
 foreach ($metal in 'Iron', 'Copper', 'Bronze') {

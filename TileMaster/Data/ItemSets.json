@@ -16,7 +16,7 @@
   },
   {
     "Name": "Cactus armor",
-    "Items": [ "Cactus Helmet", "Cactus Chestplate", "Cactus Leggings" ],
+    "Items": [ "Cactus Helmet", "Cactus Chestplate", "Cactus Leggings", "Cactus Boots" ],
     "Defense": 2,
     "AttackerDamage": 1
   }

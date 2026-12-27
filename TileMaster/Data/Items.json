@@ -1189,5 +1189,15 @@
     "StackSize": 1,
     "EquipmentType": "Legs",
     "Defense": 1
+  },
+  {
+    "Id": 105,
+    "Name": "Cactus Boots",
+    "TextureName": "CactusBoots",
+    "UIIcon": "UICactusBoots",
+    "Description": "Cactus carved to fit the feet. The spines point outwards, mostly.",
+    "StackSize": 1,
+    "EquipmentType": "Feet",
+    "Defense": 1
   }
 ]

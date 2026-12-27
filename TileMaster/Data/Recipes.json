@@ -145,6 +145,12 @@
     "Output": "Cactus Leggings"
   },
   {
+    "Name": "Cactus Boots",
+    "Station": "Crafting Table",
+    "Ingredients": { "Cactus": 4 },
+    "Output": "Cactus Boots"
+  },
+  {
     "Name": "Clay Brick",
     "Station": "Crafting Table",
     "Ingredients": { "Clay": 1 },
