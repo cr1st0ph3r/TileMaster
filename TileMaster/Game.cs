@@ -75,6 +75,7 @@ namespace TileMaster
         private ProjectileManager projectiles;
         private PlayerActions actions;
         private CommandManager commands;
+        private AchievementManager achievements;
 
         private TextureRegion _cachedHeldItemTexture;
         private string _cachedHeldItemIcon;
@@ -321,6 +322,13 @@ namespace TileMaster
             mobManager.Thrown += projectiles.Add;
             actions = new PlayerActions(map, player, projectiles);
             commands = new CommandManager(map, player, mobManager);
+            achievements = new AchievementManager(map, player);
+            achievements.Unlocked += achievement =>
+            {
+                _mainPanel.AchievementToast.Add(achievement);
+                soundManager.Play(Sound.LevelUp);
+            };
+            _mainPanel.AchievementToast.Clear();
             map.BlockHit += (tileId, position) =>
             {
                 if (SoundManager.GetHitSound(tileId) is Sound sound)
@@ -509,6 +517,7 @@ namespace TileMaster
             _mainPanel.HealthBar.SetHealth(player.Health, player.MaxHealth);
             _mainPanel.HealthBar.SetLevel(player.Level, player.Experience);
             _mainPanel.EffectBar.SetEffects(player.Effects);
+            _mainPanel.AchievementToast.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
             rainManager.Update(gameTime, camera.VisibleArea, map.weather.RainAmount);
             snowManager.Update(gameTime, camera.VisibleArea, map.weather.SnowAmount);
             //update background
@@ -612,6 +621,7 @@ namespace TileMaster
                 map.pickups.Spawn(new Vector2((tile.X + 0.5f) * Global.TileSize, (tile.Y + 0.5f) * Global.TileSize), item, quantity, player);
             }
             map.pickups.Update(step, map);
+            achievements.Update((float)step.ElapsedGameTime.TotalSeconds);
         }
         private void RespawnPlayer()
         {

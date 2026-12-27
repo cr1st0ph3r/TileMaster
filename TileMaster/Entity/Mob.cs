@@ -45,13 +45,16 @@ namespace TileMaster.Entity
 
         public string Name { get; private set; }
 
+        /// <summary>The <see cref="ReferenceMob.Id"/> of its kind.</summary>
+        public int ReferenceId { get; private set; }
+
         /// <summary>See <see cref="ReferenceMob.Family"/>.</summary>
         public MobFamily? Family { get; private set; }
 
         /// <summary>How strong it is for its kind, see <see cref="LevelRules"/>. Always 1 for critters.</summary>
         public int Level { get; private set; } = 1;
 
-        /// <summary>Whether the player hurt it, and not only lava or cacti. Without it, its defeat gives no experience.</summary>
+        /// <summary>Whether the player hurt it, and not only lava or cacti. Without it, its defeat gives no experience and does not count for achievements.</summary>
         public bool WasAttacked { get; private set; }
 
         public bool RetreatsAtDawn { get; private set; }
@@ -121,6 +124,7 @@ namespace TileMaster.Entity
             _hitboxHeight = reference.HitboxHeight > 0 ? reference.HitboxHeight : idleTexture?.Height ?? 0;
             Teleport(position);
             Name = reference.Name;
+            ReferenceId = reference.Id;
             Family = reference.Family;
             RetreatsAtDawn = reference.RetreatsAtDawn;
             DoorDamage = reference.DoorDamage;

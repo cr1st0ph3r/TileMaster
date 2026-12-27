@@ -90,11 +90,24 @@ namespace TileMaster.Entity
             EquipmentType.Accessory, EquipmentType.Accessory, EquipmentType.Accessory
         };
 
+        /// <summary>How many of the slots are for armor. The others are for accessories.</summary>
+        public static readonly int ArmorSlots = EquipmentSlots.Count(slot => slot != EquipmentType.Accessory);
+
         /// <summary>What the player wears, by the index of its slot in <see cref="EquipmentSlots"/>. It doesn't change how the player looks.</summary>
         public Dictionary<int, InventoryItem> Equipment { get; set; } = new Dictionary<int, InventoryItem>(EquipmentSlots.Count);
 
         /// <summary>The sets the player wears all the items of. Each one gives its bonus.</summary>
         public IEnumerable<ItemSet> CompleteSets => Global.ItemSets.Where(set => set.IsComplete(WornItems));
+
+        /// <summary>How many of the <see cref="ArmorSlots"/> have something in them.</summary>
+        public int WornArmorPieces => WornItems.Count(item => item.EquipmentType != EquipmentType.Accessory);
+
+        /// <summary>What the player wears and carries, once for each stack. Without the one at the cursor.</summary>
+        public IEnumerable<Item> OwnedItems => ActionBar.Values.Concat(Inventory.Values).Concat(Equipment.Values)
+            .Where(stack => stack?.Item != null).Select(stack => stack.Item);
+
+        /// <summary>What the player has done in this world, with the achievements.</summary>
+        public PlayerRecords Records { get; set; } = new PlayerRecords();
 
         /// <summary>The weapon in the hand, or null. What is worn does nothing there.</summary>
         private Item HeldWeapon => HeldItem is { IsWeapon: true, EquipmentType: null } ? HeldItem : null;
@@ -227,11 +240,10 @@ namespace TileMaster.Entity
 
         /// <summary>The age that what the player carries and wears belongs to, for saves made before there were ages.</summary>
         public Age GuessAge() =>
-            ActionBar.Values.Concat(Inventory.Values).Concat(Equipment.Values)
-                .Where(stack => stack?.Item != null)
+            OwnedItems
                 // Ore can be mined in any age, and the steel sword was once made of stone and dropped by zombies
-                .Where(stack => !stack.Item.IsTile && stack.Item.Id != (int)Items.SteelSword)
-                .Max(stack => stack.Item.Age) ?? Age.Copper;
+                .Where(item => !item.IsTile && item.Id != (int)Items.SteelSword)
+                .Max(item => item.Age) ?? Age.Copper;
 
         public Player()
         {   //the height of the player in blocks
@@ -296,6 +308,7 @@ namespace TileMaster.Entity
                 AddEffect(StatusEffect.HealingCooldown, Potion.HealingCooldown);
             }
             if (potion.Effect is StatusEffect effect) AddEffect(effect, potion.Seconds);
+            Records.PotionsDrunk++;
             Drank?.Invoke();
             return true;
         }

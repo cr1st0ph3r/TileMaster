@@ -140,7 +140,11 @@ namespace TileMaster.Manager
                 {
                     mobs.RemoveAt(i);
                     AddDrops(mob, drops);
-                    if (mob.WasAttacked) player?.AddExperience(LevelRules.GetExperience(mob, player.Level));
+                    if (mob.WasAttacked && player != null)
+                    {
+                        player.AddExperience(LevelRules.GetExperience(mob, player.Level));
+                        player.Records.AddDefeat(mob.ReferenceId);
+                    }
                     map.Notify($"{mob.Name} defeated", Color.OrangeRed, 1.7f);
                     continue;
                 }

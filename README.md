@@ -602,6 +602,33 @@ On hard they are 1 to 3 levels higher than that. The values in `Mobs.json` are t
 - **Balance**: all the numbers are in `LevelRules`, and what hard adds in `DifficultyRules`.
 - **Testing**: the command `set level 10` changes the level of the player. `add mob` picks the level of the mobs as when they appear on their own.
 
+## Achievements
+
+Achievements are things to accomplish, once in each world. They give nothing but the honor. ACHIEVEMENTS in the pause menu lists them all, with the progress of those that take several steps, and a box at the top right corner tells when one is unlocked.
+
+| Achievement | Unlocked by |
+|---|---|
+| First Blood | Defeating an enemy |
+| Bottoms Up | Drinking a potion |
+| Gear Up | Wearing a piece of armor in every slot, of any material. Accessories don't count |
+| Perfect Match | Wearing a complete [set of armor](#equipment) |
+| Something Special | Getting a [magical item](#magical-items) |
+| Jack of All Trades | Making 25 different items by hand or at the crafting stations |
+| Prospector | Carrying every kind of ore at once |
+| Slime Time | Defeating one of each type of slime |
+| Zombie Slayer | Defeating one of each type of zombie |
+| Meltdown | Defeating an evil snowman |
+| Monster Hunter | Defeating 100 enemies |
+| Explorer | Visiting every biome, also the fungal caves |
+| Rock Bottom | Reaching the underworld |
+| Veteran | Reaching level 10 |
+| Legend | Reaching level 30 |
+
+Like for experience, enemies that only lava or cacti hurt don't count. An unlocked achievement stays so, also after taking off the armor. In worlds from before there were achievements, what the player has and their level count right away, but what they did before was not written down.
+
+- **New achievement**: add it to `Achievement.All`, with its progress and its goal. `AchievementManager` compares them twice per second. New slimes, zombies, ores and biomes become part of the goals on their own.
+- **What the player has done** is in `Player.Records` (`PlayerRecords`), which is saved with the player. Add there what a new achievement has to count.
+
 ## Difficulty
 
 The difficulty is chosen in the settings menu, is the same for every world, and takes effect right away. The values in `Mobs.json` are those of normal, and `DifficultyRules` multiplies them for the others:

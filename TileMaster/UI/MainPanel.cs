@@ -50,6 +50,7 @@ namespace TileMaster.UI
             _settingsButton.Click += (s, e) => OpenSettings();
 
             _resumeButton.Click += (s, e) => _game.Resume();
+            _achievementsButton.Click += (s, e) => OpenAchievements();
             _pauseSettingsButton.Click += (s, e) => OpenSettings();
             _saveAndExitButton.Click += (s, e) => _game.ExitToMenu();
 
@@ -61,6 +62,7 @@ namespace TileMaster.UI
             _settingsMenu.VolumeChanged += () => _game.OnVolumeChanged();
             _settingsMenu.DifficultyChanged += () => _game.OnDifficultyChanged();
             _settingsMenu.BackClicked += () => CloseSettings();
+            _achievementsMenu.BackClicked += () => CloseAchievements();
 
             _debugWindow.Closed += (s, a) =>
             {
@@ -258,7 +260,7 @@ namespace TileMaster.UI
             _menuContainer.Visible = state == GameState.Menu && !_settingsMenu.Visible && !_worldMenu.Visible;
             if (state != GameState.Menu) ShowMenuMessage(null);
             _pauseOverlay.Visible = state == GameState.Paused;
-            _pauseMenu.Visible = !_settingsMenu.Visible;
+            _pauseMenu.Visible = !_settingsMenu.Visible && !_achievementsMenu.Visible;
 
             // Also hidden while paused, so that nothing in it can be clicked
             bool running = state == GameState.Running;
@@ -290,11 +292,28 @@ namespace TileMaster.UI
             return true;
         }
 
-        /// <summary>Goes one step back in the settings or the menu of worlds.</summary>
-        /// <returns>False if neither was open.</returns>
+        private void OpenAchievements()
+        {
+            _achievementsMenu.Open(_player);
+            UpdateState(_game.State);
+        }
+
+        /// <summary>Goes back from the achievements to the pause menu.</summary>
+        /// <returns>False if they were not open.</returns>
+        private bool CloseAchievements()
+        {
+            if (!_achievementsMenu.Visible) return false;
+
+            _achievementsMenu.Visible = false;
+            UpdateState(_game.State);
+            return true;
+        }
+
+        /// <summary>Goes one step back in the settings, the achievements or the menu of worlds.</summary>
+        /// <returns>False if none was open.</returns>
         public bool GoBack()
         {
-            if (CloseSettings()) return true;
+            if (CloseSettings() || CloseAchievements()) return true;
             if (!_worldMenu.Visible) return false;
 
             _worldMenu.GoBack();

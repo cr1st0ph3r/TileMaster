@@ -74,6 +74,7 @@ namespace TileMaster.Manager
             {
                 int noRoom = player.AddItem(itemRef, recipe.OutputQuantity);
                 if (noRoom > 0) NoRoom?.Invoke(player, itemRef, noRoom);
+                player.Records.Crafted.Add(itemRef.Id);
                 if (itemRef.Age is Age age) player.ReachAge(age);
             }
 

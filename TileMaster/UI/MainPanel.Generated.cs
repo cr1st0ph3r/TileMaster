@@ -69,6 +69,7 @@ namespace TileMaster.UI
             _gameUIContainer.Widgets.Add(horizontalStackPanel1);
             _gameUIContainer.Widgets.Add(HealthBar);
             _gameUIContainer.Widgets.Add(EffectBar);
+            _gameUIContainer.Widgets.Add(AchievementToast);
             _gameUIContainer.Widgets.Add(CommandBox);
 
             // Menu UI
@@ -117,10 +118,12 @@ namespace TileMaster.UI
                 Width = 300
             };
             _resumeButton = CommonComponents.CreateMenuButton("RESUME");
+            _achievementsButton = CommonComponents.CreateMenuButton("ACHIEVEMENTS");
             _pauseSettingsButton = CommonComponents.CreateMenuButton("SETTINGS");
             _saveAndExitButton = CommonComponents.CreateMenuButton("SAVE AND EXIT TO MENU");
             _pauseMenu.Widgets.Add(new Label { Text = "PAUSED", HorizontalAlignment = HorizontalAlignment.Center });
             _pauseMenu.Widgets.Add(_resumeButton);
+            _pauseMenu.Widgets.Add(_achievementsButton);
             _pauseMenu.Widgets.Add(_pauseSettingsButton);
             _pauseMenu.Widgets.Add(_saveAndExitButton);
 
@@ -130,6 +133,9 @@ namespace TileMaster.UI
 
             _settingsMenu = new SettingsMenu(_game.Settings) { Visible = false };
             Widgets.Add(_settingsMenu);
+
+            _achievementsMenu = new AchievementsMenu { Visible = false };
+            Widgets.Add(_achievementsMenu);
         }
 
         public ToggleButton _debugButton;  
@@ -142,9 +148,11 @@ namespace TileMaster.UI
         private Panel _pauseOverlay;
         private VerticalStackPanel _pauseMenu;
         private Button _resumeButton;
+        private Button _achievementsButton;
         private Button _pauseSettingsButton;
         private Button _saveAndExitButton;
         private SettingsMenu _settingsMenu;
+        private AchievementsMenu _achievementsMenu;
         private WorldMenu _worldMenu;
         private Label _menuMessage;
         public Label _progreessLabel;
@@ -152,6 +160,7 @@ namespace TileMaster.UI
         public TextBox CommandBox;
         public HealthBar HealthBar;
         public EffectBar EffectBar;
+        public readonly AchievementToast AchievementToast = new AchievementToast();
 
     }
 }
