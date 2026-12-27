@@ -17,6 +17,11 @@ namespace TileMaster.Entity.Tiles
         public int ContactDamage { get; set; }
 
         /// <summary>
+        /// How fast the player walks while touching it compared to normal, like 0.5 in cobwebs. Mobs are not affected.
+        /// </summary>
+        public float PlayerSpeedFactor { get; set; } = 1f;
+
+        /// <summary>
         /// Whether it falls when there is nothing under it, like sand. See <see cref="Manager.FallingBlockManager"/>.
         /// </summary>
         public bool Falls { get; set; }

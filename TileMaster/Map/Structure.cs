@@ -4,7 +4,7 @@ using TileMaster.Entity.Enums;
 namespace TileMaster.Map
 {
     /// <summary>
-    /// The plan of a building of the surface, before time wears it down (see <see cref="StructureGenerator"/>).
+    /// The plan of a building of the surface or the caves, before time wears it down (see <see cref="StructureGenerator"/>).
     /// Each character of <paramref name="Rows"/>, all of the same length, is a tile:
     /// <code>
     /// #  block            R  block of the roof    =  wooden platform
@@ -12,9 +12,13 @@ namespace TileMaster.Map
     /// F  furnace          A  anvil                C  chest with items
     /// </code>
     /// Items are marked at their top left tile, and need the last row, the floor, under them. The floor never wears down.
+    /// Those of the caves have their entrance on the left, three tiles high and at the level of the floor. They can also be built mirrored.
     /// </summary>
-    public sealed record Structure(string Name, TileType Block, TileType Roof, string[] Rows)
+    /// <param name="Layers">The layers of the caves where it appears, or null if it is a building of the surface.</param>
+    public sealed record Structure(string Name, TileType Block, TileType Roof, string[] Rows, Layer[] Layers = null)
     {
+        public bool IsUnderground => Layers != null;
+
         public int Width => Rows[0].Length;
         public int Height => Rows.Length;
 
@@ -76,6 +80,52 @@ namespace TileMaster.Map
                 "..............",
                 "##############"
             })
+        };
+
+        /// <summary>Those of the caves. All of them have a chest, with the loot of the depth they are at (see <see cref="Model.LootTier"/>).</summary>
+        public static readonly Structure[] Underground =
+        {
+            new Structure("Shelter", TileType.WoodenBlock, TileType.WoodenBlock, new[]
+            {
+                "###########",
+                "#.........#",
+                "..........#",
+                "......C...#",
+                "..........#",
+                "###########"
+            }, new[] { Layer.Caverns }),
+            new Structure("Storeroom", TileType.StoneBrick, TileType.StoneBrick, new[]
+            {
+                "#############",
+                "#...........#",
+                "#.....======#",
+                "............#",
+                "........C...#",
+                "............#",
+                "#############"
+            }, new[] { Layer.Caverns, Layer.Underground }),
+            new Structure("Forge", TileType.StoneBrick, TileType.StoneBrick, new[]
+            {
+                "##############",
+                "#............#",
+                "#............#",
+                "....F........#",
+                ".........C...#",
+                ".......A.....#",
+                "##############"
+            }, new[] { Layer.Underground, Layer.Underworld }),
+            new Structure("Vault", TileType.ClayBrick, TileType.ClayBrick, new[]
+            {
+                "###############",
+                "#.............#",
+                "#.............#",
+                "#====.....====#",
+                "#.............#",
+                "..............#",
+                "..........C...#",
+                "..............#",
+                "###############"
+            }, new[] { Layer.Underworld })
         };
     }
 }

@@ -14,6 +14,8 @@ namespace TileMaster.Test
         [Theory]
         [InlineData(TileType.Dirt, "Dirt1")]
         [InlineData(TileType.Stone, "Stone1")]
+        [InlineData(TileType.Stalactite, "Stalactite1")]
+        [InlineData(TileType.Stalagmite, "Stalagmite1")]
         [InlineData(TileType.Granite, "Granite1")]
         [InlineData(TileType.TallGrass, "TallGrass1")]
         public void ReloadingChunksInParallel_KeepsTheSameVariety(TileType type, string textureName)

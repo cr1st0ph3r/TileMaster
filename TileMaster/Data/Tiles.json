@@ -699,5 +699,16 @@
     "IsSolid": true,
     "Color": "White",
     "Hardness": 30
+  },
+  {
+    "Id": 63,
+    "Name": "Cobweb",
+    "TextureName": "Cobweb",
+    "PlayerSpeedFactor": 0.5,
+    "TileId": 63,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
   }
 ]

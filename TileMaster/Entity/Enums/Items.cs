@@ -108,5 +108,6 @@
         CactusChestplate = 103,
         CactusLeggings = 104,
         CactusBoots = 105,
+        Cobweb = 106,
     }
 }

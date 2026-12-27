@@ -1,14 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Manager;
+using TileMaster.Model;
 
 namespace TileMaster.Map
 {
-    /// <summary>Builds a few abandoned buildings on the surface of new worlds. See <see cref="Structure"/> for their plans.</summary>
+    /// <summary>Builds a few abandoned buildings on the surface and in the caves of new worlds. See <see cref="Structure"/> for their plans.</summary>
     public static class StructureGenerator
     {
         /// <summary>Columns of the map for each building, on average.</summary>
@@ -24,7 +26,7 @@ namespace TileMaster.Map
         private const int MinDistance = 80;
 
         /// <summary>Tiles on each side of a building where no trees grow, or their crowns would get into it.</summary>
-        private const int TreeMargin = 8;
+        private const int TreeMargin = 12;
 
         private const int MapMargin = 10;
 
@@ -36,17 +38,39 @@ namespace TileMaster.Map
         private const double BlockDecay = 0.2;
         private const double WallDecay = 0.3;
 
-        /// <summary>What the chest of the workshop has. Hammers and slingshots can't be made, so it always has them.</summary>
-        private static readonly (Items Item, int Min, int Max)[] _loot =
-        {
-            (Items.Hammer, 1, 1),
-            (Items.Slingshot, 1, 1),
-            (Items.Pebble, 30, 50),
-            (Items.Torch, 10, 20),
-            (Items.WoodenBlock, 20, 40),
-            (Items.RoofTiles, 5, 15),
-            (Items.CopperIngot, 3, 6)
-        };
+        /// <summary>Tiles of each layer of the caves for each building, on average.</summary>
+        private const int TilesPerUndergroundStructure = 25000;
+
+        /// <summary>Tiles between two buildings of the caves, at least: this many to the sides, or this many up or down.</summary>
+        private const int UndergroundDistanceX = 50;
+        private const int UndergroundDistanceY = 25;
+
+        /// <summary>Random places tried for each building of the caves before giving up on it.</summary>
+        private const int UndergroundAttempts = 1000;
+
+        /// <summary>How far down from a random place in a cave its floor can be.</summary>
+        private const int MaxDrop = 40;
+
+        /// <summary>Tiles around a building of the caves without water, lava or loose blocks, which would get in.</summary>
+        private const int UndergroundMargin = 2;
+
+        /// <summary>How far below the floor of a building of the caves the ground can be. It is filled up.</summary>
+        private const int MaxFoundation = 3;
+
+        /// <summary>Tiles of ground over a building of the caves, at least.</summary>
+        private const int MinCover = 10;
+
+        /// <summary>Height of the entrance of the buildings of the caves.</summary>
+        private const int EntranceHeight = 3;
+
+        /// <summary>How many of the buildings of the caves have a light still burning, which is seen from afar, from 0 to 1.</summary>
+        private const double LightChance = 0.6;
+
+        /// <summary>The lights they can have, all of them as likely.</summary>
+        private static readonly Items[] Lights = { Items.Torch, Items.Lantern };
+
+        /// <summary>The light stands at most this many tiles inside, so that it also lights the cave.</summary>
+        private const int MaxLightDepth = 3;
 
         /// <summary>
         /// Builds the workshop and some other structures. Must be called when the map has all its chunks, before
@@ -129,12 +153,104 @@ namespace TileMaster.Map
             return top;
         }
 
-        /// <summary>Builds a worn down structure, facing either side, with its top left corner at a tile.</summary>
-        public static void Build(Map map, Structure structure, int left, int top, Random random)
+        /// <summary>
+        /// Builds structures with chests in the caves, each with its entrance at the floor of one. There are some in each layer.
+        /// Must be called when the map has all its chunks, before anything grows in the caves.
+        /// </summary>
+        /// <param name="addBackground">Called with the chunks that are about to be built on, which must have their background after it.</param>
+        /// <returns>The buildings, with the tiles they cover. The last row is the floor.</returns>
+        public static List<(Structure Structure, Rectangle Area)> GenerateUnderground(Map map, Random random, Action<Chunk> addBackground = null)
+        {
+            var built = new List<(Structure Structure, Rectangle Area)>();
+            foreach (var layer in new[] { Layer.Caverns, Layer.Underground, Layer.Underworld })
+            {
+                var rows = Enumerable.Range(0, map.TilesHigh).Where(y => map.GetLayer(y) == layer).ToList();
+                if (rows.Count == 0) continue;
+
+                // They take turns, so a world has all of them
+                var plans = Structure.Underground.Where(plan => plan.Layers.Contains(layer)).ToArray();
+                int first = random.Next(plans.Length);
+                int count = Math.Max(1, map.TilesWide * rows.Count / TilesPerUndergroundStructure);
+                for (int i = 0; i < count; i++)
+                {
+                    var plan = plans[(first + i) % plans.Length];
+                    if (FindCavePlace(map, random, plan, layer, rows[0], rows[^1], built) is not var (area, mirrored)) continue;
+
+                    if (addBackground != null)
+                    {
+                        for (int chunkY = area.Top / Global.ChunkSize; chunkY <= (area.Bottom - 1) / Global.ChunkSize; chunkY++)
+                            for (int chunkX = area.Left / Global.ChunkSize; chunkX <= (area.Right - 1) / Global.ChunkSize; chunkX++)
+                                addBackground(map.Chunks[chunkY * map.ChunksPerRow + chunkX]);
+                    }
+                    Build(map, plan, area.X, area.Y, random, mirrored);
+                    built.Add((plan, area));
+                }
+            }
+            return built;
+        }
+
+        /// <summary>Looks for a place in a layer where the entrance of a structure is at the floor of a cave. The rest can be in the rock.</summary>
+        private static (Rectangle Area, bool Mirrored)? FindCavePlace(Map map, Random random, Structure structure, Layer layer, int firstRow, int lastRow,
+            List<(Structure Structure, Rectangle Area)> built)
+        {
+            for (int attempt = 0; attempt < UndergroundAttempts; attempt++)
+            {
+                int x = random.Next(map.TilesWide), floor = random.Next(firstRow, lastRow + 1);
+                if (map.GetTileAt(x, floor).IsSolid) continue;
+                int lowest = Math.Min(lastRow, floor + MaxDrop);
+                while (floor <= lowest && !map.GetTileAt(x, floor).IsSolid) floor++;
+                if (floor > lowest) continue;
+
+                // Where the player stands in front of the entrance
+                if (!Enumerable.Range(1, EntranceHeight).All(up => map.GetTileAt(x, floor - up) is { IsSolid: false, Water: 0 })) continue;
+
+                bool mirrored = random.Next(2) == 0;
+                foreach (bool side in new[] { mirrored, !mirrored })
+                {
+                    var area = new Rectangle(side ? x - structure.Width : x + 1, floor - structure.Height + 1, structure.Width, structure.Height);
+                    if (map.GetLayer(area.Top) == layer && CanBuildInCave(map, area, built)) return (area, side);
+                }
+            }
+            return null;
+        }
+
+        private static bool CanBuildInCave(Map map, Rectangle area, List<(Structure Structure, Rectangle Area)> built)
+        {
+            if (area.Left < MapMargin || area.Right > map.TilesWide - MapMargin || area.Bottom > map.TilesHigh - MapMargin) return false;
+
+            var surroundings = area;
+            surroundings.Inflate(UndergroundDistanceX, UndergroundDistanceY);
+            if (built.Exists(other => other.Area.Intersects(surroundings))) return false;
+
+            var around = area;
+            around.Inflate(UndergroundMargin, UndergroundMargin);
+            for (int x = around.Left; x < around.Right; x++)
+            {
+                for (int y = around.Top; y < around.Bottom; y++)
+                {
+                    var tile = map.GetTileAt(x, y);
+                    if (tile == null || tile.Water > 0 || tile.PlacedItem != null || tile.MultiTileOffset != Point.Zero) return false;
+                    if (FallingBlockManager.Falls(tile.TileId) || tile.TileId == (int)TileType.FungalGrass) return false;
+                }
+            }
+
+            for (int x = area.Left; x < area.Right; x++)
+            {
+                if (!Enumerable.Range(area.Bottom - 1, MaxFoundation + 1).Any(y => map.GetTileAt(x, y)?.IsSolid == true)) return false;
+                if (area.Top < WorldDecorator.FindSurface(map, x) + MinCover) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Builds a worn down structure with its top left corner at a tile.</summary>
+        /// <param name="mirrored">Whether it faces the other side, or null for any of them.</param>
+        public static void Build(Map map, Structure structure, int left, int top, Random random, bool? mirrored = null)
         {
             int floor = top + structure.Height - 1;
-            bool mirrored = random.Next(2) == 0;
-            bool onSand = map.GetTileAt(left + structure.Width / 2, WorldDecorator.FindSurface(map, left + structure.Width / 2))?.TileId == (int)TileType.Sand;
+            bool isMirrored = mirrored ?? random.Next(2) == 0;
+            int middle = left + structure.Width / 2;
+            var ground = (TileType?)map.GetTileAt(middle, structure.IsUnderground ? floor + 1 : WorldDecorator.FindSurface(map, middle))?.TileId;
+            bool onSand = ground == TileType.Sand || (structure.IsUnderground && ground == TileType.Sandstone);
             var block = onSand ? TileType.SandstoneBrick : structure.Block;
             var roof = onSand ? TileType.SandstoneBrick : structure.Roof;
 
@@ -148,12 +264,12 @@ namespace TileMaster.Map
                     char symbol = structure.Rows[row][column];
                     if (symbol == ' ') continue;
 
-                    var tile = new Point(left + (mirrored ? structure.Width - 1 - column : column), top + row);
+                    var tile = new Point(left + (isMirrored ? structure.Width - 1 - column : column), top + row);
                     if (Structure.PlacedItems.TryGetValue(symbol, out var itemId))
                     {
                         var item = Global.ReferenceItems[(int)itemId];
                         // The mirrored tile is the top right one of the item
-                        items.Add((item, mirrored ? new Point(tile.X - item.Width + 1, tile.Y) : tile));
+                        items.Add((item, isMirrored ? new Point(tile.X - item.Width + 1, tile.Y) : tile));
                     }
 
                     bool isFloor = tile.Y == floor;
@@ -161,6 +277,8 @@ namespace TileMaster.Map
                     {
                         blocks[tile] = symbol == 'R' ? roof : symbol == '=' ? TileType.WoodenPlatform : block;
                     }
+                    // Rooms in the caves are dug out of the rock. Where a block is missing, the rock stays
+                    if (structure.IsUnderground && symbol != '#' && symbol != 'R') map.SetTileAsAir(map.GetTileAt(tile.X, tile.Y));
                     if (symbol != '#' && symbol != 'R' && random.NextDouble() >= WallDecay) walls.Add(tile);
                 }
             }
@@ -182,10 +300,20 @@ namespace TileMaster.Map
                 for (int y = floor + 1; map.GetTileAt(x, y) is CollisionTile below && !below.IsSolid; y++) map.SetTile(below, (int)block);
             }
 
+            if (structure.IsUnderground) RemoveLooseSpikes(map, new Rectangle(left, top, structure.Width, structure.Height));
+
             foreach (var (item, tile) in items)
             {
                 var target = map.GetTileAt(tile.X, tile.Y);
-                if (map.PlaceItem(target.ChunkId, target.GlobalId, item) && item.IsContainer) FillChest(map.containers.GetContainer(target.ContainerId.Value), random);
+                if (map.PlaceItem(target.ChunkId, target.GlobalId, item) && item.IsContainer) FillChest(map.containers.GetContainer(target.ContainerId.Value), map.GetLayer(tile.Y), random);
+            }
+
+            if (structure.IsUnderground && random.NextDouble() < LightChance)
+            {
+                int inside = random.Next(MaxLightDepth);
+                // On the floor, which is always there
+                var target = map.GetTileAt(isMirrored ? left + structure.Width - 1 - inside : left + inside, floor - 1);
+                map.PlaceItem(target.ChunkId, target.GlobalId, Global.ReferenceItems[(int)Lights[random.Next(Lights.Length)]]);
             }
         }
 
@@ -213,13 +341,25 @@ namespace TileMaster.Map
             return standing;
         }
 
-        private static void FillChest(Entity.Container container, Random random)
+        /// <summary>Removes the stalactites and stalagmites in and around an area that lost the block they grew from.</summary>
+        private static void RemoveLooseSpikes(Map map, Rectangle area)
         {
-            for (int slot = 0; slot < _loot.Length; slot++)
+            area.Inflate(1, 1);
+            for (int x = area.Left; x < area.Right; x++)
             {
-                var (item, min, max) = _loot[slot];
-                container.Items[slot] = new InventoryItem(Global.ReferenceItems[(int)item], random.Next(min, max + 1));
+                for (int y = area.Top; y < area.Bottom; y++)
+                {
+                    var tile = map.GetTileAt(x, y);
+                    int root = (TileType?)tile?.TileId switch { TileType.Stalactite => y - 1, TileType.Stalagmite => y + 1, _ => -1 };
+                    if (root >= 0 && map.GetTileAt(x, root)?.IsSolid != true) map.SetTileAsAir(tile);
+                }
             }
+        }
+
+        private static void FillChest(Entity.Container container, Layer layer, Random random)
+        {
+            var loot = LootTier.Find(Global.LootTiers, layer).Roll(random);
+            for (int slot = 0; slot < loot.Count; slot++) container.Items[slot] = loot[slot];
         }
     }
 }

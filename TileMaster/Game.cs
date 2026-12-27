@@ -404,6 +404,7 @@ namespace TileMaster
             //load item data
             Global.ReferenceItems = DataLoader.LoadItems(Content);
             Global.ItemSets = DataLoader.LoadItemSets(Global.ReferenceItems);
+            Global.LootTiers = DataLoader.LoadLootTiers(Global.ReferenceItems);
             //load recipes, which refer to the items
             CraftingManager = new CraftingManager();
             // It falls at the feet of the player

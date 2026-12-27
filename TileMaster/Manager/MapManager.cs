@@ -354,6 +354,10 @@ namespace TileMaster.Manager
             reportProgress?.Invoke("Building structures");
             var random = new System.Random(seed);
             var reserved = StructureGenerator.GetReservedColumns(StructureGenerator.Generate(map, random), map.TilesWide);
+            StructureGenerator.GenerateUnderground(map, random, chunk =>
+            {
+                if (chunk.BackgroundTiles == null) AddBackground(chunk, world);
+            });
 
             reportProgress?.Invoke("Planting trees");
             WorldDecorator.PlantTrees(map, random, reserved);
@@ -368,6 +372,9 @@ namespace TileMaster.Manager
             // After the slopes, where they don't grow
             reportProgress?.Invoke("Scattering plants");
             map.plants.PlantWorld(random, reserved);
+
+            reportProgress?.Invoke("Hanging cobwebs");
+            WorldDecorator.HangCobwebs(map, random);
             // these chunks are only saved; textures are chosen when they are loaded again
             map.ModifiedTiles.Clear();
             map.water.Sleep();

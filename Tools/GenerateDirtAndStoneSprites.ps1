@@ -3,10 +3,12 @@
 #
 # UIDirt.png, UIStone.png  the icons
 # atlas.png                gets the four variants of the dirt and its slope, and the three of the stone. The dirt under the
-#                          grass and the rock of the stalactites and the stalagmite are replaced too, but the blades of
-#                          grass and the outlines stay. Nothing else in it changes
+#                          grass is replaced too, but the blades stay. It also gets three stalactites and three
+#                          stalagmites, some of them in the 18th row. The last cell of the 21st row gets a map of the faces of the
+#                          first stone, which BlendAutotile reads and the game never draws. Nothing else in it changes
 #
-# Run GenerateIronOreSprites.ps1 and then GenerateCopperAndTinOreSprites.ps1 after it, as the ores copy the stone.
+# Run GenerateGraniteSprites.ps1, GenerateIronOreSprites.ps1 and then GenerateCopperAndTinOreSprites.ps1 after it, as the
+# granite and the ores copy the stone.
 #
 # Everything is placed at random, but always the same. What crosses a side of the tile is the same in all the variants, so
 # that any of them can be next to any other without a seam.
@@ -91,7 +93,8 @@ $crack = New-Color 87 84 89
 $StoneColumns = 3
 $StoneRows = 3
 
-function Get-Stone([int]$seed) {
+# With -Map, a gray for each face instead
+function Get-Stone([int]$seed, [switch]$Map) {
     $shared = [System.Random]::new(38)
     $random = [System.Random]::new($seed)
     $width = $Tile / $StoneColumns
@@ -118,6 +121,8 @@ function Get-Stone([int]$seed) {
             if ($distance -lt $nearest) { $nearest = $distance; $owner[$i] = $c }
         }
     }
+
+    if ($Map) { return , ($owner | ForEach-Object { $gray = 20 * ($_ + 1); New-Color $gray $gray $gray }) }
 
     $pixels = [System.Drawing.Color[]]::new($Tile * $Tile)
     for ($y = 0; $y -lt $Tile; $y++) {
@@ -163,6 +168,7 @@ function Set-Cell([int]$column, [int]$row, $pixels) {
 }
 for ($i = 0; $i -lt 4; $i++) { Set-Cell $i 0 $dirts[$i] }
 for ($i = 0; $i -lt 3; $i++) { Set-Cell $i 3 $stones[$i] }
+Set-Cell 5 20 (Get-Stone 331 -Map)
 
 $slope = for ($i = 0; $i -lt $dirt.Count; $i++) {
     $depth = $i % $Tile + [Math]::Floor($i / $Tile) - $last
@@ -181,18 +187,61 @@ foreach ($cell in $grassCells) {
     }
 }
 
-# The stalactites and the stalagmite keep their shape, with a dark edge on the side away from the light
-foreach ($cell in @(@(4, 2), @(5, 2), @(5, 4))) {
-    for ($i = 0; $i -lt $stone.Count; $i++) {
-        $inX = $i % $Tile
-        $inY = [Math]::Floor($i / $Tile)
-        $x = $cell[0] * $Tile + $inX
-        $y = $cell[1] * $Tile + $inY
-        if ($atlas.GetPixel($x, $y).A -eq 0) { continue }
-        $isEdge = $inX -lt $last -and $atlas.GetPixel($x + 1, $y).A -eq 0
-        $atlas.SetPixel($x, $y, $(if ($isEdge) { $crack } else { $stone[$i] }))
+# --- Stalactites and stalagmites: spikes of the same rock, lit from the left, with the rings they grow in ---
+
+# Highlight, lit side, body, shaded side and edge
+$spikeShades = @((New-Color 160 157 155), (New-Color 142 139 138), (New-Color 125 122 123), (New-Color 106 103 106), (New-Color 76 73 79))
+$behindShades = @((New-Color 128 125 126), (New-Color 118 115 117), (New-Color 107 104 107), (New-Color 94 91 95), (New-Color 70 67 73))
+$RootDepth = 2  # rows of plain stone at most, that go on from the block the spikes grow from
+
+# Each spike: middle, width at the root, length, and whether it is behind the others
+function Get-Spikes([double[][]]$spikes, [bool]$standing) {
+    $pixels = [System.Drawing.Color[]]::new($Tile * $Tile)
+    foreach ($spike in $spikes) {
+        $middle, $width, $length, $behind = $spike
+        $shades = if ($behind) { $behindShades } else { $spikeShades }
+        for ($depth = 0; $depth -lt $length; $depth++) {
+            # What stands is stumpier than what hangs. Both get wider at the root
+            $left = $length - $depth
+            $taper = [Math]::Pow($left / $length, $(if ($standing) { 0.6 } else { 0.8 }))
+            $wide = [Math]::Max(1, [Math]::Round($width * $taper + $(if ($depth -eq 0) { 2 } elseif ($depth -eq 1) { 1 } else { 0 })))
+            $start = [Math]::Round($middle - $wide / 2)
+            $ring = ($depth + [int]$middle) % 4
+            for ($i = 0; $i -lt $wide; $i++) {
+                $x = $start + $i
+                if ($x -lt 0 -or $x -gt $last) { continue }
+                $across = ($i + 0.5) / $wide
+                $shade = if ($wide -eq 1) { if ($left -le 1) { 1 } else { 2 } }
+                    elseif ($i -eq $wide - 1) { 4 }
+                    elseif ($across -lt 0.3) { 1 }
+                    elseif ($across -lt 0.62) { 2 }
+                    else { 3 }
+                # Under each ring there is a shadow, and its rim catches the light
+                if ($wide -gt 3 -and $depth -ge $RootDepth -and $shade -lt 4) {
+                    if ($ring -eq 0) { $shade = [Math]::Min(3, $shade + 1) } elseif ($ring -eq 1 -and $i -lt $wide / 2) { $shade-- }
+                }
+                $y = if ($standing) { $last - $depth } else { $depth }
+                $pixels[$y * $Tile + $x] = $shades[$shade]
+            }
+        }
     }
+    # The root has the faces of the block it grows from
+    for ($x = 0; $x -lt $Tile; $x++) {
+        for ($depth = 0; $depth -lt $RootDepth - ($x * 7 % 3 -eq 0); $depth++) {
+            $y = if ($standing) { $last - $depth } else { $depth }
+            if ($pixels[$y * $Tile + $x].A -gt 0) { $pixels[$y * $Tile + $x] = $stone[$y * $Tile + $x] }
+        }
+    }
+    return , $pixels
 }
+
+Set-Cell 4 2 (Get-Spikes @(@(8.5, 4, 5, 1), @(4, 7, 13, 0), @(12.5, 5, 8, 0)) $false)
+Set-Cell 5 2 (Get-Spikes @(@(3, 5, 7, 1), @(13.5, 4, 5, 1), @(8.5, 8, 15, 0)) $false)
+Set-Cell 1 17 (Get-Spikes @(@(6.5, 4, 5, 1), @(2.5, 4, 9, 0), @(11, 7, 12, 0)) $false)
+Set-Cell 5 4 (Get-Spikes @(@(13, 5, 6, 1), @(7, 9, 13, 0)) $true)
+Set-Cell 2 17 (Get-Spikes @(@(5, 7, 10, 0), @(11.5, 6, 6, 0)) $true)
+Set-Cell 3 17 (Get-Spikes @(@(7, 5, 8, 1), @(3, 5, 5, 0), @(11, 7, 11, 0)) $true)
+
 $atlas.Save($atlasPath)
 $atlas.Dispose()
 

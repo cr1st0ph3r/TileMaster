@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Generic;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 
@@ -12,6 +13,8 @@ namespace TileMaster.Map
     /// The ragged edges are drawn at startup and appended to the atlas, like the tiles of <see cref="MossAutotile"/>.
     /// A tile keeps the index of its edge (<see cref="BaseTile.BlendIndex"/>), which is only computed when the tile or one
     /// next to it changes. Drawing it takes one more sprite from the same atlas, and only for the tiles at a border.
+    /// Stone and granite have their faces of rock in the same places, so between them the edge follows the faces instead:
+    /// those that cross the side are whole, and of stone with a few grains of granite.
     /// </remarks>
     public static class BlendAutotile
     {
@@ -26,6 +29,8 @@ namespace TileMaster.Map
         private const int MaxDepth = 4;
         /// <summary>Loose grains get this much further, in pixels.</summary>
         private const int GrainDepth = 2;
+        /// <summary>Position in <see cref="Textures"/> of the stone, which only spills over granite.</summary>
+        private const int StoneMaterial = 0;
 
         private static readonly Point[] Sides = { new Point(0, -1), new Point(1, 0), new Point(0, 1), new Point(-1, 0) };
         private static readonly Point[] Diagonals = { new Point(1, -1), new Point(1, 1), new Point(-1, 1), new Point(-1, -1) };
@@ -155,23 +160,74 @@ namespace TileMaster.Map
             var result = new Color[width * height];
             Array.Copy(source, result, width * sourceHeight);
 
+            var faces = Global.AtlasMap["StoneFaces"].Rectangle;
             for (int material = 0; material < Textures.Length; material++)
             {
                 var texture = Global.AtlasMap[Textures[material]].Rectangle;
                 for (int key = 0; key < KeyPositions.Length; key++)
                 {
                     if (KeyPositions[key] < 0) continue;
+                    var covered = material == StoneMaterial ? FindFaces(source, width, faces, key) : null;
                     for (int variant = 0; variant < Variants; variant++)
                     {
                         var target = GetRectangle(GetIndex(material, key, variant));
                         for (int y = 0; y < size; y++)
                             for (int x = 0; x < size; x++)
-                                if (IsCovered(key, variant, x, y))
+                                if (covered != null ? covered[y * size + x] && !IsGraniteGrain(variant, x, y) : IsCovered(key, variant, x, y))
                                     result[(target.Y + y) * width + target.X + x] = source[(texture.Y + y) * width + texture.X + x];
                     }
                 }
             }
             return result;
+        }
+
+        /// <summary>The pixels of the faces of rock that cross the sides and the corners of a key.</summary>
+        /// <param name="map">The part of the atlas with a color for each face.</param>
+        private static bool[] FindFaces(Color[] source, int width, Rectangle map, int key)
+        {
+            int size = Global.TileSize;
+            int last = size - 1;
+            var found = new bool[size * size];
+            var pending = new Stack<Point>();
+
+            Color FaceAt(Point p) => source[(map.Y + p.Y) * width + map.X + p.X];
+            void Add(Point p)
+            {
+                if (found[p.Y * size + p.X]) return;
+                found[p.Y * size + p.X] = true;
+                pending.Push(p);
+            }
+
+            for (int i = 0; i < size; i++)
+            {
+                if ((key & 1) != 0) Add(new Point(i, 0));
+                if ((key & 2) != 0) Add(new Point(last, i));
+                if ((key & 4) != 0) Add(new Point(i, last));
+                if ((key & 8) != 0) Add(new Point(0, i));
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                if ((key & 16 << i) != 0) Add(new Point(Diagonals[i].X > 0 ? last : 0, Diagonals[i].Y > 0 ? last : 0));
+            }
+
+            // A face that leaves the tile comes back on the other side, but that part belongs to the next tile
+            while (pending.TryPop(out var point))
+            {
+                foreach (var side in Sides)
+                {
+                    var next = point + side;
+                    if (next.X < 0 || next.Y < 0 || next.X > last || next.Y > last) continue;
+                    if (FaceAt(next) == FaceAt(point)) Add(next);
+                }
+            }
+            return found;
+        }
+
+        /// <summary>Whether the granite shows through the stone at a pixel. Never at the sides, where the plain stone starts.</summary>
+        private static bool IsGraniteGrain(int variant, int x, int y)
+        {
+            int last = Global.TileSize - 1;
+            return x > 0 && y > 0 && x < last && y < last && Hash(x + variant * 31, y + 113) % 14 == 0;
         }
 
         private static bool IsCovered(int key, int variant, int x, int y)

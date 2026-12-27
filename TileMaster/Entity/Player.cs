@@ -310,8 +310,11 @@ namespace TileMaster.Entity
             }
         }
 
-        /// <summary>How fast the player walks compared to normal.</summary>
-        public float SpeedFactor => ActiveBonuses.SpeedFactor;
+        // From the tiles the player is in, like cobwebs
+        private float _tileSpeedFactor = 1f;
+
+        /// <summary>How fast the player walks compared to normal, with the bonuses and what slows it down, like cobwebs.</summary>
+        public float SpeedFactor => ActiveBonuses.SpeedFactor * _tileSpeedFactor;
 
         /// <summary>How high the player jumps compared to normal.</summary>
         public float JumpHeightFactor => ActiveBonuses.JumpHeightFactor;
@@ -699,6 +702,7 @@ namespace TileMaster.Entity
             // The time it is immune after each hit sets the pace
             int damage = GetDamageFromTiles(map);
             if (damage > 0) TakeDamage(damage, Vector2.Zero);
+            _tileSpeedFactor = map.GetPlayerSpeedFactor(GetRectangle());
             IsInWater = CheckIfInWater(map);
             IsHeadUnderwater = map.IsUnderwater(position + new Vector2(HitboxWidth / 2f, 0));
 

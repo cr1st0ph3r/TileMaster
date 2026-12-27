@@ -1199,5 +1199,16 @@
     "StackSize": 1,
     "EquipmentType": "Feet",
     "Defense": 1
+  },
+  {
+    "Id": 106,
+    "Name": "Cobweb",
+    "TextureName": "UICobweb",
+    "UIIcon": "UICobweb",
+    "Description": "Sticky threads from the underworld. Whoever walks into it slows down, except for those who live there.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 63,
+    "UseTime": 200
   }
 ]

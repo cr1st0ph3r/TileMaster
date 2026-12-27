@@ -403,7 +403,7 @@ namespace TileMaster.Map
                     }
 
                     // Check if already occupied by a solid block or another item
-                    if ((currentTile.IsSolid && currentTile.TileId != (int)TileType.Air) || PlatformHelper.IsPlatform(currentTile) || PlantSpecies.IsPlant(currentTile.TileId) || currentTile.PlacedItem != null || currentTile.MultiTileOffset != Point.Zero
+                    if ((currentTile.IsSolid && currentTile.TileId != (int)TileType.Air) || PlatformHelper.IsPlatform(currentTile) || PlantSpecies.IsPlant(currentTile.TileId) || currentTile.TileId == (int)TileType.Cobweb || currentTile.PlacedItem != null || currentTile.MultiTileOffset != Point.Zero
                         || (item.AttachesToBlocks && !IsOpenForAttachedItem(currentTile)) || (item.IsDoor && !IsOpenForBlock(currentTile)))
                     {
                         Notify("Area is already occupied.", Color.Red);
@@ -1345,16 +1345,30 @@ namespace TileMaster.Map
         public int GetContactDamage(Rectangle area)
         {
             int damage = 0;
+            foreach (var tile in GetTouchedTiles(area)) damage = Math.Max(damage, tile.ContactDamage);
+            return damage;
+        }
+
+        /// <summary>The lowest <see cref="ReferenceTile.PlayerSpeedFactor"/> of the tiles touched by an area in world pixels, or 1.</summary>
+        public float GetPlayerSpeedFactor(Rectangle area)
+        {
+            float factor = 1f;
+            foreach (var tile in GetTouchedTiles(area)) factor = Math.Min(factor, tile.PlayerSpeedFactor);
+            return factor;
+        }
+
+        /// <summary>The definitions of the tiles that an area in world pixels reaches into, not just brushes against.</summary>
+        private IEnumerable<ReferenceTile> GetTouchedTiles(Rectangle area)
+        {
             area.Inflate(-ContactMargin, -ContactMargin);
             for (int y = area.Top / Global.TileSize; y <= (area.Bottom - 1) / Global.TileSize; y++)
             {
                 for (int x = area.Left / Global.TileSize; x <= (area.Right - 1) / Global.TileSize; x++)
                 {
                     var tile = GetTileAt(x, y);
-                    if (tile != null) damage = Math.Max(damage, Global.ReferenceTiles[tile.TileId].ContactDamage);
+                    if (tile != null) yield return Global.ReferenceTiles[tile.TileId];
                 }
             }
-            return damage;
         }
 
         /// <summary>Whether a position in world pixels is below the surface of any water or lava.</summary>
@@ -1483,7 +1497,7 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Recomputes the texture of the dirt, mud, grass and moss tiles, and the edges between materials, in a rectangle of global tile coordinates (inclusive).
+        /// Recomputes the texture of the dirt, mud, grass, moss, stalactite and stalagmite tiles, and the edges between materials, in a rectangle of global tile coordinates (inclusive).
         /// </summary>
         public void RefreshGrassVisuals(int minX, int minY, int maxX, int maxY)
         {
@@ -1498,6 +1512,7 @@ namespace TileMaster.Map
                     var tile = GetTileAt(x, y);
                     GrassAutotile.Apply(this, tile);
                     MossAutotile.Apply(this, tile);
+                    SpikeAutotile.Apply(this, tile);
                     BlendAutotile.Apply(this, tile);
                 }
             }

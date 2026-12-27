@@ -64,6 +64,7 @@
         PalmTrunk = 59,
         BorealWoodBlock = 60,
         PalmWoodBlock = 61,
-        IpeWoodBlock = 62
+        IpeWoodBlock = 62,
+        Cobweb = 63
     }
 }

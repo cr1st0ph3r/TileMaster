@@ -1,0 +1,88 @@
+[
+  {
+    "Name": "Workshop",
+    "Layer": "Surface",
+    "Items": [
+      { "Item": "Hammer" },
+      { "Item": "Slingshot" },
+      { "Item": "Pebble", "Min": 30, "Max": 50 },
+      { "Item": "Torch", "Min": 10, "Max": 20 },
+      { "Item": "Wooden Block", "Min": 20, "Max": 40 },
+      { "Item": "Roof Tiles", "Min": 5, "Max": 15 },
+      { "Item": "Copper Ingot", "Min": 3, "Max": 6 }
+    ]
+  },
+  {
+    "Name": "Copper",
+    "Layer": "Caverns",
+    "OneOf": [
+      { "Item": "Copper Helmet" },
+      { "Item": "Copper Chestplate" },
+      { "Item": "Copper Leggings" },
+      { "Item": "Copper Boots" },
+      { "Item": "Copper Gloves" },
+      { "Item": "Copper Sword" },
+      { "Item": "Wooden Bow" },
+      { "Item": "Slime Slayer" }
+    ],
+    "Items": [
+      { "Item": "Torch", "Min": 8, "Max": 15 },
+      { "Item": "Healing Potion", "Chance": 0.6, "Min": 1, "Max": 3 },
+      { "Item": "Copper Ingot", "Chance": 0.6, "Min": 2, "Max": 5 },
+      { "Item": "Wooden Arrow", "Chance": 0.5, "Min": 15, "Max": 30 },
+      { "Item": "Pebble", "Chance": 0.3, "Min": 20, "Max": 40 },
+      { "Item": "Wooden Platform", "Chance": 0.3, "Min": 10, "Max": 20 },
+      { "Item": "Swiftness Potion", "Chance": 0.3, "Min": 1, "Max": 2 },
+      { "Item": "Glow Potion", "Chance": 0.3, "Min": 1, "Max": 2 }
+    ]
+  },
+  {
+    "Name": "Bronze",
+    "Layer": "Underground",
+    "OneOf": [
+      { "Item": "Bronze Helmet" },
+      { "Item": "Bronze Chestplate" },
+      { "Item": "Bronze Leggings" },
+      { "Item": "Bronze Boots" },
+      { "Item": "Bronze Gloves" },
+      { "Item": "Bronze Sword" },
+      { "Item": "Bronze Pickaxe" },
+      { "Item": "Mining Helmet" }
+    ],
+    "Items": [
+      { "Item": "Torch", "Min": 10, "Max": 20 },
+      { "Item": "Healing Potion", "Chance": 0.7, "Min": 2, "Max": 4 },
+      { "Item": "Bronze Ingot", "Chance": 0.6, "Min": 3, "Max": 6 },
+      { "Item": "Fire Arrow", "Chance": 0.5, "Min": 15, "Max": 30 },
+      { "Item": "Tin Ingot", "Chance": 0.4, "Min": 3, "Max": 6 },
+      { "Item": "Spelunker Potion", "Chance": 0.35, "Min": 1, "Max": 2 },
+      { "Item": "Ironskin Potion", "Chance": 0.35, "Min": 1, "Max": 2 },
+      { "Item": "Glow Potion", "Chance": 0.3, "Min": 1, "Max": 2 },
+      { "Item": "Lantern", "Chance": 0.3, "Min": 1, "Max": 2 }
+    ]
+  },
+  {
+    "Name": "Iron",
+    "Layer": "Underworld",
+    "OneOf": [
+      { "Item": "Iron Helmet" },
+      { "Item": "Iron Chestplate" },
+      { "Item": "Iron Leggings" },
+      { "Item": "Iron Boots" },
+      { "Item": "Iron Gloves" },
+      { "Item": "Iron Sword" },
+      { "Item": "Iron Pickaxe" }
+    ],
+    "Items": [
+      { "Item": "Steel Sword", "Chance": 0.08 },
+      { "Item": "Greater Healing Potion", "Chance": 0.8, "Min": 2, "Max": 4 },
+      { "Item": "Iron Ingot", "Chance": 0.7, "Min": 4, "Max": 8 },
+      { "Item": "Fire Arrow", "Chance": 0.6, "Min": 30, "Max": 50 },
+      { "Item": "Lava Ward Potion", "Chance": 0.5, "Min": 1, "Max": 2 },
+      { "Item": "Ironskin Potion", "Chance": 0.5, "Min": 1, "Max": 3 },
+      { "Item": "Spelunker Potion", "Chance": 0.4, "Min": 1, "Max": 2 },
+      { "Item": "Lantern", "Chance": 0.4, "Min": 1, "Max": 3 },
+      { "Item": "Emberbloom Seed", "Chance": 0.3, "Min": 1, "Max": 2 }
+    ]
+  }
+]

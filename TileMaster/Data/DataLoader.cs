@@ -292,13 +292,66 @@ namespace TileMaster.Data
                 {
                     Exception Invalid(string problem) => new System.IO.InvalidDataException($"Mob \"{mob.Name}\", drop \"{drop.Item}\": {problem}");
 
-                    drop.ItemId = items.FirstOrDefault(i => i.Name == drop.Item)?.Id ?? throw Invalid("there is no item with this name.");
-                    if (!(drop.Chance > 0 && drop.Chance <= 1)) throw Invalid("Chance must be above 0 and at most 1.");
-                    if (drop.Min < 1) throw Invalid("Min must be at least 1.");
-                    if (drop.Max < drop.Min) throw Invalid("Max can't be less than Min.");
+                    CompleteDrop(drop, items, Invalid);
                 }
             }
             return mobs;
+        }
+
+        /// <summary>Finds the id of the item of a drop, and checks the rest of it.</summary>
+        /// <returns>The item.</returns>
+        private static Item CompleteDrop(MobDrop drop, IReadOnlyList<Item> items, Func<string, Exception> invalid)
+        {
+            var item = items.FirstOrDefault(i => i.Name == drop.Item) ?? throw invalid("there is no item with this name.");
+            drop.ItemId = item.Id;
+            if (!(drop.Chance > 0 && drop.Chance <= 1)) throw invalid("Chance must be above 0 and at most 1.");
+            if (drop.Min < 1) throw invalid("Min must be at least 1.");
+            if (drop.Max < drop.Min) throw invalid("Max can't be less than Min.");
+            return item;
+        }
+
+        /// <summary>
+        /// Loads what the chests of new worlds have from a JSON file.
+        /// </summary>
+        /// <param name="items">The items that the loot can refer to by name.</param>
+        public static List<LootTier> LoadLootTiers(IReadOnlyList<Item> items)
+        {
+            return ParseLootTiers(System.IO.File.ReadAllText(Global.ChestLootDataLocation), items);
+        }
+
+        /// <summary>
+        /// Reads the tiers of the loot of chests from JSON, finding the ids of their items.
+        /// </summary>
+        /// <exception cref="JsonException">The JSON is malformed, or has missing, unknown or repeated properties.</exception>
+        /// <exception cref="System.IO.InvalidDataException">A tier is not valid, e.g. it refers to an item that doesn't exist, or they are not in order.</exception>
+        public static List<LootTier> ParseLootTiers(string json, IReadOnlyList<Item> items)
+        {
+            // Strict, so that a typo is reported instead of being ignored
+            var array = JArray.Parse(json, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+            var serializer = JsonSerializer.Create(new JsonSerializerSettings { MissingMemberHandling = MissingMemberHandling.Error });
+            var tiers = array.ToObject<List<LootTier>>(serializer);
+            if (tiers.Count == 0) throw new System.IO.InvalidDataException("There are no loot tiers.");
+
+            int slots = new Container().Items.Count;
+            LootTier above = null;
+            foreach (var tier in tiers)
+            {
+                Exception InvalidTier(string problem) => new System.IO.InvalidDataException($"Loot tier \"{tier.Name}\": {problem}");
+
+                if (above != null && tier.Layer <= above.Layer) throw InvalidTier($"its Layer must be below that of \"{above.Name}\".");
+                if (tier.Items.Count + tier.OneOf.Count == 0) throw InvalidTier("it has no items.");
+                if (tier.Items.Count + 1 > slots) throw InvalidTier($"it has more items than fit in a chest, {slots}.");
+                foreach (var drop in tier.OneOf.Concat(tier.Items))
+                {
+                    Exception Invalid(string problem) => InvalidTier($"item \"{drop.Item}\": {problem}");
+
+                    var item = CompleteDrop(drop, items, Invalid);
+                    if (drop.Max > item.StackSize) throw Invalid($"Max can't be more than a stack of them, {item.StackSize}.");
+                }
+                if (tier.OneOf.Exists(drop => drop.Chance != 1)) throw InvalidTier("those of OneOf can't have a Chance, because all of them are as likely.");
+                above = tier;
+            }
+            return tiers;
         }
 
         /// <summary>

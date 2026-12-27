@@ -129,7 +129,7 @@ namespace TileMaster.Test
         [Fact]
         public void Edge_CoversOnlyTheSideOfTheOtherMaterial()
         {
-            const int width = 400, height = 256;
+            const int width = 400, height = 336;
             Fill(TileType.Dirt);
             for (int x = X - 3; x <= X + 3; x++) Set(x, Y - 1, TileType.Sand);
             _map.UpdateModifiedTiles();
@@ -146,6 +146,33 @@ namespace TileMaster.Test
                 Assert.Equal(Color.White, result[area.Top * width + x]);
                 for (int y = area.Top + 6; y < area.Bottom; y++) Assert.Equal(default, result[y * width + x]);
             }
+        }
+
+        [Fact]
+        public void StoneOverGranite_CoversTheWholeFacesThatCrossTheSide()
+        {
+            const int width = 400, height = 336;
+            Fill(TileType.Granite);
+            for (int x = X - 3; x <= X + 3; x++) Set(x, Y - 1, TileType.Stone);
+            _map.UpdateModifiedTiles();
+            // Two faces: one takes the upper 9 rows and the other what is below
+            var atlas = new Color[width * height];
+            System.Array.Fill(atlas, Color.White);
+            var faces = Global.AtlasMap["StoneFaces"].Rectangle;
+            for (int y = faces.Top + 9; y < faces.Bottom; y++)
+                for (int x = faces.Left; x < faces.Right; x++) atlas[y * width + x] = Color.Gray;
+
+            var result = BlendAutotile.ComposeAtlas(atlas, width, height, out _);
+
+            var area = BlendAutotile.GetRectangle(At(X, Y).BlendIndex);
+            int covered = 0;
+            for (int x = area.Left; x < area.Right; x++)
+            {
+                Assert.Equal(Color.White, result[area.Top * width + x]);
+                for (int y = area.Top; y < area.Top + 9; y++) if (result[y * width + x] == Color.White) covered++;
+                for (int y = area.Top + 9; y < area.Bottom; y++) Assert.Equal(default, result[y * width + x]);
+            }
+            Assert.InRange(covered, 9 * 16 * 3 / 4, 9 * 16); // some grains of granite show
         }
     }
 }

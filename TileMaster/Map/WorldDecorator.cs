@@ -104,6 +104,53 @@ namespace TileMaster.Map
             return feet.Count;
         }
 
+        /// <summary>How many of the corners under the ceilings of the underworld have cobwebs, from 0 to 1.</summary>
+        private const double CobwebChance = 0.35;
+
+        /// <summary>The most tiles that a cobweb reaches from its corner, along the ceiling and down the wall.</summary>
+        private const int MaxCobwebSize = 3;
+
+        /// <summary>
+        /// Hangs cobwebs in the corners between the ceilings and the walls of the caves of the underworld.
+        /// Must be called after everything else that grows in the caves, which needs the room.
+        /// </summary>
+        /// <returns>The number of tiles with cobweb.</returns>
+        public static int HangCobwebs(Map map, Random random)
+        {
+            bool IsWall(int x, int y) => map.GetTileAt(x, y)?.IsSolid == true;
+
+            int hung = 0;
+            for (int y = 1; y < map.TilesHigh; y++)
+            {
+                if (map.GetLayer(y) != Layer.Underworld) continue;
+                for (int x = 0; x < map.TilesWide; x++)
+                {
+                    if (!IsOpen(map, x, y) || !IsWall(x, y - 1)) continue;
+                    bool wallOnLeft = IsWall(x - 1, y);
+                    if (!wallOnLeft && !IsWall(x + 1, y)) continue;
+                    if (random.NextDouble() >= CobwebChance) continue;
+
+                    // A triangle that fills the corner
+                    int size = random.Next(1, MaxCobwebSize + 1);
+                    int away = wallOnLeft ? 1 : -1;
+                    for (int row = 0; row < size && IsOpen(map, x, y + row); row++)
+                    {
+                        for (int column = 0; column < size - row && IsOpen(map, x + column * away, y + row); column++)
+                        {
+                            map.SetTile(map.GetTileAt(x + column * away, y + row), (int)TileType.Cobweb);
+                            hung++;
+                        }
+                    }
+                }
+            }
+            return hung;
+        }
+
+        /// <summary>Whether there is only air at a tile, without water, lava or items.</summary>
+        private static bool IsOpen(Map map, int x, int y) =>
+            map.GetTileAt(x, y) is CollisionTile tile && tile.TileId == (int)TileType.Air && tile.Water == 0
+            && tile.PlacedItem == null && tile.MultiTileOffset == Microsoft.Xna.Framework.Point.Zero;
+
         /// <summary>Tiles kept free of trees on each side of the middle of the map, where new players appear.</summary>
         private const int SpawnClearing = 20;
 

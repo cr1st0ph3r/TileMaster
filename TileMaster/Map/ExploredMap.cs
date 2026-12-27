@@ -73,6 +73,7 @@ namespace TileMaster.Map
             [TileType.Mud] = new Color(76, 56, 48),
             [TileType.ClayBrick] = new Color(174, 106, 84),
             [TileType.MudBrick] = new Color(118, 90, 68),
+            [TileType.Cobweb] = new Color(186, 188, 198),
             [TileType.Glass] = new Color(186, 224, 234),
             [TileType.FungalGrass] = new Color(72, 208, 150),
             [TileType.TallFungalGrass] = new Color(110, 226, 170),

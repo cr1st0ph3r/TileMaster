@@ -272,3 +272,11 @@
 			Metal gear is stronger. The whole armor of copper, bronze and iron now gives 8, 11 and 14 defense, and the swords of copper, bronze, iron and steel deal 15, 20, 26 and 32 damage.
 			Reaching a level now plays a sound.
 			Redraw the dirt and the stone, also under the grass, in the ores and in the stalactites. Stone now has three variants, so that it repeats less.
+			Redraw the granite with the pattern of the stone. Where the two meet, their faces of rock now fit together.
+			Redraw the stalactites and the stalagmites to match the stone, with three variants of each. One of the old stalactites was never shown.
+			Stalactites and stalagmites that grow from granite are now of granite too.
+			Add cobwebs to the caves of the underworld in new worlds. The player walks at half speed through them, but mobs don't. They can be mined, and placed elsewhere.
+			Add abandoned structures to the caves of new worlds: shelters, storerooms, forges and vaults, each with a chest. The deeper they are, the better what the chest has: gear of copper, then of bronze, and of iron in the underworld.
+			What the chests have is now in tiers by depth, in ChestLoot.json.
+			Fix the crowns of trees hanging over the buildings of the surface in new worlds.
+			Some of the structures in the caves of new worlds have a torch or a lantern at the entrance, so that they are easier to find.

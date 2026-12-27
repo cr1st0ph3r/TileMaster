@@ -105,7 +105,7 @@
     "Name": "Stalactite1",
     "X": 4,
     "Y": 2,
-    "Alt": [ 18 ]
+    "Alt": [ 17, 18, 119 ]
   },
   {
     "Id": 18,
@@ -189,7 +189,8 @@
     "Id": 30,
     "Name": "Stalagmite1",
     "X": 5,
-    "Y": 4
+    "Y": 4,
+    "Alt": [ 30, 120, 121 ]
   },
   {
     "Id": 31,
@@ -727,5 +728,86 @@
     "Name": "IpeWoodBlockSlope3",
     "X": 4,
     "Y": 20
+  },
+  {
+    "Id": 118,
+    "Name": "StoneFaces",
+    "X": 5,
+    "Y": 20
+  },
+  {
+    "Id": 119,
+    "Name": "Stalactite3",
+    "X": 1,
+    "Y": 17
+  },
+  {
+    "Id": 120,
+    "Name": "Stalagmite2",
+    "X": 2,
+    "Y": 17
+  },
+  {
+    "Id": 121,
+    "Name": "Stalagmite3",
+    "X": 3,
+    "Y": 17
+  },
+  {
+    "Id": 122,
+    "Name": "GraniteStalactite1",
+    "X": 0,
+    "Y": 21,
+    "Alt": [ 122, 123, 124 ]
+  },
+  {
+    "Id": 123,
+    "Name": "GraniteStalactite2",
+    "X": 1,
+    "Y": 21
+  },
+  {
+    "Id": 124,
+    "Name": "GraniteStalactite3",
+    "X": 2,
+    "Y": 21
+  },
+  {
+    "Id": 125,
+    "Name": "GraniteStalagmite1",
+    "X": 3,
+    "Y": 21,
+    "Alt": [ 125, 126, 127 ]
+  },
+  {
+    "Id": 126,
+    "Name": "GraniteStalagmite2",
+    "X": 4,
+    "Y": 21
+  },
+  {
+    "Id": 127,
+    "Name": "GraniteStalagmite3",
+    "X": 5,
+    "Y": 21
+  },
+  {
+    "Id": 128,
+    "Name": "Cobweb1",
+    "X": 0,
+    "Y": 22,
+    "Alt": [ 128, 129, 130 ]
+  },
+  {
+    "Id": 129,
+    "Name": "Cobweb2",
+    "X": 1,
+    "Y": 22
+  },
+  {
+    "Id": 130,
+    "Name": "Cobweb3",
+    "X": 2,
+    "Y": 22
   }
 ]
