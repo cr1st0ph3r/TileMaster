@@ -1,5 +1,5 @@
 # Generates the sprites of what is made of metal: the armor, swords and pickaxes of iron, copper and bronze, and the ingots of copper, tin and bronze.
-# Also those of the wooden armor and sword, which are the same in the colors of wood.
+# Also those of the wooden armor and sword, which are the same in the colors of wood, and of the cactus armor, which has spines too.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateMetalGearSprites.ps1
 #
 # Items\<name>\<file>.png  the item
@@ -26,6 +26,8 @@ $metals = @{
     Bronze = @((New-Color 50 38 20), (New-Color 112 82 34), (New-Color 156 120 50), (New-Color 202 166 82), (New-Color 246 224 152), (New-Color 104 48 40))
     # Not a metal, but drawn the same way. The straps are of rope
     Wood   = @((New-Color 48 30 18), (New-Color 98 64 36), (New-Color 134 92 54), (New-Color 170 122 76), (New-Color 204 160 108), (New-Color 206 186 138))
+    # The greens of the cactus sword. The shine is the color of the spines
+    Cactus = @((New-Color 24 52 30), (New-Color 50 102 50), (New-Color 74 138 62), (New-Color 122 186 88), (New-Color 226 224 178), (New-Color 206 186 138))
 }
 
 # In the drawings each letter is one of those colors, a dot is transparent
@@ -134,6 +136,17 @@ function Save-Sprite([string[]]$rows, [int]$scale, $colors, [string]$path) {
     $bitmap.Dispose()
 }
 
+# Puts spines all over a drawing, in the color of the shine, but not on its outline, shade or straps
+function Add-Spines([string[]]$rows) {
+    for ($y = 0; $y -lt $rows.Count; $y++) {
+        $row = $rows[$y].Replace('w', 'l').ToCharArray()
+        for ($x = 0; $x -lt $row.Length; $x++) {
+            if (($x + 2 * $y) % 5 -eq 0 -and 'ln'.Contains([string]$row[$x])) { $row[$x] = 'w' }
+        }
+        [string]::new($row)
+    }
+}
+
 function Get-ItemPath([string]$name) {
     $dir = (New-Item -ItemType Directory -Force (Join-Path $ContentDir "Items\$name")).FullName
     return Join-Path $dir "$($name.Replace(' ', '')).png"
@@ -142,8 +155,9 @@ function Get-IconPath([string]$name) { return Join-Path $ContentDir "UI\UI$($nam
 
 function Save-Armor([string]$metal, [string]$prefix = $metal, [string[]]$made = $pieces.Keys) {
     foreach ($piece in $made) {
-        Save-Sprite $pieces[$piece] 1 $metals[$metal] (Get-ItemPath "$prefix $piece")
-        Save-Sprite $pieces[$piece] 2 $metals[$metal] (Get-IconPath "$prefix $piece")
+        $rows = if ($metal -eq 'Cactus') { Add-Spines $pieces[$piece] } else { $pieces[$piece] }
+        Save-Sprite $rows 1 $metals[$metal] (Get-ItemPath "$prefix $piece")
+        Save-Sprite $rows 2 $metals[$metal] (Get-IconPath "$prefix $piece")
     }
 }
 
@@ -180,10 +194,11 @@ function Save-Recolored([string]$original, [string]$metal, [string]$name) {
 
 foreach ($metal in 'Iron', 'Copper', 'Bronze') { Save-Armor $metal }
 Save-Armor 'Wood' 'Wooden' @('Helmet', 'Chestplate', 'Leggings')
-Save-Recolored 'Sword' 'Wood' 'Wooden Sword'
+Save-Armor 'Cactus' 'Cactus' @('Helmet', 'Chestplate', 'Leggings')
+Save-Recolored 'Steel Sword' 'Wood' 'Wooden Sword'
 foreach ($metal in 'Copper', 'Tin', 'Bronze') { Save-Recolored 'Iron Ingot' $metal "$metal Ingot" }
 foreach ($metal in 'Iron', 'Copper', 'Bronze') {
     $colors = if ($metal -eq 'Iron') { 'DarkIron' } else { $metal }
-    Save-Recolored 'Sword' $colors "$metal Sword"
+    Save-Recolored 'Steel Sword' $colors "$metal Sword"
     Save-Recolored 'Pickaxe' $colors "$metal Pickaxe"
 }

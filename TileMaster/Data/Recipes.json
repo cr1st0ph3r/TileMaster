@@ -77,6 +77,12 @@
     "Output": "Wooden Sword"
   },
   {
+    "Name": "Slime Slayer",
+    "Station": "Crafting Table",
+    "Ingredients": { "Wooden Sword": 1, "Gel": 10 },
+    "Output": "Slime Slayer"
+  },
+  {
     "Name": "Wooden Helmet",
     "Station": "Crafting Table",
     "Ingredients": { "Any Wood": 5 },
@@ -119,6 +125,24 @@
     "Station": "Crafting Table",
     "Ingredients": { "Cactus": 8 },
     "Output": "Cactus Sword"
+  },
+  {
+    "Name": "Cactus Helmet",
+    "Station": "Crafting Table",
+    "Ingredients": { "Cactus": 5 },
+    "Output": "Cactus Helmet"
+  },
+  {
+    "Name": "Cactus Chestplate",
+    "Station": "Crafting Table",
+    "Ingredients": { "Cactus": 8 },
+    "Output": "Cactus Chestplate"
+  },
+  {
+    "Name": "Cactus Leggings",
+    "Station": "Crafting Table",
+    "Ingredients": { "Cactus": 7 },
+    "Output": "Cactus Leggings"
   },
   {
     "Name": "Clay Brick",

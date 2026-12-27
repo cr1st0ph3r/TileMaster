@@ -2,6 +2,7 @@
   {
     "Id": 0,
     "Name": "Slime",
+    "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 100,
     "JumpVelocity": 350,
@@ -32,6 +33,7 @@
   {
     "Id": 1,
     "Name": "Snail",
+    "Family": "Snail",
     "Movement": "Snail",
     "WalkFrames": 1,
     "MoveSpeed": 10,
@@ -49,6 +51,7 @@
   {
     "Id": 2,
     "Name": "Zombie",
+    "Family": "Zombie",
     "Movement": "Walk",
     "MoveSpeed": 90,
     "WalkFrames": 8,
@@ -86,6 +89,7 @@
   {
     "Id": 3,
     "Name": "Green Slime",
+    "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 130,
     "JumpVelocity": 350,
@@ -117,6 +121,7 @@
   {
     "Id": 4,
     "Name": "Red Slime",
+    "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 170,
     "JumpVelocity": 400,
@@ -147,6 +152,7 @@
   {
     "Id": 5,
     "Name": "Purple Slime",
+    "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 140,
     "JumpVelocity": 460,
@@ -178,6 +184,7 @@
   {
     "Id": 6,
     "Name": "Sand Slime",
+    "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 120,
     "JumpVelocity": 380,
@@ -211,6 +218,7 @@
   {
     "Id": 7,
     "Name": "Ice Slime",
+    "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 110,
     "JumpVelocity": 380,
@@ -244,6 +252,7 @@
   {
     "Id": 8,
     "Name": "Miner Zombie",
+    "Family": "Zombie",
     "Movement": "Walk",
     "MoveSpeed": 90,
     "WalkFrames": 8,
@@ -277,6 +286,7 @@
   {
     "Id": 9,
     "Name": "Fungal Zombie",
+    "Family": "Zombie",
     "Movement": "Walk",
     "MoveSpeed": 80,
     "WalkFrames": 8,
@@ -308,6 +318,7 @@
   {
     "Id": 10,
     "Name": "Fungal Slime",
+    "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 120,
     "JumpVelocity": 400,
@@ -340,6 +351,7 @@
   {
     "Id": 11,
     "Name": "Glowing Snail",
+    "Family": "Snail",
     "Movement": "Snail",
     "WalkFrames": 1,
     "MoveSpeed": 10,

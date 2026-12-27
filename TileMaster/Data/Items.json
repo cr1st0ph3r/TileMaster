@@ -66,7 +66,6 @@
     "Id": 5,
     "Name": "Slingshot",
     "Description": "Shoots pebbles at the cursor.",
-    "TextureName": "Slingshot",
     "StackSize": 1,
     "UIIcon": "UISlingshot",
     "IsTool": true,
@@ -121,9 +120,9 @@
     "Id": 9,
     "Name": "Steel Sword",
     "Age": "Iron",
-    "TextureName": "Sword",
+    "TextureName": "SteelSword",
     "StackSize": 1,
-    "UIIcon": "UISword",
+    "UIIcon": "UISteelSword",
     "Description": "Polished until it shines. The hardest hitting of the swords.",
     "IsTool": true,
     "IsWeapon": true,
@@ -304,7 +303,6 @@
     "Name": "Iron Bucket",
     "Age": "Iron",
     "Description": "Use it on water or lava to take some with you.",
-    "TextureName": "UIIronBucket",
     "StackSize": 1,
     "UIIcon": "UIIronBucket",
     "IsTool": true,
@@ -316,7 +314,6 @@
     "Id": 24,
     "Name": "Water Bucket",
     "Description": "An iron bucket full of water. Use it to pour the water out.",
-    "TextureName": "UIWaterBucket",
     "StackSize": 1,
     "UIIcon": "UIWaterBucket",
     "IsTool": true,
@@ -328,7 +325,6 @@
     "Id": 25,
     "Name": "Lava Bucket",
     "Description": "An iron bucket full of lava. Use it to pour the lava out, but not on yourself.",
-    "TextureName": "UILavaBucket",
     "StackSize": 1,
     "UIIcon": "UILavaBucket",
     "IsTool": true,
@@ -912,7 +908,6 @@
   {
     "Id": 76,
     "Name": "Sunpetal",
-    "TextureName": "UISunpetal",
     "UIIcon": "UISunpetal",
     "Description": "A bright flower that grows wild on the grass of the surface."
   },
@@ -930,7 +925,6 @@
   {
     "Id": 78,
     "Name": "Paleroot",
-    "TextureName": "UIPaleroot",
     "UIIcon": "UIPaleroot",
     "Description": "A pale bulb with a faint glow. Grows wild on the stone and the dirt of the caves."
   },
@@ -948,7 +942,6 @@
   {
     "Id": 80,
     "Name": "Emberbloom",
-    "TextureName": "UIEmberbloom",
     "UIIcon": "UIEmberbloom",
     "Description": "A flower as warm as an ember. Grows wild on fungal grass, but rarely."
   },
@@ -966,7 +959,6 @@
   {
     "Id": 82,
     "Name": "Glass Bottle",
-    "TextureName": "UIGlassBottle",
     "UIIcon": "UIGlassBottle",
     "Description": "Holds a potion. Used up when the potion is drunk."
   },
@@ -986,7 +978,6 @@
   {
     "Id": 84,
     "Name": "Healing Potion",
-    "TextureName": "UIHealingPotion",
     "UIIcon": "UIHealingPotion",
     "Description": "Closes light wounds at once.",
     "StackSize": 20,
@@ -997,7 +988,6 @@
   {
     "Id": 85,
     "Name": "Swiftness Potion",
-    "TextureName": "UISwiftnessPotion",
     "UIIcon": "UISwiftnessPotion",
     "Description": "You walk a quarter faster.",
     "StackSize": 20,
@@ -1009,7 +999,6 @@
   {
     "Id": 86,
     "Name": "Ironskin Potion",
-    "TextureName": "UIIronskinPotion",
     "UIIcon": "UIIronskinPotion",
     "Description": "Adds 4 to your defense.",
     "StackSize": 20,
@@ -1021,7 +1010,6 @@
   {
     "Id": 87,
     "Name": "Glow Potion",
-    "TextureName": "UIGlowPotion",
     "UIIcon": "UIGlowPotion",
     "Description": "You shine, and light the way with your hands free.",
     "StackSize": 20,
@@ -1033,7 +1021,6 @@
   {
     "Id": 88,
     "Name": "Greater Healing Potion",
-    "TextureName": "UIGreaterHealingPotion",
     "UIIcon": "UIGreaterHealingPotion",
     "Description": "Closes deep wounds at once.",
     "StackSize": 20,
@@ -1044,7 +1031,6 @@
   {
     "Id": 89,
     "Name": "Lava Ward Potion",
-    "TextureName": "UILavaWardPotion",
     "UIIcon": "UILavaWardPotion",
     "Description": "Lava does nothing to you. Get out before it ends.",
     "StackSize": 20,
@@ -1056,7 +1042,6 @@
   {
     "Id": 90,
     "Name": "Spelunker Potion",
-    "TextureName": "UISpelunkerPotion",
     "UIIcon": "UISpelunkerPotion",
     "Description": "The ores around you glow faintly, even inside the rock.",
     "StackSize": 20,
@@ -1166,5 +1151,43 @@
     "IsTile": true,
     "TileId": 62,
     "UseTime": 200
+  },
+  {
+    "Id": 101,
+    "Name": "Slime Slayer",
+    "VariantOf": "Wooden Sword",
+    "Quality": "Magical",
+    "Description": "It looks like any wooden sword, but slimes know better.",
+    "BonusDamage": { "Slime": 5 }
+  },
+  {
+    "Id": 102,
+    "Name": "Cactus Helmet",
+    "TextureName": "CactusHelmet",
+    "UIIcon": "UICactusHelmet",
+    "Description": "A hollow cactus with holes for the eyes. Mind the spines when putting it on.",
+    "StackSize": 1,
+    "EquipmentType": "Head",
+    "Defense": 1
+  },
+  {
+    "Id": 103,
+    "Name": "Cactus Chestplate",
+    "TextureName": "CactusChestplate",
+    "UIIcon": "UICactusChestplate",
+    "Description": "Slabs of cactus with the spines on the outside. Nobody will hug you.",
+    "StackSize": 1,
+    "EquipmentType": "Chest",
+    "Defense": 1
+  },
+  {
+    "Id": 104,
+    "Name": "Cactus Leggings",
+    "TextureName": "CactusLeggings",
+    "UIIcon": "UICactusLeggings",
+    "Description": "Cactus around the legs. Sitting down is not advised.",
+    "StackSize": 1,
+    "EquipmentType": "Legs",
+    "Defense": 1
   }
 ]

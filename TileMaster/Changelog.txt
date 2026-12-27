@@ -258,3 +258,11 @@
 			The snail has a new, sharper sprite.
 			Every kind of tree now gives its own wood: boreal wood from the snowy pines, palm wood from the palms and ipe wood from the ipes. Any of them, also mixed, is good for every recipe that needs wood.
 			Add blocks of boreal, palm and ipe wood, from very dark to very light.
+			Add magical items, with special attributes and a green name. The first is the slime slayer, a wooden sword that does 5 more damage to slimes. It is made at the crafting table from a wooden sword and 10 gel.
+			The name shown over the player when picking up a normal item is now white instead of green.
+			The crafting window now shows the details of an item when the cursor is over its icon, to know what it is before making it.
+			Add the cactus armor, made from cactus at the crafting table. The whole set gives 2 more defense, and hurts the enemies that hit the player.
+			The inventory now has a panel below it with the stats of the player: the defense, with what comes from the armor, the set bonus and potions, and what else the gear and the potions do.
+			Items, item sets and status effects now share the same bonuses, so any of them can give defense, speed, higher jumps, protection from lava, glowing ores, more damage to some mobs, or hurt attackers.
+			The stats of the player also show the bonuses of the weapon in the hand, and the ores that glow.
+			Fix the steel sword being invisible and almost without reach, and the fungus lamp being invisible once placed.

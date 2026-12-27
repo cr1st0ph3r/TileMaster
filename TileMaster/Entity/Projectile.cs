@@ -25,7 +25,10 @@ namespace TileMaster.Entity
         public bool IsStuck { get; private set; }
         public float DistanceTraveled { get; private set; }
         public float MaxDistance { get; private set; }
+        /// <summary>What it does to any mob. What <see cref="Bonuses"/> has for the mob is added to it.</summary>
         public int Damage { get; set; }
+        /// <summary>Those of who shot it at that moment, of the weapon and of the ammunition.</summary>
+        public Bonuses Bonuses { get; init; } = new Bonuses();
         public float Knockback { get; set; }
         /// <summary>The mobs it can hit. The list can change while it flies.</summary>
         public IReadOnlyList<Mob> Targets { get; init; } = Array.Empty<Mob>();
@@ -161,7 +164,8 @@ namespace TileMaster.Entity
                     if (knockbackDir.X == 0) knockbackDir.X = (position.X < mob.GetPosition().X) ? 1 : -1;
                     knockbackDir.Normalize();
 
-                    mob.TakeDamage(Damage, knockbackDir * Knockback * 150f); // Scaling knockback
+                    int damage = Damage + Bonuses.GetBonusDamage(mob);
+                    mob.TakeDamage(damage, knockbackDir * Knockback * 150f); // Scaling knockback
                     return true;
                 }
             }

@@ -96,18 +96,41 @@ namespace TileMaster.Entity
         /// <summary>The sets the player wears all the items of. Each one gives its bonus.</summary>
         public IEnumerable<ItemSet> CompleteSets => Global.ItemSets.Where(set => set.IsComplete(WornItems));
 
-        /// <summary>The defense of everything the player wears, with the bonus of the complete sets, and of the status effects.</summary>
-        public override int Defense => WornItems.Sum(item => item.Defense) + CompleteSets.Sum(set => set.Defense) + EffectRules.Sum(effect => effect.Defense);
+        /// <summary>The weapon in the hand, or null. What is worn does nothing there.</summary>
+        private Item HeldWeapon => HeldItem is { IsWeapon: true, EquipmentType: null } ? HeldItem : null;
 
-        protected override bool IsImmuneToLava => EffectRules.Any(effect => effect.StopsLava);
+        /// <summary>What the player has whatever is in the hand: from each worn item, the complete sets and the status effects.</summary>
+        private IEnumerable<Bonuses> LastingBonuses => WornItems.Concat<Bonuses>(CompleteSets).Concat(EffectRules);
+
+        /// <summary>Everything that helps or hinders the player now, together. Also that of the weapon in the hand.</summary>
+        public Bonuses ActiveBonuses => Bonuses.Combine(HeldWeapon == null ? LastingBonuses : LastingBonuses.Append(HeldWeapon));
+
+        /// <summary>What counts for an attack with a weapon, which may not be in the hand anymore when it hits.</summary>
+        /// <param name="ammo">What the weapon shoots, or null.</param>
+        public Bonuses GetAttackBonuses(Item weapon, Item ammo = null) =>
+            Bonuses.Combine(LastingBonuses.Append(weapon).Concat(ammo == null ? Enumerable.Empty<Bonuses>() : new[] { ammo }));
+
+        /// <summary>The defense of everything the player wears, with the bonus of the complete sets, and of the status effects.</summary>
+        public override int Defense => ActiveBonuses.Defense;
+
+        /// <summary>The part of <see cref="Defense"/> that each item gives on its own.</summary>
+        public int ItemDefense => WornItems.Sum(item => item.Defense) + (HeldWeapon?.Defense ?? 0);
+
+        /// <summary>The part of <see cref="Defense"/> from the bonus of the complete sets.</summary>
+        public int SetDefense => CompleteSets.Sum(set => set.Defense);
+
+        /// <summary>The part of <see cref="Defense"/> from the status effects.</summary>
+        public int EffectDefense => EffectRules.Sum(effect => effect.Defense);
+
+        protected override bool IsImmuneToLava => ActiveBonuses.StopsLava;
 
         public override IEnumerable<LightSource> GetLights() =>
             base.GetLights().Concat(EffectRules.Where(effect => effect.Light != null).Select(effect => CreateLight(effect.Light)));
 
-        /// <summary>What makes the ores around the player glow, or null without an effect that does.</summary>
+        /// <summary>What makes the ores around the player glow, or null if nothing does.</summary>
         public OreGlow? GetOreGlow()
         {
-            int radius = EffectRules.Select(effect => effect.OreGlowRadius).DefaultIfEmpty().Max();
+            int radius = ActiveBonuses.OreGlowRadius;
             if (radius == 0) return null;
 
             var center = rectangle.Center;
@@ -235,12 +258,14 @@ namespace TileMaster.Entity
             }
         }
 
-        /// <summary>How fast the player walks compared to normal, with the status effects they have.</summary>
-        private float SpeedFactor => EffectRules.Aggregate(1f, (factor, effect) => factor * effect.SpeedFactor);
+        /// <summary>How fast the player walks compared to normal.</summary>
+        public float SpeedFactor => ActiveBonuses.SpeedFactor;
 
-        /// <summary>Speed of a jump with the status effects. The height grows with its square.</summary>
-        private float CurrentJumpVelocity =>
-            JumpVelocity * MathF.Sqrt(EffectRules.Aggregate(1f, (factor, effect) => factor * effect.JumpHeightFactor));
+        /// <summary>How high the player jumps compared to normal.</summary>
+        public float JumpHeightFactor => ActiveBonuses.JumpHeightFactor;
+
+        /// <summary>Speed of a jump with the bonuses. The height grows with its square.</summary>
+        private float CurrentJumpVelocity => JumpVelocity * MathF.Sqrt(JumpHeightFactor);
 
         /// <summary>Letting go of the jump key while rising slows the player down to this part of the jump speed, so short presses give lower jumps.</summary>
         private const float ReleasedJumpSpeedFactor = 0.5f;
@@ -326,13 +351,14 @@ namespace TileMaster.Entity
             if (!_swing.IsActive || _swing.Item.ToolAction != ToolAction.MeleeWeapon) return;
 
             var weapon = _swing.Item;
+            var bonuses = GetAttackBonuses(weapon);
             foreach (var mob in mobs)
             {
                 if (mob.Health <= 0 || !_swing.TryHit(mob, GetShoulderPosition(_swing.FacingLeft), map)) continue;
 
                 // Away from the player with a slight upward pop, like projectiles
                 var knockback = Vector2.Normalize(new Vector2(_swing.FacingLeft ? -1f : 1f, -0.4f));
-                mob.TakeDamage(weapon.WeaponDamage, knockback * weapon.WeaponKnockback * 150f);
+                mob.TakeDamage(weapon.WeaponDamage + bonuses.GetBonusDamage(mob), knockback * weapon.WeaponKnockback * 150f);
             }
         }
 
@@ -938,7 +964,7 @@ namespace TileMaster.Entity
                 _animationManager.Play(_animations["Idle"]);
 
             // The steps are as fast as the player
-            _animationManager.Update(_effects.Count == 0 ? gameTime : new GameTime(gameTime.TotalGameTime, gameTime.ElapsedGameTime * SpeedFactor));
+            _animationManager.Update(SpeedFactor == 1f ? gameTime : new GameTime(gameTime.TotalGameTime, gameTime.ElapsedGameTime * SpeedFactor));
             _animationManager.Position = position - SpriteOffset;
         }
 

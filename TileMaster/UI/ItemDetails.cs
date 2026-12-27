@@ -45,10 +45,13 @@ namespace TileMaster.UI
 
             if (IsBlock(item) || IsPlatform(item)) stats.Add($"Hardness: {Global.ReferenceTiles[item.TileId].Hardness}");
             if (item.IsPlaceable && (item.Width > 1 || item.Height > 1)) stats.Add($"Size: {item.Width} x {item.Height} blocks");
-            if (item.EquipmentType != null && item.Defense > 0) stats.Add($"Defense: {item.Defense}");
+            if (item.Defense > 0) stats.Add($"Defense: {item.Defense}");
+            stats.AddRange(BonusDetails.Describe(item).Select(BonusDetails.ToLine));
             foreach (var set in Global.ItemSets.Where(s => s.ItemIds.Contains(item.Id)))
             {
-                stats.Add($"{set.Name}: +{set.Defense} defense with all {set.ItemIds.Count} pieces");
+                string condition = $"with all {set.ItemIds.Count} pieces";
+                if (set.Defense > 0) stats.Add($"{set.Name}: +{set.Defense} defense {condition}");
+                stats.AddRange(BonusDetails.Describe(set).Select(bonus => $"{set.Name}: {bonus} {condition}"));
             }
             if (item.IsLightSource) stats.Add(DescribeLight(item));
             if (item.Potion?.Heals > 0)

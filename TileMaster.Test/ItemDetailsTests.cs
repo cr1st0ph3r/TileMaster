@@ -36,9 +36,11 @@ namespace TileMaster.Test
         [InlineData(Items.Sandstone, "Block", "Hardness: 50", "Used to make: Sandstone Brick")]
         [InlineData(Items.SandstoneBrick, "Block", "Hardness: 70")]
         [InlineData(Items.Glass, "Block", "Hardness: 30", "Used to make: Alchemy Table, Glass Bottle")]
-        [InlineData(Items.Cactus, "Plant", "Used to make: Green Torch, Cactus Sword, Swiftness Potion")]
+        [InlineData(Items.Cactus, "Plant", "Used to make: Green Torch, Cactus Sword, Cactus Helmet, Cactus Chestplate, Cactus Leggings, Swiftness Potion")]
         [InlineData(Items.CactusSword, "Melee weapon", "Damage: 8", "Knockback: 1", "Use time: 0.25 s")]
-        [InlineData(Items.WoodenSword, "Melee weapon", "Damage: 5", "Knockback: 2", "Use time: 0.4 s")]
+        [InlineData(Items.WoodenSword, "Melee weapon", "Damage: 5", "Knockback: 2", "Use time: 0.4 s", "Used to make: Slime Slayer")]
+        [InlineData(Items.SlimeSlayer, "Melee weapon", "Damage: 5", "Knockback: 2", "Use time: 0.4 s", "+5 damage against slimes")]
+        [InlineData(Items.CactusHelmet, "Headgear", "Defense: 1", "Cactus armor: +2 defense with all 3 pieces", "Cactus armor: attackers take 1 damage with all 3 pieces")]
         [InlineData(Items.WoodenHelmet, "Headgear", "Defense: 1")]
         [InlineData(Items.Torch, "Light source", "Light: orange, flickering", "Used to make: Green Torch")]
         [InlineData(Items.GreenTorch, "Light source", "Light: light green, flickering")]
@@ -53,7 +55,7 @@ namespace TileMaster.Test
         [InlineData(Items.BronzeSword, "Melee weapon", "Damage: 17", "Knockback: 2", "Use time: 0.4 s")]
         [InlineData(Items.BronzePickaxe, "Tool", "Mining power: 40", "Use time: 0.25 s")]
         [InlineData(Items.MiningHelmet, "Headgear", "Defense: 1", "Light: white, only while worn")]
-        [InlineData(Items.Gel, "Material", "Used to make: Torch, Fire Arrow, Healing Potion")]
+        [InlineData(Items.Gel, "Material", "Used to make: Torch, Slime Slayer, Fire Arrow, Healing Potion")]
         [InlineData(Items.AlchemyTable, "Crafting station", "Size: 2 x 2 blocks", "Makes: Healing Potion, Swiftness Potion, Ironskin Potion, Glow Potion, Spelunker Potion, Greater Healing Potion, Lava Ward Potion")]
         [InlineData(Items.HealingPotion, "Potion", "Heals: 40", "Next healing after: 30 s")]
         [InlineData(Items.IronskinPotion, "Potion", "Lasts: 3 min")]
@@ -64,6 +66,29 @@ namespace TileMaster.Test
 
             Assert.Equal(kind, details.Kind);
             Assert.Equal(stats, details.Stats);
+        }
+
+        /// <summary>The game goes on without a texture, so only this tells that one is missing.</summary>
+        [Fact]
+        public void EveryTextureOfAnItem_IsInItsFolder()
+        {
+            // The list that is built, because the output folder can keep textures that were removed
+            string folder = AppContext.BaseDirectory;
+            while (!File.Exists(Path.Combine(folder, "TileMaster.sln"))) folder = Path.GetDirectoryName(folder)!;
+            string content = Path.Combine(folder, "TileMaster", "Content");
+            var built = File.ReadAllLines(Path.Combine(content, "Content.mgcb")).ToHashSet();
+
+            foreach (var item in Global.ReferenceItems.Where(i => !i.IsTile))
+            {
+                var names = new[] { item.TextureName, item.ActiveTextureName, item.OpenTextureName, item.UprightTextureName };
+                foreach (string name in names.Where(n => n != null))
+                {
+                    string path = $"Items/{item.VariantOf ?? item.Name}/{name}.png";
+                    Assert.True(built.Contains("/build:" + path) && File.Exists(Path.Combine(content, path)), $"{item.Name}: {path} is missing");
+                }
+                // These can't be used without one
+                if (item.IsPlaceable || item.SwingTime > 0 || item.IsAmmo) Assert.True(item.TextureName != null, $"{item.Name} has no texture");
+            }
         }
 
         [Fact]

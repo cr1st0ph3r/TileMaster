@@ -21,6 +21,7 @@ namespace TileMaster.UI
         private readonly DebugWindow _debugWindow;
         PlayerInventoryWindow inventoryWindow;
         private readonly EquipmentWindow _equipmentWindow = new EquipmentWindow();
+        private readonly StatsPanel _statsPanel = new StatsPanel();
         private CraftingWindow _craftingWindow;
         private ContainerInventoryWindow _containerInventoryWindow;
         private readonly StationWindow _stationWindow = new StationWindow();
@@ -221,16 +222,32 @@ namespace TileMaster.UI
             _stationWindow.Update(mouse, previousMouse);
             _containerInventoryWindow.Update();
             _craftingWindow.Update();
+            UpdateStats(player);
         }
 
-        /// <summary>Shows the details of the item in the slot under the cursor, whichever window it is in. Call every frame.</summary>
+        /// <summary>Shows the stats of the player below the inventory, unless an open container is there.</summary>
+        private void UpdateStats(Player player)
+        {
+            // It belongs to the desktop, as the windows do
+            if (!Desktop.Widgets.Contains(_statsPanel)) Desktop.Widgets.Add(_statsPanel);
+
+            _statsPanel.Visible = _openInventoryButton.IsPressed && !_containerInventoryWindow.Visible;
+            if (!_statsPanel.Visible) return;
+
+            // Stays below the inventory when that is dragged
+            var place = WindowLayout.Stats(Global.WindowWidth);
+            place.Offset(new Point(inventoryWindow.Left, inventoryWindow.Top) - WindowLayout.Inventory(Global.WindowWidth));
+            _statsPanel.Update(player, place);
+        }
+
+        /// <summary>Shows the details of the item in the slot or the recipe under the cursor, whichever window it is in. Call every frame.</summary>
         public void UpdateItemInfo(MouseState mouse, IReadOnlyList<Recipe> recipes)
         {
             // It belongs to the desktop, not to this panel, to be drawn over the windows
             if (!Desktop.Widgets.Contains(_itemInfoPanel)) Desktop.Widgets.Add(_itemInfoPanel);
 
             // An item in the hand is drawn at the cursor, where the panel would be
-            var item = _player.CursorItem == null ? ItemButton.Hovered?.Item : null;
+            var item = _player.CursorItem == null ? ItemButton.Hovered?.Item ?? _craftingWindow.HoveredItem : null;
             var viewport = MyraEnvironment.GraphicsDevice.Viewport;
             _itemInfoPanel.Update(item, recipes, mouse.Position, new Point(viewport.Width, viewport.Height));
         }
@@ -251,6 +268,7 @@ namespace TileMaster.UI
             if (!running)
             {
                 _itemInfoPanel.Visible = false;
+                _statsPanel.Visible = false;
                 CloseWorldMap();
             }
         }

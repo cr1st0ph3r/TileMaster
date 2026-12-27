@@ -428,6 +428,8 @@ The equipment window ("Gear") opens and closes with the inventory (E key). It ha
 
 The `Defense` of everything worn adds up, and is taken from the damage of each hit, also from lava and cacti. A hit always does at least 1. The details of the item show it.
 
+The panel below the inventory sums up the stats of the player (`PlayerStats`). "5 (3 + 2) defense" is the total, then what the pieces, the complete sets and the potions give, without those that give nothing. The other [bonuses](#bonuses), also those of the weapon in the hand, only show when something gives them. The panel scrolls if they don't fit. An open chest takes the place of the panel.
+
 Armor is made at the anvil from ingots of copper, bronze or iron, 20 for the whole set:
 
 | Piece | Ingots | Defense |
@@ -448,13 +450,46 @@ A single piece protects the same in every metal. The bonus of the whole set is w
 
 The first armor is of wood, made at the crafting table: a helmet (5 wood), a chestplate (8) and leggings (7), with a defense of 1 each. There are no wooden boots or gloves, and no set bonus, so its total of 3 stays well below copper.
 
+The cactus armor has the same three pieces for the same amounts, but of cactus instead of wood. Its set adds 2 defense, for a total of 5, still below copper, and every enemy that hits the player gets 1 damage back.
+
 The mining helmet has a defense of 1. Its lamp gives white light while it is worn, also with something else in the hand. It is dropped by miner zombies (see [Mobs](#mobs)).
 
 An item set gives a bonus while all of its items are worn at once. The details of each item show it. An item can be in several sets, and every complete set gives its bonus (`Player.CompleteSets`).
 
-- **New item set**: add it to `ItemSets.json` with a `Name`, its `Items` (names from `Items.json`) and its `Defense` bonus. Mistakes, like items that can't all be worn at once, are reported when the game starts. For another kind of bonus, add a property to `ItemSet` and use it where the player needs it, as `Player.Defense` does.
+- **New item set**: add it to `ItemSets.json` with a `Name`, its `Items` (names from `Items.json`) and its [bonuses](#bonuses). Mistakes, like items that can't all be worn at once, are reported when the game starts.
 - **New equipment**: add the item to `Items.json` with an `EquipmentType` (`Head`, `Chest`, `Legs`, `Feet`, `Hands` or `Accessory`) and a `StackSize` of 1. With `IsLightSource` it lights the way while it is worn, but not in the hand. `Defense` is 0 when left out.
-- **Sprites**: `Tools/GenerateMetalGearSprites.ps1` draws the armor, also the wooden one and its sword, and `Tools/GenerateMiningHelmetSprites.ps1` the mining helmet and the outlines of the empty slots.
+- **Sprites**: `Tools/GenerateMetalGearSprites.ps1` draws the armor, also the wooden one and its sword and the cactus one, and `Tools/GenerateMiningHelmetSprites.ps1` the mining helmet and the outlines of the empty slots.
+
+## Magical items
+
+Items are normal or magical (`Quality` in `Items.json`). Magical ones have a special attribute that normal ones don't, and their name is green instead of white in the details of the item, in the crafting window and when they are picked up (`CommonComponents.GetNameColor`).
+
+| Item | Like | Attribute |
+|---|---|---|
+| Slime Slayer | Wooden Sword | +5 damage against slimes |
+
+The slime slayer is made at the crafting table from a wooden sword and 10 gel.
+
+- **New variant**: add an item to `Items.json` with an `Id`, a `Name`, `"VariantOf": "Wooden Sword"` and `"Quality": "Magical"`, and its id to `Items.cs`. Give it a recipe or a drop, because it doesn't take those of the other item. It takes everything else from that item, also its textures and icon, so only write what is different. A variant can't be of another variant.
+- **Attributes**: any of the [bonuses](#bonuses).
+
+## Bonuses
+
+Items (`Items.json`), item sets (`ItemSets.json`) and [status effects](#status-effects) (`StatusEffectRules`) share the same bonuses, in the class `Bonuses`. Each kind works in any of them:
+
+| Property | What it does | Together |
+|---|---|---|
+| `Defense` | Each hit hurts the player less | Adds up |
+| `AttackerDamage` | Each mob that hits the player gets this damage back, before its defense is taken from it | Adds up |
+| `BonusDamage` | More damage to a family of mobs, like `{ "Slime": 5 }`, before their defense is taken from it. The families are in `MobFamily`, and the `Family` of each mob in `Mobs.json` | Adds up |
+| `SpeedFactor` | Multiplies the walking speed: 1.1 is 10% faster | Multiplies |
+| `JumpHeightFactor` | Multiplies the height of jumps | Multiplies |
+| `StopsLava` | Lava does nothing to the player | |
+| `OreGlowRadius` | The ores up to this many tiles away glow | The longest |
+
+What is worn gives its bonuses while it is worn, a set while it is complete, and a weapon while it is in the hand. Those of ammunition only count for its own hits, so it can only have `BonusDamage`. A shot keeps the bonuses that the player had when shooting. An item with a bonus that would do nothing, like a material, is reported when the game starts, and so are unknown properties.
+
+- **New kind of bonus**: add a property to `Bonuses`, say in `Bonuses.Combine` what several do together, describe it in `BonusDetails`, and use it where it matters from `Player.ActiveBonuses`. Then it works everywhere, and shows in the details of the items and in the stats of the player. The tests fail if it is not combined or described.
 
 ## Ranged weapons
 
@@ -585,7 +620,7 @@ Status effects help or hinder the player for a while. They are shown above the h
 - **Swiftness, Ironskin, Glow, Spelunker and Lava ward**: from [potions](#potions).
 - **Ores that glow**: those with `"IsOre": true` in `Tiles.json`. `OreGlow` has how bright they are, and the light fades over the last 5 tiles.
 - **Healing cooldown**: no potion that heals can be drunk.
-- **New effect**: add it to `StatusEffect`, and what it does to `StatusEffectRules`. Then give it with a `Potion` in `Items.json`, with `HitDebuff` in `Mobs.json`, or with `Player.AddEffect`.
+- **New effect**: add it to `StatusEffect`, and what it does to `StatusEffectRules`: any of the [bonuses](#bonuses), or something that only status effects do. Then give it with a `Potion` in `Items.json`, with `HitDebuff` in `Mobs.json`, or with `Player.AddEffect`.
 
 ## Development
 

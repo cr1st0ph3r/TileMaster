@@ -45,6 +45,9 @@ namespace TileMaster.Entity
 
         public string Name { get; private set; }
 
+        /// <summary>See <see cref="ReferenceMob.Family"/>.</summary>
+        public MobFamily? Family { get; private set; }
+
         public bool RetreatsAtDawn { get; private set; }
 
         /// <summary>See <see cref="ReferenceMob.DoorDamage"/>.</summary>
@@ -90,6 +93,7 @@ namespace TileMaster.Entity
             _hitboxHeight = reference.HitboxHeight > 0 ? reference.HitboxHeight : idleTexture?.Height ?? 0;
             Teleport(position);
             Name = reference.Name;
+            Family = reference.Family;
             RetreatsAtDawn = reference.RetreatsAtDawn;
             DoorDamage = reference.DoorDamage;
             Drops = reference.Drops;

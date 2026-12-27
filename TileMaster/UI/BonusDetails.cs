@@ -1,0 +1,30 @@
+using System;
+using System.Collections.Generic;
+using TileMaster.Model;
+
+namespace TileMaster.UI
+{
+    /// <summary>What the player is told about <see cref="Bonuses"/>, wherever they come from.</summary>
+    public static class BonusDetails
+    {
+        /// <summary>One phrase for each kind of bonus, e.g. "+5 damage against slimes". The defense is left out, because each place shows it its own way.</summary>
+        public static IEnumerable<string> Describe(Bonuses bonuses)
+        {
+            if (bonuses.BonusDamage != null)
+            {
+                foreach (var (family, damage) in bonuses.BonusDamage) yield return $"{damage:+0;-0} damage against {family.ToString().ToLowerInvariant()}s";
+            }
+            if (bonuses.AttackerDamage > 0) yield return $"attackers take {bonuses.AttackerDamage} damage";
+            if (GetChange(bonuses.SpeedFactor) is int speed and not 0) yield return $"{speed:+0;-0}% walking speed";
+            if (GetChange(bonuses.JumpHeightFactor) is int jump and not 0) yield return $"{jump:+0;-0}% jump height";
+            if (bonuses.StopsLava) yield return "immune to lava";
+            if (bonuses.OreGlowRadius > 0) yield return $"ores glow up to {bonuses.OreGlowRadius} tiles away";
+        }
+
+        /// <summary>A phrase as a line of its own.</summary>
+        public static string ToLine(string phrase) => char.ToUpperInvariant(phrase[0]) + phrase.Substring(1);
+
+        /// <summary>In percent.</summary>
+        private static int GetChange(float factor) => (int)MathF.Round((factor - 1f) * 100f);
+    }
+}

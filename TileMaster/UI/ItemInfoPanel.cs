@@ -65,7 +65,7 @@ namespace TileMaster.UI
             Widgets.Clear();
 
             var names = new VerticalStackPanel();
-            names.Widgets.Add(new Label { Text = details.Name });
+            names.Widgets.Add(new Label { Text = details.Name, TextColor = CommonComponents.GetNameColor(item.Quality) });
             names.Widgets.Add(new Label { Text = details.Kind, TextColor = CommonComponents.BorderColor });
 
             var header = new HorizontalStackPanel { Spacing = 10 };

@@ -6,12 +6,23 @@ using TileMaster.Model;
 
 namespace TileMaster.Entity
 {
-    public class Item
+    /// <summary>Its bonuses are active while it is worn or, for weapons, while it is in the hand. Those of ammunition only count for its own hits.</summary>
+    public class Item : Bonuses
     {
         public int Id { get; set; }
         public int TileId { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
+        /// <summary>
+        /// For variants: the name of the item it is like. It has everything that item has, also its textures, except for
+        /// what its own entry in Items.json says. See <see cref="Data.DataLoader.ParseItems"/>.
+        /// </summary>
+        public string VariantOf { get; set; }
+        public ItemQuality Quality { get; set; }
+        /// <summary>
+        /// Its texture in the world: placed, in the hand or in flight. It is in the folder of Content/Items with the name of the item.
+        /// Null for items that are only seen as their icon, like materials and potions.
+        /// </summary>
         public string TextureName { get; set; }
         public string UIIcon { get; set; }
         public string LightColorName { get; set; }
@@ -171,8 +182,6 @@ namespace TileMaster.Entity
 
         /// <summary>Where the player can wear the item, or null if it can't be worn. A worn light source lights the way, but does nothing in the hand.</summary>
         public EquipmentType? EquipmentType { get; set; }
-        /// <summary>How much less each hit hurts while it is worn. The defense of everything worn adds up.</summary>
-        public int Defense { get; set; }
 
         /// <summary>What drinking it does, or null if it can't be drunk.</summary>
         public Potion Potion { get; set; }

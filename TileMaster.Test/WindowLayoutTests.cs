@@ -33,6 +33,20 @@ namespace TileMaster.Test
         }
 
         [Theory]
+        [InlineData(1266, 668, false)] // the equipment is on the other side
+        [InlineData(1820, 980, true)]
+        public void Stats_AreBelowTheInventory_AndTheEquipmentBesideIt(int width, int height, bool isBelowEquipment)
+        {
+            var stats = WindowLayout.Stats(width);
+            var inventory = new Rectangle(WindowLayout.Inventory(width), new Point(WindowLayout.SlotWindowWidth, WindowLayout.InventoryHeight));
+
+            Assert.True(new Rectangle(0, 0, width, height - WindowLayout.BottomBarsHeight).Contains(stats));
+            Assert.True(stats.Top > inventory.Bottom);
+            Assert.Equal(inventory.Right, stats.Right);
+            Assert.Equal(isBelowEquipment ? WindowLayout.Equipment(width).X : inventory.Left, stats.Left);
+        }
+
+        [Theory]
         [InlineData(1266, 668)]
         [InlineData(1920, 1080)]
         public void WorldMap_CoversThreeQuartersOfTheScreen_InTheMiddle(int width, int height)

@@ -6,7 +6,7 @@ using TileMaster.Entity;
 namespace TileMaster.Model
 {
     /// <summary>Items that give a bonus while all of them are worn at once, besides what each one does. Defined in ItemSets.json.</summary>
-    public class ItemSet
+    public class ItemSet : Bonuses
     {
         /// <summary>Must be unique.</summary>
         [JsonProperty(Required = Required.Always)]
@@ -19,9 +19,6 @@ namespace TileMaster.Model
         /// <summary>Ids of <see cref="Items"/>, found by <see cref="Data.DataLoader.ParseItemSets"/>.</summary>
         [JsonIgnore]
         public List<int> ItemIds { get; set; } = new List<int>();
-
-        /// <summary>Added to the defense of the items.</summary>
-        public int Defense { get; set; }
 
         public bool IsComplete(IEnumerable<Item> worn) => ItemIds.All(id => worn.Any(item => item.Id == id));
     }

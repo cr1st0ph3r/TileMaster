@@ -13,5 +13,11 @@
     "Name": "Iron armor",
     "Items": [ "Iron Helmet", "Iron Chestplate", "Iron Leggings", "Iron Boots", "Iron Gloves" ],
     "Defense": 5
+  },
+  {
+    "Name": "Cactus armor",
+    "Items": [ "Cactus Helmet", "Cactus Chestplate", "Cactus Leggings" ],
+    "Defense": 2,
+    "AttackerDamage": 1
   }
 ]

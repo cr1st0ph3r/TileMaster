@@ -6,6 +6,7 @@ namespace TileMaster.UI
     /// <summary>
     /// The place of each window. They never cover each other, the action bar or the player in the middle of the screen:
     /// the inventory and containers are stacked on the player's left, with the equipment beside them if it fits, and crafting and stations on the right.
+    /// The stats of the player take the place of the container while none is open.
     /// </summary>
     public static class WindowLayout
     {
@@ -19,6 +20,7 @@ namespace TileMaster.UI
         public const int StationHeight = 109;
         public const int EquipmentWidth = 120;
         public const int EquipmentHeight = InventoryHeight;
+        public const int StatsHeight = 140;
         private const int MaxCraftingHeight = 500;
 
         /// <summary>Below the buttons and the command box at the top of the screen.</summary>
@@ -38,6 +40,13 @@ namespace TileMaster.UI
             return new Point(left >= 0 ? left : Crafting(screenWidth).X + CraftingWidth + Gap, Top);
         }
         public static Point Container(int screenWidth) => new Point(LeftColumn(screenWidth), Top + InventoryHeight + Gap);
+        /// <summary>Below the inventory, and also below the equipment if it is beside it.</summary>
+        public static Rectangle Stats(int screenWidth)
+        {
+            var inventory = Inventory(screenWidth);
+            int left = Math.Min(inventory.X, Equipment(screenWidth).X);
+            return new Rectangle(left, inventory.Y + InventoryHeight + Gap, inventory.X + SlotWindowWidth - left, StatsHeight);
+        }
         public static Point Crafting(int screenWidth) => new Point(screenWidth / 2 + PlayerMargin, Top);
         public static Point Station(int screenWidth, int screenHeight) => new Point(Crafting(screenWidth).X, Top + CraftingHeight(screenHeight) + Gap);
 

@@ -29,6 +29,8 @@ namespace TileMaster.Model
         /// <summary>Whether tiles that hurt when touched, like cactus, do nothing to it. Lava still burns it.</summary>
         public bool ImmuneToContactDamage { get; set; }
         public MobType MobType { get; set; }
+        /// <summary>What kind of mob it is, for the items that do more damage to some. Null if it is of none.</summary>
+        public MobFamily? Family { get; set; }
         /// <summary>Size of the collision area, for sprites with empty space around the body. 0 means the size of the sprite.</summary>
         public int HitboxWidth { get; set; }
         public int HitboxHeight { get; set; }

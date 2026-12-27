@@ -114,8 +114,10 @@ namespace TileMaster.Test
         [Fact]
         public void EverySword_SoundsOncePerSwing_AndToolsDont()
         {
+            // Not all are named so, like the Slime Slayer
+            static bool IsSword(Entity.Item item) => item.IsWeapon && !item.IsRangedWeapon;
             var items = DataLoader.LoadItems(null).Where(item => item.SwingTime > 0).ToList();
-            Assert.Equal(6, items.Count(item => item.Name.EndsWith("Sword")));
+            Assert.Equal(7, items.Count(IsSword));
             foreach (var item in items)
             {
                 var player = new Player();
@@ -125,7 +127,7 @@ namespace TileMaster.Test
                 player.Swing(item, Vector2.Zero);
                 // While the first swing goes on, which only asks for another one
                 player.Swing(item, Vector2.Zero);
-                Assert.Equal(new Sound?[] { item.Name.EndsWith("Sword") ? Sound.SwordSwing : null }, sounds);
+                Assert.Equal(new Sound?[] { IsSword(item) ? Sound.SwordSwing : null }, sounds);
             }
         }
 

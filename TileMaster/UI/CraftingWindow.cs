@@ -17,6 +17,11 @@ namespace TileMaster.UI
         /// <summary>Name of the item whose recipes are shown, or null if crafting by hand.</summary>
         public string StationType { get; private set; }
         private bool _inventoryChanged;
+        private Image _hoveredIcon;
+        private Item _hoveredItem;
+
+        /// <summary>What the recipe whose icon is under the cursor makes, or null. An icon that was closed or rebuilt doesn't count.</summary>
+        public Item HoveredItem => _hoveredIcon is { Desktop: not null, IsMouseInside: true } ? _hoveredItem : null;
 
         public CraftingWindow(Game game)
         {
@@ -85,6 +90,7 @@ namespace TileMaster.UI
 
         private Widget CreateRecipeWidget(Recipe recipe)
         {
+            var output = Global.ReferenceItems[recipe.OutputItemId];
             var panel = new HorizontalStackPanel
             {
                 Spacing = 10,
@@ -94,10 +100,15 @@ namespace TileMaster.UI
 
             var icon = new Image
             {
-                Renderable = ItemIcons.Get(Global.ReferenceItems[recipe.OutputItemId]),
+                Renderable = ItemIcons.Get(output),
                 Width = 32,
                 Height = 32,
                 VerticalAlignment = VerticalAlignment.Center
+            };
+            icon.MouseEntered += (s, a) =>
+            {
+                _hoveredIcon = icon;
+                _hoveredItem = output;
             };
 
             var details = new VerticalStackPanel
@@ -105,7 +116,11 @@ namespace TileMaster.UI
                 Spacing = 2,
                 Width = 210
             };
-            details.Widgets.Add(new Label { Text = recipe.OutputQuantity > 1 ? $"{recipe.Name} ({recipe.OutputQuantity})" : recipe.Name });
+            details.Widgets.Add(new Label
+            {
+                Text = recipe.OutputQuantity > 1 ? $"{recipe.Name} ({recipe.OutputQuantity})" : recipe.Name,
+                TextColor = CommonComponents.GetNameColor(output.Quality)
+            });
             foreach (var ingredient in recipe.Ingredients)
             {
                 details.Widgets.Add(CreateIngredientWidget(ingredient));

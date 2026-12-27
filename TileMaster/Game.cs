@@ -923,7 +923,7 @@ namespace TileMaster
         private void ShowPickup(Player player, Item item, int quantity)
         {
             soundManager.Play(Sound.ItemPickup);
-            DamageNumberManager.Add(player.GetPosition() + new Vector2(player.GetRectangle().Width / 2f, -20f), $"{item.Name} ({quantity})", Color.LightGreen);
+            DamageNumberManager.Add(player.GetPosition() + new Vector2(player.GetRectangle().Width / 2f, -20f), $"{item.Name} ({quantity})", CommonComponents.GetNameColor(item.Quality));
         }
 
         /// <summary>The light at the centre of an entity.</summary>

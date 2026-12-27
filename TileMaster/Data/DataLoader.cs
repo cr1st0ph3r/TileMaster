@@ -57,8 +57,7 @@ namespace TileMaster.Data
         /// <returns></returns>
         public static List<Item> LoadItems(ContentManager content)
         {
-            var json = System.IO.File.ReadAllText(Global.ItemsDataLocation);
-            var items = JsonConvert.DeserializeObject<List<Item>>(json);
+            var items = ParseItems(System.IO.File.ReadAllText(Global.ItemsDataLocation));
 
             foreach (var item in items)
             {
@@ -94,27 +93,64 @@ namespace TileMaster.Data
                             Global.ReferenceTiles[item.TileId].Hardness = item.Hardness;
                         }
                     }
-                    else
+                    else if (!string.IsNullOrEmpty(item.TextureName))
                     {
-                        item.Texture = content.Load<Texture2D>($"{tilePath}/{item.Name}/{item.TextureName}");
+                        string folder = item.VariantOf ?? item.Name;
+                        item.Texture = content.Load<Texture2D>($"{tilePath}/{folder}/{item.TextureName}");
                         if (!string.IsNullOrEmpty(item.ActiveTextureName))
                         {
-                            item.ActiveTexture = content.Load<Texture2D>($"{tilePath}/{item.Name}/{item.ActiveTextureName}");
+                            item.ActiveTexture = content.Load<Texture2D>($"{tilePath}/{folder}/{item.ActiveTextureName}");
                         }
                         if (!string.IsNullOrEmpty(item.OpenTextureName))
                         {
-                            item.OpenTexture = content.Load<Texture2D>($"{tilePath}/{item.Name}/{item.OpenTextureName}");
+                            item.OpenTexture = content.Load<Texture2D>($"{tilePath}/{folder}/{item.OpenTextureName}");
                         }
                         if (!string.IsNullOrEmpty(item.UprightTextureName))
                         {
-                            item.UprightTexture = content.Load<Texture2D>($"{tilePath}/{item.Name}/{item.UprightTextureName}");
+                            item.UprightTexture = content.Load<Texture2D>($"{tilePath}/{folder}/{item.UprightTextureName}");
                         }
                     }
                 }
-                catch (Exception)
+                catch (Exception exc)
                 {
-                    // Skip texture loading if it fails (e.g. in test environment)
+                    // The item can still be used, but it isn't seen in the world
+                    System.Diagnostics.Debug.WriteLine($"Failed to load textures for item {item.Name}: {exc.Message}");
                 }
+            }
+            return items;
+        }
+
+        /// <summary>
+        /// Reads items from JSON, giving to each variant what it doesn't say from the item it is like.
+        /// </summary>
+        /// <exception cref="JsonException">The JSON is malformed, or has unknown or repeated properties.</exception>
+        /// <exception cref="System.IO.InvalidDataException">
+        /// A variant is of an item that doesn't exist, or that is itself a variant, or an item has bonuses that would do nothing.
+        /// </exception>
+        public static List<Item> ParseItems(string json)
+        {
+            // Strict, so that a typo is reported instead of being ignored
+            var array = JArray.Parse(json, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+            var serializer = JsonSerializer.Create(new JsonSerializerSettings { MissingMemberHandling = MissingMemberHandling.Error });
+            var items = new List<Item>();
+            foreach (var data in array)
+            {
+                var complete = data;
+                if ((string)data[nameof(Item.VariantOf)] is string original)
+                {
+                    Exception Invalid(string problem) => new System.IO.InvalidDataException($"Item \"{(string)data[nameof(Item.Name)]}\", VariantOf \"{original}\": {problem}");
+
+                    var source = array.FirstOrDefault(other => (string)other[nameof(Item.Name)] == original) ?? throw Invalid("there is no item with this name.");
+                    if (source[nameof(Item.VariantOf)] != null) throw Invalid("it is also a variant.");
+
+                    complete = source.DeepClone();
+                    foreach (var property in ((JObject)data).Properties()) complete[property.Name] = property.Value.DeepClone();
+                }
+                var item = complete.ToObject<Item>(serializer);
+                var useless = item.EquipmentType != null || item.IsWeapon ? Enumerable.Empty<string>()
+                    : item.GetKinds().Where(kind => !(item.IsAmmo && kind == nameof(Bonuses.BonusDamage)));
+                if (useless.Any()) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": {string.Join(", ", useless)} would do nothing, because it is not worn nor a weapon.");
+                items.Add(item);
             }
             return items;
         }

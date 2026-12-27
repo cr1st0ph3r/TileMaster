@@ -44,7 +44,7 @@ namespace TileMaster.Manager
             if (maxDistance <= 0) maxDistance = DefaultDistance;
 
             _projectiles.Add(new Projectile(ammo, start, direction * weapon.RangedVelocity * VelocityScale, maxDistance,
-                weapon.WeaponDamage + ammo.WeaponDamage, weapon.WeaponKnockback + ammo.WeaponKnockback) { Targets = _mobs });
+                weapon.WeaponDamage + ammo.WeaponDamage, weapon.WeaponKnockback + ammo.WeaponKnockback) { Targets = _mobs, Bonuses = _player.GetAttackBonuses(weapon, ammo) });
         }
 
         public void Update(GameTime step)

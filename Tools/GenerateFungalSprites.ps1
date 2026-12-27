@@ -155,7 +155,7 @@ $icon.Save((Join-Path $ContentDir 'UI\UIFungus.png'))
 $icon.Dispose()
 
 # The lamp
-$LampDir = (New-Item -ItemType Directory -Force (Join-Path $ContentDir 'Items\FungusLamp')).FullName
+$LampDir = (New-Item -ItemType Directory -Force (Join-Path $ContentDir 'Items\Fungus Lamp')).FullName
 foreach ($target in @{ Path = (Join-Path $LampDir 'FungusLamp.png'); Scale = 1 }, @{ Path = (Join-Path $ContentDir 'UI\UIFungusLamp.png'); Scale = 2 }) {
     $sprite = [System.Drawing.Bitmap]::new($Tile * $target.Scale, $Tile * $target.Scale)
     Set-Sprite $sprite $lamp 0 0 $target.Scale

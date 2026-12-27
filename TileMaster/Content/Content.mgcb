@@ -820,7 +820,7 @@
 /processorParam:TextureFormat=Color
 /build:Items/Ipe Wood/IpeWood.png
 
-#begin Items/FungusLamp/FungusLamp.png
+#begin Items/Fungus Lamp/FungusLamp.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -830,7 +830,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Items/FungusLamp/FungusLamp.png
+/build:Items/Fungus Lamp/FungusLamp.png
 
 #begin Items/Gel/Gel.png
 /importer:TextureImporter
@@ -1312,7 +1312,7 @@
 /processorParam:TextureFormat=Color
 /build:Items/Pickaxe/Pickaxe.png
 
-#begin Items/Sword/Sword.png
+#begin Items/Steel Sword/SteelSword.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -1322,7 +1322,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Items/Sword/Sword.png
+/build:Items/Steel Sword/SteelSword.png
 
 #begin Items/Cactus Sword/CactusSword.png
 /importer:TextureImporter
@@ -1335,6 +1335,42 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Items/Cactus Sword/CactusSword.png
+
+#begin Items/Cactus Helmet/CactusHelmet.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Cactus Helmet/CactusHelmet.png
+
+#begin Items/Cactus Chestplate/CactusChestplate.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Cactus Chestplate/CactusChestplate.png
+
+#begin Items/Cactus Leggings/CactusLeggings.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Cactus Leggings/CactusLeggings.png
 
 #begin Items/Torch/Torch1.png
 /importer:TextureImporter
@@ -2022,7 +2058,7 @@
 /processorParam:TextureFormat=Color
 /build:UI/UIStone.png
 
-#begin UI/UISword.png
+#begin UI/UISteelSword.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -2032,7 +2068,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:UI/UISword.png
+/build:UI/UISteelSword.png
 
 #begin UI/UITorch.png
 /importer:TextureImporter

@@ -103,5 +103,9 @@
         BorealWoodBlock = 98,
         PalmWoodBlock = 99,
         IpeWoodBlock = 100,
+        SlimeSlayer = 101,
+        CactusHelmet = 102,
+        CactusChestplate = 103,
+        CactusLeggings = 104,
     }
 }

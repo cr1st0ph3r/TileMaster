@@ -17,8 +17,8 @@ $spine = New-Color 226 224 178
 
 New-Item -ItemType Directory -Force (Join-Path $ContentDir 'Items\Cactus Sword') | Out-Null
 $sprites = @{
-    'Items\Sword\Sword.png' = 'Items\Cactus Sword\CactusSword.png'
-    'UI\UISword.png' = 'UI\UICactusSword.png'
+    'Items\Steel Sword\SteelSword.png' = 'Items\Cactus Sword\CactusSword.png'
+    'UI\UISteelSword.png' = 'UI\UICactusSword.png'
 }
 foreach ($source in $sprites.Keys) {
     $sword = [System.Drawing.Bitmap]::new((Join-Path $ContentDir $source))

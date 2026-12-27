@@ -12,6 +12,13 @@ namespace TileMaster.UI
         public static readonly string ButtonPressedColor = "#cf5c15";
         public static readonly string MenuButtonColor = "#3a3a3a";
 
+        /// <summary>The color of the name of an item, wherever it is shown.</summary>
+        public static Microsoft.Xna.Framework.Color GetNameColor(Entity.Enums.ItemQuality quality) => quality switch
+        {
+            Entity.Enums.ItemQuality.Magical => new Microsoft.Xna.Framework.Color(92, 255, 92),
+            _ => Microsoft.Xna.Framework.Color.White,
+        };
+
         /// <summary>A button of the main menu, the pause menu or the settings.</summary>
         public static Button CreateMenuButton(string text) => CreateMenuButton(new Label { Text = text });
 
