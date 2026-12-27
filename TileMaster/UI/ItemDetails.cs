@@ -59,7 +59,7 @@ namespace TileMaster.UI
             if (item.Potion?.Effect != null) stats.Add($"Lasts: {(item.Potion.Seconds < 60 ? $"{Number(item.Potion.Seconds)} s" : $"{Number(item.Potion.Seconds / 60)} min")}");
 
             AddNames(stats, "Makes", recipes.Where(r => r.RequiredStation == item.Name).Select(r => GetName(r.OutputItemId, items)));
-            AddNames(stats, "Used to make", recipes.Where(r => r.Ingredients.Any(i => i.ItemId == item.Id)).Select(r => GetName(r.OutputItemId, items)));
+            AddNames(stats, "Used to make", recipes.Where(r => r.Ingredients.Any(i => i.Accepts(item.Id))).Select(r => GetName(r.OutputItemId, items)));
 
             return new ItemDetails(item.Name, GetKind(item), stats, string.IsNullOrWhiteSpace(item.Description) ? null : item.Description);
         }

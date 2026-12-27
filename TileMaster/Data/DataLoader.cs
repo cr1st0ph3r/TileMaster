@@ -170,7 +170,7 @@ namespace TileMaster.Data
         }
 
         /// <summary>
-        /// Reads recipes from JSON, turning item names into ids.
+        /// Reads recipes from JSON, turning the names of items and groups of materials into ids.
         /// </summary>
         /// <exception cref="JsonException">The JSON is malformed, or has missing, unknown or repeated properties.</exception>
         /// <exception cref="System.IO.InvalidDataException">A recipe is not valid, e.g. it refers to an item that doesn't exist.</exception>
@@ -206,7 +206,13 @@ namespace TileMaster.Data
                 foreach (var (name, quantity) in data.Ingredients)
                 {
                     if (quantity <= 0) throw Invalid($"the amount of \"{name}\" must be at least 1.");
-                    recipe.Ingredients.Add(new Ingredient(Find(name).Id, quantity));
+
+                    var group = items.Where(i => i.MaterialGroup == name).Select(i => i.Id).ToList();
+                    var ingredient = new Ingredient(name, group.Count > 0 ? group : new List<int> { Find(name).Id }, quantity);
+                    // The same items would count for both
+                    var repeated = recipe.Ingredients.FirstOrDefault(other => other.ItemIds.Any(ingredient.Accepts));
+                    if (repeated != null) throw Invalid($"\"{repeated.Name}\" and \"{name}\" can be the same item.");
+                    recipe.Ingredients.Add(ingredient);
                 }
                 recipes.Add(recipe);
             }

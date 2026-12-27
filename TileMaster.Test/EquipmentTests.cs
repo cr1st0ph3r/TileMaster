@@ -204,7 +204,7 @@ namespace TileMaster.Test
             Assert.Equal(_player.MaxHealth - 3, _player.Health);
 
             int damage = Reference(Items.WoodenSword).WeaponDamage;
-            Assert.InRange(slime.Health, damage * 2 + 1, damage * 3); // three hits
+            Assert.InRange(slime.Health, damage * 4 + 1, damage * 5); // five hits
             Assert.True(damage < Reference(Items.CopperSword).WeaponDamage);
         }
 

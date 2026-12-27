@@ -75,8 +75,8 @@ namespace TileMaster.Test
 
             map.saplings.Update(SaplingManager.MaxGrowTime);
 
-            Assert.Equal((int)TileType.TreeTrunk, map.GetTileAt(X, GroundY - 1).TileId);
-            Assert.Equal(new[] { TileType.TreeTrunk, TileType.SnowyPineLeaf }.ToHashSet(), TreeTiles(map).ToHashSet());
+            Assert.Equal((int)TileType.BorealTrunk, map.GetTileAt(X, GroundY - 1).TileId);
+            Assert.Equal(new[] { TileType.BorealTrunk, TileType.SnowyPineLeaf }.ToHashSet(), TreeTiles(map).ToHashSet());
         }
 
         [Fact]

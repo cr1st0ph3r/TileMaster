@@ -77,7 +77,7 @@ namespace TileMaster.Entity
         private bool CanMake(Recipe recipe)
         {
             return recipe.RequiredStation == Type && recipe.Ingredients.Count > 0
-                && recipe.Ingredients.All(i => Inputs.Values.Where(slot => slot?.ItemId == i.ItemId).Sum(slot => slot.Quantity) >= i.Quantity)
+                && recipe.Ingredients.All(i => Inputs.Values.Where(slot => slot != null && i.Accepts(slot.ItemId)).Sum(slot => slot.Quantity) >= i.Quantity)
                 && FindOutputSlot(recipe) != null;
         }
 
@@ -101,7 +101,7 @@ namespace TileMaster.Entity
                 foreach (int index in Inputs.Keys.ToList())
                 {
                     var slot = Inputs[index];
-                    if (slot?.ItemId != ingredient.ItemId) continue;
+                    if (slot == null || !ingredient.Accepts(slot.ItemId)) continue;
 
                     int used = Math.Min(remaining, slot.Quantity);
                     slot.Quantity -= used;

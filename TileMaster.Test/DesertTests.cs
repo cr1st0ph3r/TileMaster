@@ -92,8 +92,8 @@ namespace TileMaster.Test
             WorldDecorator.PlantDesert(map, new Random(2));
 
             var feet = Enumerable.Range(0, map.TilesWide).ToLookup(x => (TileType)map.GetTileAt(x, GroundY - 1).TileId);
-            Assert.NotEmpty(feet[TileType.TreeTrunk]);
-            Assert.All(feet[TileType.TreeTrunk], x => Assert.InRange(x, 60, 110));
+            Assert.NotEmpty(feet[TileType.PalmTrunk]);
+            Assert.All(feet[TileType.PalmTrunk], x => Assert.InRange(x, 60, 110));
             Assert.True(feet[TileType.Cactus].Count() > 5);
             Assert.All(feet[TileType.Cactus], x => Assert.False(x > 66 && x < 104));
         }

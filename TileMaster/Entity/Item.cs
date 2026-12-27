@@ -16,6 +16,10 @@ namespace TileMaster.Entity
         public string UIIcon { get; set; }
         public string LightColorName { get; set; }
         public int StackSize { get; set; } = 1000;
+        /// <summary>
+        /// Name of the materials it is one of, like "Any Wood", or null. A recipe that asks for it takes any of them.
+        /// </summary>
+        public string MaterialGroup { get; set; }
         public bool IsTile { get; set; }
         /// <summary>
         /// Making the item brings the player to this age, and mobs don't drop it before. Null if it doesn't belong to any.

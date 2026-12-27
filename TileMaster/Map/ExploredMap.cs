@@ -84,7 +84,12 @@ namespace TileMaster.Map
             [TileType.Paleroot] = new Color(200, 208, 240),
             [TileType.PalerootSprout] = new Color(144, 152, 204),
             [TileType.Emberbloom] = new Color(255, 98, 64),
-            [TileType.EmberbloomSprout] = new Color(132, 58, 112)
+            [TileType.EmberbloomSprout] = new Color(132, 58, 112),
+            [TileType.BorealTrunk] = new Color(92, 66, 54),
+            [TileType.PalmTrunk] = new Color(168, 130, 86),
+            [TileType.BorealWoodBlock] = new Color(82, 58, 48),
+            [TileType.PalmWoodBlock] = new Color(196, 150, 90),
+            [TileType.IpeWoodBlock] = new Color(226, 203, 162)
         };
 
         /// <summary>The color of every possible cell.</summary>

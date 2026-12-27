@@ -90,7 +90,7 @@ namespace TileMaster.Test
             _map.saplings.Update(SaplingManager.MaxGrowTime);
 
             // the trunk of a palm has no branches, and its tuft always has the same top
-            var trunk = _map.Chunks.SelectMany(c => c.Tiles).Where(t => t.TileId == (int)TileType.TreeTrunk).ToList();
+            var trunk = _map.Chunks.SelectMany(c => c.Tiles).Where(t => t.TileId == (int)TileType.PalmTrunk).ToList();
             Assert.Contains(trunk, t => t.X == X && t.Y == GroundY - 1);
             var top = trunk.MinBy(t => t.Y)!;
             foreach (int side in new[] { -1, 1 })

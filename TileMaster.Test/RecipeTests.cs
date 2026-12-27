@@ -73,6 +73,7 @@ namespace TileMaster.Test
         [InlineData("""{ "Name": "Test", "Station": "Furnace", "Ingredients": { "Stone": 1 }, "Output": "Chest" }""", "Time")]
         [InlineData("""{ "Name": "Test", "Ingredients": {}, "Output": "Chest" }""", "no ingredients")]
         [InlineData("""{ "Name": "Test", "Ingredients": { "Stone": 0 }, "Output": "Chest" }""", "Stone")]
+        [InlineData("""{ "Name": "Test", "Ingredients": { "Any Wood": 1, "Palm Wood": 1 }, "Output": "Chest" }""", "Palm Wood")]
         [InlineData("""{ "Name": "Test", "Ingredients": { "Stone": 1 }, "Output": "Chest", "OutputQuantity": 0 }""", "OutputQuantity")]
         public void Parse_SaysWhichRecipeIsWrong(string recipe, string problem)
         {

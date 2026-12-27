@@ -284,7 +284,7 @@
     "Id": 27,
     "Name": "IpeTrunk",
     "TextureName": "TreeTrunk",
-    "DropItem": "Wood",
+    "DropItem": "Ipe Wood",
     "DropMin": 1,
     "DropMax": 3,
     "TileId": 27,
@@ -639,5 +639,65 @@
     "IsSolid": false,
     "Color": "White",
     "Hardness": 5
+  },
+  {
+    "Id": 58,
+    "Name": "BorealTrunk",
+    "TextureName": "TreeTrunk",
+    "DropItem": "Boreal Wood",
+    "DropMin": 1,
+    "DropMax": 3,
+    "BonusDropItem": "Tree Seed",
+    "BonusDropChance": 0.1,
+    "TileId": 58,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 50
+  },
+  {
+    "Id": 59,
+    "Name": "PalmTrunk",
+    "TextureName": "TreeTrunk",
+    "DropItem": "Palm Wood",
+    "DropMin": 1,
+    "DropMax": 3,
+    "BonusDropItem": "Tree Seed",
+    "BonusDropChance": 0.1,
+    "TileId": 59,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 50
+  },
+  {
+    "Id": 60,
+    "Name": "BorealWoodBlock",
+    "TextureName": "BorealWoodBlock",
+    "TileId": 60,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 30
+  },
+  {
+    "Id": 61,
+    "Name": "PalmWoodBlock",
+    "TextureName": "PalmWoodBlock",
+    "TileId": 61,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 30
+  },
+  {
+    "Id": 62,
+    "Name": "IpeWoodBlock",
+    "TextureName": "IpeWoodBlock",
+    "TileId": 62,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 30
   }
 ]

@@ -256,3 +256,5 @@
 			Add the glowing snail, which lights the dark caverns with a green light as it crawls over their walls and ceilings.
 			Fix snails getting inside blocks after being hit.
 			The snail has a new, sharper sprite.
+			Every kind of tree now gives its own wood: boreal wood from the snowy pines, palm wood from the palms and ipe wood from the ipes. Any of them, also mixed, is good for every recipe that needs wood.
+			Add blocks of boreal, palm and ipe wood, from very dark to very light.

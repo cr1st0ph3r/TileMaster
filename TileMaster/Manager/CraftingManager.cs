@@ -39,8 +39,7 @@ namespace TileMaster.Manager
         {
             foreach (var ingredient in recipe.Ingredients)
             {
-                int totalOwned = GetTotalItemQuantity(player, ingredient.ItemId);
-                if (totalOwned < ingredient.Quantity)
+                if (GetOwnedQuantity(player, ingredient) < ingredient.Quantity)
                     return false;
             }
             return true;
@@ -57,20 +56,29 @@ namespace TileMaster.Manager
             // Consume ingredients
             foreach (var ingredient in recipe.Ingredients)
             {
-                player.ConsumeItem(ingredient.ItemId, ingredient.Quantity);
+                int left = ingredient.Quantity;
+                foreach (int itemId in ingredient.ItemIds)
+                {
+                    int used = Math.Min(left, GetTotalItemQuantity(player, itemId));
+                    if (used > 0) player.ConsumeItem(itemId, used);
+                    left -= used;
+                }
             }
 
             // Add output to player ActionBar (for now) or Inventory
             var itemRef = Global.ReferenceItems.FirstOrDefault(i => i.Id == recipe.OutputItemId);
             if (itemRef != null)
             {
-                int left = player.AddItem(itemRef, recipe.OutputQuantity);
-                if (left > 0) NoRoom?.Invoke(player, itemRef, left);
+                int noRoom = player.AddItem(itemRef, recipe.OutputQuantity);
+                if (noRoom > 0) NoRoom?.Invoke(player, itemRef, noRoom);
                 if (itemRef.Age is Age age) player.ReachAge(age);
             }
 
             return true;
         }
+
+        /// <summary>How many items the player carries that can be used as an ingredient.</summary>
+        public int GetOwnedQuantity(Player player, Ingredient ingredient) => ingredient.ItemIds.Sum(id => GetTotalItemQuantity(player, id));
 
         /// <summary>How many of an item the player carries, in the action bar and the inventory.</summary>
         public int GetTotalItemQuantity(Player player, int itemId)

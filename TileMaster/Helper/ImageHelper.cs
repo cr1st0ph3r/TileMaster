@@ -55,7 +55,12 @@ namespace TileMaster.Helper
             [TileType.Glass] = Color.PaleTurquoise,
             [TileType.FungalGrass] = Color.SpringGreen,
             [TileType.FungalTrunk] = Color.Beige,
-            [TileType.FungalCap] = Color.Aquamarine
+            [TileType.FungalCap] = Color.Aquamarine,
+            [TileType.BorealTrunk] = Color.DarkOliveGreen,
+            [TileType.PalmTrunk] = Color.BurlyWood,
+            [TileType.BorealWoodBlock] = Color.DarkSlateBlue,
+            [TileType.PalmWoodBlock] = Color.SandyBrown,
+            [TileType.IpeWoodBlock] = Color.Wheat
         };
 
         private static Color GetMapColor(CollisionTile tile) => GetMapColor(tile.IsLava ? (int)TileType.Lava : tile.Water > 0 ? (int)TileType.Water : tile.TileId);

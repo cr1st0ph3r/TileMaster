@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace TileMaster.Model
 {
@@ -28,13 +29,24 @@ namespace TileMaster.Model
 
     public class Ingredient
     {
-        public int ItemId { get; set; }
-        public int Quantity { get; set; }
+        /// <summary>
+        /// The items that can be used, also mixed, in the order they are used up. More than one if the recipe asks for
+        /// a <see cref="Entity.Item.MaterialGroup"/>.
+        /// </summary>
+        public IReadOnlyList<int> ItemIds { get; }
+        /// <summary>The item that stands for all of them, like in the picture of the ingredient.</summary>
+        public int ItemId => ItemIds[0];
+        /// <summary>As written in the recipe: the name of the item or of the group.</summary>
+        public string Name { get; }
+        public int Quantity { get; }
 
-        public Ingredient(int itemId, int quantity)
+        public Ingredient(string name, IEnumerable<int> itemIds, int quantity)
         {
-            ItemId = itemId;
+            Name = name;
+            ItemIds = itemIds.ToList();
             Quantity = quantity;
         }
+
+        public bool Accepts(int itemId) => ItemIds.Contains(itemId);
     }
 }

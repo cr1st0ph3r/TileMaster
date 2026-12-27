@@ -633,5 +633,98 @@
     "Name": "EmberbloomSprout1",
     "X": 0,
     "Y": 17
+  },
+  {
+    "Id": 103,
+    "Name": "BorealWoodBlock1",
+    "X": 0,
+    "Y": 18
+  },
+  {
+    "Id": 104,
+    "Name": "BorealWoodBlockSlope",
+    "X": 1,
+    "Y": 18,
+    "Alt": [ 104, 105, 106, 107 ]
+  },
+  {
+    "Id": 105,
+    "Name": "BorealWoodBlockSlope1",
+    "X": 2,
+    "Y": 18
+  },
+  {
+    "Id": 106,
+    "Name": "BorealWoodBlockSlope2",
+    "X": 3,
+    "Y": 18
+  },
+  {
+    "Id": 107,
+    "Name": "BorealWoodBlockSlope3",
+    "X": 4,
+    "Y": 18
+  },
+  {
+    "Id": 108,
+    "Name": "PalmWoodBlock1",
+    "X": 0,
+    "Y": 19
+  },
+  {
+    "Id": 109,
+    "Name": "PalmWoodBlockSlope",
+    "X": 1,
+    "Y": 19,
+    "Alt": [ 109, 110, 111, 112 ]
+  },
+  {
+    "Id": 110,
+    "Name": "PalmWoodBlockSlope1",
+    "X": 2,
+    "Y": 19
+  },
+  {
+    "Id": 111,
+    "Name": "PalmWoodBlockSlope2",
+    "X": 3,
+    "Y": 19
+  },
+  {
+    "Id": 112,
+    "Name": "PalmWoodBlockSlope3",
+    "X": 4,
+    "Y": 19
+  },
+  {
+    "Id": 113,
+    "Name": "IpeWoodBlock1",
+    "X": 0,
+    "Y": 20
+  },
+  {
+    "Id": 114,
+    "Name": "IpeWoodBlockSlope",
+    "X": 1,
+    "Y": 20,
+    "Alt": [ 114, 115, 116, 117 ]
+  },
+  {
+    "Id": 115,
+    "Name": "IpeWoodBlockSlope1",
+    "X": 2,
+    "Y": 20
+  },
+  {
+    "Id": 116,
+    "Name": "IpeWoodBlockSlope2",
+    "X": 3,
+    "Y": 20
+  },
+  {
+    "Id": 117,
+    "Name": "IpeWoodBlockSlope3",
+    "X": 4,
+    "Y": 20
   }
 ]

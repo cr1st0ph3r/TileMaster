@@ -45,7 +45,7 @@ namespace TileMaster.Map
         private const int LeafTileCount = LeafKeyCount * LeafVariants * LeafShades;
 
         // The tiles of each trunk come first in the atlas, and then those of each kind of leaves, in this order
-        private static readonly TileType[] Trunks = { TileType.TreeTrunk, TileType.IpeTrunk, TileType.FungalTrunk };
+        private static readonly TileType[] Trunks = { TileType.TreeTrunk, TileType.BorealTrunk, TileType.PalmTrunk, TileType.IpeTrunk, TileType.FungalTrunk };
         private static readonly TileType[] LeafTypes =
         {
             TileType.TreeLeaf, TileType.YellowIpeBlossom, TileType.PinkIpeBlossom, TileType.PurpleIpeBlossom, TileType.WhiteIpeBlossom,
@@ -223,6 +223,8 @@ namespace TileMaster.Map
             {
                 var bark = trunk switch
                 {
+                    TileType.BorealTrunk => new Color(96, 68, 56),
+                    TileType.PalmTrunk => new Color(172, 134, 88),
                     TileType.IpeTrunk => new Color(122, 104, 92),
                     TileType.FungalTrunk => new Color(198, 202, 178),
                     _ => Average(ReadTile(source, width, "TreeTrunk1"))

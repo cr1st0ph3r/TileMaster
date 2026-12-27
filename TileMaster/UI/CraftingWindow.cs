@@ -135,11 +135,11 @@ namespace TileMaster.UI
             return panel;
         }
 
-        /// <summary>An ingredient with how many the player has and how many it takes, e.g. "Wood 3/10".</summary>
+        /// <summary>An ingredient with how many the player has and how many it takes, e.g. "Any Wood 3/10".</summary>
         private Widget CreateIngredientWidget(Ingredient ingredient)
         {
             var item = Global.ReferenceItems[ingredient.ItemId];
-            int owned = _craftingManager.GetTotalItemQuantity(_player, ingredient.ItemId);
+            int owned = _craftingManager.GetOwnedQuantity(_player, ingredient);
 
             var panel = new HorizontalStackPanel { Spacing = 5 };
             panel.Widgets.Add(new Image
@@ -151,7 +151,7 @@ namespace TileMaster.UI
             });
             panel.Widgets.Add(new Label
             {
-                Text = $"{item.Name} {owned}/{ingredient.Quantity}",
+                Text = $"{ingredient.Name} {owned}/{ingredient.Quantity}",
                 TextColor = owned >= ingredient.Quantity ? Color.LightGreen : Color.LightCoral
             });
             return panel;

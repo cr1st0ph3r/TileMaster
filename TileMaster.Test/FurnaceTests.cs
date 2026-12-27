@@ -156,8 +156,8 @@ namespace TileMaster.Test
         public void Recipes_CanTakeSeveralIngredientsFromSeveralSlots()
         {
             var recipe = new Recipe("Test", (int)Items.StoneBrick, 2, "Furnace", processingTime: 1);
-            recipe.Ingredients.Add(new Ingredient((int)Items.Stone, 3));
-            recipe.Ingredients.Add(new Ingredient((int)Items.Dirt, 1));
+            recipe.Ingredients.Add(new Ingredient("Stone", new[] { (int)Items.Stone }, 3));
+            recipe.Ingredients.Add(new Ingredient("Dirt", new[] { (int)Items.Dirt }, 1));
             var station = new ProcessingStation("Furnace", inputSlots: 9);
             station.Inputs[0] = new InventoryItem(Get(Items.Stone), 2);
             station.Inputs[4] = new InventoryItem(Get(Items.Stone), 2);

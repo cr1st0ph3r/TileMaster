@@ -208,21 +208,36 @@ Behind each tile there is a background one, which doesn't block movement and can
 
 Platforms hold what falls onto them, and let everything through from below and from the sides. The player jumps up through them, and drops down with S + Spacebar, one platform for each press. Zombies and slimes also stand on them, and drop when the player is below. Items lie on them, and torches and stations can be placed on top. They don't stop light, water or projectiles. The rules are the same for all of them and are in `PlatformHelper`.
 
-The wooden platform is made by hand: one wood gives two.
+The wooden platform is made by hand: one piece of any [wood](#wood) gives two.
 
 - **New platform**: add it to `TileType` and to `Data/Tiles.json` with `"IsPlatform": true` and both `IsSolid` and `IsOccupied` false, its texture to `atlas.png` and `Data/TileMap.json`, and an item with its `TileId` to `Data/Items.json`.
 - **Sprites**: `Tools/GenerateWoodenPlatformSprites.ps1` draws the wooden platform and its icon.
 
-## Wooden block
+## Wood
 
-A solid block for building, made by hand: one wood gives one. Like any other block it can also be placed in the background, for the walls of a cabin. The hammer turns it into slopes, for roofs and stairs.
+Each kind of tree gives its own wood. They are all worth the same: recipes ask for "Any Wood", and take them mixed (see [Recipes](#recipes)). Only the blocks are made from one of them.
+
+| Wood | Tree | Color |
+|---|---|---|
+| Wood | the green trees of the forest | Brown |
+| Boreal wood | the snowy pines of the [tundra forest](#tundra-forest) | The darkest |
+| Palm wood | the palms of the [desert](#desert) | Golden |
+| Ipe wood | the ipes, of any color | The lightest |
+
+Pines and palms from before they had their own wood still give the common one; those that grow from now on give theirs.
+
+- **New wood**: add its trunk and its block to `TileType`, `Data/Tiles.json`, `ImageHelper.MapColors` and `ExploredMap.BlockColors`, and the wood, with `"MaterialGroup": "Any Wood"`, and the block to `Items` and `Data/Items.json`. Add the trunk to `TreeSpecies`, also to `IsTrunk`, and to `TreeAutotile`, in `Trunks` and with a color for the bark. Then add its colors to `Tools/GenerateWoodenBlockSprites.ps1`, its textures to `Data/TileMap.json` and `Content.mgcb`, and the recipe of the block.
+
+## Wooden blocks
+
+Solid blocks for building, one for each kind of [wood](#wood), made by hand: one wood gives five. Like any other block it can also be placed in the background, for the walls of a cabin. The hammer turns it into slopes, for roofs and stairs.
 
 - **Slopes for another block**: add a texture named like its `TileType` plus `Slope` to `atlas.png` and `Data/TileMap.json`, filled at the right and bottom (/). The game turns it for the other three directions. If the pattern must not turn, like these planks, list one texture for each direction in `Alt`, each turned counterclockwise as many times as the game will turn it back.
-- **Sprites**: `Tools/GenerateWoodenBlockSprites.ps1` draws the block, its slopes and its icon.
+- **Sprites**: `Tools/GenerateWoodenBlockSprites.ps1` draws the blocks, their slopes and their icons, and the logs of every wood but the common one.
 
 ## Doors
 
-The wooden door is made at the crafting table from 6 wood. It is one tile wide and three high, and stands on the floor below the tile that is clicked, anywhere in the doorway. Right-click opens and closes it. While it is closed nothing gets through: neither the player, nor mobs, projectiles or items. Light and water do. It doesn't close while someone is in the way, and is placed open if the player stands there. The pickaxe takes it down and gives it back.
+The wooden door is made at the crafting table from 6 of any wood. It is one tile wide and three high, and stands on the floor below the tile that is clicked, anywhere in the doorway. Right-click opens and closes it. While it is closed nothing gets through: neither the player, nor mobs, projectiles or items. Light and water do. It doesn't close while someone is in the way, and is placed open if the player stands there. The pickaxe takes it down and gives it back.
 
 On hard [difficulty](#difficulty), zombies hit the closed door between them and the player once a second. Each blow takes their `DoorDamage` (`Mobs.json`) from its `Hardness` (`Items.json`): eight of them destroy it, and leave nothing. The blows add up, also with those of the pickaxe, until the door is taken down or its part of the world is unloaded.
 
@@ -252,7 +267,7 @@ The anvil makes armor (see [Equipment](#equipment)), a sword and a pickaxe of co
 | Sword, damage | 6 | 1 | - | 14 | 17 | 20 |
 | Pickaxe, mining power | 8 | 3 | 20 | 30 | 40 | 50 |
 
-Before any metal there is the wooden sword, with a damage of 10, made from 8 wood at the crafting table.
+Before any metal there is the wooden sword, with a damage of 5, made from 8 wood at the crafting table.
 
 The steel sword is the best one, with a damage of 24. It takes twice the iron of the iron sword: 12 iron ingots and 1 wood.
 
@@ -318,11 +333,11 @@ The main menu shows the landscape of the forest.
 
 ## Trees
 
-Mining the base of a trunk, or the ground under it, brings down the whole tree; mining higher up brings down what is above. Wide trunks stand until both halves are cut. Each piece of trunk gives 1 to 3 wood and has a 10% chance of a tree seed (see `TreeTrunk` in `Tiles.json`); leaves give nothing. `TreeFelling` decides what falls.
+Mining the base of a trunk, or the ground under it, brings down the whole tree; mining higher up brings down what is above. Wide trunks stand until both halves are cut. Each piece of trunk gives 1 to 3 of the [wood](#wood) of its tree and has a 10% chance of a tree seed (see `TreeTrunk` in `Tiles.json`); leaves give nothing. `TreeFelling` decides what falls.
 
 A tree seed used on flat grass, sand or snow becomes a sapling, which `SaplingManager` turns into a tree after 5 to 10 minutes of play (`MinGrowTime`, `MaxGrowTime`), also while the player is far away. On sand the tree is a palm, and on snow a pine covered in snow (`TreeSpecies.SnowyPine`). Without enough room it waits. Mining a sapling gives the seed back.
 
-Some of the trees on grass are ipes (`WorldDecorator.IpeChance`), of the genus Handroanthus: yellow (*H. albus*), pink (*H. heptaphyllus*), purple (*H. impetiginosus*) and white (*H. roseoalbus*). They are always in bloom. Each blossom has a 3% chance of the seed of its color, whether it is mined on its own or comes down with the tree; the trunks give wood but no seeds. Ipe seeds are planted like tree seeds, but only on grass, and always grow into an ipe of the same color.
+Some of the trees on grass are ipes (`WorldDecorator.IpeChance`), of the genus Handroanthus: yellow (*H. albus*), pink (*H. heptaphyllus*), purple (*H. impetiginosus*) and white (*H. roseoalbus*). They are always in bloom. Each blossom has a 3% chance of the seed of its color, whether it is mined on its own or comes down with the tree; the trunks give ipe wood but no seeds. Ipe seeds are planted like tree seeds, but only on grass, and always grow into an ipe of the same color.
 
 - **Sprites**: `Tools/GenerateTreeSeedSprites.ps1` draws the seed and the sapling, and `Tools/GenerateIpeSprites.ps1` those of the ipes. `TreeAutotile` draws the trees when the game starts.
 - **New ipe color**: add its blossom and sapling to `TileType`, `Data/Tiles.json` and `ImageHelper.MapColors`, its seed to `Items` and `Data/Items.json`, and the sapling to the atlas and `Data/TileMap.json`. Then add it to `TreeSpecies.Ipes`, `TreeSpecies.IsLeaf`, and `TreeAutotile.LeafTypes` and `GetPalette`.
@@ -392,6 +407,7 @@ Recipes are defined in `Data/Recipes.json`. Items and stations are written with 
 
 - `Name` must be unique.
 - `Station` is the item it is made at. Leave it out for recipes made by hand: they are in the window that the C key opens, and also show at every crafting station, below its own.
+- `Ingredients` can also name a group of materials, like `"Any Wood"`: every item with that `MaterialGroup` in `Items.json`. They can be mixed, and are used up in the order of that file, so the common wood goes first.
 - `OutputQuantity` is 1 if left out.
 - `Time` is the seconds each craft takes. Stations that work over time (`"InteractionType": 2`) need it; the others ignore it.
 

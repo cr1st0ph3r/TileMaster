@@ -1,12 +1,12 @@
 [
   {
     "Name": "Crafting Table",
-    "Ingredients": { "Wood": 10 },
+    "Ingredients": { "Any Wood": 10 },
     "Output": "Crafting Table"
   },
   {
     "Name": "Torch",
-    "Ingredients": { "Wood": 1, "Gel": 1 },
+    "Ingredients": { "Any Wood": 1, "Gel": 1 },
     "Output": "Torch",
     "OutputQuantity": 3
   },
@@ -18,7 +18,7 @@
   },
   {
     "Name": "Wooden Platform",
-    "Ingredients": { "Wood": 1 },
+    "Ingredients": { "Any Wood": 1 },
     "Output": "Wooden Platform",
     "OutputQuantity": 2
   },
@@ -26,6 +26,24 @@
     "Name": "Wooden Block",
     "Ingredients": { "Wood": 1 },
     "Output": "Wooden Block",
+    "OutputQuantity": 5
+  },
+  {
+    "Name": "Boreal Wood Block",
+    "Ingredients": { "Boreal Wood": 1 },
+    "Output": "Boreal Wood Block",
+    "OutputQuantity": 5
+  },
+  {
+    "Name": "Palm Wood Block",
+    "Ingredients": { "Palm Wood": 1 },
+    "Output": "Palm Wood Block",
+    "OutputQuantity": 5
+  },
+  {
+    "Name": "Ipe Wood Block",
+    "Ingredients": { "Ipe Wood": 1 },
+    "Output": "Ipe Wood Block",
     "OutputQuantity": 5
   },
   {
@@ -43,49 +61,49 @@
   {
     "Name": "Alchemy Table",
     "Station": "Crafting Table",
-    "Ingredients": { "Wood": 10, "Glass": 5, "Stone": 5 },
+    "Ingredients": { "Any Wood": 10, "Glass": 5, "Stone": 5 },
     "Output": "Alchemy Table"
   },
   {
     "Name": "Wooden Door",
     "Station": "Crafting Table",
-    "Ingredients": { "Wood": 6 },
+    "Ingredients": { "Any Wood": 6 },
     "Output": "Wooden Door"
   },
   {
     "Name": "Wooden Sword",
     "Station": "Crafting Table",
-    "Ingredients": { "Wood": 8 },
+    "Ingredients": { "Any Wood": 8 },
     "Output": "Wooden Sword"
   },
   {
     "Name": "Wooden Helmet",
     "Station": "Crafting Table",
-    "Ingredients": { "Wood": 5 },
+    "Ingredients": { "Any Wood": 5 },
     "Output": "Wooden Helmet"
   },
   {
     "Name": "Wooden Chestplate",
     "Station": "Crafting Table",
-    "Ingredients": { "Wood": 8 },
+    "Ingredients": { "Any Wood": 8 },
     "Output": "Wooden Chestplate"
   },
   {
     "Name": "Wooden Leggings",
     "Station": "Crafting Table",
-    "Ingredients": { "Wood": 7 },
+    "Ingredients": { "Any Wood": 7 },
     "Output": "Wooden Leggings"
   },
   {
     "Name": "Wooden Bow",
     "Station": "Crafting Table",
-    "Ingredients": { "Wood": 10 },
+    "Ingredients": { "Any Wood": 10 },
     "Output": "Wooden Bow"
   },
   {
     "Name": "Wooden Arrow",
     "Station": "Crafting Table",
-    "Ingredients": { "Wood": 1, "Stone": 1 },
+    "Ingredients": { "Any Wood": 1, "Stone": 1 },
     "Output": "Wooden Arrow",
     "OutputQuantity": 5
   },
@@ -117,7 +135,7 @@
   {
     "Name": "Fungus Lamp",
     "Station": "Crafting Table",
-    "Ingredients": { "Fungus": 5, "Wood": 2 },
+    "Ingredients": { "Fungus": 5, "Any Wood": 2 },
     "Output": "Fungus Lamp"
   },
   {
@@ -214,13 +232,13 @@
   {
     "Name": "Copper Sword",
     "Station": "Anvil",
-    "Ingredients": { "Copper Ingot": 6, "Wood": 1 },
+    "Ingredients": { "Copper Ingot": 6, "Any Wood": 1 },
     "Output": "Copper Sword"
   },
   {
     "Name": "Copper Pickaxe",
     "Station": "Anvil",
-    "Ingredients": { "Copper Ingot": 8, "Wood": 3 },
+    "Ingredients": { "Copper Ingot": 8, "Any Wood": 3 },
     "Output": "Copper Pickaxe"
   },
   {
@@ -256,13 +274,13 @@
   {
     "Name": "Bronze Sword",
     "Station": "Anvil",
-    "Ingredients": { "Bronze Ingot": 6, "Wood": 1 },
+    "Ingredients": { "Bronze Ingot": 6, "Any Wood": 1 },
     "Output": "Bronze Sword"
   },
   {
     "Name": "Bronze Pickaxe",
     "Station": "Anvil",
-    "Ingredients": { "Bronze Ingot": 8, "Wood": 3 },
+    "Ingredients": { "Bronze Ingot": 8, "Any Wood": 3 },
     "Output": "Bronze Pickaxe"
   },
   {
@@ -298,19 +316,19 @@
   {
     "Name": "Iron Sword",
     "Station": "Anvil",
-    "Ingredients": { "Iron Ingot": 6, "Wood": 1 },
+    "Ingredients": { "Iron Ingot": 6, "Any Wood": 1 },
     "Output": "Iron Sword"
   },
   {
     "Name": "Steel Sword",
     "Station": "Anvil",
-    "Ingredients": { "Iron Ingot": 12, "Wood": 1 },
+    "Ingredients": { "Iron Ingot": 12, "Any Wood": 1 },
     "Output": "Steel Sword"
   },
   {
     "Name": "Iron Pickaxe",
     "Station": "Anvil",
-    "Ingredients": { "Iron Ingot": 8, "Wood": 3 },
+    "Ingredients": { "Iron Ingot": 8, "Any Wood": 3 },
     "Output": "Iron Pickaxe"
   },
   {

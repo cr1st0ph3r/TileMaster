@@ -13,7 +13,7 @@ namespace TileMaster.Model
         public string Name { get; set; }
         /// <summary>Name of the item it is made at, or null if it is crafted by hand.</summary>
         public string Station { get; set; }
-        /// <summary>Item names and how many of each are used.</summary>
+        /// <summary>Names of items, or of an <see cref="Entity.Item.MaterialGroup"/>, and how many of each are used.</summary>
         [JsonProperty(Required = Required.Always)]
         public Dictionary<string, int> Ingredients { get; set; }
         /// <summary>Name of the item it makes.</summary>

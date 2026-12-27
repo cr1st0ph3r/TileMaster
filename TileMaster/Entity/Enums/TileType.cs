@@ -59,6 +59,11 @@
         Paleroot = 54,
         PalerootSprout = 55,
         Emberbloom = 56,
-        EmberbloomSprout = 57
+        EmberbloomSprout = 57,
+        BorealTrunk = 58,
+        PalmTrunk = 59,
+        BorealWoodBlock = 60,
+        PalmWoodBlock = 61,
+        IpeWoodBlock = 62
     }
 }

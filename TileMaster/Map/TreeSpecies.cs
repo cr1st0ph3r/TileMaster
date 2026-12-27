@@ -19,11 +19,14 @@ namespace TileMaster.Map
             Sapling = sapling;
         }
 
-        /// <summary>The green trees, in any of their shapes, and the palms.</summary>
+        /// <summary>The green trees, in any of their shapes but the palm.</summary>
         public static readonly TreeSpecies Common = new TreeSpecies(TileType.TreeTrunk, TileType.TreeLeaf, TileType.Sapling);
 
-        /// <summary>The pines covered in snow, which the common trees become on snow. They share the sapling, the wood and the seeds.</summary>
-        public static readonly TreeSpecies SnowyPine = new TreeSpecies(TileType.TreeTrunk, TileType.SnowyPineLeaf, TileType.Sapling);
+        /// <summary>The pines covered in snow, which the common trees become on snow. They share the sapling and the seeds.</summary>
+        public static readonly TreeSpecies SnowyPine = new TreeSpecies(TileType.BorealTrunk, TileType.SnowyPineLeaf, TileType.Sapling);
+
+        /// <summary>The palms, which the common trees become on sand. They share the sapling, the leaves and the seeds.</summary>
+        public static readonly TreeSpecies Palm = new TreeSpecies(TileType.PalmTrunk, TileType.TreeLeaf, TileType.Sapling);
 
         /// <summary>
         /// The ipes, trees of the genus Handroanthus, which lose their leaves to bloom: H. albus (yellow),
@@ -52,7 +55,9 @@ namespace TileMaster.Map
             return null;
         }
 
-        public static bool IsTrunk(int? tileId) => tileId == (int)TileType.TreeTrunk || tileId == (int)TileType.IpeTrunk || tileId == (int)TileType.FungalTrunk;
+        public static bool IsTrunk(int? tileId) => 
+            tileId == (int)TileType.TreeTrunk || tileId == (int)TileType.BorealTrunk || tileId == (int)TileType.PalmTrunk ||
+            tileId == (int)TileType.IpeTrunk || tileId == (int)TileType.FungalTrunk;
 
         /// <summary>Whether a tile is part of a crown: leaves, blossoms or the cap of a mushroom.</summary>
         public static bool IsLeaf(int? tileId) =>

@@ -97,5 +97,11 @@
         WoodenHelmet = 92,
         WoodenChestplate = 93,
         WoodenLeggings = 94,
+        BorealWood = 95,
+        PalmWood = 96,
+        IpeWood = 97,
+        BorealWoodBlock = 98,
+        PalmWoodBlock = 99,
+        IpeWoodBlock = 100,
     }
 }

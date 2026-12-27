@@ -182,7 +182,7 @@ namespace TileMaster.Test
             Set(X, FloorY - 1, TileType.Sand);
             Assert.True(FeatureGenerator.PlantTree(_map, X, FloorY - 2, new Random(1)));
             var palm = TreeBlueprint.Create(TreeShape.Palm, new Random(1));
-            Assert.Equal(palm.Wood.Count, Count(TileType.TreeTrunk));
+            Assert.Equal(palm.Wood.Count, Count(TileType.PalmTrunk));
             Assert.Equal(palm.Leaves.Count, Count(TileType.TreeLeaf));
         }
     }

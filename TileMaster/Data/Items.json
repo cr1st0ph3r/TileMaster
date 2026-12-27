@@ -169,7 +169,8 @@
     "Name": "Wood",
     "TextureName": "Wood",
     "UIIcon": "UIWood",
-    "Description": "Dropped by tree trunks. Used for crafting."
+    "Description": "Dropped by the trunks of most trees. Used for crafting.",
+    "MaterialGroup": "Any Wood"
   },
   {
     "Id": 13,
@@ -1108,5 +1109,62 @@
     "StackSize": 1,
     "EquipmentType": "Legs",
     "Defense": 1
+  },
+  {
+    "Id": 95,
+    "Name": "Boreal Wood",
+    "TextureName": "BorealWood",
+    "UIIcon": "UIBorealWood",
+    "Description": "Dropped by the trunks of the pines of the tundra forest. The darkest of all woods, and as good as any other for crafting.",
+    "MaterialGroup": "Any Wood"
+  },
+  {
+    "Id": 96,
+    "Name": "Palm Wood",
+    "TextureName": "PalmWood",
+    "UIIcon": "UIPalmWood",
+    "Description": "Dropped by the trunks of palms. A warm, golden wood, and as good as any other for crafting.",
+    "MaterialGroup": "Any Wood"
+  },
+  {
+    "Id": 97,
+    "Name": "Ipe Wood",
+    "TextureName": "IpeWood",
+    "UIIcon": "UIIpeWood",
+    "Description": "Dropped by the trunks of ipes. The lightest of all woods, and as good as any other for crafting.",
+    "MaterialGroup": "Any Wood"
+  },
+  {
+    "Id": 98,
+    "Name": "Boreal Wood Block",
+    "TextureName": "UIBorealWoodBlock",
+    "UIIcon": "UIBorealWoodBlock",
+    "Description": "Dark planks from the pines of the tundra forest.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 60,
+    "UseTime": 200
+  },
+  {
+    "Id": 99,
+    "Name": "Palm Wood Block",
+    "TextureName": "UIPalmWoodBlock",
+    "UIIcon": "UIPalmWoodBlock",
+    "Description": "Golden planks from the palms of the desert.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 61,
+    "UseTime": 200
+  },
+  {
+    "Id": 100,
+    "Name": "Ipe Wood Block",
+    "TextureName": "UIIpeWoodBlock",
+    "UIIcon": "UIIpeWoodBlock",
+    "Description": "Pale planks from the trunks of ipes.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 62,
+    "UseTime": 200
   }
 ]

@@ -47,10 +47,11 @@ namespace TileMaster.Map
             species ??= TreeSpecies.Common;
             int? soil = map.GetTileAt(x, y + 1)?.TileId;
             if (species == TreeSpecies.Common && soil == (int)TileType.Snow) species = TreeSpecies.SnowyPine;
+            if (species == TreeSpecies.Common && soil == (int)TileType.Sand) species = TreeSpecies.Palm;
             TreeShape? shape = species == TreeSpecies.SnowyPine ? TreeShape.Pine
                 : species == TreeSpecies.Fungal ? TreeShape.Mushroom
-                : species != TreeSpecies.Common ? TreeShape.Ipe
-                : soil == (int)TileType.Sand ? TreeShape.Palm : null;
+                : species == TreeSpecies.Palm ? TreeShape.Palm
+                : species != TreeSpecies.Common ? TreeShape.Ipe : null;
             for (int attempt = 0; attempt < MaxAttempts; attempt++)
             {
                 var tree = shape.HasValue ? TreeBlueprint.Create(shape.Value, random) : TreeBlueprint.Create(random);

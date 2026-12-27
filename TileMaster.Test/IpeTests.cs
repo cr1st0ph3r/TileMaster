@@ -81,7 +81,7 @@ namespace TileMaster.Test
         }
 
         [Fact]
-        public void FelledIpes_GiveWood_AndEnoughSeedsToPlantMore()
+        public void FelledIpes_GiveTheirWood_AndEnoughSeedsToPlantMore()
         {
             const int Trees = 200;
             int seeds = 0;
@@ -92,7 +92,7 @@ namespace TileMaster.Test
                     .Concat(_map.UpdateModifiedTiles().Select(f => (f.Item.Name, f.Quantity))).ToList();
 
                 Assert.Empty(TreeTiles(_map));
-                Assert.All(drops, d => Assert.Contains(d.Name, new[] { "Wood", "Yellow Ipe Seed" }));
+                Assert.All(drops, d => Assert.Contains(d.Name, new[] { "Ipe Wood", "Yellow Ipe Seed" }));
                 seeds += drops.Where(d => d.Name == "Yellow Ipe Seed").Sum(d => d.Quantity);
             }
             Assert.InRange(seeds / (double)Trees, 1.5, 5);
@@ -166,7 +166,7 @@ namespace TileMaster.Test
         [Fact]
         public void Atlas_FitsInATexture()
         {
-            const int Width = 96, Height = 272, MaxTextureSize = 4096;
+            const int Width = 96, Height = 336, MaxTextureSize = 4096;
             GrassAutotile.ComposeFullAtlas(new Color[Width * Height], Width, Height, out int width, out int height);
             Assert.InRange(width, Width, MaxTextureSize);
             Assert.InRange(height, Height, MaxTextureSize);
