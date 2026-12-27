@@ -93,5 +93,9 @@
         GreaterHealingPotion = 88,
         LavaWardPotion = 89,
         SpelunkerPotion = 90,
+        WoodenSword = 91,
+        WoodenHelmet = 92,
+        WoodenChestplate = 93,
+        WoodenLeggings = 94,
     }
 }

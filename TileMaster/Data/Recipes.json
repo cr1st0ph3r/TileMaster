@@ -53,6 +53,30 @@
     "Output": "Wooden Door"
   },
   {
+    "Name": "Wooden Sword",
+    "Station": "Crafting Table",
+    "Ingredients": { "Wood": 8 },
+    "Output": "Wooden Sword"
+  },
+  {
+    "Name": "Wooden Helmet",
+    "Station": "Crafting Table",
+    "Ingredients": { "Wood": 5 },
+    "Output": "Wooden Helmet"
+  },
+  {
+    "Name": "Wooden Chestplate",
+    "Station": "Crafting Table",
+    "Ingredients": { "Wood": 8 },
+    "Output": "Wooden Chestplate"
+  },
+  {
+    "Name": "Wooden Leggings",
+    "Station": "Crafting Table",
+    "Ingredients": { "Wood": 7 },
+    "Output": "Wooden Leggings"
+  },
+  {
     "Name": "Wooden Bow",
     "Station": "Crafting Table",
     "Ingredients": { "Wood": 10 },

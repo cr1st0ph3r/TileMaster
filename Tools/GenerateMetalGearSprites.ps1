@@ -1,4 +1,5 @@
 # Generates the sprites of what is made of metal: the armor, swords and pickaxes of iron, copper and bronze, and the ingots of copper, tin and bronze.
+# Also those of the wooden armor and sword, which are the same in the colors of wood.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateMetalGearSprites.ps1
 #
 # Items\<name>\<file>.png  the item
@@ -23,6 +24,8 @@ $metals = @{
     Copper = @((New-Color 58 26 22), (New-Color 134 62 40), (New-Color 184 92 56), (New-Color 224 138 92), (New-Color 255 206 168), (New-Color 84 54 42))
     Tin    = @((New-Color 56 56 60), (New-Color 134 136 130), (New-Color 178 180 170), (New-Color 214 216 204), (New-Color 252 252 244), (New-Color 122 78 48))
     Bronze = @((New-Color 50 38 20), (New-Color 112 82 34), (New-Color 156 120 50), (New-Color 202 166 82), (New-Color 246 224 152), (New-Color 104 48 40))
+    # Not a metal, but drawn the same way. The straps are of rope
+    Wood   = @((New-Color 48 30 18), (New-Color 98 64 36), (New-Color 134 92 54), (New-Color 170 122 76), (New-Color 204 160 108), (New-Color 206 186 138))
 }
 
 # In the drawings each letter is one of those colors, a dot is transparent
@@ -137,10 +140,10 @@ function Get-ItemPath([string]$name) {
 }
 function Get-IconPath([string]$name) { return Join-Path $ContentDir "UI\UI$($name.Replace(' ', '')).png" }
 
-function Save-Armor([string]$metal) {
-    foreach ($piece in $pieces.Keys) {
-        Save-Sprite $pieces[$piece] 1 $metals[$metal] (Get-ItemPath "$metal $piece")
-        Save-Sprite $pieces[$piece] 2 $metals[$metal] (Get-IconPath "$metal $piece")
+function Save-Armor([string]$metal, [string]$prefix = $metal, [string[]]$made = $pieces.Keys) {
+    foreach ($piece in $made) {
+        Save-Sprite $pieces[$piece] 1 $metals[$metal] (Get-ItemPath "$prefix $piece")
+        Save-Sprite $pieces[$piece] 2 $metals[$metal] (Get-IconPath "$prefix $piece")
     }
 }
 
@@ -158,6 +161,10 @@ function Convert-Metal([string]$source, [string]$metal, [string]$target) {
                 $new = $metals[$metal][$shade]
                 $c = [System.Drawing.Color]::FromArgb($c.A, $new.R, $new.G, $new.B)
             }
+            # Nothing of the wooden sword is of gold
+            elseif ($metal -eq 'Wood' -and $c.A -gt 0 -and $brightness -gt 95 -and $c.G -gt 0.6 * $c.R) {
+                $c = if ($brightness -gt 215) { $metals.Wood[5] } else { $metals.Wood[2] }
+            }
             $result.SetPixel($x, $y, $c)
         }
     }
@@ -172,6 +179,8 @@ function Save-Recolored([string]$original, [string]$metal, [string]$name) {
 }
 
 foreach ($metal in 'Iron', 'Copper', 'Bronze') { Save-Armor $metal }
+Save-Armor 'Wood' 'Wooden' @('Helmet', 'Chestplate', 'Leggings')
+Save-Recolored 'Sword' 'Wood' 'Wooden Sword'
 foreach ($metal in 'Copper', 'Tin', 'Bronze') { Save-Recolored 'Iron Ingot' $metal "$metal Ingot" }
 foreach ($metal in 'Iron', 'Copper', 'Bronze') {
     $colors = if ($metal -eq 'Iron') { 'DarkIron' } else { $metal }

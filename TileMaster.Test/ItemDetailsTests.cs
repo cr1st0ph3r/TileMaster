@@ -38,6 +38,8 @@ namespace TileMaster.Test
         [InlineData(Items.Glass, "Block", "Hardness: 30", "Used to make: Alchemy Table, Glass Bottle")]
         [InlineData(Items.Cactus, "Plant", "Used to make: Green Torch, Cactus Sword, Swiftness Potion")]
         [InlineData(Items.CactusSword, "Melee weapon", "Damage: 8", "Knockback: 1", "Use time: 0.25 s")]
+        [InlineData(Items.WoodenSword, "Melee weapon", "Damage: 10", "Knockback: 2", "Use time: 0.4 s")]
+        [InlineData(Items.WoodenHelmet, "Headgear", "Defense: 1")]
         [InlineData(Items.Torch, "Light source", "Light: orange, flickering", "Used to make: Green Torch")]
         [InlineData(Items.GreenTorch, "Light source", "Light: light green, flickering")]
         [InlineData(Items.Chest, "Container", "Size: 2 x 2 blocks")]

@@ -115,7 +115,7 @@ namespace TileMaster.Test
         public void EverySword_SoundsOncePerSwing_AndToolsDont()
         {
             var items = DataLoader.LoadItems(null).Where(item => item.SwingTime > 0).ToList();
-            Assert.Equal(5, items.Count(item => item.Name.EndsWith("Sword")));
+            Assert.Equal(6, items.Count(item => item.Name.EndsWith("Sword")));
             foreach (var item in items)
             {
                 var player = new Player();

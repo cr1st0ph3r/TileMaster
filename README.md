@@ -252,6 +252,8 @@ The anvil makes armor (see [Equipment](#equipment)), a sword and a pickaxe of co
 | Sword, damage | 6 | 1 | - | 14 | 17 | 20 |
 | Pickaxe, mining power | 8 | 3 | 20 | 30 | 40 | 50 |
 
+Before any metal there is the wooden sword, with a damage of 10, made from 8 wood at the crafting table.
+
 The steel sword is the best one, with a damage of 24. It takes twice the iron of the iron sword: 12 iron ingots and 1 wood.
 
 - **Sprites**: `Tools/GenerateCopperAndTinOreSprites.ps1` draws the ores from those of the iron ore, and `Tools/GenerateMetalGearSprites.ps1` everything made of metal.
@@ -395,7 +397,7 @@ Recipes are defined in `Data/Recipes.json`. Items and stations are written with 
 
 A mistake, like an item that doesn't exist, stops the game at startup with a message that says which recipe is wrong.
 
-It starts with wood, which tree trunks drop: a crafting table is made by hand, and so are torches, from wood and the gel that slimes drop; the furnace and the anvil at the crafting table, the bow and its arrows also at the crafting table, and the swords of metal at the anvil. Cactus dyes torches green by hand, and makes the cactus sword at the crafting table: weaker than the others, but faster. A tile drops the item that places it, unless `DropItem` in `Tiles.json` names another one. `DropMin` and `DropMax` say how many, and `BonusDropItem` with `BonusDropChance` adds another item now and then.
+It starts with wood, which tree trunks drop: a crafting table is made by hand, and so are torches, from wood and the gel that slimes drop; the furnace and the anvil at the crafting table, the bow and its arrows also at the crafting table, and the swords of metal at the anvil. The wooden sword and [armor](#equipment) are also made there, from wood alone, to face the first slimes. Cactus dyes torches green by hand, and makes the cactus sword at the crafting table: weaker than the others, but faster. A tile drops the item that places it, unless `DropItem` in `Tiles.json` names another one. `DropMin` and `DropMax` say how many, and `BonusDropItem` with `BonusDropChance` adds another item now and then.
 
 - **New crafting station**: add a placeable item with `"IsInteractive": true` and `"InteractionType": 0` to `Items.json`, and use its name as the `Station` of its recipes.
 - **Sprites**: `Tools/GenerateCraftingTableSprites.ps1` draws the crafting table and the wood, `Tools/GenerateAnvilSprites.ps1` the anvil, and `Tools/GenerateGelSprites.ps1` the gel.
@@ -428,13 +430,15 @@ A single piece protects the same in every metal. The bonus of the whole set is w
 | Bronze | 5 | 3 | 8 |
 | Iron | 5 | 5 | 10 |
 
+The first armor is of wood, made at the crafting table: a helmet (5 wood), a chestplate (8) and leggings (7), with a defense of 1 each. There are no wooden boots or gloves, and no set bonus, so its total of 3 stays well below copper.
+
 The mining helmet has a defense of 1. Its lamp gives white light while it is worn, also with something else in the hand. It is dropped by miner zombies (see [Mobs](#mobs)).
 
 An item set gives a bonus while all of its items are worn at once. The details of each item show it. An item can be in several sets, and every complete set gives its bonus (`Player.CompleteSets`).
 
 - **New item set**: add it to `ItemSets.json` with a `Name`, its `Items` (names from `Items.json`) and its `Defense` bonus. Mistakes, like items that can't all be worn at once, are reported when the game starts. For another kind of bonus, add a property to `ItemSet` and use it where the player needs it, as `Player.Defense` does.
 - **New equipment**: add the item to `Items.json` with an `EquipmentType` (`Head`, `Chest`, `Legs`, `Feet`, `Hands` or `Accessory`) and a `StackSize` of 1. With `IsLightSource` it lights the way while it is worn, but not in the hand. `Defense` is 0 when left out.
-- **Sprites**: `Tools/GenerateMetalGearSprites.ps1` draws the armor, and `Tools/GenerateMiningHelmetSprites.ps1` the mining helmet and the outlines of the empty slots.
+- **Sprites**: `Tools/GenerateMetalGearSprites.ps1` draws the armor, also the wooden one and its sword, and `Tools/GenerateMiningHelmetSprites.ps1` the mining helmet and the outlines of the empty slots.
 
 ## Ranged weapons
 

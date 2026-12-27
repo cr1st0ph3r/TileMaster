@@ -1063,5 +1063,50 @@
       "Effect": "Spelunker",
       "Seconds": 180
     }
+  },
+  {
+    "Id": 91,
+    "Name": "Wooden Sword",
+    "TextureName": "WoodenSword",
+    "UIIcon": "UIWoodenSword",
+    "Description": "Blunt, but better than bare hands. Good enough for slimes.",
+    "StackSize": 1,
+    "IsTool": true,
+    "IsWeapon": true,
+    "ToolAction": 3,
+    "WeaponDamage": 5,
+    "WeaponKnockback": 2,
+    "UseTime": 400,
+    "SwingTime": 300
+  },
+  {
+    "Id": 92,
+    "Name": "Wooden Helmet",
+    "TextureName": "WoodenHelmet",
+    "UIIcon": "UIWoodenHelmet",
+    "Description": "Carved from a log. It takes the worst out of a bump.",
+    "StackSize": 1,
+    "EquipmentType": "Head",
+    "Defense": 1
+  },
+  {
+    "Id": 93,
+    "Name": "Wooden Chestplate",
+    "TextureName": "WoodenChestplate",
+    "UIIcon": "UIWoodenChestplate",
+    "Description": "Planks tied together around the chest.",
+    "StackSize": 1,
+    "EquipmentType": "Chest",
+    "Defense": 1
+  },
+  {
+    "Id": 94,
+    "Name": "Wooden Leggings",
+    "TextureName": "WoodenLeggings",
+    "UIIcon": "UIWoodenLeggings",
+    "Description": "Planks tied around the legs. They creak a little.",
+    "StackSize": 1,
+    "EquipmentType": "Legs",
+    "Defense": 1
   }
 ]

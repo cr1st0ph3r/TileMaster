@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using TileMaster.Data;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
@@ -173,6 +174,38 @@ namespace TileMaster.Test
             _player.Equipment[HeadSlot] = new InventoryItem(Helmet, 1);
             Assert.Empty(_player.CompleteSets);
             Assert.Equal(piecesDefense, _player.Defense);
+        }
+
+        /// <summary>The first gear: only wood and a crafting table are needed.</summary>
+        [Fact]
+        public void WoodenGear_IsMadeFromWoodAlone_AndHelpsAgainstSlimes_ButLessThanCopper()
+        {
+            var crafting = new CraftingManager();
+            _player.AddItem(Reference(Items.Wood), 28);
+            foreach (var item in new[] { Items.WoodenSword, Items.WoodenHelmet, Items.WoodenChestplate, Items.WoodenLeggings })
+            {
+                var recipe = Assert.Single(crafting.GetAvailableRecipes(_player, "Crafting Table"), r => r.OutputItemId == (int)item);
+                Assert.True(crafting.Craft(_player, recipe));
+                Assert.Equal(1, crafting.GetTotalItemQuantity(_player, (int)item));
+            }
+            Assert.Equal(0, crafting.GetTotalItemQuantity(_player, (int)Items.Wood));
+
+            var armor = new[] { Items.WoodenHelmet, Items.WoodenChestplate, Items.WoodenLeggings };
+            for (int slot = 0; slot < armor.Length; slot++)
+            {
+                _player.CursorItem = new InventoryItem(Reference(armor[slot]), 1);
+                Click(slot);
+                Assert.Null(_player.CursorItem);
+            }
+            Assert.Equal(3, _player.Defense);
+
+            var slime = DataLoader.LoadMobs(Global.ReferenceItems)[(int)Mobs.Slime];
+            _player.TakeDamage(slime.AttackPower, Vector2.Zero);
+            Assert.Equal(_player.MaxHealth - 3, _player.Health);
+
+            int damage = Reference(Items.WoodenSword).WeaponDamage;
+            Assert.InRange(slime.Health, damage * 2 + 1, damage * 3); // three hits
+            Assert.True(damage < Reference(Items.CopperSword).WeaponDamage);
         }
 
         [Fact]
