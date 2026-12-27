@@ -287,3 +287,4 @@
 			Add the broken armor debuff, from the hits of sand slimes: for 8 seconds the player has half the defense.
 			Add the cave bat, a weak but annoying enemy of the caves. It never stops flying and hits a little on every pass. Some hang from the ceilings, and wake when the player comes near.
 			Add the fungal bat, a stronger bat with a mushroom on its head that only appears in the fungal caves, and leaves fungus.
+			Leaves now fall from the trees now and then, and petals from the ipes.

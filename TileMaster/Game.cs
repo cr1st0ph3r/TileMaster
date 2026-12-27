@@ -117,6 +117,7 @@ namespace TileMaster
         private SoundManager soundManager;
         private RainManager rainManager;
         private SnowManager snowManager;
+        private LeafManager leafManager;
         #endregion
 
         #endregion
@@ -336,6 +337,7 @@ namespace TileMaster
             };
             rainManager = new RainManager(map);
             snowManager = new SnowManager(map);
+            leafManager = new LeafManager(map);
             DamageNumberManager = new DamageNumberManager();
             soundManager.StopBackground();
 
@@ -520,6 +522,7 @@ namespace TileMaster
             _mainPanel.AchievementToast.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
             rainManager.Update(gameTime, camera.VisibleArea, map.weather.RainAmount);
             snowManager.Update(gameTime, camera.VisibleArea, map.weather.SnowAmount);
+            leafManager.Update(gameTime, camera.VisibleArea);
             //update background
             backgroundManager.Update(gameTime, playerBiome);
             float elapsed = (float)gameTime.ElapsedGameTime.TotalMilliseconds;
@@ -699,6 +702,7 @@ namespace TileMaster
 
                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, camera.Transform);
 
+                leafManager.Draw(spriteBatch);
                 mobManager.Draw(spriteBatch, GetLight);
                 projectiles.Draw(spriteBatch, GetLight);
                 map.pickups.Draw(spriteBatch, map, _clock.Alpha);
