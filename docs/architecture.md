@@ -38,3 +38,7 @@ The settings menu opens from the main menu and from the pause menu. Changes appl
 - **Framerate cap**: off, 30, 60, 120, 144 or 240 FPS. It only changes how smooth the game looks, see [Game loop](#game-loop).
 
 To add another one, put it in `GameSettings`, give it a row in `SettingsMenu` and apply it in `Game.ApplySettings`.
+
+## Menu sounds
+
+Every button and check of the main menu, the pause menu and their pages clicks when it is pressed. Create them with `CommonComponents.CreateMenuButton` and `CreateMenuCheck`, which raise `CommonComponents.MenuClicked`, and `Game` plays the sound. The buttons of the windows in the world are silent.

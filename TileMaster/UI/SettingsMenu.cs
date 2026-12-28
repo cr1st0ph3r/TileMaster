@@ -67,7 +67,7 @@ namespace TileMaster.UI
 
         private void AddCheck(string text, bool isOn, Action<bool> set)
         {
-            var check = new CheckButton { Content = new Label { Text = text }, CheckContentSpacing = 10, IsChecked = isOn };
+            var check = CommonComponents.CreateMenuCheck(text, isOn);
             check.IsCheckedChanged += (sender, args) =>
             {
                 set(check.IsChecked);

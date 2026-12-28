@@ -18,6 +18,7 @@ namespace TileMaster.Entity.Enums
         AgeReached,
         Drink,
         LevelUp,
-        Explosion
+        Explosion,
+        MenuClick
     }
 }

@@ -449,6 +449,7 @@ namespace TileMaster
             Global.Atlas = Map.GrassAutotile.BuildAtlas(GraphicsDevice, Content.Load<Texture2D>("atlas"));
 
             soundManager = new SoundManager(Content);
+            CommonComponents.MenuClicked += () => soundManager.Play(Sound.MenuClick);
             ApplyVolume();
             ResetWorld();
         }
