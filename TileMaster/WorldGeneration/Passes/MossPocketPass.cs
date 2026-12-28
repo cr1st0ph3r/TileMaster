@@ -50,7 +50,8 @@ namespace TileMaster.WorldGeneration.Passes
                 {
                     if (!context.IsGround(nearX, nearY) ||
                         (TileType)context.Tiles[nearX, nearY] is TileType.Air or TileType.Snow or TileType.Ice or TileType.FungalGrass
-                            or TileType.VoidDirt or TileType.VoidStone or TileType.VoidGranite or TileType.VoidOre) return false;
+                            or TileType.VoidDirt or TileType.VoidStone or TileType.VoidGranite or TileType.VoidOre
+                            or TileType.Quartz or TileType.Amethyst or TileType.Citrine) return false;
                 }
             }
             return true;

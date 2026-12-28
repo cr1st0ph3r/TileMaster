@@ -136,5 +136,11 @@
         WaterBomb = 131,
         DirtBomb = 132,
         StoneBomb = 133,
+        Quartz = 134,
+        Amethyst = 135,
+        Citrine = 136,
+        QuartzWood = 137,
+        QuartzWoodBlock = 138,
+        CrystalSeed = 139,
     }
 }

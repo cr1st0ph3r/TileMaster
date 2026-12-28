@@ -41,7 +41,7 @@ namespace TileMaster.Model
                 player => player.Records.Defeated.GetValueOrDefault((int)Mobs.EvilSnowman), () => 1),
             new Achievement("MonsterHunter", "Monster Hunter", "Defeat 100 enemies",
                 player => player.Records.CountDefeated(Enemies), () => 100),
-            new Achievement("Explorer", "Explorer", "Visit every biome, also the one in the caves",
+            new Achievement("Explorer", "Explorer", "Visit every biome, also those in the caves",
                 player => player.Records.VisitedBiomes.Count, () => Enum.GetValues<Biome>().Length),
             new Achievement("RockBottom", "Rock Bottom", "Reach the underworld",
                 player => player.Layer == Layer.Underworld ? 1 : 0, () => 1),

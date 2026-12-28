@@ -240,6 +240,7 @@ namespace TileMaster.Map
                 {
                     var tile = map.GetTileAt(x, y);
                     if (tile == null || tile.Water > 0 || tile.PlacedItem != null || tile.MultiTileOffset != Point.Zero) return false;
+                    if (WorldGeneration.Geode.IsQuartz(tile.TileId)) return false; // geodes are left untouched
                     if (FallingBlockManager.Falls(tile.TileId) || tile.TileId == (int)TileType.FungalGrass) return false;
                 }
             }

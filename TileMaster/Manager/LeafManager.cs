@@ -101,7 +101,7 @@ namespace TileMaster.Manager
             leaves.Add(new Leaf(position, speed, random.NextSingle() * MathHelper.TwoPi, random.Next(4, 6), color, 0f));
         }
 
-        /// <summary>The color of what falls from a tile, or null if nothing does. The caps of giant mushrooms have no leaves.</summary>
+        /// <summary>The color of what falls from a tile, or null if nothing does. The caps of giant mushrooms and the crystals have no leaves.</summary>
         private static Color? GetColor(int? tileId) => (TileType?)tileId switch
         {
             TileType.TreeLeaf => new Color(98, 156, 56),

@@ -4,6 +4,8 @@
 # atlas.png  gets the slopes from its 48th row on, which are added if missing: four for each block, one for each
 #            direction, six in a row; nothing else in it changes
 #
+# There is room for the slopes of 25 blocks before the rows of GenerateQuartzSprites.ps1.
+#
 # Run it again after another script changes one of these blocks. The slopes of the other blocks are drawn by their own scripts.
 #
 # The game turns slopes clockwise once per rotation when it draws them. They are saved turned the other way,
@@ -40,7 +42,10 @@ $blocks = @(
     @{ Name = 'Glass'; X = 5; Y = 8; Trim = (New-Color 214 240 246 210) },
     @{ Name = 'VoidStone'; X = 0; Y = 44; Trim = $voidStone },
     @{ Name = 'VoidGranite'; X = 3; Y = 44; Trim = (New-Color 112 66 136) },
-    @{ Name = 'VoidOre'; X = 3; Y = 45; Trim = $voidStone })
+    @{ Name = 'VoidOre'; X = 3; Y = 45; Trim = $voidStone },
+    @{ Name = 'Quartz'; X = 0; Y = 64; Trim = (New-Color 255 255 255) },
+    @{ Name = 'Amethyst'; X = 0; Y = 65; Trim = (New-Color 230 204 252) },
+    @{ Name = 'Citrine'; X = 0; Y = 66; Trim = (New-Color 255 236 176) })
 
 # The slope as it is seen: 0 is /, 1 is \, 2 and 3 are the same upside down
 function Get-Slope($atlas, $block, [int]$rotation) {

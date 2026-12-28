@@ -15,7 +15,7 @@ Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which brea
 | 1 | up to 20 | Leaves, plants, torches and lanterns |
 | 2 | up to 40 | Dirt, clay, mud, sand, snow, glass, wooden blocks and platforms, cactus, roof tiles, mud bricks, fungal stems |
 | 3 | up to 60 | Stone, ice, sandstone, clay bricks, copper ore, tree trunks, stations and chests, void dirt |
-| 4 | up to 80 | Granite, stone and sandstone bricks, ipe trunks |
+| 4 | up to 80 | Granite, stone and sandstone bricks, ipe trunks, quartz of any color |
 | 5 | up to 100 | Void stone, leaves of the void trees |
 | 7 | up to 140 | Void granite |
 | 25 | up to 500 | Trunks of the void trees |
@@ -68,6 +68,7 @@ Each kind of tree gives its own wood. They are all worth the same: recipes ask f
 | Palm wood | the palms of the [desert](biomes.md#desert) | Golden |
 | Ipe wood | the ipes, of any color | The lightest |
 | Void wood | the dead trees of [the void](biomes.md#the-void) | Almost black, with a hint of purple |
+| Quartz wood | the crystal trees of [the geodes](biomes.md#geodes) | Pale lilac, almost white |
 
 Pines and palms from before they had their own wood still give the common one; those that grow from now on give theirs.
 
@@ -84,7 +85,7 @@ Solid blocks for building, one for each kind of [wood](#wood), made by hand: one
 The hammer turns every solid block that can be placed into a slope. Each blow gives the next of its four directions, and the fifth the full block again (`Map.HammerTile`, `Map.SetSlope`). Grass and [moss](plants.md#moss) also grow on slopes, and leave them as they were when scraped off (`Map.SetTileKeepingSlope`). New worlds [also have slopes](world-generation.md#slopes), of any block that has them.
 
 - **Slopes for another block**: every new solid block that can be placed needs them, or a test fails. If it is a pattern that must not turn, or stone lit from above, add it to `$blocks` in `Tools/GenerateSlopeSprites.ps1`, which cuts the four directions out of the block, and its four textures to `Data/TileMap.json`, like those of `StoneSlope`. Otherwise one texture is enough, named like its `TileType` plus `Slope` and filled at the right and bottom (/): the game turns it for the other three directions. With `Alt` there is one texture for each direction, each turned counterclockwise as many times as the game will turn it back.
-- **Sprites**: `Tools/GenerateSlopeSprites.ps1` draws the slopes of stone, granite, sandstone, ice, bricks, glass, ores and the stones of the void. Run it again after changing the texture of one of them. The scripts of the other blocks draw their own.
+- **Sprites**: `Tools/GenerateSlopeSprites.ps1` draws the slopes of stone, granite, sandstone, ice, bricks, glass, ores, quartz and the stones of the void. Run it again after changing the texture of one of them. The scripts of the other blocks draw their own.
 
 ## Doors
 

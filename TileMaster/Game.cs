@@ -90,6 +90,8 @@ namespace TileMaster
         const float BiomeCheckTime = 500;
         float biomeCheckTimer = 0;
         private Biome? playerBiome;
+        /// <summary>The same, but also known in the caves. For the sounds.</summary>
+        private Biome? soundBiome;
         // Extra tiles drawn around the screen so multi-tile items whose master tile is just off-screen still show
         const int DrawMarginTiles = 4;
 
@@ -359,6 +361,7 @@ namespace TileMaster
             _banner = null;
             hoveredMob = null;
             playerBiome = null;
+            soundBiome = null;
             lastPlayerChunk = 0;
             _autosaveTimer = AutosaveTime;
             _clock.Reset();
@@ -571,7 +574,7 @@ namespace TileMaster
             // Lighting runs on a worker thread, only when tiles or the sunlight changed, the view moved, or torches flicker or are carried around
             map.tileShadeMgr.Update(gameTime, player.Layer, visibleTiles, map.weather.Sunlight, carriedLights, player.GetOreGlow());
             soundManager.UpdateCaveDrops(gameTime, player.Layer);
-            soundManager.UpdateBackground(gameTime, SoundManager.GetAmbience(player.Layer, playerBiome, map.weather.IsRaining), !map.dayNight.IsSunUp);
+            soundManager.UpdateBackground(gameTime, SoundManager.GetAmbience(player.Layer, soundBiome, map.weather.IsRaining), !map.dayNight.IsSunUp);
             DamageNumberManager.Update(gameTime);
 
             // Between two steps, when nothing is halfway from one place to another
@@ -627,7 +630,8 @@ namespace TileMaster
             if (biomeCheckTimer <= 0)
             {
                 biomeCheckTimer = BiomeCheckTime;
-                playerBiome = BiomeFinder.GetSurfaceBiome(map, player.GridX, player.GridY); // for the landscape, the weather and the sounds
+                playerBiome = BiomeFinder.GetSurfaceBiome(map, player.GridX, player.GridY); // for the landscape and the weather
+                soundBiome = playerBiome ?? BiomeFinder.GetBiome(map, player.GridX, player.GridY);
             }
             map.dayNight.Update(step);
             map.weather.Update(step, playerBiome);

@@ -41,11 +41,20 @@ namespace TileMaster.WorldGeneration
         /// more than <see cref="MaxDetour"/> away from the target, and less the closer it gets.
         /// It also stays inside the border of the map, where a stretch that can't be carved would cut it in two.
         /// </summary>
-        public static void Tunnel(WorldGenContext context, float x, float y, float targetX, float targetY, float minRadius, float maxRadius, int seed, Action<int, int> paint)
+        /// <param name="aroundGeodes">Whether it goes around the geodes in its way, and ends next to the one its target is in.</param>
+        public static void Tunnel(WorldGenContext context, float x, float y, float targetX, float targetY, float minRadius, float maxRadius, int seed, Action<int, int> paint, bool aroundGeodes = true)
         {
             const int Margin = WorldGenContext.Border + 2;
             targetX = Math.Clamp(targetX, Margin, context.Width - 1 - Margin);
             targetY = Math.Clamp(targetY, 0, context.Height - 1 - Margin);
+            if (aroundGeodes)
+            {
+                foreach (var geode in context.Geodes)
+                {
+                    geode.PushOut(ref x, ref y);
+                    geode.PushOut(ref targetX, ref targetY);
+                }
+            }
 
             for (int step = 0; ; step++)
             {
@@ -60,6 +69,10 @@ namespace TileMaster.WorldGeneration
                 float angle = MathF.Atan2(dy, dx) + detour * Math.Min(1, distance / 25);
                 x += MathF.Cos(angle);
                 y += MathF.Sin(angle);
+                if (aroundGeodes)
+                {
+                    foreach (var geode in context.Geodes) geode.GoAround(ref x, ref y, targetX, targetY);
+                }
 
                 // the target is inside as well, so this never moves away from it
                 x = Math.Clamp(x, Margin, context.Width - 1 - Margin);

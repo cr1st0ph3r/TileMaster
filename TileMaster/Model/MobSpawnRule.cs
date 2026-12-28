@@ -20,15 +20,24 @@ namespace TileMaster.Model
         /// <summary>The highest layer where it can appear, or null for all of them. It also appears in those below.</summary>
         public Layer? TopLayer { get; set; }
 
-        /// <summary>The only biome where it can appear, or null for anywhere. The fungal one is only in the caves, the void is in both, and the others only on the surface layer.
+        /// <summary>The only biome where it can appear, or null for anywhere. The fungal one and the geodes are only in the caves, the void is in both, and the others only on the surface layer.
         /// Mobs without one don't appear in the void.</summary>
         public Biome? Biome { get; set; }
+
+        /// <summary>
+        /// Whether <see cref="Biome"/> is about the place where the player is, instead of the one where the mob appears. For biomes
+        /// that are hardly bigger than the screen.
+        /// </summary>
+        public bool UsesPlayerBiome { get; set; }
 
         /// <summary>
         /// It doesn't appear while this many enemies are alive, of any kind. Below <see cref="Manager.MobManager.MaxEnemies"/>,
         /// it leaves room for the others. Critters don't use it, see <see cref="Manager.MobManager.MaxCritters"/>.
         /// </summary>
         public int MaxEnemies { get; set; } = Manager.MobManager.MaxEnemies;
+
+        /// <summary>It doesn't appear while this many of the same kind are alive, or 0 for no limit of its own. The same on every difficulty.</summary>
+        public int MaxOfKind { get; set; }
 
         /// <summary>
         /// How many of them, from 0 to 1, appear hanging from a ceiling or a branch instead of flying. Only for mobs that fly. While they hang

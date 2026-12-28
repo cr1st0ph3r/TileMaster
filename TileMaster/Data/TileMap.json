@@ -1769,5 +1769,206 @@
     "Name": "VoidOreSlope3",
     "X": 5,
     "Y": 56
+  },
+  {
+    "Id": 264,
+    "Name": "Quartz1",
+    "X": 0,
+    "Y": 64,
+    "Alt": [
+      264,
+      265,
+      266
+    ]
+  },
+  {
+    "Id": 265,
+    "Name": "Quartz2",
+    "X": 1,
+    "Y": 64
+  },
+  {
+    "Id": 266,
+    "Name": "Quartz3",
+    "X": 2,
+    "Y": 64
+  },
+  {
+    "Id": 267,
+    "Name": "Amethyst1",
+    "X": 0,
+    "Y": 65,
+    "Alt": [
+      267,
+      268,
+      269
+    ]
+  },
+  {
+    "Id": 268,
+    "Name": "Amethyst2",
+    "X": 1,
+    "Y": 65
+  },
+  {
+    "Id": 269,
+    "Name": "Amethyst3",
+    "X": 2,
+    "Y": 65
+  },
+  {
+    "Id": 270,
+    "Name": "Citrine1",
+    "X": 0,
+    "Y": 66,
+    "Alt": [
+      270,
+      271,
+      272
+    ]
+  },
+  {
+    "Id": 271,
+    "Name": "Citrine2",
+    "X": 1,
+    "Y": 66
+  },
+  {
+    "Id": 272,
+    "Name": "Citrine3",
+    "X": 2,
+    "Y": 66
+  },
+  {
+    "Id": 273,
+    "Name": "QuartzSlope",
+    "X": 0,
+    "Y": 57,
+    "Alt": [
+      273,
+      274,
+      275,
+      276
+    ]
+  },
+  {
+    "Id": 274,
+    "Name": "QuartzSlope1",
+    "X": 1,
+    "Y": 57
+  },
+  {
+    "Id": 275,
+    "Name": "QuartzSlope2",
+    "X": 2,
+    "Y": 57
+  },
+  {
+    "Id": 276,
+    "Name": "QuartzSlope3",
+    "X": 3,
+    "Y": 57
+  },
+  {
+    "Id": 277,
+    "Name": "AmethystSlope",
+    "X": 4,
+    "Y": 57,
+    "Alt": [
+      277,
+      278,
+      279,
+      280
+    ]
+  },
+  {
+    "Id": 278,
+    "Name": "AmethystSlope1",
+    "X": 5,
+    "Y": 57
+  },
+  {
+    "Id": 279,
+    "Name": "AmethystSlope2",
+    "X": 0,
+    "Y": 58
+  },
+  {
+    "Id": 280,
+    "Name": "AmethystSlope3",
+    "X": 1,
+    "Y": 58
+  },
+  {
+    "Id": 281,
+    "Name": "CitrineSlope",
+    "X": 2,
+    "Y": 58,
+    "Alt": [
+      281,
+      282,
+      283,
+      284
+    ]
+  },
+  {
+    "Id": 282,
+    "Name": "CitrineSlope1",
+    "X": 3,
+    "Y": 58
+  },
+  {
+    "Id": 283,
+    "Name": "CitrineSlope2",
+    "X": 4,
+    "Y": 58
+  },
+  {
+    "Id": 284,
+    "Name": "CitrineSlope3",
+    "X": 5,
+    "Y": 58
+  },
+  {
+    "Id": 285,
+    "Name": "CrystalSapling1",
+    "X": 3,
+    "Y": 64
+  },
+  {
+    "Id": 286,
+    "Name": "QuartzWoodBlock1",
+    "X": 0,
+    "Y": 67
+  },
+  {
+    "Id": 287,
+    "Name": "QuartzWoodBlockSlope",
+    "X": 1,
+    "Y": 67,
+    "Alt": [
+      287,
+      288,
+      289,
+      290
+    ]
+  },
+  {
+    "Id": 288,
+    "Name": "QuartzWoodBlockSlope1",
+    "X": 2,
+    "Y": 67
+  },
+  {
+    "Id": 289,
+    "Name": "QuartzWoodBlockSlope2",
+    "X": 3,
+    "Y": 67
+  },
+  {
+    "Id": 290,
+    "Name": "QuartzWoodBlockSlope3",
+    "X": 4,
+    "Y": 67
   }
 ]

@@ -26,7 +26,9 @@ namespace TileMaster.Map
         /// <summary>A giant mushroom, sometimes with a small one on its side. The shape of the fungal trees.</summary>
         Mushroom,
         /// <summary>Crooked trunk with bare branches, and only a few clumps of leaves left at the ends of some. The shape of the trees of the void.</summary>
-        Dead
+        Dead,
+        /// <summary>Straight trunk with a tall pointed crystal on top, and smaller ones on side branches. The shape of the trees of the geodes.</summary>
+        Crystal
     }
 
     /// <summary>
@@ -76,6 +78,7 @@ namespace TileMaster.Map
                 case TreeShape.Ipe: tree.BuildIpe(); break;
                 case TreeShape.Mushroom: tree.BuildMushroom(); break;
                 case TreeShape.Dead: tree.BuildDead(); break;
+                case TreeShape.Crystal: tree.BuildCrystal(); break;
                 default: tree.BuildOak(); break;
             }
             tree.TidyLeaves();
@@ -260,6 +263,37 @@ namespace TileMaster.Map
             }
         }
 
+        private void BuildCrystal()
+        {
+            int height = random.Next(5, 9);
+            int radius = random.Next(3) == 0 ? 1 : 2;
+            var top = Limb(new Point(0, 0), 0, height - 1);
+            Shard(top, radius, radius == 1 ? random.Next(5, 8) : random.Next(6, 11));
+
+            // Up to one on each side, at different heights if the trunk is long enough, and far enough to stand on their own
+            int side = RandomSide();
+            for (int i = 0; i < 2; i++)
+            {
+                if (i == 1 && random.Next(4) == 0) break;
+                int start = Math.Min(Clearance - 1 + i * random.Next(1, 4), height - 2);
+                var path = LimbPath(new Point(0, -start), side * (radius + random.Next(3, 5)), random.Next(1, 4), 2);
+                wood.UnionWith(path);
+                Shard(path[path.Count - 1], 1, random.Next(4, 7));
+                side = -side;
+            }
+        }
+
+        /// <summary>Adds a crystal that grows out of the tip of a limb: narrow at the foot and with a long point.</summary>
+        /// <param name="radius">Tiles to each side at its widest.</param>
+        private void Shard(Point tip, int radius, int height)
+        {
+            for (int row = 0; row < height; row++)
+            {
+                int half = Math.Min(radius, Math.Min(row + 1, (height - row) / 2));
+                for (int x = -half; x <= half; x++) leaves.Add(new Point(tip.X + x, tip.Y - row));
+            }
+        }
+
         /// <summary>Adds the domed cap of a mushroom, flat at the bottom, on top of a stem.</summary>
         private void Cap(Point top, int radius, int rows)
         {
@@ -396,8 +430,8 @@ namespace TileMaster.Map
         private void TidyLeaves()
         {
             leaves.ExceptWith(wood);
-            // the notches and single-tile top of a pine, the thin fronds of a palm, and the caps are on purpose
-            if (Shape is TreeShape.Pine or TreeShape.Palm or TreeShape.Mushroom) return;
+            // the notches and single-tile top of a pine, the thin fronds of a palm, the caps and the points of the crystals are on purpose
+            if (Shape is TreeShape.Pine or TreeShape.Palm or TreeShape.Mushroom or TreeShape.Crystal) return;
 
             int Neighbours(Point p) => Sides(p).Count(n => leaves.Contains(n) || wood.Contains(n));
 

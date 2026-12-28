@@ -31,6 +31,7 @@ namespace TileMaster.WorldGeneration.Passes
 
                 if (x - cavern.RadiusX < 10 || x + cavern.RadiusX > context.Width - 10 || y + cavern.RadiusY > context.Height - 10) continue;
                 if (context.Caverns.Exists(other => AreTooClose(cavern, other))) continue;
+                if (context.Geodes.Exists(geode => AreTooClose(cavern, new Cavern(geode.X, geode.Y, geode.RadiusX, geode.RadiusY)))) continue;
 
                 context.Caverns.Add(cavern);
                 Carve(context, cavern, random);

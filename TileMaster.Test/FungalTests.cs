@@ -96,10 +96,19 @@ namespace TileMaster.Test
 
             foreach (var cavern in world.FungalCaverns)
             {
-                int floor = cavern.Y;
-                while (world.Tiles[cavern.X, floor + 1] == (int)TileType.Air) floor++;
-                Assert.Equal(Biome.Fungal, BiomeFinder.GetBiome(map, cavern.X, floor));
-                Assert.Null(BiomeFinder.GetSurfaceBiome(map, cavern.X, floor));
+                int FindFloor(int x)
+                {
+                    int y = cavern.Y;
+                    while (world.Tiles[x, y + 1] == (int)TileType.Air) y++;
+                    return y;
+                }
+
+                // A tunnel can go down from the middle, and its bottom is far from the chamber
+                int column = Enumerable.Range(cavern.X - cavern.RadiusX / 2, cavern.RadiusX)
+                    .Where(x => FindFloor(x) <= cavern.Y + cavern.RadiusY).MinBy(x => Math.Abs(x - cavern.X));
+                int floor = FindFloor(column);
+                Assert.Equal(Biome.Fungal, BiomeFinder.GetBiome(map, column, floor));
+                Assert.Null(BiomeFinder.GetSurfaceBiome(map, column, floor));
             }
         }
 

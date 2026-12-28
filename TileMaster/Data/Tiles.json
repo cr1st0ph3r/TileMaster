@@ -917,5 +917,108 @@
     "Color": "White",
     "Hardness": 140,
     "RequiredToolPower": 50
+  },
+  {
+    "Id": 83,
+    "Name": "Quartz",
+    "TextureName": "Quartz",
+    "TileId": 83,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 80
+  },
+  {
+    "Id": 84,
+    "Name": "Amethyst",
+    "TextureName": "Amethyst",
+    "TileId": 84,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 80
+  },
+  {
+    "Id": 85,
+    "Name": "Citrine",
+    "TextureName": "Citrine",
+    "TileId": 85,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 80
+  },
+  {
+    "Id": 86,
+    "Name": "CrystalTrunk",
+    "TextureName": "TreeTrunk",
+    "DropItem": "Quartz Wood",
+    "DropMin": 1,
+    "DropMax": 3,
+    "BonusDropItem": "Crystal Seed",
+    "BonusDropChance": 0.1,
+    "TileId": 86,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 60
+  },
+  {
+    "Id": 87,
+    "Name": "QuartzCrystal",
+    "TextureName": "TreeLeaf",
+    "LightColorName": "AliceBlue",
+    "LightIntensity": 1,
+    "TileId": 87,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 10
+  },
+  {
+    "Id": 88,
+    "Name": "AmethystCrystal",
+    "TextureName": "TreeLeaf",
+    "LightColorName": "Plum",
+    "LightIntensity": 1,
+    "TileId": 88,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 10
+  },
+  {
+    "Id": 89,
+    "Name": "CitrineCrystal",
+    "TextureName": "TreeLeaf",
+    "LightColorName": "Khaki",
+    "LightIntensity": 1,
+    "TileId": 89,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 10
+  },
+  {
+    "Id": 90,
+    "Name": "CrystalSapling",
+    "TextureName": "CrystalSapling",
+    "LightColorName": "AliceBlue",
+    "LightIntensity": 0.6,
+    "TileId": 90,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 91,
+    "Name": "QuartzWoodBlock",
+    "TextureName": "QuartzWoodBlock",
+    "TileId": 91,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 30
   }
 ]

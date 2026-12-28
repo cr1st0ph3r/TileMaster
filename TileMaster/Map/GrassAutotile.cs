@@ -35,8 +35,8 @@ namespace TileMaster.Map
         /// </summary>
         private const int AtlasWidth = 2048;
 
-        /// <summary>Y offset of the composed tiles in <see cref="Global.Atlas"/>: right below the original atlas.</summary>
-        public static int AtlasOriginY { get; private set; } = 96;
+        /// <summary>X offset of the composed grass tiles in <see cref="Global.Atlas"/>: right beside the original atlas, which is narrow and tall.</summary>
+        public static int AtlasOriginX { get; private set; } = 96;
 
         public enum QuadrantState
         {
@@ -78,7 +78,7 @@ namespace TileMaster.Map
         public static Rectangle GetSourceRectangle(int key, TileType soil = TileType.Dirt)
         {
             int size = Global.TileSize;
-            return new Rectangle((key % KeysPerRow + System.Array.IndexOf(Soils, soil) * KeysPerRow) * size, AtlasOriginY + (key / KeysPerRow) * size, size, size);
+            return new Rectangle(AtlasOriginX + (key % KeysPerRow + System.Array.IndexOf(Soils, soil) * KeysPerRow) * size, key / KeysPerRow * size, size, size);
         }
 
         /// <summary>
@@ -201,7 +201,7 @@ namespace TileMaster.Map
 
         #region Atlas generation
         /// <summary>
-        /// Returns a copy of the atlas with every composed grass, tree, moss and cactus tile, and the edges between materials, appended below it.
+        /// Returns a copy of the atlas with every composed grass tile beside it, and the tree, moss and cactus ones and the edges between materials below.
         /// </summary>
         /// <remarks>
         /// Pieces are cut from existing atlas tiles, drawn for the top-left quadrant and rotated clockwise for the others:
@@ -230,7 +230,7 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// First step of <see cref="ComposeFullAtlas"/>: the source atlas with every composed grass tile appended below it.
+        /// First step of <see cref="ComposeFullAtlas"/>: the source atlas with every composed grass tile beside it.
         /// </summary>
         public static Color[] ComposeAtlas(Color[] source, int sourceWidth, int sourceHeight, out int width, out int height)
         {
@@ -238,7 +238,7 @@ namespace TileMaster.Map
             int half = size / 2;
             int rows = (KeyCount + KeysPerRow - 1) / KeysPerRow;
             width = System.Math.Max(sourceWidth, AtlasWidth);
-            height = sourceHeight + rows * size;
+            height = System.Math.Max(sourceHeight, rows * size);
 
             var result = new Color[width * height];
             for (int y = 0; y < sourceHeight; y++)
@@ -259,7 +259,7 @@ namespace TileMaster.Map
             var outer = Piece("DirtWithGrass5");
             var inner = Piece("DirtWithGrass6");
 
-            AtlasOriginY = sourceHeight;
+            AtlasOriginX = sourceWidth;
             foreach (var soil in Soils)
             {
                 var soilPixels = Piece(GetPlainTexture(soil));

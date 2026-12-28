@@ -75,7 +75,7 @@ namespace TileMaster.WorldGeneration.Passes
                 for (int moved = 0; moved < length; moved += VeinSegment)
                 {
                     float endX = startX + MathF.Cos(angle) * VeinSegment, endY = startY + MathF.Sin(angle) * VeinSegment;
-                    Brush.Tunnel(context, startX, startY, endX, endY, rule.MinRadius, radius, random.Next(), Paint);
+                    Brush.Tunnel(context, startX, startY, endX, endY, rule.MinRadius, radius, random.Next(), Paint, aroundGeodes: false);
                     (startX, startY) = (endX, endY);
                     angle += (random.NextSingle() - 0.5f) * 2.5f;
                 }

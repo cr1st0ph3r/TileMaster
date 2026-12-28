@@ -387,6 +387,7 @@ namespace TileMaster.Manager
                     : isCritter ? MaxCritters
                     : Rules.GetEnemyLimit(Math.Min(MaxEnemies, reference.Spawn.MaxEnemies));
                 float chance = isCritter ? reference.Spawn.Chance : reference.Spawn.Chance * enemyChance;
+                if (reference.Spawn.MaxOfKind > 0 && mobs.FindAll(mob => mob.ReferenceId == reference.Id).Count >= reference.Spawn.MaxOfKind) continue;
                 if (Count(reference.MobType, roosts) >= limit || random.NextDouble() >= chance) continue;
 
                 if (TryFindSpawnPosition(reference, visibleArea, persistenceArea, out Vector2 position, roosts))
@@ -456,9 +457,14 @@ namespace TileMaster.Manager
             return false;
         }
 
-        /// <summary>Whether a mob belongs to the biome of a tile. Those without a biome belong everywhere but in the void, which only has its own.</summary>
+        /// <summary>Whether a mob belongs to the biome of a tile, or to that of the player if its rule says so. Those without a biome belong everywhere but in the void, which only has its own.</summary>
         private bool IsAtHome(ReferenceMob reference, int x, int y)
         {
+            if (reference.Spawn.UsesPlayerBiome && player != null)
+            {
+                Vector2 place = player.GetPosition();
+                (x, y) = ((int)place.X / Global.TileSize, (int)place.Y / Global.TileSize);
+            }
             var biome = Map.BiomeFinder.GetBiome(map, x, y);
             return reference.Spawn.Biome is Biome home ? biome == home : biome != Biome.Void;
         }

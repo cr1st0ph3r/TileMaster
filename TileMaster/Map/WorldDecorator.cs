@@ -106,6 +106,34 @@ namespace TileMaster.Map
             return feet.Count;
         }
 
+        /// <summary>The least distance between crystal trees, sideways and up and down.</summary>
+        private const int CrystalTreeGapX = 11;
+        private const int CrystalTreeGapY = 4;
+
+        /// <summary>
+        /// Plants crystal trees on the quartz inside the geodes, where there is room for them and no water.
+        /// Must be called at the same time as <see cref="PlantTrees"/>.
+        /// </summary>
+        /// <returns>The number of trees planted.</returns>
+        public static int PlantCrystalTrees(Map map, Random random)
+        {
+            var feet = new List<(int X, int Y)>();
+            for (int y = 1; y < map.TilesHigh; y++)
+            {
+                for (int x = 0; x < map.TilesWide; x++)
+                {
+                    if (TreeSpecies.FromQuartz(map.GetTileAt(x, y)?.TileId) is not TreeSpecies species) continue;
+                    if (map.GetTileAt(x, y - 1) is not CollisionTile foot || foot.TileId != (int)TileType.Air || foot.Water > 0) continue;
+
+                    // Some of the places stay empty, or they would be in rows
+                    if (random.Next(3) != 0) continue;
+                    if (feet.Exists(other => Math.Abs(other.X - x) < CrystalTreeGapX && Math.Abs(other.Y - y) < CrystalTreeGapY)) continue;
+                    if (FeatureGenerator.PlantTree(map, x, y - 1, random, species)) feet.Add((x, y));
+                }
+            }
+            return feet.Count;
+        }
+
         /// <summary>How many of the corners under the ceilings of the underworld have cobwebs, from 0 to 1.</summary>
         private const double CobwebChance = 0.35;
 
@@ -462,6 +490,9 @@ namespace TileMaster.Map
             // Keep full blocks under and next to trees, and where stalactites and stalagmites grow
             if (!IsAir(map, x, openRow) || !IsAir(map, lowSide, y)) return false;
 
+            // On a ceiling right next to the bottom of a lake, it would let it out into the cave below
+            if (openRow > y && map.GetTileAt(lowSide, y).Water > 0 && map.GetTileAt(x, openRow).Water == 0) return false;
+
             // A slope has to lean on a full block, so bumps two tiles wide don't end up as a spike
             if (!IsFullBlock(map, highSide, y)) return false;
 
@@ -519,7 +550,8 @@ namespace TileMaster.Map
                        // They are made of stone, and would be in the way of the fungal trees
                        tile.TileId != (int)TileType.Mud &&
                        tile.TileId != (int)TileType.FungalGrass &&
-                       // Nor do stones of another color belong in the void
+                       // Nor do stones of another color belong in the geodes and the void
+                       !WorldGeneration.Geode.IsQuartz(tile.TileId) &&
                        (TileType)tile.TileId is not (TileType.VoidDirt or TileType.VoidStone or TileType.VoidGranite or TileType.VoidOre or TileType.VoidGrass);
             }
             return false; // Out of bounds is not solid for attachment purposes usually

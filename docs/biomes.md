@@ -46,7 +46,7 @@ Fungal trees are giant mushrooms (`TreeShape.Mushroom`), planted when the world 
 
 The void is the most dangerous place of a new world: a dark and barren shaft of ground, 340 to 440 tiles wide, that goes from the surface down to the depths, with steep sides and a round bottom (`VoidPass`, `VoidLand`). It is where the spawn, the desert and the tundra forest leave room for it. Small worlds have little, so there it is narrower, and one with less than 110 tiles left has none. Hills, caves and lakes are the same as elsewhere, but half of its bodies of water, on the surface and in the caves, are lava instead (`VoidLakePass`). Its only metal is void ore, and it has no moss. Worlds made before it was added have none.
 
-Only 20% of the light of the day gets through its sky, and it never rains (see [Weather](weather-and-liquids.md#weather)). The biome counts both on the surface and in the caves.
+Only 20% of the light of the day gets through its sky, and it never rains (see [Weather](weather-and-liquids.md#weather)). The biome counts both on the surface and in the caves, and so does its music, which is heard instead of the sound of the caves (`SoundManager.GetAmbience`).
 
 | Block | Instead of | Hardness |
 | --- | --- | --- |
@@ -75,6 +75,21 @@ No mob from elsewhere appears here, only three of its own, which drop more ore t
 They appear at any time of the day, as it is always dark enough, and don't leave at dawn. The zombie breaks doors twice as fast as the others.
 
 - **Sprites**: `Tools/GenerateVoidSprites.ps1` draws the blocks and the ore, their icons, the plants and the zombie, `Tools/GenerateMetalGearSprites.ps1` the ingot, `Tools/GenerateSlimeSprites.ps1` the slime, `Tools/GenerateCaveBatSprites.ps1` the bat, and `Tools/GenerateWoodenBlockSprites.ps1` the wood. `GrassAutotile` recolors the grass and `TreeAutotile` draws the trees when the game starts.
+
+## Geodes
+
+A geode is a huge, flat and hollow ellipse of quartz, 184 to 216 tiles wide and half as high, sealed in the rock between the dirt and the lava. Every new world has at least three where there is room, one of each color, and more in big worlds (`GeodeSitePass`, `GeodePass`). Even the smallest is bigger than a screen of 1920 x 1080, so mobs can appear off the screen wherever the player stands: keep it so when changing `MinRadiusX`. Each is of a single color: clear quartz, amethyst (purple) or citrine (golden). No cave leads into one, as the tunnels go around them (`Geode.GoAround`), so the player has to dig through the shell. Inside there is a platform from wall to wall, a gap in it that leads down to a pool, and some small islands in the air above. Crystals of all sizes point inwards from the shell, and others hang from the platform and the islands, so nothing in it is smooth (`GeodePass.GrowCrystals`). Those in the pool stay under water, so they never close the way along it. No buildings, moss or stalactites are found there. Worlds made before they were added have none.
+
+The three colors are different blocks but otherwise the same: a bit harder than granite, they give themselves, and can be placed, also in the background, and made into [slopes](blocks.md#slopes). No recipe uses them. For `BiomeFinder` they are all one, and where they are the most common block below the surface layer, the place is a geode. The quartz slime only appears here, also in the light of the crystals. It leaves gel, often clear quartz and now and then a crystal seed (see [Mobs](mobs.md#mobs)).
+
+The quartz guardian is a rare golem that behaves like the [evil snowman](#tundra-forest), but it is the strongest enemy outside [the void](#the-void): 260 health, 36 attack and 12 defense. While the player is in a geode one appears about every 2 minutes, never while another is alive, and about half of them in the caves outside, where they can't get in. From 5 to 24 tiles away it stops to throw quartz shards, each doing 22 damage, and in between it keeps coming. Its hits on contact also [break the armor](equipment-and-combat.md#status-effects) for 8 seconds. It always leaves 5 to 10 clear quartz, and each half of the time amethyst, citrine and crystal seeds. It has a 1% chance to leave a ring of might, and the same for one of resilience.
+
+The other mobs of the caves appear too, where it is dark enough.
+
+Crystal trees grow on the platform and the islands (`TreeShape.Crystal`, `WorldDecorator.PlantCrystalTrees`). Instead of leaves they have big crystals that give off light of the color of the geode: white, purple or golden. They come down like the other trees. The trunk gives [quartz wood](blocks.md#wood), the same in the three colors, and has a 10% chance of a crystal seed; the crystals give nothing. The seed is planted on flat quartz, also on quartz that the player placed elsewhere, and grows in the same time as a [sapling](plants.md#trees) if the whole tree fits. The quartz under it decides the color (`TreeSpecies.FromQuartz`). Geodes made before the trees were added have none, but the quartz slime can leave the seed.
+
+- **Sprites**: `Tools/GenerateQuartzSprites.ps1` draws the blocks, the seed, the sapling and their icons, and `Tools/GenerateSlopeSprites.ps1`, run after it, the slopes. `Tools/GenerateQuartzGuardianSprites.ps1` draws the guardian and its shard.
+- **New color**: add its block like any other (see [World Generation](world-generation.md#world-generation)), with its colors in `GenerateQuartzSprites.ps1`, and to `Geode.Colors`, `BiomeFinder.GetGround` and `MossPocketPass`. Its trees need a crystal in `TileType`, `Data/Tiles.json` (with its light), `ImageHelper.MapColors` and `ExploredMap.BlockColors`, and in `TreeSpecies.Crystals` (in the order of `Geode.Colors`), `TreeSpecies.IsLeaf`, `TreeAutotile.CrystalTypes` and `GetPalette`, and `SoundManager.GetHitSound`.
 
 ## Landscapes
 

@@ -53,6 +53,8 @@ namespace TileMaster.WorldGeneration
         public List<Cavern> Caverns { get; } = new List<Cavern>();
         /// <summary>The huge chambers in the middle of the fungal biome, which also covers part of the caves around them. They are in <see cref="Caverns"/> too.</summary>
         public List<Cavern> FungalCaverns { get; } = new List<Cavern>();
+        /// <summary>None of the caves open them, nor the rock right around them, see <see cref="Carve"/>.</summary>
+        public List<Geode> Geodes { get; } = new List<Geode>();
         /// <summary>Middle of each sealed air pocket with moss.</summary>
         public List<(int X, int Y)> MossPockets { get; } = new List<(int X, int Y)>();
         /// <summary>Columns where a cave opens to the surface.</summary>
@@ -84,10 +86,15 @@ namespace TileMaster.WorldGeneration
 
         public bool IsGround(int x, int y) => Contains(x, y) && y >= Surface[x];
 
-        /// <summary>Marks a tile as cave, unless it is on the border of the map or in the sky.</summary>
+        /// <summary>Marks a tile as cave, unless it is on the border of the map, in the sky or next to a geode.</summary>
         public void Carve(int x, int y)
         {
-            if (x >= Border && x < Width - Border && y < Height - Border && IsGround(x, y)) Caves[x, y] = true;
+            if (x < Border || x >= Width - Border || y >= Height - Border || !IsGround(x, y)) return;
+            foreach (var geode in Geodes)
+            {
+                if (geode.Contains(x, y, Geode.Rind)) return;
+            }
+            Caves[x, y] = true;
         }
 
         /// <summary>Rows of a single layer in a column: Top is included and Bottom is not. Empty if Top >= Bottom.</summary>

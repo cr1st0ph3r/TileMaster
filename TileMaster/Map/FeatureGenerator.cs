@@ -41,7 +41,7 @@ namespace TileMaster.Map
         /// <summary>
         /// Plants a random tree, a palm if it is on sand, a pine covered in snow if it is on snow and a dead tree if it is in the void, whose trunk starts at (<paramref name="x"/>, <paramref name="y"/>), the free tile above the soil.
         /// </summary>
-        /// <param name="species">One of the <see cref="TreeSpecies.Ipes"/>, <see cref="TreeSpecies.Fungal"/>, or null for the common trees.</param>
+        /// <param name="species">One of the <see cref="TreeSpecies.Ipes"/>, <see cref="TreeSpecies.Fungal"/>, any of the <see cref="TreeSpecies.Crystals"/>, which take the color of the ground, or null for the common trees.</param>
         public static bool PlantTree(Map map, int x, int y, Random random, TreeSpecies species = null)
         {
             species ??= TreeSpecies.Common;
@@ -49,10 +49,12 @@ namespace TileMaster.Map
             if (species == TreeSpecies.Common && soil == (int)TileType.Snow) species = TreeSpecies.SnowyPine;
             if (species == TreeSpecies.Common && soil == (int)TileType.Sand) species = TreeSpecies.Palm;
             if (species == TreeSpecies.Common && soil is (int)TileType.VoidGrass or (int)TileType.VoidDirt) species = TreeSpecies.Void;
+            if (species.IsCrystal) species = TreeSpecies.FromQuartz(soil) ?? species;
             TreeShape? shape = species == TreeSpecies.SnowyPine ? TreeShape.Pine
                 : species == TreeSpecies.Fungal ? TreeShape.Mushroom
                 : species == TreeSpecies.Palm ? TreeShape.Palm
                 : species == TreeSpecies.Void ? TreeShape.Dead
+                : species.IsCrystal ? TreeShape.Crystal
                 : species != TreeSpecies.Common ? TreeShape.Ipe : null;
             for (int attempt = 0; attempt < MaxAttempts; attempt++)
             {
@@ -84,8 +86,8 @@ namespace TileMaster.Map
                 return false;
             }
 
-            // A ceiling may cut off some leaves, but half a cap looks broken
-            if (species == TreeSpecies.Fungal && !tree.Leaves.Concat(tree.Wood).All(p => IsFree(map.GetTileAt(x + p.X, y + p.Y)))) return false;
+            // A ceiling may cut off some leaves, but half a cap or half a crystal looks broken
+            if ((species == TreeSpecies.Fungal || species.IsCrystal) && !tree.Leaves.Concat(tree.Wood).All(p => IsFree(map.GetTileAt(x + p.X, y + p.Y)))) return false;
 
             foreach (var p in tree.Wood) Place(map, x + p.X, y + p.Y, species.Trunk);
             for (int column = 0; column < tree.TrunkWidth; column++)

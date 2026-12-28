@@ -5,6 +5,7 @@ using TileMaster.Manager;
 using TileMaster.Map;
 using TileMaster.Model;
 using TileMaster.UI;
+using TileMaster.WorldGeneration;
 using Xunit;
 
 namespace TileMaster.Test
@@ -15,7 +16,7 @@ namespace TileMaster.Test
         private const int GroundY = 45;
         private const int X = 48;
 
-        private static readonly Items[] Woods = { Items.Wood, Items.BorealWood, Items.PalmWood, Items.IpeWood, Items.VoidWood };
+        private static readonly Items[] Woods = { Items.Wood, Items.BorealWood, Items.PalmWood, Items.IpeWood, Items.VoidWood, Items.QuartzWood };
 
         private readonly Map.Map _map = TestHelper.CreateTestMap(3, 2);
         private readonly CraftingManager _crafting = new CraftingManager();
@@ -35,6 +36,7 @@ namespace TileMaster.Test
         [InlineData(TileType.Sand, false, Items.PalmWood)]
         [InlineData(TileType.DirtWithGrass, true, Items.IpeWood)]
         [InlineData(TileType.VoidGrass, false, Items.VoidWood)]
+        [InlineData(TileType.Amethyst, false, Items.QuartzWood)]
         public void EachTree_OnlyGivesItsOwnWood(TileType soil, bool isIpe, Items wood)
         {
             for (int x = 0; x < _map.TilesWide; x++)
@@ -43,7 +45,7 @@ namespace TileMaster.Test
                 _map.SetTile(_map.GetTileAt(x, GroundY), (int)soil);
             }
 
-            var species = isIpe ? TreeSpecies.Ipes : new TreeSpecies[] { null! };
+            var species = isIpe ? TreeSpecies.Ipes : Geode.IsQuartz((int)soil) ? TreeSpecies.Crystals : new TreeSpecies[] { null! };
             for (int seed = 0; seed < 12; seed++)
             {
                 Assert.True(FeatureGenerator.PlantTree(_map, X, GroundY - 1, new Random(seed), species[seed % species.Length]));
@@ -65,7 +67,7 @@ namespace TileMaster.Test
         [MemberData(nameof(EveryWood))]
         public void AnyWood_MakesEverythingButTheBlocksOfOthers(Items wood)
         {
-            var blocks = new[] { Items.WoodenBlock, Items.BorealWoodBlock, Items.PalmWoodBlock, Items.IpeWoodBlock, Items.VoidWoodBlock };
+            var blocks = new[] { Items.WoodenBlock, Items.BorealWoodBlock, Items.PalmWoodBlock, Items.IpeWoodBlock, Items.VoidWoodBlock, Items.QuartzWoodBlock };
             var recipes = _crafting.Recipes.Where(r => r.Ingredients.Any(i => Woods.Any(w => i.Accepts((int)w)))).ToList();
             Assert.True(recipes.Count > 15);
 
@@ -118,6 +120,7 @@ namespace TileMaster.Test
         [InlineData(Items.BorealWood, Items.BorealWoodBlock)]
         [InlineData(Items.PalmWood, Items.PalmWoodBlock)]
         [InlineData(Items.IpeWood, Items.IpeWoodBlock)]
+        [InlineData(Items.QuartzWood, Items.QuartzWoodBlock)]
         public void Block_IsMadeFromItsWood_HasSlopes_AndGivesItselfBack(Items wood, Items block)
         {
             _player.AddItem(Get(wood), 1);

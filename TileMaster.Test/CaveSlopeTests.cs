@@ -68,6 +68,23 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void Ceilings_StayFull_WhereASlopeWouldDrainALake()
+        {
+            // The lake ends at the row of the block, and touches the cave below only at a corner
+            Map.Map Create(ushort water)
+            {
+                var map = CreateCave(Ceiling, Floor);
+                map.SetTile(map.GetTileAt(19, 11), (int)TileType.Stone);
+                map.GetTileAt(19, 10).Water = water;
+                map.ModifiedTiles.Clear();
+                return map;
+            }
+
+            Assert.Contains((20, 10, 3), SlopesOverManySeeds(() => Create(0)));
+            Assert.DoesNotContain((20, 10, 3), SlopesOverManySeeds(() => Create(WaterManager.Full)));
+        }
+
+        [Fact]
         public void BlocksThatHoldSomething_StayFull()
         {
             Assert.Empty(SlopesOverManySeeds(() =>

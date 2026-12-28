@@ -61,6 +61,7 @@ The rings are accessories, so up to three can be worn at once, also several of t
 | Miner zombies | Might, War, Resilience |
 | Bats | Swiftness |
 | Evil snowmen | Resilience |
+| The quartz guardian (1%) | Might, Resilience |
 
 - **New variant**: add an item to `Items.json` with an `Id`, a `Name`, `"VariantOf": "Wooden Sword"` and `"Quality": "Magical"`, and its id to `Items.cs`. Give it a recipe or a drop, because it doesn't take those of the other item. It takes everything else from that item, also its textures and icon, so only write what is different. A variant can't be of another variant.
 - **Attributes**: any of the [bonuses](#bonuses).
@@ -164,7 +165,7 @@ Left click drinks the selected one, wherever the cursor is, once per click. Righ
 Status effects help or hinder the player for a while. They are shown above the health bar as icons with the time left: green boxes for the good ones and red for the harmful ones, the debuffs. Getting one again starts its time over, but doesn't make it stronger. Different ones add up. They are not saved, and end when the player respawns.
 
 - **Frozen**: the player turns blue, walks at half speed and jumps half as high, which is still enough to get onto a block. The hits of the ice slime give it for 4 seconds, and those of the frozen zombie for 3.
-- **Broken armor**: the player has half the defense, rounded down, also of that from sets and potions. The hits of the sand slime give it for 8 seconds. The hit that gives it still counts the whole defense. `Tools/GenerateBrokenArmorSprites.ps1` draws its icon.
+- **Broken armor**: the player has half the defense, rounded down, also of that from sets and potions. The hits of the sand slime and the quartz guardian give it for 8 seconds. The hit that gives it still counts the whole defense. `Tools/GenerateBrokenArmorSprites.ps1` draws its icon.
 - **Swiftness, Ironskin, Glow, Spelunker and Lava ward**: from [potions](#potions).
 - **Ores that glow**: those with `"IsOre": true` in `Tiles.json`. `OreGlow` has how bright they are, and the light fades over the last 5 tiles.
 - **Healing cooldown**: no potion that heals can be drunk.

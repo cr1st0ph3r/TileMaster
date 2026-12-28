@@ -1525,5 +1525,68 @@
     "LightColorName": "Orange",
     "LightIntensity": 0.5,
     "IsFlickeringLight": true
+  },
+  {
+    "Id": 134,
+    "Name": "Quartz",
+    "TextureName": "UIQuartz",
+    "UIIcon": "UIQuartz",
+    "Description": "Clear quartz, from the walls of a geode.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 83,
+    "UseTime": 200
+  },
+  {
+    "Id": 135,
+    "Name": "Amethyst",
+    "TextureName": "UIAmethyst",
+    "UIIcon": "UIAmethyst",
+    "Description": "Purple quartz, from the walls of a geode.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 84,
+    "UseTime": 200
+  },
+  {
+    "Id": 136,
+    "Name": "Citrine",
+    "TextureName": "UICitrine",
+    "UIIcon": "UICitrine",
+    "Description": "Golden quartz, from the walls of a geode.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 85,
+    "UseTime": 200
+  },
+  {
+    "Id": 137,
+    "Name": "Quartz Wood",
+    "TextureName": "QuartzWood",
+    "UIIcon": "UIQuartzWood",
+    "Description": "Dropped by the trunks of the crystal trees of the geodes. It rings when struck, but works like any other wood.",
+    "MaterialGroup": "Any Wood"
+  },
+  {
+    "Id": 138,
+    "Name": "Quartz Wood Block",
+    "TextureName": "UIQuartzWoodBlock",
+    "UIIcon": "UIQuartzWoodBlock",
+    "Description": "Pale, polished planks from crystal trees.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 91,
+    "UseTime": 200
+  },
+  {
+    "Id": 139,
+    "Name": "Crystal Seed",
+    "TextureName": "UICrystalSeed",
+    "UIIcon": "UICrystalSeed",
+    "Description": "Plant it on quartz and a crystal tree grows after a while. Its light has the color of the quartz.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 90,
+    "UseTime": 200
   }
 ]

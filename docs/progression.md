@@ -58,7 +58,7 @@ Achievements are things to accomplish, once in each world. They give nothing but
 | Zombie Slayer | Defeating one of each type of zombie |
 | Meltdown | Defeating an evil snowman |
 | Monster Hunter | Defeating 100 enemies |
-| Explorer | Visiting every biome, also the fungal caves and the void |
+| Explorer | Visiting every biome, also the fungal caves, the void and a geode |
 | Rock Bottom | Reaching the underworld |
 | Veteran | Reaching level 10 |
 | Legend | Reaching level 30 |

@@ -229,6 +229,9 @@
 #begin Audio/tundra_bg.ogg
 /copy:Audio/tundra_bg.ogg
 
+#begin Audio/void_bg.ogg
+/copy:Audio/void_bg.ogg
+
 #begin Audio/zombie_growl_1.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -631,6 +634,66 @@
 /processorParam:TextureFormat=Color
 /build:Entities/Evil Snowman/Walk.png
 
+#begin Entities/Quartz Guardian/Damage.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Quartz Guardian/Damage.png
+
+#begin Entities/Quartz Guardian/Quartz Guardian.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Quartz Guardian/Quartz Guardian.png
+
+#begin Entities/Quartz Guardian/Quartz Shard.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Quartz Guardian/Quartz Shard.png
+
+#begin Entities/Quartz Guardian/Throw.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Quartz Guardian/Throw.png
+
+#begin Entities/Quartz Guardian/Walk.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Quartz Guardian/Walk.png
+
 #begin Entities/Cave Bat/Cave Bat.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -883,6 +946,42 @@
 /processorParam:TextureFormat=Color
 /build:Entities/Fungal Slime/Walk.png
 
+#begin Entities/Quartz Slime/Damage.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Quartz Slime/Damage.png
+
+#begin Entities/Quartz Slime/Quartz Slime.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Quartz Slime/Quartz Slime.png
+
+#begin Entities/Quartz Slime/Walk.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Quartz Slime/Walk.png
+
 #begin Entities/Fungal Zombie/Damage.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -1119,6 +1218,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Items/Void Wood/VoidWood.png
+
+#begin Items/Quartz Wood/QuartzWood.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Quartz Wood/QuartzWood.png
 
 #begin Items/Palm Wood/PalmWood.png
 /importer:TextureImporter

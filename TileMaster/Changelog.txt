@@ -322,3 +322,14 @@
 			Add sticky bombs, made by hand from a bomb and gel, which stay on the first surface they touch, also walls and ceilings.
 			Add water, dirt and stone bombs, made by hand from a bomb and a water bucket, 15 dirt or 15 stone. They break nothing: they fill the space around them with 20 tiles of water, dirt or stone.
 			Water buckets used to make something come back empty.
+			The void now has its own music, on the surface and in its caves.
+			Add geodes to new worlds: huge hollow ellipses of quartz, hidden in the rock between the dirt and the lava. No cave leads into them.
+			Each is of one color: clear quartz, amethyst or citrine. Inside there is a platform over a pool, and small islands in the air.
+			Quartz of the three colors can be mined and placed, also in the background, and the hammer turns it into slopes.
+			Add crystal trees to the geodes of new worlds. Their crystals light the place in the color of the quartz they grow on.
+			Their trunks give quartz wood, which works like any other wood and makes its own blocks, and sometimes a crystal seed.
+			Crystal seeds can be planted on quartz anywhere. The color of the quartz decides the color of the tree.
+			Add the quartz slime, which only lives in the geodes, also where the crystals light them. It leaves gel, quartz and sometimes a crystal seed.
+			Add the quartz guardian, a rare and very strong enemy of the geodes. It throws shards from a distance, and its hits up close break the armor. It leaves quartz, and often crystal seeds.
+			Geodes are now wider than the screen, so their enemies have room to appear out of sight.
+			The inside of geodes is now jagged: crystals of all sizes grow from the walls, the platform and the islands.

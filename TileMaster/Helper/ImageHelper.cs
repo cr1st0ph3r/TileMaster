@@ -74,7 +74,15 @@ namespace TileMaster.Helper
             [TileType.VoidGrass] = new Color(28, 34, 50),
             [TileType.VoidTrunk] = new Color(60, 40, 90),
             [TileType.VoidLeaf] = new Color(90, 60, 130),
-            [TileType.VoidWoodBlock] = new Color(110, 80, 150)
+            [TileType.VoidWoodBlock] = new Color(110, 80, 150),
+            [TileType.Quartz] = new Color(0, 255, 214), // white is air
+            [TileType.Amethyst] = new Color(160, 70, 255),
+            [TileType.Citrine] = new Color(255, 205, 40),
+            [TileType.CrystalTrunk] = new Color(120, 116, 150),
+            [TileType.QuartzCrystal] = new Color(150, 200, 240),
+            [TileType.AmethystCrystal] = new Color(206, 140, 255),
+            [TileType.CitrineCrystal] = new Color(255, 170, 60),
+            [TileType.QuartzWoodBlock] = new Color(180, 176, 206)
         };
 
         private static Color GetMapColor(CollisionTile tile) => GetMapColor(tile.IsLava ? (int)TileType.Lava : tile.Water > 0 ? (int)TileType.Water : tile.TileId);

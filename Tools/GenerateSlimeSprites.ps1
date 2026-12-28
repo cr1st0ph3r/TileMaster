@@ -22,6 +22,7 @@ $variants = [ordered]@{
     'Ice Slime'    = '177087', '1fa5c7', '3bbedf', '5cd2f0', 'a7e9fa', 'caf0fa', 'f9feff'
     'Fungal Slime' = '0c2f3a', '12625e', '1a8a76', '34bd94', '86eabc', 'bcffd8', 'f6fff4'
     'Void Slime'   = '0a0614', '1c1030', '2a1a46', '3c2662', '5e3c94', '9a5ee0', 'f2dcff'
+    'Quartz Slime' = '4a4270', '8a80b4', 'aaa2d0', 'ccc6e8', 'e8e2f8', 'f6d8f4', 'ffffff'
 }
 
 function Test-SameImage([System.Drawing.Bitmap]$image, [string]$path) {

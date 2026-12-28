@@ -37,6 +37,8 @@ namespace TileMaster.WorldGeneration.Passes
 
         private static void Fill(WorldGenContext context, int x, int y, int maxDepth, int maxSize)
         {
+            if (context.Geodes.Exists(geode => geode.Contains(x, y))) return; // they have their own
+
             var lake = Lake.FindDeepest(context, x, y, maxDepth, maxSize);
             if (lake != null && lake.Tiles.Count >= MinSize) lake.Fill(context);
         }

@@ -439,6 +439,12 @@
     "OutputQuantity": 5
   },
   {
+    "Name": "Quartz Wood Block",
+    "Ingredients": { "Quartz Wood": 1 },
+    "Output": "Quartz Wood Block",
+    "OutputQuantity": 5
+  },
+  {
     "Name": "Void Ingot",
     "Station": "Furnace",
     "Ingredients": { "Void Ore": 2 },

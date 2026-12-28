@@ -9,6 +9,8 @@ namespace TileMaster.Entity.Enums
         /// <summary>Caves of mud and fungal grass. Only underground.</summary>
         Fungal = 3,
         /// <summary>The dark and barren ground of the void. The only one both on the surface and underground.</summary>
-        Void = 4
+        Void = 4,
+        /// <summary>The inside of a geode, of any color. Only underground.</summary>
+        Geode = 5
     }
 }

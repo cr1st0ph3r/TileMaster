@@ -20,6 +20,8 @@
         FungalBat = 15,
         VoidSlime = 16,
         VoidZombie = 17,
-        VoidBat = 18
+        VoidBat = 18,
+        QuartzSlime = 19,
+        QuartzGuardian = 20
     }
 }

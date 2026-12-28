@@ -49,7 +49,7 @@ namespace TileMaster.Test
         public void EverySlime_SoundsOncePerHop()
         {
             var slimes = Global.ReferenceMobs.Where(mob => mob.Name.EndsWith("Slime")).ToList();
-            Assert.Equal(8, slimes.Count);
+            Assert.Equal(9, slimes.Count);
             foreach (var slime in slimes)
             {
                 var map = CreateMap();
@@ -217,6 +217,11 @@ namespace TileMaster.Test
         [InlineData(Layer.Caverns, null, Ambience.Caves)]
         [InlineData(Layer.Underground, null, Ambience.Caves)]
         [InlineData(Layer.Underworld, null, null)]
+        [InlineData(Layer.Caverns, Biome.Fungal, Ambience.Caves)]
+        [InlineData(Layer.Surface, Biome.Void, Ambience.Void)]
+        [InlineData(Layer.Caverns, Biome.Void, Ambience.Void)]
+        [InlineData(Layer.Underground, Biome.Void, Ambience.Void)]
+        [InlineData(Layer.Underworld, Biome.Void, Ambience.Void)]
         public void EachPlace_HasItsBackground(Layer layer, Biome? biome, Ambience? expected)
         {
             Assert.Equal(expected, SoundManager.GetAmbience(layer, biome));
@@ -248,6 +253,7 @@ namespace TileMaster.Test
         [InlineData(Layer.Sky, null, true, Ambience.Rain)]
         [InlineData(Layer.Caverns, null, true, Ambience.Caves)]
         [InlineData(Layer.Underworld, null, true, null)]
+        [InlineData(Layer.Surface, Biome.Void, true, Ambience.Void)]
         public void Rain_IsHeardInsteadOfTheForest_ButNotUnderground(Layer layer, Biome? biome, bool isRaining, Ambience? expected)
         {
             Assert.Equal(expected, SoundManager.GetAmbience(layer, biome, isRaining));
@@ -260,6 +266,7 @@ namespace TileMaster.Test
         [InlineData("desert_bg")]
         [InlineData("tundra_bg")]
         [InlineData("rain_bg")]
+        [InlineData("void_bg")]
         public void Backgrounds_RepeatWithoutAGap(string file)
         {
             string path = Path.Combine(AppContext.BaseDirectory, "Content", "Audio", file + ".ogg");

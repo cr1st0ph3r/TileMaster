@@ -85,6 +85,15 @@
         VoidTrunk = 79,
         VoidLeaf = 80,
         VoidWoodBlock = 81,
-        VoidOre = 82
+        VoidOre = 82,
+        Quartz = 83,
+        Amethyst = 84,
+        Citrine = 85,
+        CrystalTrunk = 86,
+        QuartzCrystal = 87,
+        AmethystCrystal = 88,
+        CitrineCrystal = 89,
+        CrystalSapling = 90,
+        QuartzWoodBlock = 91
     }
 }

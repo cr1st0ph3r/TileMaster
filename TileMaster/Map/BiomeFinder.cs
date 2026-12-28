@@ -20,10 +20,10 @@ namespace TileMaster.Map
         /// <summary>The least fungal grass around a place that makes it the fungal biome. Mud alone is found anywhere.</summary>
         public const int MinFungalGrass = 10;
 
-        /// <summary>The same as <see cref="GetBiome"/>, but null in the caves, also in the fungal biome.</summary>
+        /// <summary>The same as <see cref="GetBiome"/>, but null in the caves, also in the fungal biome and the geodes.</summary>
         public static Biome? GetSurfaceBiome(Map map, int x, int y) => map.GetLayer(y) == Layer.Surface ? GetBiome(map, x, y) : null;
 
-        /// <returns>The biome, or null in the sky or where another block is the most common. The fungal one is only below the surface layer, the void anywhere under the sky, and the others only on the surface layer.</returns>
+        /// <returns>The biome, or null in the sky or where another block is the most common. The fungal one and the geodes are only below the surface layer, the void anywhere under the sky, and the others only on the surface layer.</returns>
         public static Biome? GetBiome(Map map, int x, int y)
         {
             var layer = map.GetLayer(y);
@@ -55,6 +55,7 @@ namespace TileMaster.Map
             }
 
             if (mostCommon == TileType.VoidDirt) return Biome.Void;
+            if (isCave && mostCommon == TileType.Quartz) return Biome.Geode;
             if (isCave) return mostCommon == TileType.Mud && fungalGrass >= MinFungalGrass ? Biome.Fungal : null;
             return mostCommon switch
             {
@@ -65,7 +66,7 @@ namespace TileMaster.Map
             };
         }
 
-        /// <summary>Counts grass as the dirt or mud it grows on, sandstone and ice as the sand and snow they are found in, and all the blocks of the void as one.</summary>
+        /// <summary>Counts grass as the dirt or mud it grows on, sandstone and ice as the sand and snow they are found in, and all the blocks of the void and the colors of quartz as one.</summary>
         private static TileType GetGround(TileType tile) => tile switch
         {
             TileType.DirtWithGrass => TileType.Dirt,
@@ -73,6 +74,7 @@ namespace TileMaster.Map
             TileType.Sandstone => TileType.Sand,
             TileType.Ice => TileType.Snow,
             TileType.VoidGrass or TileType.VoidStone or TileType.VoidGranite or TileType.VoidOre => TileType.VoidDirt,
+            TileType.Amethyst or TileType.Citrine => TileType.Quartz,
             _ => tile
         };
     }

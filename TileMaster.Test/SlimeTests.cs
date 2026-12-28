@@ -151,6 +151,7 @@ namespace TileMaster.Test
         [InlineData(Mobs.PurpleSlime, 1.6f)]
         [InlineData(Mobs.SandSlime, 1.5f)]
         [InlineData(Mobs.IceSlime, 1.5f)]
+        [InlineData(Mobs.QuartzSlime, 1.2f)]
         public void EachSlime_HopsAtItsOwnPace_AndRestsInBetween(Mobs slime, float interval)
         {
             foreach (int fps in new[] { 30, 60, 240 })

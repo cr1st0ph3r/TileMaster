@@ -629,5 +629,90 @@
       { "Item": "Iron Ore", "Chance": 0.2, "Min": 1, "Max": 3 },
       { "Item": "Ring of Swiftness", "Chance": 0.01 }
     ]
+  },
+  {
+    "Id": 19,
+    "Name": "Quartz Slime",
+    "Family": "Slime",
+    "Movement": "Hop",
+    "MoveSpeed": 130,
+    "JumpVelocity": 440,
+    "HopInterval": 1.2,
+    "JumpSound": "SlimeJump",
+    "IdleFrames": 4,
+    "WalkFrames": 4,
+    "DamageFrames": 1,
+    "HitboxWidth": 28,
+    "HitboxHeight": 20,
+    "MobType": 0,
+    "Health": 75,
+    "AttackPower": 20,
+    "Defense": 8,
+    "Spawn": {
+      "Chance": 0.12,
+      "MaxLight": 0.8,
+      "TopLayer": "Caverns",
+      "Biome": "Geode",
+      "UsesPlayerBiome": true,
+      "MaxEnemies": 3
+    },
+    "Drops": [
+      { "Item": "Gel", "Min": 2, "Max": 4 },
+      { "Item": "Quartz", "Chance": 0.75, "Min": 2, "Max": 5 },
+      { "Item": "Crystal Seed", "Chance": 0.1 },
+      { "Item": "Copper Ore", "Chance": 0.05 },
+      { "Item": "Tin Ore", "Chance": 0.05 },
+      { "Item": "Iron Ore", "Chance": 0.05 },
+      { "Item": "Ring of Vigor", "Chance": 0.005 },
+      { "Item": "Ring of Peace", "Chance": 0.005 }
+    ]
+  },
+  {
+    "Id": 20,
+    "Name": "Quartz Guardian",
+    "Movement": "Walk",
+    "MoveSpeed": 75,
+    "JumpVelocity": 420,
+    "WalkFrames": 4,
+    "WalkFrameSpeed": 0.18,
+    "HurtSound": "MineRock",
+    "FallSound": "HumanoidFall",
+    "DamageFrames": 1,
+    "HitboxWidth": 26,
+    "HitboxHeight": 54,
+    "MobType": 0,
+    "Health": 260,
+    "AttackPower": 36,
+    "Defense": 12,
+    "DoorDamage": 10,
+    "HitDebuff": { "Type": "BrokenArmor", "Seconds": 8 },
+    "Throw": {
+      "Name": "Quartz Shard",
+      "Damage": 22,
+      "Speed": 440,
+      "Interval": 2.2,
+      "MinDistance": 5,
+      "MaxDistance": 24,
+      "Sound": "SwordSwing"
+    },
+    "Spawn": {
+      "Chance": 0.01,
+      "MaxLight": 0.8,
+      "TopLayer": "Caverns",
+      "Biome": "Geode",
+      "UsesPlayerBiome": true,
+      "MaxOfKind": 1
+    },
+    "Drops": [
+      { "Item": "Quartz", "Min": 5, "Max": 10 },
+      { "Item": "Amethyst", "Chance": 0.5, "Min": 3, "Max": 6 },
+      { "Item": "Citrine", "Chance": 0.5, "Min": 3, "Max": 6 },
+      { "Item": "Crystal Seed", "Chance": 0.5, "Min": 1, "Max": 2 },
+      { "Item": "Copper Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
+      { "Item": "Tin Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
+      { "Item": "Iron Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
+      { "Item": "Ring of Resilience", "Chance": 0.01 },
+      { "Item": "Ring of Might", "Chance": 0.01 }
+    ]
   }
 ]
