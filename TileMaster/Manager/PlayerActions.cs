@@ -70,10 +70,10 @@ namespace TileMaster.Manager
                     // Once per click, or it would open again when it is closed with the button down
                     if (isClick) BookOpened?.Invoke(item);
                 }
-                else if (item.Explosive != null)
+                else if (item.IsThrown)
                 {
                     // Once per click, or holding the button would throw the whole stack
-                    if (isClick) ThrowBomb(cursor, item, slotIndex);
+                    if (isClick) Throw(cursor, item, slotIndex);
                 }
                 else if (item.IsTile)
                 {
@@ -255,7 +255,7 @@ namespace TileMaster.Manager
             _player.UseCooldown = item.UseTime;
         }
 
-        private void ThrowBomb(MapCursor cursor, Item item, int slotIndex)
+        private void Throw(MapCursor cursor, Item item, int slotIndex)
         {
             _bombs.Throw(item, cursor.Position);
             _player.RemoveItemFromSlot(slotIndex, 1);

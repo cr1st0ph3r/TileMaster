@@ -18,6 +18,8 @@ namespace TileMaster.Entity.Tiles
         /// <summary>Whether water covers most of the tile.</summary>
         public bool IsSubmerged => Water >= Manager.WaterManager.Full / 2;
 
+        public override bool IsPlacedLightOut => PlacedItem?.GoesOutUnderwater == true && IsSubmerged && !IsLava;
+
         //needed by deserialization
         public CollisionTile() { }
 

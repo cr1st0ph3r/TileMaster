@@ -280,14 +280,21 @@ public int Health { get; protected set; }
             return false;
         }
 
-        /// <summary>The light of the held item, or null when it gives none.</summary>
-        public virtual LightSource? GetLight()
-        {
-            // Those that only light while they work, like a furnace, or while they are worn, do nothing in a hand
-            if (HeldItem == null || !HeldItem.IsLightSource || HeldItem.LightsOnlyWhenActive || HeldItem.EquipmentType != null) return null;
+        /// <summary>Whether the held item is one that lights the way, also while water has put it out.</summary>
+        // Those that only light while they work, like a furnace, or while they are worn, do nothing in a hand
+        protected bool IsCarryingLight => HeldItem is { IsLightSource: true, LightsOnlyWhenActive: false, EquipmentType: null };
 
-            return CreateLight(HeldItem);
-        }
+        /// <summary>Whether a light in its hand would be under water. See <see cref="UpdateHeldLight"/>.</summary>
+        private bool _isHandUnderwater;
+
+        /// <summary>Whether water has put out the light in its hand.</summary>
+        public bool IsHeldLightOut => _isHandUnderwater && IsCarryingLight && HeldItem.GoesOutUnderwater;
+
+        /// <summary>Call in each step, to notice when the light in its hand goes into the water or comes out.</summary>
+        protected void UpdateHeldLight(Map.Map map) => _isHandUnderwater = map.PutsOutFire(LightPosition);
+
+        /// <summary>The light of the held item, or null when it gives none.</summary>
+        public virtual LightSource? GetLight() => IsCarryingLight && !IsHeldLightOut ? CreateLight(HeldItem) : null;
 
         /// <summary>What it wears. Light sources among it light the way, whatever is in its hand.</summary>
         protected virtual IEnumerable<Item> WornItems => Enumerable.Empty<Item>();
@@ -303,8 +310,10 @@ public int Health { get; protected set; }
         }
 
         // At head height inside the hitbox, not at the hand: the hand reaches into walls, and would light their other side
+        private Point LightPosition => new Point(rectangle.Center.X, rectangle.Top + rectangle.Height / 5);
+
         protected LightSource CreateLight(Item item) =>
-            new LightSource(rectangle.Center.X / Global.TileSize, (rectangle.Top + rectangle.Height / 5) / Global.TileSize, item);
+            new LightSource(LightPosition.X / Global.TileSize, LightPosition.Y / Global.TileSize, item);
 
         public void UpdateGridPosition(Map.Map map)
         {

@@ -199,6 +199,7 @@ namespace TileMaster.Entity
             Movement.Move(gameTime, this, map);
             base.Update(gameTime, map);
             TrackFall(map);
+            UpdateHeldLight(map);
             HurtByTiles(gameTime, map);
             UpdateIdleSound(gameTime);
             // It may still slide while it throws to the other side
@@ -308,7 +309,7 @@ namespace TileMaster.Entity
         {
             if (HeldItem?.Texture == null || _animationManager == null) return;
 
-            var texture = HeldItem.Texture;
+            var texture = HeldItem.GetTexture(IsHeldLightOut);
             Vector2 hand = _hand;
             Vector2 grip = new Vector2(HeldItem.GripX, HeldItem.GripY);
             var effects = SpriteEffects.None;
@@ -319,7 +320,7 @@ namespace TileMaster.Entity
                 grip.X = texture.Width - grip.X;
             }
             // Lights glow on their own, like the placed ones
-            spriteBatch.Draw(texture, DrawPosition + _spriteOffset + hand, null, HeldItem.IsLightSource ? Color.White : light, 0f, grip, 1f, effects, 0f);
+            spriteBatch.Draw(texture, DrawPosition + _spriteOffset + hand, null, HeldItem.IsLightSource && !IsHeldLightOut ? Color.White : light, 0f, grip, 1f, effects, 0f);
         }
 
         /// <summary>For the attacks of the player. What it touches hurts it on its own.</summary>

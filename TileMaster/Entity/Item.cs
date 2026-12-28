@@ -133,6 +133,26 @@ namespace TileMaster.Entity
         [NonSerialized]
         public Texture2D UprightTexture;
 
+        /// <summary>For lights with <see cref="GoesOutUnderwater"/>: drawn instead of <see cref="TextureName"/> while it is out.</summary>
+        public string UnlitTextureName { get; set; }
+
+        [NonSerialized]
+        public Texture2D UnlitTexture;
+
+        /// <summary>For lights with <see cref="GoesOutUnderwater"/>: drawn instead of <see cref="UprightTextureName"/> while it is out.</summary>
+        public string UnlitUprightTextureName { get; set; }
+
+        [NonSerialized]
+        public Texture2D UnlitUprightTexture;
+
+        /// <summary>The texture it has in the world, placed or in a hand.</summary>
+        /// <param name="isOut">Whether it is a light that water put out.</param>
+        public Texture2D GetTexture(bool isOut, bool isUpright = false)
+        {
+            if (isUpright && UprightTexture != null) return (isOut ? UnlitUprightTexture : null) ?? UprightTexture;
+            return (isOut ? UnlitTexture : null) ?? Texture;
+        }
+
         /// <summary>
         /// Where a light is held while it is carried, in pixels of its texture. The default is the lower part of the handle of a torch.
         /// </summary>
@@ -193,6 +213,12 @@ namespace TileMaster.Entity
         /// <summary>For bombs: what happens when it goes off after throwing it, or null if it is not a bomb. Its light is that of the burning wick, so it is not a light source in the hand.</summary>
         public Explosive Explosive { get; set; }
 
+        /// <summary>For glowsticks: how it shines after throwing it, or null if it is not one. It is not a light source in the hand, where it would never run out.</summary>
+        public Glow Glow { get; set; }
+
+        /// <summary>Whether using it throws it and uses it up.</summary>
+        public bool IsThrown => Explosive != null || Glow != null;
+
         // Lighting properties
         public bool IsLightSource { get; set; }
         /// <summary>
@@ -200,6 +226,8 @@ namespace TileMaster.Entity
         /// </summary>
         public bool LightsOnlyWhenActive { get; set; }
         public bool IsFlickeringLight { get; set; }
+        /// <summary>Whether water puts it out (e.g., Torch), placed or in a hand. It burns again as soon as it is out of the water.</summary>
+        public bool GoesOutUnderwater { get; set; }
         public Color? LightColor { get; set; } = Color.White;
         public float LightIntensity { get; set; } = 0f;
         public float LightRadius { get; set; } = 0f; // Could be used for gradient logic later

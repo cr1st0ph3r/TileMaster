@@ -344,3 +344,5 @@
 			Geodes, fungal caves and the caves of the void now reach up to their edges: their music, enemies and achievements no longer stop shortly before them. What is in the background decides it first.
 			Enemies and critters that are hurt now have a small health bar under them, which goes from green to red. It replaces the health and level that were shown under the cursor.
 			The buttons of the menus now click when they are pressed.
+			Torches now go out underwater, placed or in the hand of the player or a zombie, and burn again out of the water. Lanterns, fungus lamps and the mining helmet still work there.
+			Add red, green and blue glowsticks. They are thrown like bombs, light up the place where they land, also underwater, and disappear after 5 minutes. With gel they become sticky, and stay on the first surface they touch.

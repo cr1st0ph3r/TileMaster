@@ -143,5 +143,11 @@
         QuartzWoodBlock = 138,
         CrystalSeed = 139,
         RingOfTheGuardian = 140,
+        RedGlowstick = 141,
+        GreenGlowstick = 142,
+        BlueGlowstick = 143,
+        StickyRedGlowstick = 144,
+        StickyGreenGlowstick = 145,
+        StickyBlueGlowstick = 146,
     }
 }

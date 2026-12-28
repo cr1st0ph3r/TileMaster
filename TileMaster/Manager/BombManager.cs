@@ -9,7 +9,7 @@ using TileMaster.Model;
 
 namespace TileMaster.Manager
 {
-    /// <summary>The bombs that were thrown, and what they do when they go off. They are not saved.</summary>
+    /// <summary>The bombs and glowsticks that were thrown, and what bombs do when they go off. They are not saved.</summary>
     public class BombManager
     {
         /// <summary>In pixels per second. Gets about 15 tiles far on flat ground.</summary>
@@ -20,9 +20,9 @@ namespace TileMaster.Manager
         private readonly Map.Map _map;
         private readonly Player _player;
         private readonly IReadOnlyList<Mob> _mobs;
-        private readonly List<Bomb> _bombs = new List<Bomb>();
+        private readonly List<Throwable> _thrown = new List<Throwable>();
 
-        public IReadOnlyList<Bomb> Bombs => _bombs;
+        public IReadOnlyList<Throwable> Thrown => _thrown;
 
         /// <summary>Raised by each bomb that goes off, with where, in world pixels, and what it was.</summary>
         public event Action<Vector2, Explosive> Exploded;
@@ -35,7 +35,7 @@ namespace TileMaster.Manager
             _mobs = mobs;
         }
 
-        /// <summary>Throws a bomb from the player towards a place, in world pixels. Uses up nothing.</summary>
+        /// <summary>Throws a bomb or a glowstick from the player towards a place, in world pixels. Uses up nothing.</summary>
         public void Throw(Item item, Vector2 target)
         {
             Vector2 start = GetCenter(_player);
@@ -43,19 +43,20 @@ namespace TileMaster.Manager
             // To the right if the target is the player
             if (direction != Vector2.Zero) direction.Normalize();
             else direction = new Vector2(1, 0);
-            _bombs.Add(new Bomb(item, start, direction * ThrowSpeed));
+            Vector2 velocity = direction * ThrowSpeed;
+            _thrown.Add(item.Glow != null ? new Glowstick(item, start, velocity) : new Bomb(item, start, velocity));
         }
 
         public void Update(GameTime step)
         {
-            for (int i = _bombs.Count - 1; i >= 0; i--)
+            for (int i = _thrown.Count - 1; i >= 0; i--)
             {
-                var bomb = _bombs[i];
-                bomb.Update(step, _map);
-                if (!bomb.HasGoneOff) continue;
+                var thrown = _thrown[i];
+                thrown.Update(step, _map);
+                if (!thrown.IsSpent) continue;
 
-                _bombs.RemoveAt(i);
-                Explode(bomb.Center, bomb.Item.Explosive);
+                _thrown.RemoveAt(i);
+                if (thrown is Bomb) Explode(thrown.Center, thrown.Item.Explosive);
             }
         }
 
@@ -96,12 +97,12 @@ namespace TileMaster.Manager
             return entity.GetPosition() + new Vector2(bounds.Width / 2f, bounds.Height / 2f);
         }
 
-        /// <summary>The lights of the wicks.</summary>
-        public IEnumerable<LightSource> GetLights() => _bombs.Select(bomb => bomb.GetLight()).OfType<LightSource>();
+        /// <summary>The lights of the wicks and the glowsticks.</summary>
+        public IEnumerable<LightSource> GetLights() => _thrown.Select(thrown => thrown.GetLight()).OfType<LightSource>();
 
         public void Draw(SpriteBatch spriteBatch, Func<Entity.Entity, Color> getLight)
         {
-            foreach (var bomb in _bombs) bomb.Draw(spriteBatch, getLight(bomb));
+            foreach (var thrown in _thrown) thrown.Draw(spriteBatch, getLight(thrown));
         }
     }
 }

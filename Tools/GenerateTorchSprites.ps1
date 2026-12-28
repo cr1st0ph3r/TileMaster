@@ -3,6 +3,7 @@
 #
 # TorchUpright.png  fills the height of the tile, so it touches both the floor and the ceiling
 # GreenTorch*.png, UIGreenTorch.png  the sprites of the torch with a green flame
+# *Unlit*.png  both torches put out by water: without the flame, and with the embers burnt black
 param(
     [string]$ContentDir = (Join-Path $PSScriptRoot '..\TileMaster\Content'))
 
@@ -68,5 +69,30 @@ foreach ($source in $sprites.Keys) {
     }
     $green.Save((Join-Path $ContentDir $sprites[$source]))
     $green.Dispose()
+    $bitmap.Dispose()
+}
+
+# Without a flame both torches look the same, but each item loads its textures from its own folder
+$flames = $colors['f'].ToArgb(), $colors['y'].ToArgb()
+$embers = $colors['e'].ToArgb()
+$burnt = [System.Drawing.Color]::FromArgb(255, 74, 66, 62)
+$unlit = @{
+    'Items\Torch\Torch1.png' = 'Unlit'
+    'Items\Torch\TorchUpright.png' = 'UnlitUpright'
+}
+foreach ($source in $unlit.Keys) {
+    $bitmap = [System.Drawing.Bitmap]::new((Join-Path $ContentDir $source))
+    $out = [System.Drawing.Bitmap]::new($bitmap.Width, $bitmap.Height)
+    for ($y = 0; $y -lt $bitmap.Height; $y++) {
+        for ($x = 0; $x -lt $bitmap.Width; $x++) {
+            $c = $bitmap.GetPixel($x, $y)
+            if ($flames -contains $c.ToArgb()) { continue }
+            if ($c.ToArgb() -eq $embers) { $c = $burnt }
+            $out.SetPixel($x, $y, $c)
+        }
+    }
+    $out.Save((Join-Path $ContentDir "Items\Torch\Torch$($unlit[$source]).png"))
+    $out.Save((Join-Path $ContentDir "Items\Green Torch\GreenTorch$($unlit[$source]).png"))
+    $out.Dispose()
     $bitmap.Dispose()
 }

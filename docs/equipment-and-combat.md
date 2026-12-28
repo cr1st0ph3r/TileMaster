@@ -144,6 +144,17 @@ Each gives more than it costs, and is made by hand from a bomb:
 - **New bomb**: add an item with an `Explosive` to `Items.json`, like `{ "Power": 150, "Damage": 60, "MiningPower": 40, "Fuse": 3, "Sticks": true }`, and its id to `Items.cs`. Its texture has the 6 frames that the script draws, with the sparks in a second row. `LightColorName` and `LightIntensity` are those of the burning wick; without `IsLightSource`, or it would also shine in the hand.
 - **Sprites and sound**: `Tools/GenerateBombSprites.ps1` draws the bombs, their icons and the explosion (`ExplosionManager`), and `Tools/GenerateExplosionSound.ps1` makes the sound.
 
+## Glowsticks
+
+A click throws a glowstick like a bomb: it bounces, rolls and falls, but doesn't explode. It shines from the moment it is thrown, also underwater, where [torches go out](items-and-crafting.md#light-sources), and disappears after 5 minutes (`Seconds`). It can't be picked up again, gives no light in the hand, and like bombs it isn't saved. The sticky ones stay on the first surface they touch and only fall if that is removed.
+
+They are made by hand, 3 from a glass bottle, a fungus and what gives the color: copper ore for red, cactus for green and paleroot for blue. One more gel makes one sticky.
+
+`Bomb` and `Glowstick` share how they fly in `Throwable`, and `BombManager` has all that were thrown.
+
+- **New glowstick**: add an item with a `Glow` to `Items.json`, like `{ "Seconds": 300, "Sticks": true }`, and its id to `Items.cs`. `LightColorName` and `LightIntensity` are its light; without `IsLightSource`, or it would shine in the hand forever. Its texture lies flat, with the stick in the middle.
+- **Sprites**: `Tools/GenerateGlowstickSprites.ps1` draws the glowsticks and their icons.
+
 ## Potions
 
 Potions are brewed at the alchemy table from [wild plants](plants.md#wild-plants), a glass bottle and something else. The alchemy table (10 wood, 5 glass and 5 stone) and the bottles (2 from one glass) are made at the crafting table.

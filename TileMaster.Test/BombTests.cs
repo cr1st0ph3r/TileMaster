@@ -250,7 +250,7 @@ namespace TileMaster.Test
             for (int i = 0; i < 60 * 5; i++) _bombs.Update(Step);
 
             Assert.Single(_explosions);
-            Assert.Empty(_bombs.Bombs);
+            Assert.Empty(_bombs.Thrown);
             Assert.InRange(_player.Health, 1, _player.MaxHealth - 20);
             Assert.True(_player.velocity.Y < 0);
         }
@@ -279,7 +279,7 @@ namespace TileMaster.Test
             _player.UseCooldown = 0;
             actions.UseItem(cursor, 0, false, isClick: false);
 
-            Assert.Single(_bombs.Bombs);
+            Assert.Single(_bombs.Thrown);
             Assert.Equal(1, _player.ActionBar[0].Quantity);
         }
 

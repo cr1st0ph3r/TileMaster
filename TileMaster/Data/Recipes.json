@@ -519,5 +519,38 @@
     "Name": "Stone Bomb",
     "Ingredients": { "Bomb": 1, "Stone": 15 },
     "Output": "Stone Bomb"
+  },
+  {
+    "Name": "Red Glowstick",
+    "Ingredients": { "Glass Bottle": 1, "Fungus": 1, "Copper Ore": 1 },
+    "Output": "Red Glowstick",
+    "OutputQuantity": 3
+  },
+  {
+    "Name": "Green Glowstick",
+    "Ingredients": { "Glass Bottle": 1, "Fungus": 1, "Cactus": 1 },
+    "Output": "Green Glowstick",
+    "OutputQuantity": 3
+  },
+  {
+    "Name": "Blue Glowstick",
+    "Ingredients": { "Glass Bottle": 1, "Fungus": 1, "Paleroot": 1 },
+    "Output": "Blue Glowstick",
+    "OutputQuantity": 3
+  },
+  {
+    "Name": "Sticky Red Glowstick",
+    "Ingredients": { "Red Glowstick": 1, "Gel": 1 },
+    "Output": "Sticky Red Glowstick"
+  },
+  {
+    "Name": "Sticky Green Glowstick",
+    "Ingredients": { "Green Glowstick": 1, "Gel": 1 },
+    "Output": "Sticky Green Glowstick"
+  },
+  {
+    "Name": "Sticky Blue Glowstick",
+    "Ingredients": { "Blue Glowstick": 1, "Gel": 1 },
+    "Output": "Sticky Blue Glowstick"
   }
 ]

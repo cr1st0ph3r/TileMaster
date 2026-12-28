@@ -109,6 +109,14 @@ namespace TileMaster.Data
                         {
                             item.UprightTexture = content.Load<Texture2D>($"{tilePath}/{folder}/{item.UprightTextureName}");
                         }
+                        if (!string.IsNullOrEmpty(item.UnlitTextureName))
+                        {
+                            item.UnlitTexture = content.Load<Texture2D>($"{tilePath}/{folder}/{item.UnlitTextureName}");
+                        }
+                        if (!string.IsNullOrEmpty(item.UnlitUprightTextureName))
+                        {
+                            item.UnlitUprightTexture = content.Load<Texture2D>($"{tilePath}/{folder}/{item.UnlitUprightTextureName}");
+                        }
                     }
                 }
                 catch (Exception exc)
@@ -125,7 +133,7 @@ namespace TileMaster.Data
         /// </summary>
         /// <exception cref="JsonException">The JSON is malformed, or has unknown or repeated properties.</exception>
         /// <exception cref="System.IO.InvalidDataException">
-        /// A variant is of an item that doesn't exist, or that is itself a variant, an item has bonuses that would do nothing, a book has no text, or an explosive has no power or fuse, or can't create what it says.
+        /// A variant is of an item that doesn't exist, or that is itself a variant, an item has bonuses that would do nothing, a book has no text, or an explosive has no power or fuse, or can't create what it says, or a glowstick doesn't last.
         /// </exception>
         public static List<Item> ParseItems(string json)
         {
@@ -152,6 +160,7 @@ namespace TileMaster.Data
                 if (useless.Any()) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": {string.Join(", ", useless)} would do nothing, because it is not worn nor a weapon.");
                 if (item.Book != null && !item.Book.Any(paragraph => !string.IsNullOrWhiteSpace(paragraph))) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Book has no text.");
                 if (item.Explosive != null && !(item.Explosive.Power > 0 && item.Explosive.Fuse > 0)) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Power and the Fuse of its Explosive must be above 0.");
+                if (item.Glow != null && !(item.Glow.Seconds > 0)) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Seconds of its Glow must be above 0.");
                 if (item.Explosive?.Creates is TileType created && (item.Explosive.Amount <= 0 || (created != TileType.Water && !Global.ReferenceTiles[(int)created].IsSolid)))
                 {
                     throw new System.IO.InvalidDataException($"Item \"{item.Name}\": its Explosive must create water or a solid block, and an Amount above 0.");

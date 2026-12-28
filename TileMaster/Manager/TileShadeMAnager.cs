@@ -393,6 +393,8 @@ namespace TileMaster.Manager
 
         private void AddPlacedLight(CollisionTile tile, Rectangle region)
         {
+            if (tile.IsPlacedLightOut) return;
+
             var item = tile.PlacedItem;
             if (!item.LightsOnlyWhenActive)
             {

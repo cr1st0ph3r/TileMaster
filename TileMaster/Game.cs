@@ -535,7 +535,7 @@ namespace TileMaster
             player.SetDrawMoment(_clock.Alpha);
             foreach (var mob in mobManager.Mobs) mob.SetDrawMoment(_clock.Alpha);
             foreach (var projectile in projectiles.Projectiles) projectile.SetDrawMoment(_clock.Alpha);
-            foreach (var bomb in bombs.Bombs) bomb.SetDrawMoment(_clock.Alpha);
+            foreach (var thrown in bombs.Thrown) thrown.SetDrawMoment(_clock.Alpha);
             camera.Update(player.DrawPosition, map.Width, map.Height);
 
             _mainPanel.HealthBar.SetHealth(player.Health, player.MaxHealth);
@@ -593,7 +593,7 @@ namespace TileMaster
             player.RememberPosition();
             foreach (var mob in mobManager.Mobs) mob.RememberPosition();
             foreach (var projectile in projectiles.Projectiles) projectile.RememberPosition();
-            foreach (var bomb in bombs.Bombs) bomb.RememberPosition();
+            foreach (var thrown in bombs.Thrown) thrown.RememberPosition();
 
             if (_stepInput.TakeUse(out bool isClick) && !_waitForLeftRelease)
             {

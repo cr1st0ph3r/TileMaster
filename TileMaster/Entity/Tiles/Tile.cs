@@ -29,6 +29,9 @@ namespace TileMaster.Entity.Tiles
         /// <summary>Brightness of <see cref="BaseTile.UnderlaySourceRectangle"/> relative to the tile.</summary>
         public const float UnderlayBrightness = 0.7f;
 
+        /// <summary>Whether water has put out the light placed on it.</summary>
+        public virtual bool IsPlacedLightOut => false;
+
         /// <param name="light">The light at the corners of the tile, see <see cref="CornerLight"/>.</param>
         /// <param name="pose">How the placed item is drawn, if it has a texture for each pose. See <see cref="Map.Map.GetAttachedPose"/>.</param>
         /// <param name="itemOffsetX">Moves the placed item sideways, in pixels. See <see cref="Map.Map.GetAttachedOffset"/>.</param>
@@ -57,7 +60,7 @@ namespace TileMaster.Entity.Tiles
                 if (PlacedItem.Texture is null) return;
                 // Draw the item centered on its designated tile area
                 bool hasPoses = PlacedItem.UprightTexture != null;
-                var itemTexture = hasPoses && pose == AttachedPose.Upright ? PlacedItem.UprightTexture : PlacedItem.Texture;
+                var itemTexture = PlacedItem.GetTexture(IsPlacedLightOut, isUpright: pose == AttachedPose.Upright);
                 // Only closed doors occupy their tiles
                 if (PlacedItem.IsDoor && !IsOccupied && PlacedItem.OpenTexture != null) itemTexture = PlacedItem.OpenTexture;
 
@@ -84,7 +87,7 @@ namespace TileMaster.Entity.Tiles
                 var itemHalfSize = new Vector2(itemTexture.Width, itemTexture.Height) * itemScale / 2f;
 
                 // Lights glow on their own, everything else is lit like the tile it is on
-                var itemColor = PlacedItem.IsLightSource && !PlacedItem.LightsOnlyWhenActive ? Microsoft.Xna.Framework.Color.White : getColor();
+                var itemColor = PlacedItem.IsLightSource && !PlacedItem.LightsOnlyWhenActive && !IsPlacedLightOut ? Microsoft.Xna.Framework.Color.White : getColor();
                 batch.Draw(itemTexture, itemPosition - itemHalfSize, itemPosition + itemHalfSize, null, new QuadLight(itemColor),
                     mirrored: hasPoses && pose == AttachedPose.OnRightBlock);
 

@@ -406,10 +406,11 @@ namespace TileMaster.Entity
             {
                 _swing.Draw(spriteBatch, _armTexture, GetShoulderPosition(_swing.FacingLeft) + DrawOffset, light, _drawAlpha);
             }
-            else if (GetLight() != null)
+            else if (IsCarryingLight)
             {
-                // Lights glow on their own, like the placed ones
-                ToolSwing.DrawCarried(spriteBatch, _armTexture, HeldItem, GetShoulderPosition(_facingLeft) + DrawOffset, _facingLeft, light, faded ? Color.White * 0.35f : Color.White);
+                // Lights glow on their own, like the placed ones, unless water has put them out
+                Color itemColor = IsHeldLightOut ? light : faded ? Color.White * 0.35f : Color.White;
+                ToolSwing.DrawCarried(spriteBatch, _armTexture, HeldItem, IsHeldLightOut, GetShoulderPosition(_facingLeft) + DrawOffset, _facingLeft, light, itemColor);
             }
         }
 
@@ -732,6 +733,7 @@ namespace TileMaster.Entity
             _tileSpeedFactor = map.GetPlayerSpeedFactor(GetRectangle());
             IsInWater = CheckIfInWater(map);
             IsHeadUnderwater = map.IsUnderwater(position + new Vector2(HitboxWidth / 2f, 0));
+            UpdateHeldLight(map);
 
             if (UseCooldown > 0)
             {

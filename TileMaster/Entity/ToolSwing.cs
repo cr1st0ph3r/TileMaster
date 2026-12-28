@@ -174,11 +174,11 @@ namespace TileMaster.Entity
 
         /// <summary>Draws a light held upright in front of the body, without swinging it.</summary>
         /// <param name="shoulder">Where the arm starts, in world pixels.</param>
-        public static void DrawCarried(SpriteBatch spriteBatch, Texture2D arm, Item item, Vector2 shoulder, bool facingLeft, Color light, Color itemColor)
+        public static void DrawCarried(SpriteBatch spriteBatch, Texture2D arm, Item item, bool isOut, Vector2 shoulder, bool facingLeft, Color light, Color itemColor)
         {
             // The hand covers the handle
-            if (item.Texture != null)
-                DrawPart(spriteBatch, item.Texture, shoulder + GetHand(CarryAngle, facingLeft), 0f, new Vector2(item.GripX, item.GripY), facingLeft, itemColor);
+            if (item.GetTexture(isOut) is Texture2D texture)
+                DrawPart(spriteBatch, texture, shoulder + GetHand(CarryAngle, facingLeft), 0f, new Vector2(item.GripX, item.GripY), facingLeft, itemColor);
             if (arm != null)
                 DrawPart(spriteBatch, arm, shoulder, CarryAngle, ArmShoulder, facingLeft, light);
         }

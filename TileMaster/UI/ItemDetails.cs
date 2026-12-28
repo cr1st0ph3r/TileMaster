@@ -62,6 +62,8 @@ namespace TileMaster.UI
             }
             if (item.Potion?.Effect != null) stats.Add($"Lasts: {(item.Potion.Seconds < 60 ? $"{Number(item.Potion.Seconds)} s" : $"{Number(item.Potion.Seconds / 60)} min")}");
 
+            if (item.Glow != null) stats.Add($"Shines: {Number(item.Glow.Seconds / 60)} min after throwing it, also underwater");
+
             if (item.Explosive != null)
             {
                 if (item.Explosive.Creates is TileType created) stats.Add($"Creates: {item.Explosive.Amount} blocks of {created.ToString().ToLowerInvariant()}");
@@ -83,6 +85,7 @@ namespace TileMaster.UI
             if (item.Potion != null) return "Potion";
             if (item.Book != null) return "Book";
             if (item.Explosive != null) return "Explosive";
+            if (item.Glow != null) return "Glowstick";
             if (item.IsContainer) return "Container";
             if (item.IsDoor) return "Door";
             if (item.IsInteractive) return "Crafting station";
@@ -115,6 +118,7 @@ namespace TileMaster.UI
             if (item.IsFlickeringLight) light += ", flickering";
             if (item.LightsOnlyWhenActive) light += ", only while working";
             if (item.EquipmentType != null) light += ", only while worn";
+            if (item.GoesOutUnderwater) light += ", goes out underwater";
             return "Light: " + light;
         }
 

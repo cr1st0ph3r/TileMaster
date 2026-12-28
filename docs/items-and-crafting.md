@@ -56,7 +56,9 @@ Lights also work in the hand: while one is selected in the action bar, the playe
 
 A light with an `UprightTextureName` is drawn according to what holds it: upright on the floor, on a background wall or under a ceiling, and with `TextureName` leaning away from a block at its side. That texture is drawn for a block on the left, and mirrored for one on the right. The pose comes from the neighboring tiles (`Map.GetAttachedPose`), so it isn't saved.
 
-- **Sprites**: `Tools/GenerateLanternSprites.ps1` draws the lantern, `Tools/GenerateGraniteSprites.ps1` the three textures of the granite and its icon, and `Tools/GenerateTorchSprites.ps1` the upright torch and the green one.
+Water puts out lights with `GoesOutUnderwater`, the two torches, and they burn again as soon as they are out of it. A placed one goes out when water covers half of its tile, and one in the hand of the player or a mob when its light is below the surface. Meanwhile it is drawn with `UnlitTextureName` and `UnlitUprightTextureName`. The other lights, like the lantern, the fungus lamp, the mining helmet and [glowsticks](equipment-and-combat.md#glowsticks), work underwater.
+
+- **Sprites**: `Tools/GenerateLanternSprites.ps1` draws the lantern, `Tools/GenerateGraniteSprites.ps1` the three textures of the granite and its icon, and `Tools/GenerateTorchSprites.ps1` the upright torch, the green one, and both without their flame.
 - **Testing**: the command `add item lantern cur` places a lantern at the cursor. It takes the name or id of any item, and `(x,y)` instead of `cur` for another tile. Items that can't be placed, like tools, go to the action bar or the inventory instead. So does everything when the position is left out, or with an amount: `add item bronze ingot 20`.
 
 ## Books
