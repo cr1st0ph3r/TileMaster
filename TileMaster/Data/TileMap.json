@@ -1319,5 +1319,455 @@
     "Name": "VoidOre3",
     "X": 5,
     "Y": 45
+  },
+  {
+    "Id": 204,
+    "Name": "StoneSlope",
+    "X": 0,
+    "Y": 47,
+    "Alt": [
+      204,
+      205,
+      206,
+      207
+    ]
+  },
+  {
+    "Id": 205,
+    "Name": "StoneSlope1",
+    "X": 1,
+    "Y": 47
+  },
+  {
+    "Id": 206,
+    "Name": "StoneSlope2",
+    "X": 2,
+    "Y": 47
+  },
+  {
+    "Id": 207,
+    "Name": "StoneSlope3",
+    "X": 3,
+    "Y": 47
+  },
+  {
+    "Id": 208,
+    "Name": "GraniteSlope",
+    "X": 4,
+    "Y": 47,
+    "Alt": [
+      208,
+      209,
+      210,
+      211
+    ]
+  },
+  {
+    "Id": 209,
+    "Name": "GraniteSlope1",
+    "X": 5,
+    "Y": 47
+  },
+  {
+    "Id": 210,
+    "Name": "GraniteSlope2",
+    "X": 0,
+    "Y": 48
+  },
+  {
+    "Id": 211,
+    "Name": "GraniteSlope3",
+    "X": 1,
+    "Y": 48
+  },
+  {
+    "Id": 212,
+    "Name": "StoneBrickSlope",
+    "X": 2,
+    "Y": 48,
+    "Alt": [
+      212,
+      213,
+      214,
+      215
+    ]
+  },
+  {
+    "Id": 213,
+    "Name": "StoneBrickSlope1",
+    "X": 3,
+    "Y": 48
+  },
+  {
+    "Id": 214,
+    "Name": "StoneBrickSlope2",
+    "X": 4,
+    "Y": 48
+  },
+  {
+    "Id": 215,
+    "Name": "StoneBrickSlope3",
+    "X": 5,
+    "Y": 48
+  },
+  {
+    "Id": 216,
+    "Name": "IronOreSlope",
+    "X": 0,
+    "Y": 49,
+    "Alt": [
+      216,
+      217,
+      218,
+      219
+    ]
+  },
+  {
+    "Id": 217,
+    "Name": "IronOreSlope1",
+    "X": 1,
+    "Y": 49
+  },
+  {
+    "Id": 218,
+    "Name": "IronOreSlope2",
+    "X": 2,
+    "Y": 49
+  },
+  {
+    "Id": 219,
+    "Name": "IronOreSlope3",
+    "X": 3,
+    "Y": 49
+  },
+  {
+    "Id": 220,
+    "Name": "SandstoneSlope",
+    "X": 4,
+    "Y": 49,
+    "Alt": [
+      220,
+      221,
+      222,
+      223
+    ]
+  },
+  {
+    "Id": 221,
+    "Name": "SandstoneSlope1",
+    "X": 5,
+    "Y": 49
+  },
+  {
+    "Id": 222,
+    "Name": "SandstoneSlope2",
+    "X": 0,
+    "Y": 50
+  },
+  {
+    "Id": 223,
+    "Name": "SandstoneSlope3",
+    "X": 1,
+    "Y": 50
+  },
+  {
+    "Id": 224,
+    "Name": "SandstoneBrickSlope",
+    "X": 2,
+    "Y": 50,
+    "Alt": [
+      224,
+      225,
+      226,
+      227
+    ]
+  },
+  {
+    "Id": 225,
+    "Name": "SandstoneBrickSlope1",
+    "X": 3,
+    "Y": 50
+  },
+  {
+    "Id": 226,
+    "Name": "SandstoneBrickSlope2",
+    "X": 4,
+    "Y": 50
+  },
+  {
+    "Id": 227,
+    "Name": "SandstoneBrickSlope3",
+    "X": 5,
+    "Y": 50
+  },
+  {
+    "Id": 228,
+    "Name": "IceSlope",
+    "X": 0,
+    "Y": 51,
+    "Alt": [
+      228,
+      229,
+      230,
+      231
+    ]
+  },
+  {
+    "Id": 229,
+    "Name": "IceSlope1",
+    "X": 1,
+    "Y": 51
+  },
+  {
+    "Id": 230,
+    "Name": "IceSlope2",
+    "X": 2,
+    "Y": 51
+  },
+  {
+    "Id": 231,
+    "Name": "IceSlope3",
+    "X": 3,
+    "Y": 51
+  },
+  {
+    "Id": 232,
+    "Name": "ClayBrickSlope",
+    "X": 4,
+    "Y": 51,
+    "Alt": [
+      232,
+      233,
+      234,
+      235
+    ]
+  },
+  {
+    "Id": 233,
+    "Name": "ClayBrickSlope1",
+    "X": 5,
+    "Y": 51
+  },
+  {
+    "Id": 234,
+    "Name": "ClayBrickSlope2",
+    "X": 0,
+    "Y": 52
+  },
+  {
+    "Id": 235,
+    "Name": "ClayBrickSlope3",
+    "X": 1,
+    "Y": 52
+  },
+  {
+    "Id": 236,
+    "Name": "MudBrickSlope",
+    "X": 2,
+    "Y": 52,
+    "Alt": [
+      236,
+      237,
+      238,
+      239
+    ]
+  },
+  {
+    "Id": 237,
+    "Name": "MudBrickSlope1",
+    "X": 3,
+    "Y": 52
+  },
+  {
+    "Id": 238,
+    "Name": "MudBrickSlope2",
+    "X": 4,
+    "Y": 52
+  },
+  {
+    "Id": 239,
+    "Name": "MudBrickSlope3",
+    "X": 5,
+    "Y": 52
+  },
+  {
+    "Id": 240,
+    "Name": "CopperOreSlope",
+    "X": 0,
+    "Y": 53,
+    "Alt": [
+      240,
+      241,
+      242,
+      243
+    ]
+  },
+  {
+    "Id": 241,
+    "Name": "CopperOreSlope1",
+    "X": 1,
+    "Y": 53
+  },
+  {
+    "Id": 242,
+    "Name": "CopperOreSlope2",
+    "X": 2,
+    "Y": 53
+  },
+  {
+    "Id": 243,
+    "Name": "CopperOreSlope3",
+    "X": 3,
+    "Y": 53
+  },
+  {
+    "Id": 244,
+    "Name": "TinOreSlope",
+    "X": 4,
+    "Y": 53,
+    "Alt": [
+      244,
+      245,
+      246,
+      247
+    ]
+  },
+  {
+    "Id": 245,
+    "Name": "TinOreSlope1",
+    "X": 5,
+    "Y": 53
+  },
+  {
+    "Id": 246,
+    "Name": "TinOreSlope2",
+    "X": 0,
+    "Y": 54
+  },
+  {
+    "Id": 247,
+    "Name": "TinOreSlope3",
+    "X": 1,
+    "Y": 54
+  },
+  {
+    "Id": 248,
+    "Name": "GlassSlope",
+    "X": 2,
+    "Y": 54,
+    "Alt": [
+      248,
+      249,
+      250,
+      251
+    ]
+  },
+  {
+    "Id": 249,
+    "Name": "GlassSlope1",
+    "X": 3,
+    "Y": 54
+  },
+  {
+    "Id": 250,
+    "Name": "GlassSlope2",
+    "X": 4,
+    "Y": 54
+  },
+  {
+    "Id": 251,
+    "Name": "GlassSlope3",
+    "X": 5,
+    "Y": 54
+  },
+  {
+    "Id": 252,
+    "Name": "VoidStoneSlope",
+    "X": 0,
+    "Y": 55,
+    "Alt": [
+      252,
+      253,
+      254,
+      255
+    ]
+  },
+  {
+    "Id": 253,
+    "Name": "VoidStoneSlope1",
+    "X": 1,
+    "Y": 55
+  },
+  {
+    "Id": 254,
+    "Name": "VoidStoneSlope2",
+    "X": 2,
+    "Y": 55
+  },
+  {
+    "Id": 255,
+    "Name": "VoidStoneSlope3",
+    "X": 3,
+    "Y": 55
+  },
+  {
+    "Id": 256,
+    "Name": "VoidGraniteSlope",
+    "X": 4,
+    "Y": 55,
+    "Alt": [
+      256,
+      257,
+      258,
+      259
+    ]
+  },
+  {
+    "Id": 257,
+    "Name": "VoidGraniteSlope1",
+    "X": 5,
+    "Y": 55
+  },
+  {
+    "Id": 258,
+    "Name": "VoidGraniteSlope2",
+    "X": 0,
+    "Y": 56
+  },
+  {
+    "Id": 259,
+    "Name": "VoidGraniteSlope3",
+    "X": 1,
+    "Y": 56
+  },
+  {
+    "Id": 260,
+    "Name": "VoidOreSlope",
+    "X": 2,
+    "Y": 56,
+    "Alt": [
+      260,
+      261,
+      262,
+      263
+    ]
+  },
+  {
+    "Id": 261,
+    "Name": "VoidOreSlope1",
+    "X": 3,
+    "Y": 56
+  },
+  {
+    "Id": 262,
+    "Name": "VoidOreSlope2",
+    "X": 4,
+    "Y": 56
+  },
+  {
+    "Id": 263,
+    "Name": "VoidOreSlope3",
+    "X": 5,
+    "Y": 56
   }
 ]

@@ -1,3 +1,4 @@
+using System.Linq;
 using TileMaster.Entity.Enums;
 using TileMaster.Manager;
 using TileMaster.Map;
@@ -47,6 +48,80 @@ namespace TileMaster.Test
                     Assert.Equal(cave ? TileType.Air : around ? TileType.BlueMoss : TileType.Stone, Get(x, y));
                 }
             }
+        }
+
+        [Fact]
+        public void Moss_SpreadsToSlopes_WhichStaySlopes_AlsoWhenScraped()
+        {
+            Fill(5, 5, 8, 5, TileType.Stone);
+            Set(5, 5, TileType.RedMoss);
+            var slope = map.GetTileAt(6, 5);
+            map.HammerTile(slope);
+            map.HammerTile(slope);
+            map.water.SetWater(slope, 3);
+            int water = slope.Water;
+
+            Grow(1);
+            Assert.Equal(TileType.RedMoss, Get(6, 5));
+            Assert.True(slope.IsSlope);
+            Assert.Equal((1, water), (slope.SlopeRotation, slope.Water));
+
+            map.PerformActionOnTile(slope.ChunkId, slope.GlobalId, ToolAction.MineBlock);
+            Assert.Equal(TileType.Stone, Get(6, 5));
+            Assert.True(slope.IsSlope);
+            Assert.Equal((1, water), (slope.SlopeRotation, slope.Water));
+        }
+
+        [Fact]
+        public void Hammer_GivesMossItsOwnSlopes_InEveryColor_AndBack()
+        {
+            var textures = new HashSet<Microsoft.Xna.Framework.Rectangle>();
+            foreach (var type in MossManager.Types)
+            {
+                Set(5, 5, type);
+                var tile = map.GetTileAt(5, 5);
+                map.UpdateModifiedTiles();
+                var full = tile.SourceRectangle;
+                for (int rotation = 0; rotation < 4; rotation++)
+                {
+                    map.HammerTile(tile);
+                    map.UpdateModifiedTiles();
+                    Assert.True(tile.IsSlope);
+                    Assert.Equal((type, rotation), (Get(5, 5), tile.SlopeRotation));
+                    Assert.Equal(MossAutotile.TextureName, tile.TextureName);
+                    Assert.True(textures.Add(tile.SourceRectangle!.Value));
+                }
+                map.HammerTile(tile);
+                map.UpdateModifiedTiles();
+                Assert.False(tile.IsSlope);
+                Assert.Equal(full, tile.SourceRectangle);
+            }
+        }
+
+        [Fact]
+        public void Coat_CoversTheSideNextToTheOpenHalfOfASlope()
+        {
+            Fill(4, 4, 7, 6, TileType.Stone);
+            Set(5, 5, TileType.RedMoss);
+            Assert.Equal(0, MossAutotile.ComputeKey(map, 5, 5));
+
+            map.HammerTile(map.GetTileAt(6, 5)); // / is open to the left
+            Assert.Equal(2, MossAutotile.ComputeKey(map, 5, 5));
+
+            map.HammerTile(map.GetTileAt(6, 5)); // \ is full there
+            Assert.Equal(0, MossAutotile.ComputeKey(map, 5, 5));
+
+            map.HammerTile(map.GetTileAt(6, 6)); // its open corner touches the block
+            Assert.Equal(32, MossAutotile.ComputeKey(map, 5, 5));
+        }
+
+        /// <summary>Common graphics cards take textures of up to 16384 pixels, and old ones of 8192.</summary>
+        [Fact]
+        public void ComposedAtlas_FitsInATexture()
+        {
+            int sourceHeight = Global.AtlasMap.Values.Max(t => t.Rectangle.Bottom);
+            GrassAutotile.ComposeFullAtlas(new Microsoft.Xna.Framework.Color[96 * sourceHeight], 96, sourceHeight, out _, out int height);
+            Assert.InRange(height, sourceHeight, 8192);
         }
 
         [Fact]

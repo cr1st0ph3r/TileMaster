@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Manager;
@@ -27,7 +28,9 @@ namespace TileMaster.Test
         private static CollisionTile SaveAndReload(Map.Map map)
         {
             SaveDataManager.SaveGame(new WorldData { WorldWidth = 2, WorldHeight = 2 }, new Dictionary<int, Chunk> { { 1, map.Chunks[0] } });
-            return SaveDataManager.LoadChunk(1, map.ChunksPerRow).Tiles[Y * Global.ChunkSize + X];
+            map.Chunks[0] = SaveDataManager.LoadChunk(1, map.ChunksPerRow);
+            map.RefreshChunkVisuals(0); // as the game does, for the textures that depend on the neighbours
+            return map.GetTileAt(X, Y);
         }
 
         /// <summary>Only chunks marked as modified are saved when they go out of range.</summary>
@@ -56,6 +59,8 @@ namespace TileMaster.Test
         [InlineData(TileType.RoofTiles, 4)]
         [InlineData(TileType.Clay, 1)]
         [InlineData(TileType.Mud, 4)]
+        [InlineData(TileType.TealMoss, 1)]
+        [InlineData(TileType.TealMoss, 4)]
         public void HammeredSlope_IsTheSameAfterReloading(TileType type, int hits)
         {
             var map = CreateHammered(type, hits);
@@ -69,6 +74,20 @@ namespace TileMaster.Test
             Assert.Equal(before.Rotation, after.Rotation);
             Assert.Equal(before.SourceRectangle, after.SourceRectangle);
         }
+
+        public static IEnumerable<object[]> PlaceableBlocks()
+        {
+            TestHelper.Initialize();
+            return Global.ReferenceItems
+                .Where(i => i.IsTile && Global.ReferenceTiles[i.TileId].IsSolid)
+                .SelectMany(i => Enumerable.Range(1, 4).Select(hits => new object[] { (TileType)i.TileId, hits }));
+        }
+
+        /// <summary>A block that is added without the texture of its slopes fails here, see "Slopes" in docs/blocks.md.</summary>
+        [Theory]
+        [MemberData(nameof(PlaceableBlocks))]
+        public void EveryPlaceableBlock_HasSlopes_ThatAreTheSameAfterReloading(TileType type, int hits) =>
+            HammeredSlope_IsTheSameAfterReloading(type, hits);
 
         [Fact]
         public void HammeredBackToAFullBlock_StaysFullAfterReloading()

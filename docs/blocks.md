@@ -69,10 +69,16 @@ Pines and palms from before they had their own wood still give the common one; t
 
 ## Wooden blocks
 
-Solid blocks for building, one for each kind of [wood](#wood), made by hand: one wood gives five. Like any other block it can also be placed in the background, for the walls of a cabin. The hammer turns it into slopes, for roofs and stairs.
+Solid blocks for building, one for each kind of [wood](#wood), made by hand: one wood gives five. Like any other block it can also be placed in the background, for the walls of a cabin. The hammer turns it into [slopes](#slopes), for roofs and stairs.
 
-- **Slopes for another block**: add a texture named like its `TileType` plus `Slope` to `atlas.png` and `Data/TileMap.json`, filled at the right and bottom (/). The game turns it for the other three directions. If the pattern must not turn, like these planks, list one texture for each direction in `Alt`, each turned counterclockwise as many times as the game will turn it back.
 - **Sprites**: `Tools/GenerateWoodenBlockSprites.ps1` draws the blocks, their slopes and their icons, and the logs of every wood but the common one.
+
+## Slopes
+
+The hammer turns every solid block that can be placed into a slope. Each blow gives the next of its four directions, and the fifth the full block again (`Map.HammerTile`, `Map.SetSlope`). Grass and [moss](plants.md#moss) also grow on slopes, and leave them as they were when scraped off (`Map.SetTileKeepingSlope`). New worlds also have slopes on the surface (`WorldDecorator.AddSlopes`), of any block that has them, but none in caves.
+
+- **Slopes for another block**: every new solid block that can be placed needs them, or a test fails. If it is a pattern that must not turn, or stone lit from above, add it to `$blocks` in `Tools/GenerateSlopeSprites.ps1`, which cuts the four directions out of the block, and its four textures to `Data/TileMap.json`, like those of `StoneSlope`. Otherwise one texture is enough, named like its `TileType` plus `Slope` and filled at the right and bottom (/): the game turns it for the other three directions. With `Alt` there is one texture for each direction, each turned counterclockwise as many times as the game will turn it back.
+- **Sprites**: `Tools/GenerateSlopeSprites.ps1` draws the slopes of stone, granite, sandstone, ice, bricks, glass, ores and the stones of the void. Run it again after changing the texture of one of them. The scripts of the other blocks draw their own.
 
 ## Doors
 

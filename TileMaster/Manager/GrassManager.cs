@@ -173,22 +173,8 @@ namespace TileMaster.Manager
         }
 
         /// <summary>Turns a block of dirt, mud or void dirt into its grass, or back, keeping its slope.</summary>
-        internal void SetGrass(Tile tile, bool grass)
-        {
-            bool isSlope = tile.IsSlope;
-            int slopeRotation = tile.SlopeRotation;
-            int water = ((CollisionTile)tile).Water;
-            bool lava = ((CollisionTile)tile).IsLava;
-
-            map.SetTile(tile, (int)(grass ? GetGrassOf(tile.TileId) : GetSoilOf(tile.TileId)).Value);
-
-            if (isSlope)
-            {
-                // SetTile turns it into a full block; put the slope back.
-                Map.Map.SetSlope(tile, slopeRotation);
-                map.water.SetWater((CollisionTile)tile, water, lava);
-            }
-        }
+        internal void SetGrass(Tile tile, bool grass) =>
+            map.SetTileKeepingSlope(tile, (int)(grass ? GetGrassOf(tile.TileId) : GetSoilOf(tile.TileId)).Value);
 
         /// <summary>
         /// Grows tall grass on grass tiles with air above.

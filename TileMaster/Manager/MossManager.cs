@@ -73,7 +73,7 @@ namespace TileMaster.Manager
                 }
             }
 
-            foreach (var (tile, tileId) in changes) map.SetTile(tile, tileId);
+            foreach (var (tile, tileId) in changes) map.SetTileKeepingSlope(tile, tileId);
             return changes.Count > 0;
         }
 

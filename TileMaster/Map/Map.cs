@@ -791,7 +791,7 @@ namespace TileMaster.Map
                 // Moss is scraped off the same way
                 if (masterTile != null && MossManager.IsMoss(masterTile.TileId))
                 {
-                    SetTile(masterTile, (int)TileType.Stone);
+                    SetTileKeepingSlope(masterTile, (int)TileType.Stone);
                     return droppedItems;
                 }
 
@@ -941,7 +941,8 @@ namespace TileMaster.Map
         /// <returns>False if the tile has no slope texture, in which case it is not changed.</returns>
         public static bool SetSlope(Tile tile, int slopeRotation)
         {
-            string textureName = (TileType)tile.TileId + "Slope";
+            // Moss is a coat over the slope of the stone, see MossAutotile
+            string textureName = (MossManager.IsMoss(tile.TileId) ? TileType.Stone : (TileType)tile.TileId) + "Slope";
             if (!Global.AtlasMap.TryGetValue(textureName, out var data)) return false;
 
             tile.TextureName = textureName;
@@ -1025,6 +1026,19 @@ namespace TileMaster.Map
                 chunk.HasBeenModified = true;
             }
             AddTileToModificationTracker(targetTile);
+        }
+
+        /// <summary>Like <see cref="SetTile(Tile, int, string, float)"/>, but a slope stays one, with its water. For what grows over a block.</summary>
+        public void SetTileKeepingSlope(Tile tile, int referenceTileId)
+        {
+            bool isSlope = tile.IsSlope;
+            int slopeRotation = tile.SlopeRotation;
+            int liquid = ((CollisionTile)tile).Water;
+            bool lava = ((CollisionTile)tile).IsLava;
+
+            SetTile(tile, referenceTileId);
+
+            if (isSlope && SetSlope(tile, slopeRotation)) water.SetWater((CollisionTile)tile, liquid, lava);
         }
 
         Rectangle GetSourceRectangle(string name, int x, int y)

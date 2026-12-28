@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
+using TileMaster.Helper;
 using TileMaster.Manager;
 
 namespace TileMaster.Map
@@ -11,6 +12,7 @@ namespace TileMaster.Map
     /// Picks the texture of moss blocks from their neighbours: stone with a coat of moss along every open side and corner.
     /// The tiles are drawn at startup and appended to the atlas, like the ones of <see cref="GrassAutotile"/>.
     /// Strands grow out of the floors and ceilings into the tile next to them, see <see cref="DrawStrands"/>.
+    /// Slopes have their own tiles, with the coat and the strands along the cut.
     /// </summary>
     public static class MossAutotile
     {
@@ -33,7 +35,12 @@ namespace TileMaster.Map
         /// <summary>The keys that can happen, and the position of each one in the atlas.</summary>
         private static readonly List<int> Keys = FindKeys();
 
-        private static int TilesPerType => Keys.Count * Variants + StrandVariants;
+        private const int SlopeRotations = 4;
+        /// <summary>What a slope has open besides the cut: nothing, one of its two full sides, the other, both, or only the corner between them.</summary>
+        private const int SlopeStates = 5;
+
+        private static int FirstSlope => Keys.Count * Variants + StrandVariants;
+        private static int TilesPerType => FirstSlope + SlopeRotations * SlopeStates * Variants;
 
         private static int atlasOriginY;
         private static int tilesPerRow = 25;
@@ -78,7 +85,11 @@ namespace TileMaster.Map
         {
             if (tile == null || !MossManager.IsMoss(tile.TileId)) return;
             tile.TextureName = TextureName;
-            tile.SourceRectangle = GetRectangle((TileType)tile.TileId, ComputeKey(map, tile.X, tile.Y), Hash(tile.X, tile.Y) % Variants);
+            int key = ComputeKey(map, tile.X, tile.Y);
+            int variant = Hash(tile.X, tile.Y) % Variants;
+            tile.SourceRectangle = tile.IsSlope
+                ? GetSlopeRectangle((TileType)tile.TileId, tile.SlopeRotation, GetSlopeState(key, tile.SlopeRotation), variant)
+                : GetRectangle((TileType)tile.TileId, key, variant);
         }
 
         public static int ComputeKey(Map map, int x, int y)
@@ -86,8 +97,8 @@ namespace TileMaster.Map
             int key = 0;
             for (int i = 0; i < 4; i++)
             {
-                if (IsOpen(map, x + Sides[i].X, y + Sides[i].Y)) key |= 1 << i;
-                if (IsOpen(map, x + Diagonals[i].X, y + Diagonals[i].Y)) key |= 16 << i;
+                if (IsOpenTowards(map, x, y, Sides[i])) key |= 1 << i;
+                if (IsOpenTowards(map, x, y, Diagonals[i])) key |= 16 << i;
             }
             return Normalize(key);
         }
@@ -98,6 +109,34 @@ namespace TileMaster.Map
             var tile = map.GetTileAt(x, y);
             return tile != null && !tile.IsSolid;
         }
+
+        /// <summary>Whether the tile next to a position is open there. A slope is, on its two open sides and the corner between them.</summary>
+        private static bool IsOpenTowards(Map map, int x, int y, Point step)
+        {
+            var tile = map.GetTileAt(x + step.X, y + step.Y);
+            if (tile == null || !tile.IsSolid || !tile.IsSlope) return tile != null && !tile.IsSolid;
+            var filled = SlopeCollisionHelper.GetFilledCorner(tile.SlopeRotation);
+            return (step.X == 0 || filled.X == step.X) && (step.Y == 0 || filled.Y == step.Y);
+        }
+
+        // Rotation 0 (/) fills its right (1) and bottom (2), and each turn moves them clockwise. The corner between
+        // two sides has the number of the first one
+        private static int GetSlopeState(int key, int rotation)
+        {
+            int first = (rotation + 1) % 4, second = (rotation + 2) % 4;
+            int state = ((key & 1 << first) != 0 ? 1 : 0) | ((key & 1 << second) != 0 ? 2 : 0);
+            return state == 0 && (key & 16 << first) != 0 ? 4 : state;
+        }
+
+        private static int GetSlopeKey(int state, int rotation)
+        {
+            int first = (rotation + 1) % 4, second = (rotation + 2) % 4;
+            if (state == 4) return 16 << first;
+            return ((state & 1) != 0 ? 1 << first : 0) | ((state & 2) != 0 ? 1 << second : 0);
+        }
+
+        private static Rectangle GetSlopeRectangle(TileType type, int rotation, int state, int variant) =>
+            GetRectangle(type, FirstSlope + (rotation * SlopeStates + state) * Variants + variant);
 
         public static Rectangle GetRectangle(TileType type, int key, int variant) =>
             GetRectangle(type, Keys.IndexOf(key) * Variants + variant);
@@ -121,12 +160,14 @@ namespace TileMaster.Map
             var area = tile.Rectangle;
             var source = GetStrandRectangle((TileType)tile.TileId, Hash(tile.Y, tile.X) % StrandVariants);
             source = new Rectangle(source.X, source.Bottom - StrandLength, source.Width, StrandLength);
-            if (IsOpen(map, tile.X, tile.Y - 1))
+            // Those along the cut of a slope are part of its tile
+            int filled = tile.IsSlope ? SlopeCollisionHelper.GetFilledCorner(tile.SlopeRotation).Y : 0;
+            if (filled <= 0 && IsOpen(map, tile.X, tile.Y - 1))
             {
                 batch.Draw(Global.Atlas, new Rectangle(area.X, area.Top - StrandLength, area.Width, StrandLength), source,
                     new QuadLight(light.TopLeft, light.TopRight, light.TopLeft, light.TopRight));
             }
-            if (IsOpen(map, tile.X, tile.Y + 1))
+            if (filled >= 0 && IsOpen(map, tile.X, tile.Y + 1))
             {
                 batch.Draw(Global.Atlas, new Rectangle(area.X, area.Bottom, area.Width, StrandLength), source,
                     new QuadLight(light.BottomLeft, light.BottomRight, light.BottomLeft, light.BottomRight), quarterTurns: 2);
@@ -167,6 +208,10 @@ namespace TileMaster.Map
                 }
                 for (int variant = 0; variant < StrandVariants; variant++)
                     Write(GetStrandRectangle(type, variant), DrawStrandTile(variant, palette));
+                for (int rotation = 0; rotation < SlopeRotations; rotation++)
+                    for (int state = 0; state < SlopeStates; state++)
+                        for (int variant = 0; variant < Variants; variant++)
+                            Write(GetSlopeRectangle(type, rotation, state, variant), DrawSlope(rotation, GetSlopeKey(state, rotation), variant, stone, palette));
             }
             return result;
         }
@@ -176,21 +221,65 @@ namespace TileMaster.Map
             int size = Global.TileSize;
             var pixels = new Color[size * size];
             for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++) pixels[y * size + x] = GetPixel(GetDepth(key, x, y), x, y, variant, stone[y * size + x], palette);
+            return pixels;
+        }
+
+        /// <param name="depth">Pixels between this one and the closest open side.</param>
+        private static Color GetPixel(int depth, int x, int y, int variant, Color stone, Palette palette)
+        {
+            int noise = Hash(x + variant * 31, y + 57) % 10;
+            return depth switch
+            {
+                0 => noise < 7 ? palette.Dark : palette.Middle,
+                1 => noise < 7 ? palette.Bright : palette.Middle,
+                2 => noise < 5 ? palette.Middle : noise < 8 ? palette.Bright : palette.Dark,
+                CoatDepth - 1 when noise < 6 => palette.Dark,
+                // the coat casts a shadow on the stone
+                CoatDepth - 1 or CoatDepth => Color.Lerp(stone, Color.Black, 0.35f),
+                _ => stone
+            };
+        }
+
+        /// <summary>A slope, turned counterclockwise as many times as the game turns it back when it draws it.</summary>
+        /// <param name="key">What is open besides the cut.</param>
+        private static Color[] DrawSlope(int rotation, int key, int variant, Color[] stone, Palette palette)
+        {
+            int size = Global.TileSize;
+            int last = size - 1;
+            var filled = SlopeCollisionHelper.GetFilledCorner(rotation);
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
             {
                 for (int x = 0; x < size; x++)
                 {
-                    int noise = Hash(x + variant * 31, y + 57) % 10;
-                    pixels[y * size + x] = GetDepth(key, x, y) switch
-                    {
-                        0 => noise < 7 ? palette.Dark : palette.Middle,
-                        1 => noise < 7 ? palette.Bright : palette.Middle,
-                        2 => noise < 5 ? palette.Middle : noise < 8 ? palette.Bright : palette.Dark,
-                        CoatDepth - 1 when noise < 6 => palette.Dark,
-                        // the coat casts a shadow on the stone
-                        CoatDepth - 1 or CoatDepth => Color.Lerp(stone[y * size + x], Color.Black, 0.35f),
-                        _ => stone[y * size + x]
-                    };
+                    // Steps from the cut, along a row or a column. Straight into the stone it is less
+                    int steps = (filled.X > 0 ? x : last - x) + (filled.Y > 0 ? y : last - y) - last;
+                    if (steps < 0) continue;
+                    int depth = Math.Min((int)(steps * 0.75f), GetDepth(key, x, y));
+                    pixels[y * size + x] = GetPixel(depth, x, y, variant, stone[y * size + x], palette);
                 }
+            }
+
+            // The same strands as on flat ground, each one from the height of the cut, up or down
+            var strands = DrawStrandTile(variant, palette);
+            for (int x = 0; x < size; x++)
+            {
+                int cut = filled.X == filled.Y ? last - x : x;
+                for (int i = 0; i < StrandLength; i++)
+                {
+                    int y = cut - filled.Y * (i + 1);
+                    var color = strands[(last - i) * size + x];
+                    if (y >= 0 && y < size && color.A > 0) pixels[y * size + x] = color;
+                }
+            }
+
+            for (int turn = 0; turn < rotation; turn++)
+            {
+                var turned = new Color[size * size];
+                for (int y = 0; y < size; y++)
+                    for (int x = 0; x < size; x++) turned[y * size + x] = pixels[x * size + last - y];
+                pixels = turned;
             }
             return pixels;
         }

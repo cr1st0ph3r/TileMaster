@@ -32,9 +32,9 @@ Now and then a leaf comes off the underside of a crown, or a petal off that of a
 
 ## Moss
 
-Cave moss comes in six colors and grows on stone only: on floors, walls and ceilings, in any light and also under water. World generation puts it in air pockets that nothing connects to the caves (`MossPocketPass`), so it only gets out when the player digs into one. From then on it spreads along the stone surfaces it can reach, but never through a wall two or more blocks thick (`MossManager`, `SpreadChance`). Using the pickaxe on it scrapes it off and leaves the stone.
+Cave moss comes in six colors and grows on stone only: on floors, walls and ceilings, in any light and also under water. World generation puts it in air pockets that nothing connects to the caves (`MossPocketPass`), so it only gets out when the player digs into one. From then on it spreads along the stone surfaces it can reach, but never through a wall two or more blocks thick (`MossManager`, `SpreadChance`). It also covers [slopes](blocks.md#slopes), along the cut. Using the pickaxe on it scrapes it off and leaves the stone.
 
-- **New moss**: add it to `TileType`, `Data/Tiles.json`, `MossManager.Types` and `ImageHelper.MapColors`, and give it colors in `MossAutotile.GetPalette`, which draws it.
+- **New moss**: add it to `TileType`, `Data/Tiles.json`, `MossManager.Types` and `ImageHelper.MapColors`, and give it colors in `MossAutotile.GetPalette`, which draws it, also its slopes.
 
 ## Wild plants
 

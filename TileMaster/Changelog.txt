@@ -311,3 +311,6 @@
 			The game also runs on Linux now. It draws with OpenGL instead of DirectX, on Windows as well.
 			Only debug builds write an image of the map (GeneratedMap.png) to the folder of the game when a world is created.
 			Ores now need a good enough pickaxe: copper for tin, bronze for iron, and iron for void ore. Weaker ones do nothing to them, and a message says which one is needed.
+			The hammer now makes slopes of every solid block that can be placed: also stone, granite, sandstone, ice, the stones of the void, all bricks, glass and ores.
+			The surface of new worlds can have slopes of them too.
+			Moss also grows on slopes of stone, with its strands along them, and the hammer turns blocks of moss into slopes.
