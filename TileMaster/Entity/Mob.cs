@@ -335,17 +335,5 @@ namespace TileMaster.Entity
             _damageTimer = DamageAnimationDuration;
             if ((Health <= 0 ? _deathSound ?? _hurtSound : _hurtSound) is Sound sound) SoundMade?.Invoke(this, sound);
         }
-
-        public void DrawHealthDisplay(SpriteBatch spriteBatch, SpriteFont font, Vector2 worldPosition)
-        {
-            string healthText = MobType == MobType.Enemy ? $"Level {Level}: {Health}/{MaxHealth}" : $"{Health}/{MaxHealth}";
-            Vector2 textSize = font.MeasureString(healthText);
-            float centerX = worldPosition.X + (GetRectangle().Width / 2f) - (textSize.X / 2f);
-            Vector2 textPosition = new Vector2(centerX, worldPosition.Y + GetRectangle().Height + 5);
-            
-            // Use existing text rendering pattern with shadow
-            spriteBatch.DrawString(font, healthText, textPosition, Color.Black);
-            spriteBatch.DrawString(font, healthText, textPosition + Vector2.One, Color.Red);
-        }
     }
 }

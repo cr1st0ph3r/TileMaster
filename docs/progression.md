@@ -24,7 +24,7 @@ The age is in `Player.Age` and is saved with the player, so each world has its o
 
 The player starts at level 1 and gains experience by defeating enemies, up to level 30. Each level gives 3 health. The level is at the left of the health bar, with the experience towards the next one in a line below, and in the stats under the inventory.
 
-Enemies have levels too, shown with their health under the cursor. A new one is at most 1 level away from the player, but always within the range of its layer, so the surface gets safer with time and going deep early is dangerous:
+Enemies have levels too, which the player is not shown. A new one is at most 1 level away from the player, but always within the range of its layer, so the surface gets safer with time and going deep early is dangerous:
 
 | Layer | Levels |
 |---|---|

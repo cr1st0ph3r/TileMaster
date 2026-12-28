@@ -342,3 +342,4 @@
 			Add the raincoat zombie, which only appears in the forest while it rains. It is a bit faster and tougher than the normal one, and sometimes leaves water bombs.
 			The geodes now have their own music, which is heard instead of the sound of the caves.
 			Geodes, fungal caves and the caves of the void now reach up to their edges: their music, enemies and achievements no longer stop shortly before them. What is in the background decides it first.
+			Enemies and critters that are hurt now have a small health bar under them, which goes from green to red. It replaces the health and level that were shown under the cursor.

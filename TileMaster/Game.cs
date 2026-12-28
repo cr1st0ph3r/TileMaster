@@ -64,7 +64,7 @@ namespace TileMaster
         /// <summary>Milliseconds of play between automatic saves, which is the most that a crash can undo.</summary>
         private const float AutosaveTime = 2 * 60 * 1000;
         private float _autosaveTimer = AutosaveTime;
-        private Mob hoveredMob;
+        private readonly MobHealthBar _mobHealthBar = new MobHealthBar();
         /// <summary>The landscape behind the menu. Apart from the one of the world, which is replaced each time one is entered.</summary>
         private BackgroundManager _menuBackground;
         private float _menuCameraX;
@@ -360,7 +360,6 @@ namespace TileMaster
 
             Messages.Clear();
             _banner = null;
-            hoveredMob = null;
             playerBiome = null;
             soundBiome = null;
             lastPlayerChunk = 0;
@@ -690,21 +689,6 @@ namespace TileMaster
             HandleKeyboardEvents();
             _stepInput.SetKeyboard(_lastKeyboardState);
             _cursor = new MapCursor(map, Vector2.Transform(new Vector2(current_mouse.Position.X, current_mouse.Position.Y), Matrix.Invert(camera.Transform)));
-
-            // Check for mob hover detection
-            hoveredMob = null;
-            foreach (var mob in mobManager.Mobs)
-            {
-                Rectangle mobBounds = mob.GetRectangle();
-                Vector2 mobScreenPos = Vector2.Transform(mob.DrawPosition, camera.Transform);
-                Rectangle mobScreenRect = new Rectangle((int)mobScreenPos.X, (int)mobScreenPos.Y, mobBounds.Width, mobBounds.Height);
-
-                if (mobScreenRect.Contains(current_mouse.Position.X, current_mouse.Position.Y))
-                {
-                    hoveredMob = mob;
-                    break;
-                }
-            }
         }
         #endregion
         protected override void Draw(GameTime gameTime)
@@ -751,11 +735,6 @@ namespace TileMaster
                 rainManager.Draw(spriteBatch, map.weather.Sunlight);
                 snowManager.Draw(spriteBatch, map.weather.Sunlight);
 
-                if (hoveredMob != null && _state == GameState.Running)
-                {
-                    hoveredMob.DrawHealthDisplay(spriteBatch, _debugFont, hoveredMob.DrawPosition);
-                }
-
                 if (drawMap)
                 {
                     // Over what was drawn so far, which only reaches the screen when its batch ends
@@ -767,6 +746,7 @@ namespace TileMaster
                     spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, camera.Transform);
                 }
 
+                _mobHealthBar.Draw(spriteBatch, mobManager.Mobs);
                 DamageNumberManager.Draw(spriteBatch, _debugFont);
 
                 if (Global.isDebugging)

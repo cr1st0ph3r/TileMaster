@@ -35,6 +35,8 @@ The cave bat (id 14) appears on the surface at night and while it rains, like th
 
 The fungal bat (id 15) is its variant of the [fungal caves](biomes.md#fungal-caves), and only appears there. It is a bit slower but stronger, with 22 health, 8 attack and 1 defense, and half of the time it leaves a fungus.
 
+A mob that is hurt, also a critter, has a small health bar under it (`MobHealthBar`), which goes from green through yellow to red as it loses health. Mobs with all their health have none.
+
 - **New enemy**: add it to `Mobs.json` with its hitbox size and a `Spawn` rule, and its sprites to `Content/Entities/<Name>`. Enemies with `AttackPower` hurt the player on contact.
 - **New slime color**: add it to `Tools/GenerateSlimeSprites.ps1`, which recolors the blue slime, and run it. Then add the mob to `Mobs.json` and its sprites to `Content.mgcb`.
 - **Bat sprites**: `Tools/GenerateCaveBatSprites.ps1` draws the bats, the fungal one with other colors and a mushroom on its head, and the one of the void with other colors.
