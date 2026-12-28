@@ -35,8 +35,6 @@ namespace TileMaster
         /// <summary>What the player chose in the settings menu.</summary>
         public GameSettings Settings { get; }
         private bool _settingsChanged;
-        /// <summary>Size of the window when it is not in full screen.</summary>
-        private readonly Point _windowedSize = new Point(Global.WindowWidth, Global.WindowHeight);
         /// <summary>Distance from the corner of the display to the window when it is not in full screen.</summary>
         private const int WindowedMargin = 50;
         private SpriteBatch spriteBatch;
@@ -177,11 +175,17 @@ namespace TileMaster
 
             // Full screen is a borderless window that covers the display. It doesn't change the resolution, and switching
             // to other programs is instant
-            var display = System.Windows.Forms.Screen.FromHandle(Window.Handle).Bounds;
-            var size = Settings.FullScreen ? new Point(display.Width, display.Height) : _windowedSize;
+            var display = SdlWindow.GetDisplayBounds(Window);
             int margin = Settings.FullScreen ? 0 : WindowedMargin;
-            Global.WindowWidth = graphics.PreferredBackBufferWidth = size.X;
-            Global.WindowHeight = graphics.PreferredBackBufferHeight = size.Y;
+            Global.WindowWidth = graphics.PreferredBackBufferWidth = display.Width - 2 * margin;
+            Global.WindowHeight = graphics.PreferredBackBufferHeight = display.Height - 2 * margin;
+        }
+
+        /// <summary>Puts the window where the settings say. After the size is applied, because MonoGame centers the window when it does that.</summary>
+        private void PlaceWindow()
+        {
+            var display = SdlWindow.GetDisplayBounds(Window);
+            int margin = Settings.FullScreen ? 0 : WindowedMargin;
             Window.Position = new Point(display.X + margin, display.Y + margin);
         }
 
@@ -386,6 +390,7 @@ namespace TileMaster
         {
             IsMouseVisible = true;
             this.Exiting += OnGameExiting;
+            PlaceWindow();
             base.Initialize();
         }
         protected override void LoadContent()
@@ -429,7 +434,7 @@ namespace TileMaster
             //load atlas map
             Global.AtlasMap = DataLoader.LoadTileMap();
             // the atlas plus every composed grass, tree and moss tile (see GrassAutotile, TreeAutotile and MossAutotile)
-            Global.Atlas = Map.GrassAutotile.BuildAtlas(GraphicsDevice, Content.Load<Texture2D>("Atlas"));
+            Global.Atlas = Map.GrassAutotile.BuildAtlas(GraphicsDevice, Content.Load<Texture2D>("atlas"));
 
             soundManager = new SoundManager(Content);
             ApplyVolume();
@@ -456,6 +461,7 @@ namespace TileMaster
                 _settingsChanged = false;
                 ApplySettings();
                 graphics.ApplyChanges();
+                PlaceWindow();
                 OnScreenSizeChanged();
             }
 

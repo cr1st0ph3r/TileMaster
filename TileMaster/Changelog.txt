@@ -308,3 +308,5 @@
 			The void has its own landscape. Small worlds have a narrower one, or none if there is no room left.
 			Add void ore, a metal only found in the void. The furnace smelts two into a void ingot.
 			Add void armor, a void sword and a void pickaxe, made at the anvil from void ingots. They are better than those of iron, and the sword beats the steel one.
+			The game also runs on Linux now. It draws with OpenGL instead of DirectX, on Windows as well.
+			Only debug builds write an image of the map (GeneratedMap.png) to the folder of the game when a world is created.

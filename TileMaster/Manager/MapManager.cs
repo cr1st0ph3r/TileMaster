@@ -335,6 +335,8 @@ namespace TileMaster.Manager
                 tile.Water = world.Water[tile.X, tile.Y];
                 tile.IsLava = world.Lava[tile.X, tile.Y];
             }
+
+#if DEBUG
             try
             {
                 ImageHelper.SaveMapDictionaryAsImage(MapDictionary, map.TilesWide, map.TilesHigh, "GeneratedMap.png");
@@ -344,6 +346,7 @@ namespace TileMaster.Manager
                 // Nothing in the game needs it
                 map.Notify($"The image of the map could not be saved: {e.Message}", Color.Red);
             }
+#endif
 
             reportProgress?.Invoke("Decorating map");
             WorldDecorator.DecorateCaves(MapDictionary, map.TilesWide, map.TilesHigh);

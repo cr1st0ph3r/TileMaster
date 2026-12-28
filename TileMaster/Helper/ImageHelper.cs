@@ -1,14 +1,20 @@
-﻿using System;
+using Microsoft.Xna.Framework;
+using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
-using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
+using System.IO.Compression;
+using System.Text;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Map;
 
 namespace TileMaster.Helper
 {
+    /// <summary>
+    /// Saves maps as PNG images, one pixel per block, to look at them while debugging. It writes the files itself, because
+    /// System.Drawing only exists on Windows and the textures of MonoGame need the graphics device, which world generation doesn't have.
+    /// </summary>
     public static class ImageHelper
     {
         /// <summary>Colors of the blocks in the debug images of the map.</summary>
@@ -61,138 +67,106 @@ namespace TileMaster.Helper
             [TileType.BorealWoodBlock] = Color.DarkSlateBlue,
             [TileType.PalmWoodBlock] = Color.SandyBrown,
             [TileType.IpeWoodBlock] = Color.Wheat,
-            [TileType.VoidDirt] = Color.FromArgb(77, 96, 128),
-            [TileType.VoidStone] = Color.FromArgb(96, 121, 158),
-            [TileType.VoidGranite] = Color.FromArgb(52, 62, 84),
-            [TileType.VoidOre] = Color.FromArgb(214, 60, 190),
-            [TileType.VoidGrass] = Color.FromArgb(28, 34, 50),
-            [TileType.VoidTrunk] = Color.FromArgb(60, 40, 90),
-            [TileType.VoidLeaf] = Color.FromArgb(90, 60, 130),
-            [TileType.VoidWoodBlock] = Color.FromArgb(110, 80, 150)
+            [TileType.VoidDirt] = new Color(77, 96, 128),
+            [TileType.VoidStone] = new Color(96, 121, 158),
+            [TileType.VoidGranite] = new Color(52, 62, 84),
+            [TileType.VoidOre] = new Color(214, 60, 190),
+            [TileType.VoidGrass] = new Color(28, 34, 50),
+            [TileType.VoidTrunk] = new Color(60, 40, 90),
+            [TileType.VoidLeaf] = new Color(90, 60, 130),
+            [TileType.VoidWoodBlock] = new Color(110, 80, 150)
         };
 
         private static Color GetMapColor(CollisionTile tile) => GetMapColor(tile.IsLava ? (int)TileType.Lava : tile.Water > 0 ? (int)TileType.Water : tile.TileId);
 
         private static Color GetMapColor(int id) => MapColors.GetValueOrDefault((TileType)id, Color.LightGray);
 
-        /// <summary>
-        /// Save the current MapDictionary into a PNG image file.
-        /// Each tile maps to a single pixel (x = column, y = row). The routine will:
-        /// - Prefer a stored ColorArgb on the tile (if present).
-        /// - Otherwise fall back to a quick TileType -> color mapping.
-        /// </summary>
-        /// <param name="fileName">Output file path (png recommended).</param>
+        /// <summary>Saves the blocks of a map that is being generated. The ones that are missing are white.</summary>
         public static void SaveMapDictionaryAsImage(Dictionary<int, CollisionTile> MapDictionary, int width, int height, string fileName)
         {
-            if (MapDictionary == null)
-                throw new InvalidOperationException("MapDictionary is null.");
-
-            using (var bitmap = new Bitmap(width, height))
-            {
-                for (int y = 0; y < height; y++)
-                {
-                    for (int x = 0; x < width; x++)
-                    {
-                        var globalId = y * width + x;
-                        Color pixelColor = Color.White;
-
-                        if (MapDictionary.TryGetValue(globalId, out var tile) && tile != null)
-                        {
-                            pixelColor = GetMapColor(tile);
-                        }
-
-                        bitmap.SetPixel(x, y, pixelColor);
-                    }
-                }
-
-                // Ensure directory exists
-                var dir = Path.GetDirectoryName(fileName);
-                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
-                    Directory.CreateDirectory(dir);
-
-                bitmap.Save(fileName, ImageFormat.Png);
-            }
+            SaveAsPng(width, height, (x, y) => MapDictionary.TryGetValue(y * width + x, out var tile) && tile != null ? GetMapColor(tile) : Color.White, fileName);
         }
 
-        /// <summary>
-        /// Save the provided chunk dictionary into a PNG image file.
-        /// Each tile maps to a single pixel (x = column, y = row).
-        /// Preference: use tile entries found in chunks; fall back to a simple TileType -> color mapping.
-        /// </summary>
-        /// <param name="chunkDict">Chunk dictionary (key = chunkId, value = Chunk)</param>
-        /// <param name="fileName">Output file path (png recommended)</param>
+        /// <summary>Saves the blocks of the chunks, by their id. The ones that are missing are white.</summary>
         public static void SaveChunkDictionaryAsImage(Dictionary<int, Chunk> chunkDict, int width, int height, string fileName)
         {
-            if (chunkDict == null)
-                throw new InvalidOperationException("chunkDict is null.");
-
-            // Flatten chunk tiles into a quick lookup of globalId -> CollisionTiles
-            var mapLookup = new Dictionary<int, CollisionTile>(width * height);
+            var tiles = new Dictionary<int, CollisionTile>(width * height);
             foreach (var chunk in chunkDict.Values)
             {
                 foreach (var tile in chunk.Tiles)
                 {
-                    if (tile != null)
-                    {
-                        // Use globalId as key
-                        mapLookup[tile.GlobalId] = tile;
-                    }
+                    if (tile != null) tiles[tile.GlobalId] = tile;
                 }
             }
+            SaveMapDictionaryAsImage(tiles, width, height, fileName);
+        }
 
-            using (var bitmap = new System.Drawing.Bitmap(width, height))
+        /// <param name="matrix">Ids of blocks, by column and row.</param>
+        public static void SaveMatrixAsImage(int[,] matrix, string fileName)
+        {
+            SaveAsPng(matrix.GetLength(0), matrix.GetLength(1), (x, y) => GetMapColor(matrix[x, y]), fileName);
+        }
+
+        /// <param name="getColor">Gives the color of a pixel by its column and row. The alpha is ignored.</param>
+        public static void SaveAsPng(int width, int height, Func<int, int, Color> getColor, string fileName)
+        {
+            string folder = Path.GetDirectoryName(fileName);
+            if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
+
+            using var file = File.Create(fileName);
+            file.Write(new byte[] { 0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A });
+
+            var header = new byte[13];
+            BinaryPrimitives.WriteInt32BigEndian(header, width);
+            BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), height);
+            header[8] = 8; // bits per channel
+            header[9] = 2; // red, green and blue
+            WriteChunk(file, "IHDR", header);
+
+            using var pixels = new MemoryStream();
+            using (var compressed = new ZLibStream(pixels, CompressionLevel.Fastest, leaveOpen: true))
             {
+                // The first byte of each row is its filter: 0 is none
+                var row = new byte[1 + width * 3];
                 for (int y = 0; y < height; y++)
                 {
                     for (int x = 0; x < width; x++)
                     {
-                        var globalId = y * width + x;
-                        System.Drawing.Color pixelColor = System.Drawing.Color.White;
-
-                        if (mapLookup.TryGetValue(globalId, out var tile) && tile != null)
-                        {
-                            pixelColor = GetMapColor(tile);
-                        }
-
-                        bitmap.SetPixel(x, y, pixelColor);
+                        var color = getColor(x, y);
+                        row[1 + x * 3] = color.R;
+                        row[2 + x * 3] = color.G;
+                        row[3 + x * 3] = color.B;
                     }
+                    compressed.Write(row);
                 }
-
-                // Ensure directory exists
-                var dir = Path.GetDirectoryName(fileName);
-                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
-                    Directory.CreateDirectory(dir);
-
-                bitmap.Save(fileName, ImageFormat.Png);
             }
+            WriteChunk(file, "IDAT", pixels.ToArray());
+            WriteChunk(file, "IEND", Array.Empty<byte>());
         }
 
-        /// <summary>
-        /// Save the provided matrix into a PNG image file.
-        /// Each tile maps to a single pixel (x = column, y = row).
-        /// Preference: use tile entries found in chunks; fall back to a simple TileType -> color mapping.
-        /// </summary>
-        /// <param name="matrix">Matrix to save</param>
-        /// <param name="fileName">Output file path (png recommended)</param>
-        public static void SaveMatrixAsImage(int[,] matrix, string fileName)
+        /// <summary>A part of a PNG file: its length, its name, the data, and a checksum of the last two.</summary>
+        private static void WriteChunk(Stream file, string name, byte[] data)
         {
-            int width = matrix.GetLength(0);
-            int height = matrix.GetLength(1);
+            var number = new byte[4];
+            BinaryPrimitives.WriteInt32BigEndian(number, data.Length);
+            file.Write(number);
 
-            // Create a new bitmap with the same dimensions as the matrix
-            using (System.Drawing.Bitmap bitmap = new System.Drawing.Bitmap(width, height))
+            var nameBytes = Encoding.ASCII.GetBytes(name);
+            file.Write(nameBytes);
+            file.Write(data);
+
+            BinaryPrimitives.WriteUInt32BigEndian(number, ~UpdateCrc(UpdateCrc(uint.MaxValue, nameBytes), data));
+            file.Write(number);
+        }
+
+        private static uint UpdateCrc(uint crc, byte[] data)
+        {
+            foreach (byte value in data)
             {
-                for (int x = 0; x < width; x++)
-                {
-                    for (int y = 0; y < height; y++)
-                    {
-                        bitmap.SetPixel(x, y, GetMapColor(matrix[x, y]));
-                    }
-                }
-
-                // Save the result as a PNG
-                bitmap.Save(fileName, ImageFormat.Png);
+                crc ^= value;
+                for (int bit = 0; bit < 8; bit++) crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1;
             }
+            return crc;
         }
     }
 }

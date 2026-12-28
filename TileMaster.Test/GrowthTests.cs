@@ -29,6 +29,7 @@ namespace TileMaster.Test
 
         private static void DeleteFiles()
         {
+            Directory.CreateDirectory(Global.SaveDataFolderName);
             File.Delete(Path.Combine(Global.SaveDataFolderName, World + ".tlm"));
             File.Delete(Path.Combine(Global.SaveDataFolderName, World + ".tlm.tmp"));
         }

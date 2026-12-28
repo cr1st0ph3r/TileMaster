@@ -27,7 +27,7 @@ A 2D tile-based platformer game built with MonoGame and C#/.NET. This project se
 
 ### Prerequisites
 - **.NET 10.0** or later
-- **Windows 7** or later (Windows-only application)
+- **Windows** or **Linux**, 64-bit, with OpenGL
 - **Visual Studio 2022** or compatible IDE
 
 ### Installation
@@ -50,8 +50,25 @@ A 2D tile-based platformer game built with MonoGame and C#/.NET. This project se
 
 4. **Run the game:**
    ```bash
-   dotnet run --project TileMaster\TileMaster.csproj
+   dotnet run --project TileMaster/TileMaster.csproj
    ```
+
+### Linux
+
+Make a build for Linux on any system. It brings its own .NET:
+
+```bash
+dotnet publish TileMaster/TileMaster.csproj -c Release -r linux-x64 --self-contained -o publish/linux
+```
+
+Copy the folder to the Linux computer and start the game from inside it, because it looks for its data and keeps the worlds in the current folder:
+
+```bash
+chmod +x TileMaster
+./TileMaster
+```
+
+To build on Linux instead, the fonts in `TileMaster/Content/Fonts` (Arial and VCR OSD Mono) must be installed there.
 
 ### Alternative: Visual Studio
 1. Open `TileMaster.sln` in Visual Studio 2022
@@ -127,7 +144,7 @@ How each part of the game works, and how to add to it:
 ## Development
 
 This project uses several key technologies:
-- **MonoGame Framework**: 2D game rendering and input handling
+- **MonoGame Framework** (DesktopGL): 2D game rendering and input handling, the same on Windows and Linux
 - **Myra**: Cross-platform GUI library for game interfaces
 - **Newtonsoft.Json**: JSON serialization for game data
 - **xUnit**: Unit testing framework

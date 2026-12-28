@@ -33,7 +33,7 @@ The settings menu opens from the main menu and from the pause menu. Changes appl
 
 - **Difficulty**: peaceful, easy, normal or hard (see [Difficulty](mobs.md#difficulty)).
 - **VSync**: frames wait for the display, up to its refresh rate.
-- **Full screen**: a borderless window over the whole display, at its own resolution.
+- **Full screen**: a borderless window over the whole display, at its own resolution. `SdlWindow` tells which display the window is on.
 - **Framerate cap**: off, 30, 60, 120, 144 or 240 FPS. It only changes how smooth the game looks, see [Game loop](#game-loop).
 
 To add another one, put it in `GameSettings`, give it a row in `SettingsMenu` and apply it in `Game.ApplySettings`.

@@ -10,6 +10,7 @@ using System.Linq;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
+using TileMaster.Helper;
 using TileMaster.Manager;
 using TileMaster.Model;
 
@@ -606,8 +607,7 @@ namespace TileMaster.UI
         {
             //since the games takes a bit to unload everything and quit,
             //perform a minimize action to make it looks like the game quit faster
-            var form = (System.Windows.Forms.Form)System.Windows.Forms.Control.FromHandle(_game.Window.Handle);
-            form.WindowState = System.Windows.Forms.FormWindowState.Minimized;
+            SdlWindow.Minimize(_game.Window);
 
             //quit game dialog?
 

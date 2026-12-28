@@ -19,7 +19,7 @@ namespace TileMaster.Test
             if (_initialized) return;
 
             // set up global paths for test environment
-            // assuming we are running from TileMaster.Test/bin/Debug/net10.0-windows7.0
+            // assuming we are running from TileMaster.Test/bin/Debug/net10.0
             // we need to point to TileMaster/Data
             // however, for simplicity in this environment, let's assume the current directory works
             // or the user has set up the project to copy these files.

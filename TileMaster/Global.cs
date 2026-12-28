@@ -37,14 +37,14 @@ namespace TileMaster
         public static readonly int RockLevel = (int)(Map.WorldSize.Small.Height * ChunkSize * 0.4);
 
         /// <summary>
-        /// Current window width. At the start it is the one used when not in full screen
+        /// Current window width. <see cref="Game"/> sets it to fit the display as soon as it has a window
         /// </summary>
-        public static int WindowWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width-100;
+        public static int WindowWidth = 1280;
 
         /// <summary>
-        /// Current window height. At the start it is the one used when not in full screen
+        /// Current window height, see <see cref="WindowWidth"/>
         /// </summary>
-        public static int WindowHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height-100;
+        public static int WindowHeight = 720;
 
         /// <summary>
         /// Defines if the game is in debug mode
@@ -106,13 +106,13 @@ namespace TileMaster
 
         //Files and folders locations
         public static readonly string SaveDataFolderName = "SaveData";
-        public static readonly string TileDataLocation = @"Data\Tiles.json";
-        public static readonly string ItemsDataLocation = @"Data\Items.json";
-        public static readonly string ItemSetsDataLocation = @"Data\ItemSets.json";
-        public static readonly string ChestLootDataLocation = @"Data\ChestLoot.json";
-        public static readonly string RecipesDataLocation = @"Data\Recipes.json";
-        public static readonly string MobsDataLocation = @"Data\Mobs.json";
-        public static readonly string TileMapDataLocation = @"Data\TileMap.json";
-        public static readonly string UIIconsLocation = @"content\UI\";
+        public static readonly string TileDataLocation = "Data/Tiles.json";
+        public static readonly string ItemsDataLocation = "Data/Items.json";
+        public static readonly string ItemSetsDataLocation = "Data/ItemSets.json";
+        public static readonly string ChestLootDataLocation = "Data/ChestLoot.json";
+        public static readonly string RecipesDataLocation = "Data/Recipes.json";
+        public static readonly string MobsDataLocation = "Data/Mobs.json";
+        public static readonly string TileMapDataLocation = "Data/TileMap.json";
+        public static readonly string UIIconsLocation = "Content/UI/";
     }
 }

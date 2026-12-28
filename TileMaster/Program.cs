@@ -3,7 +3,6 @@
 namespace TileMaster
 {
 
-#if WINDOWS || LINUX
     public static class Program
     {     
         [STAThread]
@@ -13,5 +12,4 @@ namespace TileMaster
                 game.Run();
         } 
     }
-#endif
 }
