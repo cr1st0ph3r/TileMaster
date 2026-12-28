@@ -13,7 +13,7 @@ A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in
 
 A few abandoned buildings stand on the surface of every new world, one for each 384 tiles of its width on average: 4 in a small world, 6 in a medium one and 8 in a big one, or fewer if there are not enough flat places. They are worn down, with blocks and walls missing, and can be mined for their materials or repaired. One of them is always the workshop, not far from the spawn if the ground allows it. It has a furnace, an anvil and a chest with a hammer, a slingshot with pebbles, torches, blocks for repairs and some copper ingots. The others are cabins, towers and halls, all empty. In the desert they are made of sandstone brick. Worlds made before they were added have none.
 
-New players start with only a copper pickaxe and the [basic survival book](items-and-crafting.md#books): nothing can be mined without one, and all the recipes for pickaxes need metal. The bronze and iron ones, made at the anvil, are the upgrades. The hammer and the slingshot can't be made, only found in the workshop.
+New players start with only a copper pickaxe and the [basic survival book](items-and-crafting.md#books): nothing can be mined without one, and all the recipes for pickaxes need metal. The better ones, made at the anvil, are the upgrades, and each is needed to mine the ore of the next (see [Mining](blocks.md#mining)). The hammer and the slingshot can't be made, only found in the workshop.
 
 - **New structure**: draw its plan in `Structure` and add it to `Structure.Common`. `StructureGenerator` chooses the places, wears the buildings down and fills the chest (`_loot`).
 

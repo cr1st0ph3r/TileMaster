@@ -799,6 +799,13 @@ namespace TileMaster.Map
                 if (masterTile != null && (masterTile.TileId != (int)TileType.Air || masterTile.PlacedItem != null))
                 {
                     int damage = tool?.ToolPower ?? 100;
+                    var reference = Global.ReferenceTiles[masterTile.TileId];
+                    if (masterTile.PlacedItem == null && damage < reference.RequiredToolPower)
+                    {
+                        Notify($"You need at least the {reference.RequiredTool?.Name.ToLower()} to mine this!", Color.Yellow, 1.7f);
+                        return droppedItems;
+                    }
+
                     int hardness = GetHardness(masterTile);
                     masterTile.MiningProgress += damage;
 

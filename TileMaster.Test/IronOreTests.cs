@@ -20,7 +20,7 @@ namespace TileMaster.Test
             Assert.Equal((int)TileType.IronOre, tile.TileId);
             Assert.True(tile.IsSolid && tile.IsOccupied);
 
-            var pickaxe = Global.ReferenceItems[(int)Items.Pickaxe];
+            var pickaxe = Global.ReferenceItems[(int)Items.BronzePickaxe];
             Assert.Same(ore, Assert.Single(TestHelper.Mine(map, tile, pickaxe)));
             Assert.Equal((int)TileType.Air, tile.TileId);
         }

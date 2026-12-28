@@ -48,6 +48,8 @@ namespace TileMaster.Test
         [InlineData(Items.Anvil, "Crafting station", "Size: 2 x 1 blocks", "Makes: Lantern, Iron Bucket, Copper Helmet, Copper Chestplate, Copper Leggings, Copper Boots, Copper Gloves, Copper Sword, Copper Pickaxe, Bronze Helmet, Bronze Chestplate, Bronze Leggings, Bronze Boots, Bronze Gloves, Bronze Sword, Bronze Pickaxe, Iron Helmet, Iron Chestplate, Iron Leggings, Iron Boots, Iron Gloves, Iron Sword, Steel Sword, Iron Pickaxe, Void Helmet, Void Chestplate, Void Leggings, Void Boots, Void Gloves, Void Sword, Void Pickaxe")]
         [InlineData(Items.Furnace, "Crafting station", "Size: 2 x 3 blocks", "Light: orange, flickering, only while working", "Makes: Stone Brick, Sandstone Brick, Glass, Clay, Roof Tiles, Iron Ingot, Copper Ingot, Tin Ingot, Bronze Ingot, Void Ingot")]
         [InlineData(Items.Stone, "Block", "Hardness: 50", "Used to make: Furnace, Anvil, Alchemy Table, Wooden Arrow, Stone Brick")]
+        [InlineData(Items.CopperOre, "Block", "Hardness: 60", "Used to make: Spelunker Potion, Copper Ingot")]
+        [InlineData(Items.TinOre, "Block", "Hardness: 60", "Mined with: Copper Pickaxe or better", "Used to make: Tin Ingot")]
         [InlineData(Items.IronBucket, "Tool", "Use time: 0.2 s")]
         [InlineData(Items.IronIngot, "Material", "Used to make: Iron Bucket, Iron Helmet, Iron Chestplate, Iron Leggings, Iron Boots, Iron Gloves, Iron Sword, Steel Sword, Iron Pickaxe")]
         [InlineData(Items.IronChestplate, "Chestpiece", "Defense: 3", "Iron armor: +5 defense with all 5 pieces")]

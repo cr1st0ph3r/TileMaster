@@ -58,7 +58,7 @@ Only 20% of the light of the day gets through its sky, and it never rains (see [
 
 Recipes that need stone don't take the one of the void.
 
-Void ore is found nowhere else, and no mob drops it. Its veins run through the void stone, more in the depths (`WorldGenRules.Ores`). The furnace smelts two into a void ingot in 3 seconds. The anvil makes the best armor, sword and pickaxe of them (see [Copper, tin and bronze](blocks.md#copper-tin-and-bronze) and [Equipment](equipment-and-combat.md#equipment)): 34 ingots for everything, or 68 ores. The void pickaxe breaks any rock of the void with two blows, and the trunk of a void tree with 8. Voids made before it was added have none.
+Void ore is found nowhere else, and no mob drops it. Mining it takes at least the iron pickaxe (see [Mining](blocks.md#mining)). Its veins run through the void stone, more in the depths (`WorldGenRules.Ores`). The furnace smelts two into a void ingot in 3 seconds. The anvil makes the best armor, sword and pickaxe of them (see [Copper, tin and bronze](blocks.md#copper-tin-and-bronze) and [Equipment](equipment-and-combat.md#equipment)): 34 ingots for everything, or 68 ores. The void pickaxe breaks any rock of the void with two blows, and the trunk of a void tree with 8. Voids made before it was added have none.
 
 Void grass covers the void dirt that faces the sky, and is the only one that grows on it. It gives off a faint purple light, like the plants over it, too dim to keep any mob away. Lava doesn't harm it, and it even grows below it (`GrassManager`).
 

@@ -44,6 +44,7 @@ namespace TileMaster.UI
             }
 
             if (IsBlock(item) || IsPlatform(item)) stats.Add($"Hardness: {Global.ReferenceTiles[item.TileId].Hardness}");
+            if (item.IsTile && Global.ReferenceTiles[item.TileId].RequiredTool is Item required) stats.Add($"Mined with: {required.Name} or better");
             if (item.IsPlaceable && (item.Width > 1 || item.Height > 1)) stats.Add($"Size: {item.Width} x {item.Height} blocks");
             if (item.Defense > 0) stats.Add($"Defense: {item.Defense}");
             stats.AddRange(BonusDetails.Describe(item).Select(BonusDetails.ToLine));

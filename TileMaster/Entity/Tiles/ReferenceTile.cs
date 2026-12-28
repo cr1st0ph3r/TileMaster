@@ -1,6 +1,8 @@
 ﻿using Microsoft.Xna.Framework;
 using Newtonsoft.Json;
 using System.IO;
+using System.Linq;
+using TileMaster.Entity.Enums;
 
 namespace TileMaster.Entity.Tiles
 {
@@ -35,6 +37,17 @@ namespace TileMaster.Entity.Tiles
         /// Whether it is a valuable block that glows near a player with the spelunker effect. See <see cref="Model.OreGlow"/>.
         /// </summary>
         public bool IsOre { get; set; }
+
+        /// <summary>
+        /// The least <see cref="Item.ToolPower"/> that can mine it, like tin ore, which needs the copper pickaxe. Weaker tools do nothing to it. 0 if any will do.
+        /// </summary>
+        public int RequiredToolPower { get; set; }
+
+        /// <summary>The weakest tool that can mine it, or null if any will do.</summary>
+        [JsonIgnore]
+        public Item RequiredTool => RequiredToolPower <= 0 ? null : Global.ReferenceItems
+            .Where(item => item.IsTool && !item.IsPlaceable && item.ToolAction == ToolAction.MineBlock && item.ToolPower >= RequiredToolPower)
+            .MinBy(item => item.ToolPower);
 
         /// <summary>
         /// Name of the item it gives when mined, if that isn't the item that places it (e.g., trunks give "Wood").

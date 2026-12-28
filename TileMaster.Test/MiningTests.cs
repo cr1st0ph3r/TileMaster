@@ -41,10 +41,7 @@ namespace TileMaster.Test
         [InlineData(TileType.TreeTrunk, 3)]
         [InlineData(TileType.Granite, 4)]
         [InlineData(TileType.StoneBrick, 4)]
-        [InlineData(TileType.IronOre, 4)]
         [InlineData(TileType.CopperOre, 3)]
-        [InlineData(TileType.TinOre, 3)]
-        [InlineData(TileType.VoidOre, 7)]
         public void HarderBlocks_TakeMoreBlows(TileType type, int expected)
         {
             var tile = _map.GetTileAt(X, Y);
@@ -57,6 +54,35 @@ namespace TileMaster.Test
             chunk.Tiles[System.Array.IndexOf(chunk.Tiles, (CollisionTile)tile)] = generated;
             Assert.Same(generated, _map.GetTileAt(X, Y));
             Assert.Equal(expected, CountBlows(generated));
+        }
+
+        /// <summary>Each ore gives the pickaxe that mines the next one.</summary>
+        [Theory]
+        [InlineData(TileType.CopperOre, null, Items.Pickaxe, 3)]
+        [InlineData(TileType.TinOre, Items.Pickaxe, Items.CopperPickaxe, 2)]
+        [InlineData(TileType.IronOre, Items.CopperPickaxe, Items.BronzePickaxe, 2)]
+        [InlineData(TileType.VoidOre, Items.BronzePickaxe, Items.IronPickaxe, 3)]
+        public void Ores_NeedThePickaxeOfTheMetalBefore(TileType ore, Items? tooWeak, Items weakest, int blows)
+        {
+            var messages = new List<string>();
+            _map.Notified += (message, color, seconds) => messages.Add(message);
+            var tile = _map.GetTileAt(X, Y);
+            _map.SetTile(tile, (int)ore);
+            var needed = Global.ReferenceItems[(int)weakest];
+
+            if (tooWeak is Items weak)
+            {
+                Assert.Empty(TestHelper.Mine(_map, tile, Global.ReferenceItems[(int)weak]));
+                Assert.Equal((int)ore, tile.TileId);
+                Assert.Equal(0, tile.MiningProgress); // or a better one would finish it sooner
+                Assert.All(messages, message => Assert.Equal($"You need at least the {needed.Name.ToLower()} to mine this!", message));
+                Assert.NotEmpty(messages);
+                Assert.NotEmpty(_hits); // it still sounds
+            }
+
+            for (int i = 1; i < blows; i++) Assert.Empty(_map.PerformActionOnTile(tile.ChunkId, tile.GlobalId, ToolAction.MineBlock, needed));
+            Assert.Single(_map.PerformActionOnTile(tile.ChunkId, tile.GlobalId, ToolAction.MineBlock, needed));
+            Assert.Equal((int)TileType.Air, tile.TileId);
         }
 
         [Fact]

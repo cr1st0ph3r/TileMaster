@@ -10,14 +10,26 @@ Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which brea
 | --- | --- | --- |
 | 1 | up to 20 | Leaves, plants, torches and lanterns |
 | 2 | up to 40 | Dirt, clay, mud, sand, snow, glass, wooden blocks and platforms, cactus, roof tiles, mud bricks, fungal stems |
-| 3 | up to 60 | Stone, ice, sandstone, clay bricks, copper and tin ore, tree trunks, stations and chests, void dirt |
-| 4 | up to 80 | Granite, stone and sandstone bricks, iron ore, ipe trunks |
+| 3 | up to 60 | Stone, ice, sandstone, clay bricks, copper ore, tree trunks, stations and chests, void dirt |
+| 4 | up to 80 | Granite, stone and sandstone bricks, ipe trunks |
 | 5 | up to 100 | Void stone, leaves of the void trees |
-| 7 | up to 140 | Void granite and void ore |
+| 7 | up to 140 | Void granite |
 | 25 | up to 500 | Trunks of the void trees |
 
 Grass and moss take one more, which scrapes them off. Placed items have their `Hardness` in `Items.json`.
 
+Ores have to be mined in order, each with at least the pickaxe of the metal before it. A weaker one does nothing to them, and a message says which one is needed; the details of the ore say it too. Other blocks only take longer.
+
+| Ore | Hardness | Weakest pickaxe | Its blows |
+| --- | --- | --- | --- |
+| Copper | 60 | any | 2 with the copper one |
+| Tin | 60 | Copper | 2 |
+| Iron | 70 | Bronze | 2 |
+| Void | 140 | Iron | 3 |
+
+The rule is `RequiredToolPower` in `Tiles.json`, the least `ToolPower` that can mine the block. It also counts for ores that the player placed, but not for those in the background, which the hammer removes. Pickaxes found in chests skip steps.
+
+- **Require a pickaxe for another block**: set its `RequiredToolPower` to the `ToolPower` of the weakest one.
 - **Sounds**: `Map.BlockHit` is raised by every blow to a block, and `SoundManager.GetHitSound` says what is heard. Dirt, void dirt, clay, mud and their grass share the `dig_dirt` files; the other blocks have no sound yet.
 
 ## Blended edges
@@ -105,4 +117,4 @@ Before any metal there is the wooden sword, with a damage of 5, made from 8 wood
 The steel sword is the best one without going into the void, with a damage of 32. It takes twice the iron of the iron sword: 12 iron ingots and 1 wood.
 
 - **Sprites**: `Tools/GenerateCopperAndTinOreSprites.ps1` draws the ores from those of the iron ore, and `Tools/GenerateMetalGearSprites.ps1` everything made of metal.
-- **New metal**: add its colors to `GenerateMetalGearSprites.ps1`, its ore as any other block (see [World Generation](world-generation.md#world-generation)), and its items, recipes and set to the files in `Data`.
+- **New metal**: add its colors to `GenerateMetalGearSprites.ps1`, its ore as any other block (see [World Generation](world-generation.md#world-generation)) with the [pickaxe it needs](#mining), and its items, recipes and set to the files in `Data`.

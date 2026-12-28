@@ -35,7 +35,7 @@ namespace TileMaster.Test
             var tile = map.GetTileAt(5, 5);
             map.SetTile(tile, (int)type);
 
-            Assert.Same(Get(item), Assert.Single(TestHelper.Mine(map, tile, Get(Items.Pickaxe))));
+            Assert.Same(Get(item), Assert.Single(TestHelper.Mine(map, tile, Get(Items.VoidPickaxe))));
             Assert.Equal(3, Global.AtlasMap[type + "1"].AlternativeRectangles.Distinct().Count());
         }
 

@@ -310,3 +310,4 @@
 			Add void armor, a void sword and a void pickaxe, made at the anvil from void ingots. They are better than those of iron, and the sword beats the steel one.
 			The game also runs on Linux now. It draws with OpenGL instead of DirectX, on Windows as well.
 			Only debug builds write an image of the map (GeneratedMap.png) to the folder of the game when a world is created.
+			Ores now need a good enough pickaxe: copper for tin, bronze for iron, and iron for void ore. Weaker ones do nothing to them, and a message says which one is needed.
