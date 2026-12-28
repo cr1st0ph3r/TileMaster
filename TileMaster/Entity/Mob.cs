@@ -37,6 +37,7 @@ namespace TileMaster.Entity
         private Sound? _jumpSound;
         private Sound? _idleSound;
         private Sound? _hurtSound;
+        private Sound? _deathSound;
         private Sound? _fallSound;
         private float _idleSoundTimer;
 
@@ -146,6 +147,7 @@ namespace TileMaster.Entity
             _jumpSound = reference.JumpSound;
             _idleSound = reference.IdleSound;
             _hurtSound = reference.HurtSound;
+            _deathSound = reference.DeathSound;
             _fallSound = reference.FallSound;
             // Anywhere in the interval, so that mobs that appear together don't sound together
             _idleSoundTimer = Random.Shared.NextSingle() * MaxIdleSoundInterval;
@@ -331,7 +333,7 @@ namespace TileMaster.Entity
         {
             base.TakeDamage(damage, knockback);
             _damageTimer = DamageAnimationDuration;
-            if (_hurtSound is Sound sound) SoundMade?.Invoke(this, sound);
+            if ((Health <= 0 ? _deathSound ?? _hurtSound : _hurtSound) is Sound sound) SoundMade?.Invoke(this, sound);
         }
 
         public void DrawHealthDisplay(SpriteBatch spriteBatch, SpriteFont font, Vector2 worldPosition)

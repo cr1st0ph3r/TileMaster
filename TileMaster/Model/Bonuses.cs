@@ -21,8 +21,17 @@ namespace TileMaster.Model
         /// <summary>What each mob that hits the player gets back, before its own defense is taken from it.</summary>
         public int AttackerDamage { get; init; }
 
+        /// <summary>How much more damage the attacks of the player do, to any mob.</summary>
+        public int Damage { get; init; }
+
         /// <summary>How much more damage the attacks of the player do to the mobs of some families, or null.</summary>
         public Dictionary<MobFamily, int> BonusDamage { get; init; }
+
+        /// <summary>How much more health comes back each second, see <see cref="Player.RegenerationRate"/>.</summary>
+        public int Regeneration { get; init; }
+
+        /// <summary>How many more tiles the player walks each second, before <see cref="SpeedFactor"/>.</summary>
+        public int Speed { get; init; }
 
         /// <summary>Multiplies how fast the player walks.</summary>
         public float SpeedFactor { get; init; } = 1f;
@@ -36,9 +45,12 @@ namespace TileMaster.Model
         /// <summary>How many tiles around the player the ores glow, see <see cref="OreGlow"/>. 0 for not at all.</summary>
         public int OreGlowRadius { get; init; }
 
-        /// <summary>The part of the damage of an attack that only this mob gets, see <see cref="BonusDamage"/>.</summary>
+        /// <summary>Multiplies how often enemies appear around the player. Critters are not affected.</summary>
+        public float SpawnRateFactor { get; init; } = 1f;
+
+        /// <summary>What is added to the damage of an attack to this mob, see <see cref="Damage"/> and <see cref="BonusDamage"/>.</summary>
         public int GetBonusDamage(Mob mob) =>
-            mob.Family is MobFamily family && BonusDamage != null ? BonusDamage.GetValueOrDefault(family) : 0;
+            Damage + (mob.Family is MobFamily family && BonusDamage != null ? BonusDamage.GetValueOrDefault(family) : 0);
 
         /// <summary>What several do together. Amounts add up, factors multiply, and only the longest reach counts.</summary>
         public static Bonuses Combine(IEnumerable<Bonuses> sources)
@@ -49,12 +61,16 @@ namespace TileMaster.Model
                 Defense = all.Sum(b => b.Defense),
                 DefenseFactor = all.Aggregate(1f, (factor, b) => factor * b.DefenseFactor),
                 AttackerDamage = all.Sum(b => b.AttackerDamage),
+                Damage = all.Sum(b => b.Damage),
                 BonusDamage = all.Where(b => b.BonusDamage != null).SelectMany(b => b.BonusDamage)
                     .GroupBy(bonus => bonus.Key, bonus => bonus.Value).ToDictionary(family => family.Key, family => family.Sum()),
+                Regeneration = all.Sum(b => b.Regeneration),
+                Speed = all.Sum(b => b.Speed),
                 SpeedFactor = all.Aggregate(1f, (factor, b) => factor * b.SpeedFactor),
                 JumpHeightFactor = all.Aggregate(1f, (factor, b) => factor * b.JumpHeightFactor),
                 StopsLava = all.Any(b => b.StopsLava),
-                OreGlowRadius = all.Select(b => b.OreGlowRadius).DefaultIfEmpty().Max()
+                OreGlowRadius = all.Select(b => b.OreGlowRadius).DefaultIfEmpty().Max(),
+                SpawnRateFactor = all.Aggregate(1f, (factor, b) => factor * b.SpawnRateFactor)
             };
         }
 

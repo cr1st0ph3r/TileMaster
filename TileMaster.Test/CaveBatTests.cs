@@ -6,6 +6,7 @@ using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.MobMovement;
 using TileMaster.Manager;
+using TileMaster.Map;
 using TileMaster.Model;
 using Xunit;
 
@@ -217,6 +218,74 @@ namespace TileMaster.Test
             Assert.True(other.IsRoosting);
         }
 
+        /// <summary>A trunk on the ground at a column, with a branch to the right that is 5 tiles long.</summary>
+        private static void PlaceTree(Map.Map map, int x, int branchRow, int groundRow)
+        {
+            for (int y = groundRow - 1; y >= branchRow - 2; y--) map.SetTile(map.GetTileAt(x, y), (int)TileType.TreeTrunk);
+            for (int i = 1; i <= 5; i++) map.SetTile(map.GetTileAt(x + i, branchRow), (int)TileType.TreeTrunk);
+        }
+
+        [Fact]
+        public void HangsFromABranch_RightBelowTheWood_UntilItIsCut()
+        {
+            PlacePlayer(80);
+            PlaceTree(_map, 20, 30, GroundRow);
+            var bat = PlaceBat(22, 31, roosts: true);
+            Assert.Equal(31 * Tile - TreeAutotile.BranchMargin, bat.GetPosition().Y);
+            Run(2f);
+            Assert.True(bat.IsRoosting);
+
+            _map.SetTile(_map.GetTileAt(22, 30), (int)TileType.Air);
+            Run(0.1f);
+            Assert.False(bat.IsRoosting);
+        }
+
+        [Fact]
+        public void AppearsHangingFromBranches_ButNotFromTrunksOrTips()
+        {
+            var map = TestHelper.CreateTestMap(6, 4);
+            for (int x = 0; x < map.TilesWide; x++)
+                for (int y = 70; y < map.TilesHigh; y++) map.SetTile(map.GetTileAt(x, y), (int)TileType.Dirt);
+            foreach (var chunk in map.Chunks)
+                foreach (var tile in chunk.Tiles) tile.SetColor(0, 0, 0);
+            map.GroundLevel = 70;
+            var mobs = new MobManager(map, null, null, new Random(1));
+            bool TryFind(out Vector2 position) => mobs.TryFindSpawnPosition(_reference, Screen, Persistence, out position, roosts: true);
+            for (int i = 0; i < 20; i++) Assert.False(TryFind(out _));
+
+            for (int x = 54; x < 74; x += 8) PlaceTree(map, x, 60, 70);
+            int found = 0;
+            for (int i = 0; i < 100; i++)
+            {
+                if (!TryFind(out Vector2 position)) continue;
+                found++;
+                Assert.Equal(61 * Tile, position.Y);
+                Assert.InRange(((int)position.X / Tile - 54) % 8, 1, 4);
+            }
+            Assert.True(found > 10, $"{found} found");
+        }
+
+        [Fact]
+        public void AtDawn_ThoseThatHangFromBranchesAlsoLeave()
+        {
+            _map.GroundLevel = GroundRow;
+            _map.weather.Restore(Weather.Sunny, 1000f);
+            _map.dayNight.TimeOfDay = DayNightCycle.Sunrise - 0.01f;
+            PlacePlayer(80);
+            PlaceTree(_map, 50, 30, GroundRow);
+            var mobs = new MobManager(_map, _player, null, new Random(1));
+            var bat = mobs.Spawn(_reference, new Vector2(52, 31) * Tile, roosts: true);
+            var screen = new Rectangle(44 * Tile, CeilingRow * Tile, 40 * Tile, 32 * Tile);
+            mobs.Update(Frame, screen, Everywhere);
+            Assert.True(bat.IsRoosting);
+
+            _map.dayNight.TimeOfDay = DayNightCycle.Sunrise;
+            mobs.Update(Frame, screen, Everywhere);
+            Assert.True(bat.IsRetreating && !bat.IsRoosting);
+            for (int i = 0; i < 4.5f * 60; i++) mobs.Update(Frame, screen, Everywhere);
+            Assert.Empty(mobs.Mobs);
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
@@ -251,15 +320,19 @@ namespace TileMaster.Test
         }
 
         [Theory]
-        [InlineData(Layer.Surface, 0, false)]
+        [InlineData(Layer.Sky, 0, false)]
+        [InlineData(Layer.Surface, 0, true)]
+        [InlineData(Layer.Surface, 255, false)]
         [InlineData(Layer.Caverns, 0, true)]
         [InlineData(Layer.Underground, 0, true)]
         [InlineData(Layer.Caverns, 255, false)]
-        public void AppearsInDarkCaves_FlyingOrHanging(Layer layer, byte light, bool appears)
+        public void AppearsInTheDark_FlyingOrHanging_ButNotInTheSky(Layer layer, byte light, bool appears)
         {
-            // The rows of the cave are all in the layer, or above it
-            var map = CreateCave(layer, light);
-            if (layer == Layer.Surface) map.GroundLevel = 80;
+            var map = CreateCave(layer == Layer.Sky ? Layer.Surface : layer, light);
+            // The rows of the cave are all in the layer
+            if (layer == Layer.Sky) map.GroundLevel = 126;
+            if (layer == Layer.Surface) map.GroundLevel = 70;
+            if (layer <= Layer.Surface) Assert.True(map.GetLayer(30) == layer && map.GetLayer(75) == layer);
             var mobs = new MobManager(map, null, null, new Random(1));
             bool flew = false;
             for (int i = 0; i < 20; i++)
@@ -275,6 +348,52 @@ namespace TileMaster.Test
                 flew |= flying.Y > 30 * Tile && flying.Y < 75 * Tile;
             }
             Assert.Equal(appears, flew);
+        }
+
+        [Theory]
+        [InlineData(0f, Weather.Sunny, true)]
+        [InlineData(0.5f, Weather.Sunny, false)]
+        [InlineData(0.5f, Weather.Overcast, false)]
+        [InlineData(0.5f, Weather.Rainy, true)]
+        public void AppearsUnderTheOpenSky_AtNightOrInTheRain(float time, Weather weather, bool appears)
+        {
+            var map = TestHelper.CreateTestMap(6, 4);
+            for (int x = 0; x < map.TilesWide; x++)
+                for (int y = 60; y < map.TilesHigh; y++) map.SetTile(map.GetTileAt(x, y), (int)TileType.Dirt);
+            map.GroundLevel = 60;
+            map.dayNight.TimeOfDay = time;
+            map.weather.Restore(weather, 1000f);
+            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Surface, 0, map.weather.Sunlight);
+
+            var mobs = new MobManager(map, null, null, new Random(1));
+            Assert.Equal(appears, mobs.TryFindSpawnPosition(_reference, Screen, Persistence, out _));
+        }
+
+        [Fact]
+        public void AtDawn_FliesAway_ButThoseThatHangStay()
+        {
+            _map.GroundLevel = GroundRow;
+            _map.weather.Restore(Weather.Sunny, 1000f);
+            _map.dayNight.TimeOfDay = DayNightCycle.Sunrise - 0.01f;
+            PlacePlayer(60);
+            var mobs = new MobManager(_map, _player, null, new Random(1));
+            var flying = mobs.Spawn(_reference, new Vector2(55, 25) * Tile);
+            var hanging = mobs.Spawn(_reference, new Vector2(80, CeilingRow + 1) * Tile, roosts: true);
+            var screen = new Rectangle(44 * Tile, CeilingRow * Tile, 40 * Tile, 32 * Tile);
+            mobs.Update(Frame, screen, Everywhere);
+            Assert.False(flying.IsRetreating);
+
+            _map.dayNight.TimeOfDay = DayNightCycle.Sunrise;
+            mobs.Update(Frame, screen, Everywhere);
+            Assert.True(flying.IsRetreating);
+            // Before anything else is due to appear
+            for (int i = 0; i < 4.5f * 60; i++) mobs.Update(Frame, screen, Everywhere);
+            Assert.Equal(new[] { hanging }, mobs.Mobs);
+            Assert.False(hanging.IsRetreating);
+
+            _player.SetPosition(hanging.GetPosition() + new Vector2(0, 5 * Tile));
+            mobs.Update(Frame, screen, Everywhere);
+            Assert.False(hanging.IsRoosting);
         }
 
         [Fact]

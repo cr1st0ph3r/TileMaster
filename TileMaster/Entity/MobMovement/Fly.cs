@@ -1,6 +1,7 @@
 ﻿using System;
 using Microsoft.Xna.Framework;
 using TileMaster.Entity.Tiles;
+using TileMaster.Map;
 
 namespace TileMaster.Entity.MobMovement
 {
@@ -47,11 +48,22 @@ namespace TileMaster.Entity.MobMovement
             CanJump = false;
         }
 
-        /// <summary>Whether it hangs still from a ceiling. Once it flies it never goes back to it.</summary>
+        /// <summary>Whether it hangs still from a ceiling or a branch. Once it flies it never goes back to it.</summary>
         public bool IsRoosting { get; private set; }
 
-        /// <summary>Hangs it from the block above, until its target comes near, something hurts it or the block is gone.</summary>
+        /// <summary>Hangs it from the block or branch above, until its target comes near, something hurts it or what it hangs from is gone.</summary>
         public void Roost() => IsRoosting = true;
+
+        /// <summary>Makes it fly, if it was hanging.</summary>
+        public void Wake() => IsRoosting = false;
+
+        /// <summary>The tile a mob that roosts hangs from. Null while the chunk is not loaded.</summary>
+        public static Tile GetPerch(Mob mob, Map.Map map)
+        {
+            Rectangle bounds = mob.GetRectangle();
+            // Under a branch it is a bit higher, within the tile of the branch
+            return map.GetTileAt(bounds.Center.X / Global.TileSize, (bounds.Top + TreeAutotile.BranchMargin) / Global.TileSize - 1);
+        }
 
         public override void Move(GameTime gameTime, Mob mob, Map.Map map)
         {
@@ -86,8 +98,7 @@ namespace TileMaster.Entity.MobMovement
             if (mob.Health < mob.MaxHealth) return true;
 
             Rectangle bounds = mob.GetRectangle();
-            // Null while the chunk is not loaded
-            if (map.GetTileAt(bounds.Center.X / Global.TileSize, bounds.Top / Global.TileSize - 1) is Tile ceiling && !ceiling.IsOccupied) return true;
+            if (GetPerch(mob, map) is Tile perch && !perch.IsOccupied && !TreeSpecies.IsTrunk(perch.TileId)) return true;
 
             return mob.Target != null
                 && Vector2.Distance(mob.Target.GetRectangle().Center.ToVector2(), bounds.Center.ToVector2()) <= WakeDistance;

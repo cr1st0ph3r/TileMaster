@@ -30,7 +30,7 @@ namespace TileMaster.Model
         public int MaxEnemies { get; set; } = Manager.MobManager.MaxEnemies;
 
         /// <summary>
-        /// How many of them, from 0 to 1, appear hanging from a ceiling instead of flying. Only for mobs that fly. While they hang
+        /// How many of them, from 0 to 1, appear hanging from a ceiling or a branch instead of flying. Only for mobs that fly. While they hang
         /// they have a limit of their own, see <see cref="Manager.MobManager.MaxRoosting"/>.
         /// </summary>
         public float RoostChance { get; set; }

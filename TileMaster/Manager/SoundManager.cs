@@ -39,6 +39,8 @@ namespace TileMaster.Manager
             [Sound.SlimeJump] = new Definition(new[] { "slime_jump" }, 0.5f, 0.15f),
             [Sound.ZombieGrowl] = new Definition(new[] { "zombie_growl_1", "zombie_growl_2", "zombie_growl_3", "zombie_growl_4" }, 1f, 0.08f),
             [Sound.ZombieHurt] = new Definition(new[] { "zombie_hurt_1", "zombie_hurt_2", "zombie_hurt_3" }, 0.5f, 0.08f),
+            [Sound.BatHurt] = new Definition(new[] { "rat_hurt_1", "rat_hurt_2", "rat_hurt_3" }, 0.7f, 0.08f),
+            [Sound.BatDeath] = new Definition(new[] { "rat_die" }, 0.4f, 0.08f),
             [Sound.CaveDrop] = new Definition(new[] { "cave_drop_1", "cave_drop_2", "cave_drop_3", "cave_drop_4", "cave_drop_5", "cave_drop_6" }, 0.6f, 0.05f),
             [Sound.ItemPickup] = new Definition(new[] { "drop_loot" }, 0.2f, 0.08f),
             [Sound.PlayerHurt] = new Definition(new[] { "take_damage" }, 0.2f, 0.08f),

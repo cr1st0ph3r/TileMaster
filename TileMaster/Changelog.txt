@@ -292,3 +292,8 @@
 			Add the basic survival book, which explains the first steps. New players start with it.
 			In slots, left click now selects or moves an item and right click uses it: it reads books, drinks potions and puts on armor. Right click no longer picks items up.
 			Fix right click in the window of a station also moving the whole stack.
+			Bats now squeak when they are hurt, and when they die.
+			Cave bats now also appear on the surface at night, and while it rains or snows. They leave at dawn, like zombies.
+			Bats now also hang from the horizontal branches of trees, and wake if the branch is cut.
+			Add six magical rings, worn as accessories: vigor (health regeneration), might (damage), swiftness (walking speed), resilience (defense), and peace and war (fewer or more enemies).
+			Mobs rarely drop them, and they can be in the chests of the caves.

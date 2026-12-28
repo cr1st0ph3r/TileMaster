@@ -43,8 +43,10 @@ namespace TileMaster.Model
         public Sound? JumpSound { get; set; }
         /// <summary>Played now and then while it is alive, or null for none.</summary>
         public Sound? IdleSound { get; set; }
-        /// <summary>Played each time it is hurt, also by the last hit, or null for none.</summary>
+        /// <summary>Played each time it is hurt, also by the last hit unless it has a <see cref="DeathSound"/>, or null for none.</summary>
         public Sound? HurtSound { get; set; }
+        /// <summary>Played by the last hit instead of <see cref="HurtSound"/>, or null to play that one.</summary>
+        public Sound? DeathSound { get; set; }
         /// <summary>Played when it lands from a fall, see <see cref="Entity.Entity.MinFallHeight"/>, or null for none.</summary>
         public Sound? FallSound { get; set; }
         /// <summary>What it does to the player with each hit besides the damage, or null for nothing.</summary>

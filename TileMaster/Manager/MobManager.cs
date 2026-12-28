@@ -7,6 +7,7 @@ using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.MobMovement;
 using TileMaster.Entity.Tiles;
+using TileMaster.Map;
 using TileMaster.Model;
 
 namespace TileMaster.Manager
@@ -98,9 +99,12 @@ namespace TileMaster.Manager
         /// <summary>Adds a mob with its top-left corner at a position in world pixels.</summary>
         /// <param name="holdsItem">Whether it carries its <see cref="ReferenceMob.HeldItem"/>, or null to leave it to chance.</param>
         /// <param name="level">See <see cref="PickLevel"/>.</param>
-        /// <param name="roosts">Whether it hangs from the block above, see <see cref="Fly.Roost"/>. Only for mobs that fly.</param>
+        /// <param name="roosts">Whether it hangs from the block or branch above, see <see cref="Fly.Roost"/>. Only for mobs that fly.</param>
         public Mob Spawn(ReferenceMob reference, Vector2 position, bool? holdsItem = null, int level = 1, bool roosts = false)
         {
+            // Up to the wood, which is thinner than its tile
+            if (roosts && TreeAutotile.IsHorizontalBranch(map, (int)position.X / Global.TileSize, (int)position.Y / Global.TileSize - 1)) position.Y -= TreeAutotile.BranchMargin;
+
             var mob = new Mob();
             mob.Load(content, position, reference, level);
             if (roosts && mob.Movement is Fly fly) fly.Roost();
@@ -245,16 +249,19 @@ namespace TileMaster.Manager
 
         /// <summary>
         /// At sunrise, or when the sky clears during the day, sends the mobs of the surface layer that fear the day towards the closest side of the screen.
-        /// Those still around at sunset, or when clouds come, go back to chasing the player.
+        /// Those still around at sunset, or when clouds come, go back to chasing the player. Those that hang from a ceiling stay in its shade,
+        /// but a branch gives none, so those that hang from one also leave.
         /// </summary>
         private void UpdateRetreats(bool isDaylight, Rectangle visibleArea)
         {
             foreach (var mob in mobs)
             {
                 Rectangle bounds = mob.GetRectangle();
-                mob.IsRetreating = isDaylight && mob.RetreatsAtDawn
+                bool isInShade = mob.IsRoosting && Fly.GetPerch(mob, map)?.IsOccupied != false;
+                mob.IsRetreating = isDaylight && mob.RetreatsAtDawn && !isInShade
                     && map.GetLayer((bounds.Bottom - 1) / Global.TileSize) == Layer.Surface;
                 if (!mob.IsRetreating) continue;
+                (mob.Movement as Fly)?.Wake();
 
                 bool goLeft = bounds.Center.X < visibleArea.Center.X;
                 // At the end of the world there is nothing off-screen to walk to
@@ -368,17 +375,18 @@ namespace TileMaster.Manager
 
         private void SpawnMobs(Rectangle visibleArea, Rectangle persistenceArea)
         {
+            float enemyChance = Rules.SpawnChance * (player?.ActiveBonuses.SpawnRateFactor ?? 1f);
             foreach (var reference in Global.ReferenceMobs)
             {
                 if (reference.Spawn == null) continue;
 
-                // The difficulty is only about the enemies
+                // The difficulty and the bonuses of the player are only about the enemies
                 bool isCritter = reference.MobType == MobType.Critter;
                 bool roosts = reference.Spawn.RoostChance > 0 && random.NextDouble() < reference.Spawn.RoostChance;
                 int limit = roosts ? Rules.GetEnemyLimit(MaxRoosting)
                     : isCritter ? MaxCritters
                     : Rules.GetEnemyLimit(Math.Min(MaxEnemies, reference.Spawn.MaxEnemies));
-                float chance = isCritter ? reference.Spawn.Chance : reference.Spawn.Chance * Rules.SpawnChance;
+                float chance = isCritter ? reference.Spawn.Chance : reference.Spawn.Chance * enemyChance;
                 if (Count(reference.MobType, roosts) >= limit || random.NextDouble() >= chance) continue;
 
                 if (TryFindSpawnPosition(reference, visibleArea, persistenceArea, out Vector2 position, roosts))
@@ -401,7 +409,7 @@ namespace TileMaster.Manager
 
         /// <summary>
         /// Picks random spots around the screen, drops each one to the ground, and returns the first where the mob can appear.
-        /// Mobs that fly stay in the air, or go up to the ceiling to roost.
+        /// Mobs that fly stay in the air, or go up to the first ceiling or branch to roost.
         /// </summary>
         public bool TryFindSpawnPosition(ReferenceMob reference, Rectangle visibleArea, Rectangle persistenceArea, out Vector2 position, bool roosts = false)
         {
@@ -423,7 +431,7 @@ namespace TileMaster.Manager
                 int y = random.Next(spawnArea.Top, spawnArea.Bottom) / tileSize;
                 if (roosts)
                 {
-                    while (y * tileSize > spawnArea.Top && map.GetTileAt(x, y - 1)?.IsOccupied == false) y--;
+                    while (y * tileSize > spawnArea.Top && map.GetTileAt(x, y - 1)?.IsOccupied == false && !TreeAutotile.IsHorizontalBranch(map, x, y - 1)) y--;
                 }
                 else if (!reference.Flies)
                 {
@@ -456,14 +464,15 @@ namespace TileMaster.Manager
             return ground != null && ground.IsOccupied && !ground.IsSlope && IsFreeAndDark(bounds, maxLight);
         }
 
-        /// <summary>Whether a mob fits in <paramref name="bounds"/> (world pixels), hanging from a flat block with nothing else on it, like a stalactite, and in the dark.</summary>
+        /// <summary>Whether a mob fits in <paramref name="bounds"/> (world pixels), hanging from a flat block with nothing else on it, like a stalactite, or from a horizontal branch, and in the dark.</summary>
         public bool CanRoostAt(Rectangle bounds, float maxLight)
         {
             int row = bounds.Top / Global.TileSize;
             for (int x = bounds.Left / Global.TileSize; x <= (bounds.Right - 1) / Global.TileSize; x++)
             {
                 var ceiling = map.GetTileAt(x, row - 1);
-                if (ceiling == null || !ceiling.IsOccupied || ceiling.IsSlope || map.GetTileAt(x, row)?.TileId != (int)TileType.Air) return false;
+                bool canHold = ceiling != null && (ceiling.IsOccupied && !ceiling.IsSlope || TreeAutotile.IsHorizontalBranch(map, x, row - 1));
+                if (!canHold || map.GetTileAt(x, row)?.TileId != (int)TileType.Air) return false;
             }
             return IsFreeAndDark(bounds, maxLight);
         }

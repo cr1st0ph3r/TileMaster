@@ -471,8 +471,24 @@ Items are normal or magical (`Quality` in `Items.json`). Magical ones have a spe
 | Item | Like | Attribute |
 |---|---|---|
 | Slime Slayer | Wooden Sword | +5 damage against slimes |
+| Ring of Vigor | | +1 health per second while health comes back |
+| Ring of Might | | +1 damage with any weapon |
+| Ring of Swiftness | | +1 walking speed, in tiles per second (about 5%) |
+| Ring of Resilience | | +1 defense |
+| Ring of Peace | | Enemies appear 10% less often |
+| Ring of War | | Enemies appear 10% more often |
 
 The slime slayer is made at the crafting table from a wooden sword and 10 gel, from level 3.
+
+The rings are accessories, so up to three can be worn at once, also several of the same, which add up. They can't be made. Each chest of the caves has a 3% chance of having each of them, and the mobs leave them with a chance of 0.5% (`Tools/GenerateRingSprites.ps1` draws them):
+
+| Mobs | Rings |
+|---|---|
+| Slimes | Vigor, Peace |
+| Zombies | Might, War |
+| Miner zombies | Might, War, Resilience |
+| Bats | Swiftness |
+| Evil snowmen | Resilience |
 
 - **New variant**: add an item to `Items.json` with an `Id`, a `Name`, `"VariantOf": "Wooden Sword"` and `"Quality": "Magical"`, and its id to `Items.cs`. Give it a recipe or a drop, because it doesn't take those of the other item. It takes everything else from that item, also its textures and icon, so only write what is different. A variant can't be of another variant.
 - **Attributes**: any of the [bonuses](#bonuses).
@@ -495,11 +511,15 @@ Items (`Items.json`), item sets (`ItemSets.json`) and [status effects](#status-e
 | `Defense` | Each hit hurts the player less | Adds up |
 | `DefenseFactor` | Multiplies the whole defense of the player, rounded down: 0.5 is half | Multiplies |
 | `AttackerDamage` | Each mob that hits the player gets this damage back, before its defense is taken from it | Adds up |
+| `Damage` | More damage to any mob, before its defense is taken from it | Adds up |
 | `BonusDamage` | More damage to a family of mobs, like `{ "Slime": 5 }`, before their defense is taken from it. The families are in `MobFamily`, and the `Family` of each mob in `Mobs.json` | Adds up |
+| `Regeneration` | More health comes back each second, on top of the 2 that do after 5 seconds without a hit | Adds up |
+| `Speed` | More tiles walked each second, before `SpeedFactor` | Adds up |
 | `SpeedFactor` | Multiplies the walking speed: 1.1 is 10% faster | Multiplies |
 | `JumpHeightFactor` | Multiplies the height of jumps | Multiplies |
 | `StopsLava` | Lava does nothing to the player | |
 | `OreGlowRadius` | The ores up to this many tiles away glow | The longest |
+| `SpawnRateFactor` | Multiplies how often enemies appear, on top of the [difficulty](#difficulty). Not how many there can be, nor the critters | Multiplies |
 
 What is worn gives its bonuses while it is worn, a set while it is complete, and a weapon while it is in the hand. Those of ammunition only count for its own hits, so it can only have `BonusDamage`. A shot keeps the bonuses that the player had when shooting. An item with a bonus that would do nothing, like a material, is reported when the game starts, and so are unknown properties.
 
@@ -564,7 +584,7 @@ A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `Biom
 
 Mobs with `"MobType": 1` are critters: harmless, and only the player hurts them, enemies leave them alone. They use the same `Spawn` rules, except that `MaxEnemies` and the difficulty don't count for them: at most `MobManager.MaxCritters` are alive at once, besides the enemies, and they stay until the player goes away. The snail appears on the surface of the forest. The glowing snail appears in the dark of the caverns, and lights them because its `WornItem` is the fungus lamp.
 
-The cave bat (id 14) appears in the dark of the caverns and everything below. It is weak, with 15 health, 5 attack and no defense, but it is fast and passes over the player again and again. Half of them (`RoostChance`) appear hanging from a ceiling. They stay there until the player is within 10 tiles (`Fly.WakeDistance`), something hurts them or the block above is gone, and from then on they never stop flying. At most `MobManager.MaxRoosting` hang at once. They don't count as enemies for `MaxEnemies` until they wake, and are not removed for being off-screen.
+The cave bat (id 14) appears on the surface at night and while it rains, like the zombie, and in dark caves at any time. On the surface it leaves at dawn, except those that hang from a ceiling of blocks. It is weak, with 15 health, 5 attack and no defense, but it is fast and passes over the player again and again. Half of them (`RoostChance`) appear hanging from a ceiling, or from a horizontal branch of a tree (`TreeAutotile.IsHorizontalBranch`). They stay there until the player is within 10 tiles (`Fly.WakeDistance`), something hurts them or the block or branch above is gone, and from then on they never stop flying. At most `MobManager.MaxRoosting` hang at once. They don't count as enemies for `MaxEnemies` until they wake, and are not removed for being off-screen.
 
 The fungal bat (id 15) is its variant of the [fungal caves](#fungal-caves), and only appears there. It is a bit slower but stronger, with 22 health, 8 attack and 1 defense, and half of the time it leaves a fungus.
 
@@ -579,8 +599,9 @@ The fungal bat (id 15) is its variant of the [fungal caves](#fungal-caves), and 
 - **Worn items**: `WornItem` is the `Name` of an item that all the mobs of a kind wear. A light source lights the way, like the helmet of the miner zombie. It has to be drawn in the sprite, and only drops if it is also in `Drops`.
 - **Drops**: `Drops` lists what a mob can leave when it is defeated, like `{ "Item": "Pebble", "Chance": 0.5, "Min": 1, "Max": 3 }`. `Item` is a `Name` from `Items.json`. Each line has its own chance, so a mob can leave several items or none. `Chance`, `Min` and `Max` are 1 when left out. Mobs that leave or despawn drop nothing, and mistakes in the file are reported when the game starts.
 - **Debuffs**: `HitDebuff` gives a debuff to the player with each hit, like `{ "Type": "Frozen", "Seconds": 4 }` (see [Status effects](#status-effects)).
+- **Sounds**: `JumpSound`, `IdleSound`, `HurtSound`, `DeathSound` and `FallSound` are names from the enum `Sound`, all optional. The last hit plays the `DeathSound` instead of the `HurtSound`, or the `HurtSound` again for mobs without one.
 - **Throwing**: `Throw` lets a mob throw something at the player from a distance, like the snowballs of the evil snowman. It needs a `Name`, `Damage`, `Speed`, `Interval`, and the `MinDistance` and `MaxDistance` to the player in tiles; `Knockback` and `Sound` are optional. The mob has to be on screen with no block between it and the player. It aims at where the player is when it lets go, so moving away dodges it. The level and the difficulty change the damage as they do for hits. The sprites `Throw` (one frame, with the arm up) and `<Name>` go with the others of the mob. Only mobs that walk stand still to throw.
-- **Testing**: the command `add mob 2 cur` places a zombie at the cursor, `add mob 2 5 cur` five of them side by side (up to 50), `add mob 2 cur item` one that always carries its item, `add mob 14 cur roost` a bat hanging from the block above the cursor, and `set time night` brings the night.
+- **Testing**: the command `add mob 2 cur` places a zombie at the cursor, `add mob 2 5 cur` five of them side by side (up to 50), `add mob 2 cur item` one that always carries its item, `add mob 14 cur roost` a bat hanging from the block or branch above the cursor, and `set time night` brings the night.
 
 ## Ages
 

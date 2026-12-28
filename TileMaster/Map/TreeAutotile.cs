@@ -28,6 +28,9 @@ namespace TileMaster.Map
         /// <summary>Empty pixels at each side of a vertical trunk, which is thinner than its tile.</summary>
         public const int TrunkMargin = 2;
 
+        /// <summary>Empty pixels above and below a horizontal branch.</summary>
+        public const int BranchMargin = 4;
+
         public const string WoodTextureName = "TreeTrunkAuto1";
         public const string LeafTextureName = "TreeLeafAuto1";
 
@@ -172,6 +175,10 @@ namespace TileMaster.Map
             return key;
         }
 
+        /// <summary>Whether a tile is wood that goes on to both sides but not down, which is drawn as a horizontal branch.</summary>
+        public static bool IsHorizontalBranch(Map map, int x, int y) =>
+            IsWood(map, x, y) && IsWood(map, x - 1, y) && IsWood(map, x + 1, y) && !IsWood(map, x, y + 1);
+
         private static bool IsWood(Map map, int x, int y) => TreeSpecies.IsTrunk(map.GetTileAt(x, y)?.TileId);
 
         private static bool IsLeaf(Map map, int x, int y) => TreeSpecies.IsLeaf(map.GetTileAt(x, y)?.TileId);
@@ -310,7 +317,7 @@ namespace TileMaster.Map
         {
             const float Center = 8f;
             const float ThickRadius = Center - TrunkMargin;    // vertical wood
-            const float ThinRadius = 4f;     // horizontal wood
+            const float ThinRadius = Center - BranchMargin;     // horizontal wood
             const float DiagonalRadius = 4.4f;
             int sides = key & 15;
 

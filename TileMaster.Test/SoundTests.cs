@@ -112,6 +112,22 @@ namespace TileMaster.Test
             Assert.Equal(new[] { Sound.ZombieHurt, Sound.ZombieHurt }, sounds);
         }
 
+        [Theory]
+        [InlineData(Mobs.CaveBat)]
+        [InlineData(Mobs.FungalBat)]
+        public void Bats_SoundOncePerHit_AndDifferentlyWhenTheyDie(Mobs type)
+        {
+            var mobs = new MobManager(CreateMap(), null, null);
+            var sounds = new List<Sound>();
+            mobs.SoundMade += (_, sound) => sounds.Add(sound);
+            var bat = mobs.Spawn(Global.ReferenceMobs[(int)type], new Vector2(30 * Tile, GroundRow * Tile - 48));
+
+            bat.TakeDamage(1, Vector2.Zero);
+            Assert.Equal(new[] { Sound.BatHurt }, sounds);
+            bat.TakeDamage(1000, Vector2.Zero);
+            Assert.Equal(new[] { Sound.BatHurt, Sound.BatDeath }, sounds);
+        }
+
         [Fact]
         public void EverySword_SoundsOncePerSwing_AndToolsDont()
         {

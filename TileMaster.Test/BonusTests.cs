@@ -32,11 +32,15 @@ namespace TileMaster.Test
             [nameof(Bonuses.Defense)] = new() { Defense = 2 },
             [nameof(Bonuses.DefenseFactor)] = new() { DefenseFactor = 0.5f },
             [nameof(Bonuses.AttackerDamage)] = new() { AttackerDamage = 3 },
+            [nameof(Bonuses.Damage)] = new() { Damage = 2 },
             [nameof(Bonuses.BonusDamage)] = new() { BonusDamage = new() { [MobFamily.Slime] = 4 } },
+            [nameof(Bonuses.Regeneration)] = new() { Regeneration = 2 },
+            [nameof(Bonuses.Speed)] = new() { Speed = 2 },
             [nameof(Bonuses.SpeedFactor)] = new() { SpeedFactor = 1.5f },
             [nameof(Bonuses.JumpHeightFactor)] = new() { JumpHeightFactor = 1.5f },
             [nameof(Bonuses.StopsLava)] = new() { StopsLava = true },
             [nameof(Bonuses.OreGlowRadius)] = new() { OreGlowRadius = 5 },
+            [nameof(Bonuses.SpawnRateFactor)] = new() { SpawnRateFactor = 1.5f },
         };
 
         private void Wear(int slot, Item item) => _player.Equipment[slot] = new InventoryItem(item, 1);

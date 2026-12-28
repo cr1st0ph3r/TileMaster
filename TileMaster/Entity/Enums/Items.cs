@@ -111,5 +111,11 @@
         Cobweb = 106,
         FrozenCore = 107,
         BasicSurvivalBook = 108,
+        RingOfVigor = 109,
+        RingOfMight = 110,
+        RingOfSwiftness = 111,
+        RingOfResilience = 112,
+        RingOfPeace = 113,
+        RingOfWar = 114,
     }
 }

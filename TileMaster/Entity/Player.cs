@@ -44,7 +44,7 @@ namespace TileMaster.Entity
 
         /// <summary>Seconds without being hit before health starts to come back.</summary>
         public const float RegenerationDelay = 5f;
-        /// <summary>Health recovered each second.</summary>
+        /// <summary>Health recovered each second, without <see cref="Bonuses.Regeneration"/>.</summary>
         public const float RegenerationRate = 2f;
         private float _regenerationDelayTimer;
         // Health is a whole number: the fraction recovered so far waits here
@@ -334,7 +334,14 @@ namespace TileMaster.Entity
         private float _tileSpeedFactor = 1f;
 
         /// <summary>How fast the player walks compared to normal, with the bonuses and what slows it down, like cobwebs.</summary>
-        public float SpeedFactor => ActiveBonuses.SpeedFactor * _tileSpeedFactor;
+        public float SpeedFactor
+        {
+            get
+            {
+                var bonuses = ActiveBonuses;
+                return (1f + bonuses.Speed * Global.TileSize / MoveSpeed) * bonuses.SpeedFactor * _tileSpeedFactor;
+            }
+        }
 
         /// <summary>How high the player jumps compared to normal.</summary>
         public float JumpHeightFactor => ActiveBonuses.JumpHeightFactor;
@@ -358,7 +365,7 @@ namespace TileMaster.Entity
                 return;
             }
 
-            _recoveredHealth += RegenerationRate * dt;
+            _recoveredHealth += (RegenerationRate + ActiveBonuses.Regeneration) * dt;
             int whole = (int)_recoveredHealth;
             _recoveredHealth -= whole;
             Health = Math.Min(MaxHealth, Health + whole);

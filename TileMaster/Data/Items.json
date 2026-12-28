@@ -1240,5 +1240,65 @@
       "Deeper down there is tin, to make bronze with copper, and then iron. The deeper you go the stronger the enemies are, so get better gear first.",
       "STAYING ALIVE\nWear your armor: open the inventory and right-click a piece to put it on. Keep away from lava and cacti. Defeating enemies gives experience, and each level gives you more health. Good luck!"
     ]
+  },
+  {
+    "Id": 109,
+    "Name": "Ring of Vigor",
+    "Quality": "Magical",
+    "UIIcon": "UIRingOfVigor",
+    "Description": "A warm band with a red stone. It beats, slowly, like a second heart.",
+    "StackSize": 1,
+    "EquipmentType": "Accessory",
+    "Regeneration": 1
+  },
+  {
+    "Id": 110,
+    "Name": "Ring of Might",
+    "Quality": "Magical",
+    "UIIcon": "UIRingOfMight",
+    "Description": "A heavy ring with an orange stone. The hand that wears it closes into a fist.",
+    "StackSize": 1,
+    "EquipmentType": "Accessory",
+    "Damage": 1
+  },
+  {
+    "Id": 111,
+    "Name": "Ring of Swiftness",
+    "Quality": "Magical",
+    "UIIcon": "UIRingOfSwiftness",
+    "Description": "A thin ring with a green stone, as light as a feather. The feet follow it.",
+    "StackSize": 1,
+    "EquipmentType": "Accessory",
+    "Speed": 1
+  },
+  {
+    "Id": 112,
+    "Name": "Ring of Resilience",
+    "Quality": "Magical",
+    "UIIcon": "UIRingOfResilience",
+    "Description": "A thick ring with a blue stone. It has never been scratched.",
+    "StackSize": 1,
+    "EquipmentType": "Accessory",
+    "Defense": 1
+  },
+  {
+    "Id": 113,
+    "Name": "Ring of Peace",
+    "Quality": "Magical",
+    "UIIcon": "UIRingOfPeace",
+    "Description": "A quiet ring with a white stone. Fewer creatures of the dark find who wears it.",
+    "StackSize": 1,
+    "EquipmentType": "Accessory",
+    "SpawnRateFactor": 0.9
+  },
+  {
+    "Id": 114,
+    "Name": "Ring of War",
+    "Quality": "Magical",
+    "UIIcon": "UIRingOfWar",
+    "Description": "A jagged ring with a black stone. It calls for a fight, and something always answers.",
+    "StackSize": 1,
+    "EquipmentType": "Accessory",
+    "SpawnRateFactor": 1.1
   }
 ]

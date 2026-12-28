@@ -33,7 +33,13 @@
       { "Item": "Pebble", "Chance": 0.3, "Min": 20, "Max": 40 },
       { "Item": "Wooden Platform", "Chance": 0.3, "Min": 10, "Max": 20 },
       { "Item": "Swiftness Potion", "Chance": 0.3, "Min": 1, "Max": 2 },
-      { "Item": "Glow Potion", "Chance": 0.3, "Min": 1, "Max": 2 }
+      { "Item": "Glow Potion", "Chance": 0.3, "Min": 1, "Max": 2 },
+      { "Item": "Ring of Vigor", "Chance": 0.03 },
+      { "Item": "Ring of Might", "Chance": 0.03 },
+      { "Item": "Ring of Swiftness", "Chance": 0.03 },
+      { "Item": "Ring of Resilience", "Chance": 0.03 },
+      { "Item": "Ring of Peace", "Chance": 0.03 },
+      { "Item": "Ring of War", "Chance": 0.03 }
     ]
   },
   {
@@ -58,7 +64,13 @@
       { "Item": "Spelunker Potion", "Chance": 0.35, "Min": 1, "Max": 2 },
       { "Item": "Ironskin Potion", "Chance": 0.35, "Min": 1, "Max": 2 },
       { "Item": "Glow Potion", "Chance": 0.3, "Min": 1, "Max": 2 },
-      { "Item": "Lantern", "Chance": 0.3, "Min": 1, "Max": 2 }
+      { "Item": "Lantern", "Chance": 0.3, "Min": 1, "Max": 2 },
+      { "Item": "Ring of Vigor", "Chance": 0.03 },
+      { "Item": "Ring of Might", "Chance": 0.03 },
+      { "Item": "Ring of Swiftness", "Chance": 0.03 },
+      { "Item": "Ring of Resilience", "Chance": 0.03 },
+      { "Item": "Ring of Peace", "Chance": 0.03 },
+      { "Item": "Ring of War", "Chance": 0.03 }
     ]
   },
   {
@@ -82,7 +94,13 @@
       { "Item": "Ironskin Potion", "Chance": 0.5, "Min": 1, "Max": 3 },
       { "Item": "Spelunker Potion", "Chance": 0.4, "Min": 1, "Max": 2 },
       { "Item": "Lantern", "Chance": 0.4, "Min": 1, "Max": 3 },
-      { "Item": "Emberbloom Seed", "Chance": 0.3, "Min": 1, "Max": 2 }
+      { "Item": "Emberbloom Seed", "Chance": 0.3, "Min": 1, "Max": 2 },
+      { "Item": "Ring of Vigor", "Chance": 0.03 },
+      { "Item": "Ring of Might", "Chance": 0.03 },
+      { "Item": "Ring of Swiftness", "Chance": 0.03 },
+      { "Item": "Ring of Resilience", "Chance": 0.03 },
+      { "Item": "Ring of Peace", "Chance": 0.03 },
+      { "Item": "Ring of War", "Chance": 0.03 }
     ]
   }
 ]
