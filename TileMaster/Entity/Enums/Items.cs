@@ -142,5 +142,6 @@
         QuartzWood = 137,
         QuartzWoodBlock = 138,
         CrystalSeed = 139,
+        RingOfTheGuardian = 140,
     }
 }

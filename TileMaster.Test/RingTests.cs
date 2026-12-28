@@ -48,17 +48,18 @@ namespace TileMaster.Test
         }
 
         [Theory]
+        [InlineData(Items.RingOfTheGuardian, "Defense: 3", ItemQuality.Rare)]
         [InlineData(Items.RingOfVigor, "+1 health per second")]
         [InlineData(Items.RingOfMight, "+1 damage")]
         [InlineData(Items.RingOfSwiftness, "+1 walking speed")]
         [InlineData(Items.RingOfResilience, "Defense: 1")]
         [InlineData(Items.RingOfPeace, "-10% enemy spawn rate")]
         [InlineData(Items.RingOfWar, "+10% enemy spawn rate")]
-        public void Ring_IsAMagicalAccessory_ThatSaysWhatItDoes(Items ring, string stat)
+        public void Ring_IsAMagicalAccessory_ThatSaysWhatItDoes(Items ring, string stat, ItemQuality quality = ItemQuality.Magical)
         {
             var item = Global.ReferenceItems[(int)ring];
             Assert.Equal((int)ring, item.Id);
-            Assert.Equal((ItemQuality.Magical, EquipmentType.Accessory, 1), (item.Quality, item.EquipmentType, item.StackSize));
+            Assert.Equal((quality, EquipmentType.Accessory, 1), (item.Quality, item.EquipmentType, item.StackSize));
             Assert.Equal(new[] { stat }, ItemDetails.For(item, Global.ReferenceItems, new List<Recipe>()).Stats);
             Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, Global.UIIconsLocation, item.UIIcon + ".png")));
         }
@@ -137,6 +138,19 @@ namespace TileMaster.Test
             Assert.True(normal > 500, $"only {normal} appeared");
             Assert.InRange(CountSpawns(Items.RingOfPeace) / (double)normal, changes ? 0.86 : 1, changes ? 0.94 : 1);
             Assert.InRange(CountSpawns(Items.RingOfWar) / (double)normal, changes ? 1.06 : 1, changes ? 1.14 : 1);
+        }
+
+        [Fact]
+        public void RingOfTheGuardian_AddsThreeDefense_AndOnlyTheQuartzGuardianLeavesIt()
+        {
+            Wear(Items.RingOfTheGuardian);
+            Assert.Equal(3, _player.Defense);
+
+            var (mob, drop) = Assert.Single(DataLoader.LoadMobs(Global.ReferenceItems).SelectMany(mob => mob.Drops.Select(drop => (mob, drop))),
+                pair => pair.drop.ItemId == (int)Items.RingOfTheGuardian);
+            Assert.Equal((int)Mobs.QuartzGuardian, mob.Id);
+            Assert.InRange(drop.Chance, 0.001, 0.02);
+            Assert.DoesNotContain(Global.LootTiers.SelectMany(tier => tier.Items), item => item.ItemId == (int)Items.RingOfTheGuardian);
         }
 
         [Fact]

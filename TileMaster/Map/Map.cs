@@ -276,7 +276,8 @@ namespace TileMaster.Map
 
         #region Modify Tiles
         /// <summary>
-        /// Places a block for the player. Unlike <see cref="SetTile(int, int, int)"/>, it never replaces another block.
+        /// Places a block for the player. Unlike <see cref="SetTile(int, int, int)"/>, it never replaces another block,
+        /// nor buries the player or a mob in a solid one.
         /// </summary>
         /// <returns>True if the block was placed.</returns>
         public bool PlaceTile(int chunkId, int globalId, int referenceTileId)
@@ -286,9 +287,16 @@ namespace TileMaster.Map
             if (TreeSpecies.FromSapling(referenceTileId) is TreeSpecies species) return PlantSeed(targetTile, species.GrowsOn, species.Sapling);
             if (PlantSpecies.FromSprout(referenceTileId) is PlantSpecies plant) return PlantSeed(targetTile, plant.GrowsOn, plant.Sprout);
             if (referenceTileId == (int)TileType.Cactus) return PlantCactus(targetTile);
-            if (!IsOpenForBlock(targetTile)) return false;
+            if (!IsOpenForBlock(targetTile) || IsSomeoneInTheWay(targetTile, referenceTileId)) return false;
             return SetTile(chunkId, globalId, referenceTileId);
         }
+
+        /// <summary>
+        /// Whether the player or a mob is all that keeps a block from being placed at a tile. They would get stuck in it.
+        /// Blocks that aren't solid, like platforms, are in nobody's way.
+        /// </summary>
+        public bool IsSomeoneInTheWay(Tile tile, int referenceTileId) =>
+            Global.ReferenceTiles[referenceTileId].IsSolid && IsOpenForBlock(tile) && !CheckTileForPlacedItem(tile) && falling.IsAreaInUse?.Invoke(tile.Rectangle) == true;
 
         /// <summary>
         /// Plants a sapling or a sprout on a full block where its species grows. Either the block or the open tile above it can be given.
@@ -906,7 +914,9 @@ namespace TileMaster.Map
             }
             else if (action == ToolAction.TransformBlock)
             {
-                HammerTile(targetTile);
+                // Its next shape could fill the part where they are
+                if (targetTile.IsSlope && falling.IsAreaInUse?.Invoke(targetTile.Rectangle) == true) Notify("Someone is in the way.", Color.Yellow, 1.7f);
+                else HammerTile(targetTile);
             }
 
             return droppedItems;

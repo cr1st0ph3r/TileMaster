@@ -82,6 +82,75 @@ namespace TileMaster.Test
             Assert.Equal(2, _player.ActionBar[0].Quantity);
         }
 
+        /// <summary>Like the game does when a world is loaded.</summary>
+        private void WatchForBodies(params Rectangle[] bodies) => _map.falling.IsAreaInUse = area => bodies.Any(area.Intersects);
+
+        [Fact]
+        public void SolidBlock_IsNotPlacedOnSomeone()
+        {
+            WatchForBodies(new Rectangle(22 * Global.TileSize + 10, (Floor - 2) * Global.TileSize, 18, 2 * Global.TileSize));
+            Select(Items.Stone, 5);
+
+            // The body covers part of both columns
+            Use(22, Floor - 1);
+            Use(23, Floor - 2);
+
+            Assert.Equal((int)TileType.Air, _map.GetTileAt(22, Floor - 1).TileId);
+            Assert.Equal((int)TileType.Air, _map.GetTileAt(23, Floor - 2).TileId);
+            Assert.Equal(5, _player.ActionBar[0].Quantity);
+            Assert.Contains("Someone is in the way.", _messages);
+        }
+
+        [Fact]
+        public void SolidBlock_CanTouchSomeone()
+        {
+            WatchForBodies(new Rectangle(22 * Global.TileSize, (Floor - 2) * Global.TileSize, Global.TileSize, 2 * Global.TileSize));
+            Select(Items.Stone, 5);
+
+            Use(21, Floor - 1);
+            Use(23, Floor - 1);
+            Use(22, Floor - 3);
+
+            Assert.Equal(2, _player.ActionBar[0].Quantity);
+            Assert.DoesNotContain("Someone is in the way.", _messages);
+        }
+
+        [Fact]
+        public void Hammer_LeavesTheSlopeSomeoneIsIn()
+        {
+            var tile = _map.GetTileAt(22, Floor);
+            Select(Items.Hammer);
+            // Standing on the full block is not in the way
+            WatchForBodies(new Rectangle(22 * Global.TileSize, (Floor - 2) * Global.TileSize, Global.TileSize, 2 * Global.TileSize));
+            Use(22, Floor);
+            Assert.True(tile.IsSlope);
+            Assert.DoesNotContain("Someone is in the way.", _messages);
+
+            WatchForBodies(new Rectangle(22 * Global.TileSize, (Floor - 2) * Global.TileSize, 8, 2 * Global.TileSize + 8));
+            for (int i = 0; i < 4; i++) Use(22, Floor);
+            Assert.True(tile.IsSlope);
+            Assert.Equal(0, tile.SlopeRotation);
+            Assert.Contains("Someone is in the way.", _messages);
+
+            WatchForBodies();
+            for (int i = 0; i < 4; i++) Use(22, Floor);
+            Assert.False(tile.IsSlope);
+        }
+
+        [Fact]
+        public void OtherBlocks_CanBePlacedOnSomeone()
+        {
+            WatchForBodies(new Rectangle(22 * Global.TileSize, (Floor - 2) * Global.TileSize, Global.TileSize, 2 * Global.TileSize));
+
+            Select(Items.WoodenPlatform, 2);
+            Use(22, Floor - 1);
+            Assert.Equal((int)TileType.WoodenPlatform, _map.GetTileAt(22, Floor - 1).TileId);
+
+            Select(Items.Stone, 2);
+            Use(22, Floor - 2, onBackground: true);
+            Assert.Equal((int)TileType.Stone, _map.GetBackgroundTileAt(22, Floor - 2).TileId);
+        }
+
         [Fact]
         public void Nothing_IsUsedDuringTheCooldown()
         {

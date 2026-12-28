@@ -16,7 +16,7 @@ namespace TileMaster.Test
             ItemDetails.For(Global.ReferenceItems.First(i => i.Id == (int)item), Global.ReferenceItems, new CraftingManager().Recipes);
 
         [Theory]
-        [InlineData(Items.SteelSword, "Melee weapon", "Damage: 32", "Knockback: 2", "Use time: 0.4 s")]
+        [InlineData(Items.SteelSword, "Melee weapon", "Damage: 32", "Knockback: 4", "Use time: 0.4 s")]
         [InlineData(Items.Slingshot, "Ranged weapon", "Damage: 5", "Knockback: 2", "Range: up to 100 blocks", "Ammo: Pebble", "Use time: 1 s")]
         [InlineData(Items.Pebble, "Ammunition", "Ammo for: Slingshot")]
         [InlineData(Items.WoodenBow, "Ranged weapon", "Damage: 6", "Knockback: 2", "Range: up to 100 blocks", "Ammo: Wooden Arrow, Fire Arrow", "Use time: 0.8 s")]

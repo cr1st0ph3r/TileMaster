@@ -61,6 +61,16 @@ namespace TileMaster.Test
             Assert.Empty(_unlocked);
         }
 
+        [Theory]
+        [InlineData("Wooden Sword", 0)]
+        [InlineData("Slime Slayer", 1)]
+        [InlineData("Ring of the Guardian", 1)]
+        public void SomethingSpecial_CountsMagicalAndRareItems(string item, int progress)
+        {
+            _player.ActionBar[0] = Stack(item);
+            Assert.Equal(progress, Get("SomethingSpecial").GetProgress(_player));
+        }
+
         [Fact]
         public void GearUp_NeedsArmorInEverySlot_OfAnyMaterial_AndStaysUnlocked()
         {

@@ -333,3 +333,7 @@
 			Add the quartz guardian, a rare and very strong enemy of the geodes. It throws shards from a distance, and its hits up close break the armor. It leaves quartz, and often crystal seeds.
 			Geodes are now wider than the screen, so their enemies have room to appear out of sight.
 			The inside of geodes is now jagged: crystals of all sizes grow from the walls, the platform and the islands.
+			Add rare items, which are stronger than magical ones and have a blue name. The first is the ring of the guardian (3 defense), which the quartz guardian rarely leaves.
+			The iron sword now pushes enemies back a bit further than other swords, and the steel sword further still.
+			Solid blocks can no longer be placed where the player or a mob is, who got stuck in them.
+			The hammer no longer changes a slope while the player or a mob is in it.

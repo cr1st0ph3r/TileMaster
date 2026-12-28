@@ -28,7 +28,7 @@ namespace TileMaster.Model
             new Achievement("PerfectMatch", "Perfect Match", "Wear a complete set of armor",
                 player => player.CompleteSets.Count(), () => 1),
             new Achievement("SomethingSpecial", "Something Special", "Get a magical item",
-                player => player.OwnedItems.Count(item => item.Quality == ItemQuality.Magical), () => 1),
+                player => player.OwnedItems.Count(item => item.Quality >= ItemQuality.Magical), () => 1),
             new Achievement("JackOfAllTrades", "Jack of All Trades", "Make 25 different items",
                 player => player.Records.Crafted.Count, () => 25),
             new Achievement("Prospector", "Prospector", "Carry every kind of ore at once",

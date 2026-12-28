@@ -38,7 +38,7 @@ An item set gives a bonus while all of its items are worn at once. The details o
 
 ## Magical items
 
-Items are normal or magical (`Quality` in `Items.json`). Magical ones have a special attribute that normal ones don't, and their name is green instead of white in the details of the item, in the crafting window and when they are picked up (`CommonComponents.GetNameColor`).
+Items are normal, magical or rare (`Quality` in `Items.json`). Magical ones have a special attribute that normal ones don't, and their name is green instead of white in the details of the item, in the crafting window and when they are picked up (`CommonComponents.GetNameColor`). Rare ones are also magical, but stronger, and their name is blue.
 
 | Item | Like | Attribute |
 |---|---|---|
@@ -49,10 +49,11 @@ Items are normal or magical (`Quality` in `Items.json`). Magical ones have a spe
 | Ring of Resilience | | +1 defense |
 | Ring of Peace | | Enemies appear 10% less often |
 | Ring of War | | Enemies appear 10% more often |
+| Ring of the Guardian (rare) | | +3 defense |
 
 The slime slayer is made at the crafting table from a wooden sword and 10 gel, from level 3.
 
-The rings are accessories, so up to three can be worn at once, also several of the same, which add up. They can't be made. Each chest of the caves has a 3% chance of having each of them, and the mobs leave them with a chance of 0.5% (`Tools/GenerateRingSprites.ps1` draws them):
+The rings are accessories, so up to three can be worn at once, also several of the same, which add up. They can't be made. Each chest of the caves has a 3% chance of having each of the magical ones, and the mobs leave them with a chance of 0.5% (`Tools/GenerateRingSprites.ps1` draws them):
 
 | Mobs | Rings |
 |---|---|
@@ -62,6 +63,8 @@ The rings are accessories, so up to three can be worn at once, also several of t
 | Bats | Swiftness |
 | Evil snowmen | Resilience |
 | The quartz guardian (1%) | Might, Resilience |
+
+The ring of the guardian only comes from the quartz guardian, with a chance of 2%.
 
 - **New variant**: add an item to `Items.json` with an `Id`, a `Name`, `"VariantOf": "Wooden Sword"` and `"Quality": "Magical"`, and its id to `Items.cs`. Give it a recipe or a drop, because it doesn't take those of the other item. It takes everything else from that item, also its textures and icon, so only write what is different. A variant can't be of another variant.
 - **Attributes**: any of the [bonuses](#bonuses).

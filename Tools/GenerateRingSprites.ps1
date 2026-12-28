@@ -1,7 +1,7 @@
 # Generates the icons of the magical rings.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateRingSprites.ps1
 #
-# UIRingOf<Name>.png  a gold or silver ring with a stone, each of its own color
+# UIRingOf<Name>.png  a gold or silver ring with a stone, each of its own color. That of the guardian has three crystals instead
 param(
     [string]$ContentDir = (Join-Path $PSScriptRoot '..\TileMaster\Content'))
 
@@ -30,6 +30,15 @@ $ring = @(
     '...oddmmmmddo...',
     '....oooooooo....')
 
+# The same ring, with three crystals instead of the stone
+$crystals = @(
+    '.......oo.......',
+    '......owbo......',
+    '..oo..oabo..oo..',
+    '..oao.oabo.obo..',
+    '..oabooaboobco..',
+    '...oabobcobco...') + $ring[6..15]
+
 $gold = @((255, 226, 128), (222, 170, 62), (150, 100, 34))
 $silver = @((236, 240, 246), (168, 176, 192), (98, 104, 124))
 
@@ -41,11 +50,13 @@ $rings = [ordered]@{
     Resilience = @{ Metal = $silver; Stone = @((150, 200, 255), (52, 110, 220), (24, 54, 136)) }
     Peace      = @{ Metal = $gold;   Stone = @((255, 255, 255), (214, 232, 244), (150, 176, 200)) }
     War        = @{ Metal = $silver; Stone = @((128, 104, 140), (58, 40, 70), (28, 16, 36)) }
+    TheGuardian = @{ Metal = $gold; Stone = @((232, 190, 255), (164, 92, 226), (92, 40, 150)); Shape = $crystals }
 }
 
 foreach ($name in $rings.Keys) {
     $metal = $rings[$name].Metal
     $stone = $rings[$name].Stone
+    $shape = if ($rings[$name].Shape) { $rings[$name].Shape } else { $ring }
     $colors = @{
         o = (34, 24, 32); w = (255, 255, 255)
         l = $metal[0]; m = $metal[1]; d = $metal[2]
@@ -55,7 +66,7 @@ foreach ($name in $rings.Keys) {
     $bitmap = [System.Drawing.Bitmap]::new($Scale * $Tile, $Scale * $Tile)
     for ($y = 0; $y -lt $bitmap.Height; $y++) {
         for ($x = 0; $x -lt $bitmap.Width; $x++) {
-            $letter = [string]$ring[[Math]::Floor($y / $Scale)][[Math]::Floor($x / $Scale)]
+            $letter = [string]$shape[[Math]::Floor($y / $Scale)][[Math]::Floor($x / $Scale)]
             if ($letter -eq '.') { continue }
             $rgb = $colors[$letter]
             $bitmap.SetPixel($x, $y, [System.Drawing.Color]::FromArgb(255, $rgb[0], $rgb[1], $rgb[2]))

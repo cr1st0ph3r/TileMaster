@@ -51,7 +51,7 @@ Achievements are things to accomplish, once in each world. They give nothing but
 | Bottoms Up | Drinking a potion |
 | Gear Up | Wearing a piece of armor in every slot, of any material. Accessories don't count |
 | Perfect Match | Wearing a complete [set of armor](equipment-and-combat.md#equipment) |
-| Something Special | Getting a [magical item](equipment-and-combat.md#magical-items) |
+| Something Special | Getting a [magical item](equipment-and-combat.md#magical-items), also a rare one |
 | Jack of All Trades | Making 25 different items by hand or at the crafting stations |
 | Prospector | Carrying every kind of ore at once |
 | Slime Time | Defeating one of each type of slime |

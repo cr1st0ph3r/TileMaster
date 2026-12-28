@@ -6,6 +6,8 @@ Mining, the background layer, building blocks and ores.
 
 Blocks can only be mined, hammered and placed up to 5 tiles away from the player (`Player.InteractionRange`), in the background too. The same goes for placed items, using them included, and for buckets. Further away nothing happens, and a message says why. `PlayerActions.CheckReach` is the check; weapons and typed commands have no such limit.
 
+Solid blocks can't be placed where the player or a mob is, who would get stuck in them (`Map.IsSomeoneInTheWay`); a message says so. Platforms, plants and the background are in nobody's way.
+
 ## Mining
 
 Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which breaks when that reaches its `Hardness` (`Tiles.json`). The table is for the plain pickaxe, which has 20 and new players no longer get. Copper has 30, bronze 40, iron 50 and the void one 70, which need fewer. Each swing is a blow, and those of the copper pickaxe are slower: 0.3 seconds instead of 0.25.
@@ -82,7 +84,7 @@ Solid blocks for building, one for each kind of [wood](#wood), made by hand: one
 
 ## Slopes
 
-The hammer turns every solid block that can be placed into a slope. Each blow gives the next of its four directions, and the fifth the full block again (`Map.HammerTile`, `Map.SetSlope`). Grass and [moss](plants.md#moss) also grow on slopes, and leave them as they were when scraped off (`Map.SetTileKeepingSlope`). New worlds [also have slopes](world-generation.md#slopes), of any block that has them.
+The hammer turns every solid block that can be placed into a slope. Each blow gives the next of its four directions, and the fifth the full block again (`Map.HammerTile`, `Map.SetSlope`). A slope can't be changed while the player or a mob is in its tile, also standing on it, or they could get stuck. Grass and [moss](plants.md#moss) also grow on slopes, and leave them as they were when scraped off (`Map.SetTileKeepingSlope`). New worlds [also have slopes](world-generation.md#slopes), of any block that has them.
 
 - **Slopes for another block**: every new solid block that can be placed needs them, or a test fails. If it is a pattern that must not turn, or stone lit from above, add it to `$blocks` in `Tools/GenerateSlopeSprites.ps1`, which cuts the four directions out of the block, and its four textures to `Data/TileMap.json`, like those of `StoneSlope`. Otherwise one texture is enough, named like its `TileType` plus `Slope` and filled at the right and bottom (/): the game turns it for the other three directions. With `Alt` there is one texture for each direction, each turned counterclockwise as many times as the game will turn it back.
 - **Sprites**: `Tools/GenerateSlopeSprites.ps1` draws the slopes of stone, granite, sandstone, ice, bricks, glass, ores, quartz and the stones of the void. Run it again after changing the texture of one of them. The scripts of the other blocks draw their own.
@@ -128,6 +130,8 @@ The anvil makes armor (see [Equipment](equipment-and-combat.md#equipment)), a sw
 Before any metal there is the wooden sword, with a damage of 5, made from 8 wood at the crafting table.
 
 The steel sword is the best one without going into the void, with a damage of 32. It takes twice the iron of the iron sword: 12 iron ingots and 1 wood.
+
+Swords push back what they hit (`WeaponKnockback` in `Items.json`). Most have 2, the light cactus sword 1, the iron sword 3 and the steel sword 4, the strongest push of all.
 
 - **Sprites**: `Tools/GenerateCopperAndTinOreSprites.ps1` draws the ores from those of the iron ore, and `Tools/GenerateMetalGearSprites.ps1` everything made of metal.
 - **New metal**: add its colors to `GenerateMetalGearSprites.ps1`, its ore as any other block (see [World Generation](world-generation.md#world-generation)) with the [pickaxe it needs](#mining), and its items, recipes and set to the files in `Data`.

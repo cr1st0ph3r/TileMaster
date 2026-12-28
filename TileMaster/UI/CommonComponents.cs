@@ -16,6 +16,7 @@ namespace TileMaster.UI
         public static Microsoft.Xna.Framework.Color GetNameColor(Entity.Enums.ItemQuality quality) => quality switch
         {
             Entity.Enums.ItemQuality.Magical => new Microsoft.Xna.Framework.Color(92, 255, 92),
+            Entity.Enums.ItemQuality.Rare => new Microsoft.Xna.Framework.Color(96, 160, 255),
             _ => Microsoft.Xna.Framework.Color.White,
         };
 

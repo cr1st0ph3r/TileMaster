@@ -128,7 +128,7 @@
     "IsWeapon": true,
     "ToolAction": 3,
     "WeaponDamage": 32,
-    "WeaponKnockback": 2,
+    "WeaponKnockback": 4,
     "UseTime": 400,
     "SwingTime": 300
   },
@@ -849,7 +849,7 @@
     "IsWeapon": true,
     "ToolAction": 3,
     "WeaponDamage": 26,
-    "WeaponKnockback": 2,
+    "WeaponKnockback": 3,
     "UseTime": 400,
     "SwingTime": 300
   },
@@ -1588,5 +1588,15 @@
     "IsTile": true,
     "TileId": 90,
     "UseTime": 200
+  },
+  {
+    "Id": 140,
+    "Name": "Ring of the Guardian",
+    "Quality": "Rare",
+    "UIIcon": "UIRingOfTheGuardian",
+    "Description": "Three crystals from the heart of a quartz guardian, still as hard as when they were part of it.",
+    "StackSize": 1,
+    "EquipmentType": "Accessory",
+    "Defense": 3
   }
 ]

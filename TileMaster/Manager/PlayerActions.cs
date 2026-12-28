@@ -233,6 +233,10 @@ namespace TileMaster.Manager
             {
                 Hint("Cacti can only be planted on flat sand, with nothing above it and no other cactus next to it.");
             }
+            else if (_map.GetTileByGlobalId(cursor.TileId) is Tile tile && _map.IsSomeoneInTheWay(tile, item.TileId))
+            {
+                Hint("Someone is in the way.");
+            }
         }
 
         private void PlaceItem(MapCursor cursor, Item item, int slotIndex)

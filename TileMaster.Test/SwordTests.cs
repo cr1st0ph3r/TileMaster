@@ -90,6 +90,22 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void IronSword_PushesFurtherThanOthers_AndSteelFurtherStill()
+        {
+            float Push(Items item)
+            {
+                var sword = Global.ReferenceItems[(int)item].Clone();
+                sword.Texture = FakeTexture(24, 24);
+                var zombie = ZombieAt(5);
+                SwingOnce(sword, false, Dt, zombie);
+                return zombie.velocity.X;
+            }
+
+            float bronze = Push(Items.BronzeSword), iron = Push(Items.IronSword), steel = Push(Items.SteelSword);
+            Assert.True(0 < bronze && bronze < iron && iron < steel, $"{bronze}, {iron}, {steel}");
+        }
+
+        [Fact]
         public void EverySwing_HitsAgain()
         {
             var zombie = ZombieAt(5);

@@ -712,7 +712,8 @@
       { "Item": "Tin Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
       { "Item": "Iron Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
       { "Item": "Ring of Resilience", "Chance": 0.01 },
-      { "Item": "Ring of Might", "Chance": 0.01 }
+      { "Item": "Ring of Might", "Chance": 0.01 },
+      { "Item": "Ring of the Guardian", "Chance": 0.02 }
     ]
   }
 ]

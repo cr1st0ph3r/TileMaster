@@ -99,11 +99,13 @@ namespace TileMaster.Test
         }
 
         [Fact]
-        public void NameColor_IsGreenOnlyForMagicalItems()
+        public void NameColor_IsGreenForMagicalItems_AndBlueForRareOnes()
         {
             Assert.Equal(Color.White, CommonComponents.GetNameColor(ItemQuality.Normal));
             var magical = CommonComponents.GetNameColor(ItemQuality.Magical);
             Assert.True(magical.G > 2 * magical.R && magical.G > 2 * magical.B);
+            var rare = CommonComponents.GetNameColor(ItemQuality.Rare);
+            Assert.True(rare.B > 2 * rare.R && rare.B > 1.5 * rare.G);
         }
 
         [Fact]

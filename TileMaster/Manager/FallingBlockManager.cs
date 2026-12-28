@@ -21,7 +21,7 @@ namespace TileMaster.Manager
         /// <summary>After a slow frame, blocks fall behind instead of making the next frame slow as well.</summary>
         private const int MaxStepsPerUpdate = 3;
 
-        /// <summary>Whether something stands in an area (world pixels). Blocks wait above it instead of burying it.</summary>
+        /// <summary>Whether something stands in an area (world pixels). Blocks wait above it instead of burying it, and can't be placed there.</summary>
         public Func<Rectangle, bool> IsAreaInUse { get; set; }
 
         private readonly Map.Map map;
