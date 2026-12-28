@@ -65,6 +65,17 @@
         BorealWoodBlock = 60,
         PalmWoodBlock = 61,
         IpeWoodBlock = 62,
-        Cobweb = 63
+        Cobweb = 63,
+        // Decorations, see Map.DecorationKind
+        MossyRocks = 64,
+        DeadWood = 65,
+        Rubble = 66,
+        GraniteRubble = 67,
+        Bones = 68,
+        SandstoneRocks = 69,
+        IceRocks = 70,
+        Crystals = 71,
+        MinerRelics = 72,
+        FungalRocks = 73
     }
 }

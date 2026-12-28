@@ -115,11 +115,12 @@ namespace TileMaster.Manager
         }
 
         /// <summary>
-        /// Whether a tile is too weak to hold a block. Trunks, cacti, platforms and furniture hold it; plants, leaves and
+        /// Whether a tile is too weak to hold a block. Trunks, cacti, platforms and furniture hold it; plants, leaves, decorations and
         /// torches don't, or a torch could hang from the same block it holds.
         /// </summary>
         private static bool CanFallInto(Tile tile)
         {
+            if (DecorationKind.IsDecoration(tile?.TileId)) return true;
             if (tile == null || tile.IsSolid || PlatformHelper.IsPlatform(tile) || tile.MultiTileOffset != Point.Zero) return false;
             if (tile.PlacedItem != null && !tile.PlacedItem.AttachesToBlocks) return false;
             return !TreeSpecies.IsTrunk(tile.TileId) && tile.TileId != (int)TileType.Cactus;

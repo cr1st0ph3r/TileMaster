@@ -384,7 +384,7 @@ namespace TileMaster.Data
 
             foreach (var tile in tilemap)
             {
-                var rectData = new RectangleData() { Rectangle = new Rectangle(tile.X * Global.TileSize, tile.Y * Global.TileSize, Global.TileSize, Global.TileSize) };
+                var rectData = new RectangleData() { Rectangle = new Rectangle(tile.X * Global.TileSize, tile.Y * Global.TileSize, tile.Width * Global.TileSize, tile.Height * Global.TileSize) };
                 if (tile.Alt is not null && tile.Alt.Length > 0)
                 {
                     rectData.AlternativeRectangles = new List<Rectangle>();

@@ -157,6 +157,8 @@ namespace TileMaster.Manager
             TileType.Stone or TileType.Granite or TileType.Sandstone or TileType.Stalactite or TileType.Stalagmite
                 or TileType.IronOre or TileType.CopperOre or TileType.TinOre
                 or TileType.StoneBrick or TileType.SandstoneBrick or TileType.ClayBrick or TileType.MudBrick or TileType.RoofTiles
+                or TileType.MossyRocks or TileType.Rubble or TileType.GraniteRubble or TileType.SandstoneRocks or TileType.IceRocks
+                or TileType.Crystals or TileType.FungalRocks
                 // Moss is a thin cover on stone
                 or TileType.RedMoss or TileType.GreenMoss or TileType.PurpleMoss or TileType.TealMoss or TileType.BlueMoss or TileType.LavaMoss => Sound.MineRock,
             _ => null

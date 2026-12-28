@@ -146,6 +146,70 @@ namespace TileMaster.Map
             return hung;
         }
 
+        /// <summary>
+        /// Scatters rocks, bones, crystals and the like over the ground of the surface and of the caves, see <see cref="DecorationKind"/>.
+        /// Must be called when the map has all its chunks, its slopes and everything else that needs the ground, and before it is saved.
+        /// </summary>
+        /// <param name="reserved">Columns to leave alone on the surface, see <see cref="StructureGenerator.GetReservedColumns"/>.</param>
+        /// <returns>The number of decorations.</returns>
+        public static int ScatterDecorations(Map map, Random random, bool[] reserved = null)
+        {
+            int placed = 0;
+            for (int y = 1; y < map.TilesHigh; y++)
+            {
+                var layer = map.GetLayer(y);
+                for (int x = 0; x < map.TilesWide; x++)
+                {
+                    if (!IsOpen(map, x, y - 1) || map.GetTileAt(x, y)?.IsSolid != true) continue;
+                    if (reserved?[x] == true && layer == Layer.Surface) continue;
+                    foreach (var kind in DecorationKind.All)
+                    {
+                        if (!kind.IsFoundOn(map.GetTileAt(x, y).TileId, layer) || random.NextDouble() >= kind.Chance) continue;
+
+                        // There is little room for the wide ones, so they go first more often where they fit
+                        var fitting = new List<TileMaster.Model.RectangleData>();
+                        foreach (var sprite in kind.Sprites)
+                        {
+                            if (!CanStandDecoration(map, kind, x, y, sprite.Rectangle.Size, layer, reserved)) continue;
+                            for (int i = 0; i < sprite.Rectangle.Width / Global.TileSize; i++) fitting.Add(sprite);
+                        }
+                        if (fitting.Count > 0)
+                        {
+                            kind.Place(map, x, y - 1, fitting[random.Next(fitting.Count)]);
+                            placed++;
+                        }
+                        break;
+                    }
+                }
+            }
+            return placed;
+        }
+
+        /// <param name="x">The left column of the decoration.</param>
+        /// <param name="groundY">The row under it.</param>
+        /// <param name="size">In pixels.</param>
+        private static bool CanStandDecoration(Map map, DecorationKind kind, int x, int groundY, Microsoft.Xna.Framework.Point size, Layer layer, bool[] reserved)
+        {
+            int width = size.X / Global.TileSize, height = size.Y / Global.TileSize;
+            int top = groundY - height;
+            if (top < 0 || x + width > map.TilesWide) return false;
+
+            // In a single chunk, so that all of it is loaded whenever a part is
+            if (map.GlobalToChunkIndex(x, top) != map.GlobalToChunkIndex(x + width - 1, groundY - 1)) return false;
+
+            for (int column = x; column < x + width; column++)
+            {
+                if (reserved?[column] == true && layer == Layer.Surface) return false;
+                var ground = map.GetTileAt(column, groundY);
+                if (ground == null || ground.IsSlope || !kind.IsFoundOn(ground.TileId, layer)) return false;
+                for (int row = top; row < groundY; row++)
+                {
+                    if (!IsOpen(map, column, row)) return false;
+                }
+            }
+            return true;
+        }
+
         /// <summary>Whether there is only air at a tile, without water, lava or items.</summary>
         private static bool IsOpen(Map map, int x, int y) =>
             map.GetTileAt(x, y) is CollisionTile tile && tile.TileId == (int)TileType.Air && tile.Water == 0

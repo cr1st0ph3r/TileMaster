@@ -90,7 +90,17 @@ namespace TileMaster.Map
             [TileType.PalmTrunk] = new Color(168, 130, 86),
             [TileType.BorealWoodBlock] = new Color(82, 58, 48),
             [TileType.PalmWoodBlock] = new Color(196, 150, 90),
-            [TileType.IpeWoodBlock] = new Color(226, 203, 162)
+            [TileType.IpeWoodBlock] = new Color(226, 203, 162),
+            [TileType.MossyRocks] = new Color(112, 140, 92),
+            [TileType.DeadWood] = new Color(130, 86, 56),
+            [TileType.Rubble] = new Color(140, 139, 139),
+            [TileType.GraniteRubble] = new Color(170, 124, 116),
+            [TileType.Bones] = new Color(220, 207, 174),
+            [TileType.SandstoneRocks] = new Color(203, 154, 85),
+            [TileType.IceRocks] = new Color(162, 211, 238),
+            [TileType.Crystals] = new Color(79, 134, 238),
+            [TileType.MinerRelics] = new Color(135, 89, 44),
+            [TileType.FungalRocks] = new Color(84, 120, 100)
         };
 
         /// <summary>The color of every possible cell.</summary>

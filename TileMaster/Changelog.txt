@@ -297,3 +297,7 @@
 			Bats now also hang from the horizontal branches of trees, and wake if the branch is cut.
 			Add six magical rings, worn as accessories: vigor (health regeneration), might (damage), swiftness (walking speed), resilience (defense), and peace and war (fewer or more enemies).
 			Mobs rarely drop them, and they can be in the chests of the caves.
+			Add decorations to new worlds: mossy rocks and dead wood on the grass, bones in the desert and the caves, crystals in the deep, and rubble, ice, fungal rocks and what miners left behind.
+			They are only for show: nothing collides with them, they give nothing when broken, and blocks and items can be placed over them.
+			Caves are easier to see in: light reaches further through the air, and several blocks into the walls instead of only the first one.
+			Colored light keeps its color as it fades: the light of torches stays orange, instead of turning red where it ends.

@@ -376,6 +376,27 @@ A grown plant gives 1 or 2 of its product, and half of the time 1 or 2 seeds (`T
 - **Sprites**: `Tools/GeneratePlantSprites.ps1` draws the plants, their sprouts, products and seeds.
 - **New plant**: add the grown plant and its sprout to `TileType`, `Data/Tiles.json` and `ExploredMap.BlockColors`, its product and seed to `Items` and `Data/Items.json`, and both sprites to the atlas and `Data/TileMap.json`. Then add it to `PlantSpecies`, with its ground in `GrowsOn`, and to the hint in `PlayerActions.PlaceTile`.
 
+## Decorations
+
+Rocks, bones, crystals and the like lie on the ground of new worlds only to be looked at (`WorldDecorator.ScatterDecorations`). Nothing collides with them, and they give nothing. One blow breaks a whole one, and it also goes away when the ground under any part of it is mined or made a slope, or when a block or an item is placed there.
+
+| Decoration | Lies on | Where |
+|---|---|---|
+| Mossy rocks | grass | everywhere |
+| Dead wood | grass | the surface |
+| Sandstone rocks | sand and sandstone | everywhere |
+| Ice rocks | snow and ice | everywhere |
+| Bones | sand and sandstone; stone, dirt and granite only in the caves | everywhere |
+| Rubble, granite rubble | stone and dirt, granite | everywhere |
+| Relics of miners | stone and dirt | the caverns and the underground |
+| Crystals | stone and granite | the underground and the underworld |
+| Fungal rocks | fungal grass and mud | the caves |
+
+Crystals and fungal rocks give off a faint light. Each kind has five sprites, of 3x2, 2x1 and 1x1 tiles, and the wide ones are chosen more often where they fit. Worlds made before they were added have none.
+
+- **Sprites**: `Tools/GenerateDecorationSprites.ps1` draws them.
+- **New decoration**: draw it in that script, and add it to `TileType`, `Data/Tiles.json` and `ExploredMap.BlockColors`. Add its sprites to `Data/TileMap.json`, with the name of the type and a number, and their `Width` and `Height` in tiles. Then add it to `DecorationKind.All`, with its ground, its layers and its chance, and to `SoundManager.GetHitSound` if it sounds like rock.
+
 ## Mining
 
 Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which breaks when that reaches its `Hardness` (`Tiles.json`). The table is for the plain pickaxe, which has 20 and new players no longer get. Copper has 30, bronze 40 and iron 50, which need fewer. Each swing is a blow, and those of the copper pickaxe are slower: 0.3 seconds instead of 0.25.
@@ -543,6 +564,8 @@ Ammunition with `SticksToBlocks`, like the arrows, stays in the block it hits fo
 ## Light sources
 
 Any placeable item with `"IsLightSource": true` in `Items.json` lights its surroundings. `LightColorName` is the name of an XNA color, `LightIntensity` goes up to 1 (full brightness) and `IsFlickeringLight` makes it flicker. A tile only shows the colors that are in the light: the orange of the torch has no blue in it, so caves look dull. The lantern is the upgrade: steady, white and at full brightness. It is made at the anvil from stone bricks and granite, which is only found in the rock layers.
+
+Light loses strength on every tile it crosses, set in `Global`: full brightness reaches about 15 tiles through the air (`LightDecayAir`) and 25 on the background (`LightDecayBackgroundAir`). It also gets about 6 blocks into a wall (`LightDecayTiles`), but never comes out on the other side, so closed caves stay dark.
 
 Blocks can shine too: `LightColorName` and `LightIntensity` in `Tiles.json` do the same for a tile, like the [fungal grass](#fungal-caves).
 

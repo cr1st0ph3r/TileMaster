@@ -322,9 +322,9 @@ namespace TileMaster.Map
             return true;
         }
 
-        /// <summary>Whether a block can be placed at a tile. Tall grass and water don't get in the way.</summary>
+        /// <summary>Whether a block can be placed at a tile. Tall grass, decorations and water don't get in the way.</summary>
         private static bool IsOpenForBlock(Tile tile) =>
-            tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId) || tile.TileId == (int)TileType.Water;
+            tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId) || DecorationKind.IsDecoration(tile.TileId) || tile.TileId == (int)TileType.Water;
 
         /// <summary>
         /// Sets a tile at a given global ID
@@ -403,7 +403,8 @@ namespace TileMaster.Map
                     }
 
                     // Check if already occupied by a solid block or another item
-                    if ((currentTile.IsSolid && currentTile.TileId != (int)TileType.Air) || PlatformHelper.IsPlatform(currentTile) || PlantSpecies.IsPlant(currentTile.TileId) || currentTile.TileId == (int)TileType.Cobweb || currentTile.PlacedItem != null || currentTile.MultiTileOffset != Point.Zero
+                    if ((currentTile.IsSolid && currentTile.TileId != (int)TileType.Air) || PlatformHelper.IsPlatform(currentTile) || PlantSpecies.IsPlant(currentTile.TileId) || currentTile.TileId == (int)TileType.Cobweb || currentTile.PlacedItem != null
+                        || (currentTile.MultiTileOffset != Point.Zero && !DecorationKind.IsDecoration(currentTile.TileId))
                         || (item.AttachesToBlocks && !IsOpenForAttachedItem(currentTile)) || (item.IsDoor && !IsOpenForBlock(currentTile)))
                     {
                         Notify("Area is already occupied.", Color.Red);
@@ -480,6 +481,7 @@ namespace TileMaster.Map
                 for (int iy = 0; iy < item.Height; iy++)
                 {
                     var currentTile = GetTileAt(startX + ix, startY + iy);
+                    DecorationKind.Remove(this, currentTile);
                     // Tall grass would grow through the door, and open its tile when it dies
                     if (item.IsDoor) SetTileAsAir(currentTile);
 
@@ -588,11 +590,11 @@ namespace TileMaster.Map
         }
         #endregion
 
-        /// <summary>Whether a tile is empty enough for items like torches. Tall grass doesn't get in the way.</summary>
+        /// <summary>Whether a tile is empty enough for items like torches. Tall grass and decorations don't get in the way.</summary>
         private static bool IsOpenForAttachedItem(CollisionTile tile)
         {
             if (tile.Water > 0) return false;
-            return tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId);
+            return tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId) || DecorationKind.IsDecoration(tile.TileId);
         }
 
         /// <summary>Whether items like torches can hang from a tile: full blocks (not slopes) and tree trunks.</summary>
@@ -886,7 +888,7 @@ namespace TileMaster.Map
             }
         }
 
-        /// <summary>Brings down the tree, sapling or plant that stood on, or was held by, a block that was mined.</summary>
+        /// <summary>Brings down the tree, sapling, plant or decoration that stood on, or was held by, a block that was mined.</summary>
         /// <param name="minedId">What the tile was before.</param>
         private void DropUnsupported(CollisionTile mined, int minedId)
         {
@@ -895,6 +897,7 @@ namespace TileMaster.Map
 
             var unsupported = TreeFelling.FindFalling(this, new Point(mined.X, mined.Y), minedId);
             var above = GetTileAt(mined.X, mined.Y - 1);
+            DecorationKind.Remove(this, above);
             if (TreeSpecies.IsSapling(above?.TileId) || PlantSpecies.IsPlant(above?.TileId)) unsupported.Add(above);
 
             foreach (var tile in unsupported)
@@ -945,7 +948,7 @@ namespace TileMaster.Map
 
         /// <summary>
         /// Turns a full block into a slope, a slope into the next one, and the last slope back into a full block.
-        /// Blocks without a slope texture don't change. Tall grass over the block is removed, or it would float, and a plant drops what it gives.
+        /// Blocks without a slope texture don't change. Tall grass and decorations over the block are removed, or they would float, and a plant drops what it gives.
         /// </summary>
         public void HammerTile(Tile targetTile)
         {
@@ -965,6 +968,7 @@ namespace TileMaster.Map
             }
 
             var above = GetTileAt(targetTile.X, targetTile.Y - 1);
+            DecorationKind.Remove(this, above);
             if (above != null && GrassManager.IsTallGrass(above.TileId)) SetTileAsAir(above);
             if (PlantSpecies.IsPlant(above?.TileId))
             {
@@ -984,9 +988,11 @@ namespace TileMaster.Map
         /// <summary>
         /// Updates a given tile with a new reference tile. The result is always a full block, even if the tile was a slope.
         /// <see cref="TileType.Water"/> and <see cref="TileType.Lava"/> are not blocks; they empty the tile and fill it.
+        /// A decoration there goes away whole.
         /// </summary>
         public void SetTile(Tile targetTile, int referenceTileId, string textureName = null, float rotation = 0f)
         {
+            DecorationKind.Remove(this, targetTile);
             if (referenceTileId == (int)TileType.Water || referenceTileId == (int)TileType.Lava)
             {
                 SetTileAsAir(targetTile);
@@ -1029,10 +1035,11 @@ namespace TileMaster.Map
             return Global.AtlasMap[name].GetVariant(x, y);
         }
         /// <summary>
-        /// Set a tile as air (empty)
+        /// Set a tile as air (empty). A decoration there goes away whole.
         /// </summary>
         public void SetTileAsAir(Tile targetTile)
         {
+            DecorationKind.Remove(this, targetTile);
             var referenceTile = Global.ReferenceTiles[0];
             targetTile.Name = referenceTile.Name;
             targetTile.TextureName = referenceTile.TextureName;

@@ -17,7 +17,7 @@ namespace TileMaster.Manager
     /// </summary>
     /// <remarks>
     /// Lighting is only computed for the visible tiles plus <see cref="LightMarginTiles"/> on every side.
-    /// Background light travels at most ~20 tiles (1 / <see cref="Global.LightDecayBackgroundAir"/>), so every source that can reach the
+    /// Background light travels at most ~25 tiles (1 / <see cref="Global.LightDecayBackgroundAir"/>), so every source that can reach the
     /// screen lies inside that margin and the visible tiles are lit exactly; the remaining slack covers
     /// camera movement between passes.
     /// A pass runs only when something changed: tiles were modified (<see cref="MarkDirty"/>), the camera
@@ -30,6 +30,9 @@ namespace TileMaster.Manager
     {
         /// <summary>Tiles computed around the visible area on every side.</summary>
         public const int LightMarginTiles = 48;
+
+        /// <summary>A decay that leaves no light, for tiles it must not spread to.</summary>
+        private const float NoPassage = 100f;
 
         /// <summary>Minimum time between passes that are not caused by tile modifications.</summary>
         private const double MinIntervalSeconds = 0.1;
@@ -320,9 +323,22 @@ namespace TileMaster.Manager
                 }
             }
 
-            // 2. Foreground light propagation: light enters solid tiles but does not travel through them
-            PropagateSun(sunQueue, sun, solid, w, h, 0.05f, 0.1f, Global.LightDecayTiles, stopAtSolid: true);
-            Propagate(lightQueue, light, solid, w, h, 0.05f, 0.1f, Global.LightDecayTiles, stopAtSolid: true);
+            // 2. Foreground light propagation: through the air, up to the first solid tile. Solid tiles that already have light
+            // (the sunlit ground, glowing blocks) give only their own to the air, or what they get from others would go through them
+            EmitFromSolids(sunQueue, solid, i => SpreadSunAround(sunQueue, sun, solid, sun[i], i, w, h, Global.LightDecayAir, NoPassage, stopAtSolid: true));
+            EmitFromSolids(lightQueue, solid, i => SpreadAround(lightQueue, light, solid, light[i], i, w, h, Global.LightDecayAir, NoPassage, stopAtSolid: true));
+            PropagateSun(sunQueue, sun, solid, w, h, 0.05f, Global.LightDecayAir, Global.LightDecayTiles, stopAtSolid: true);
+            Propagate(lightQueue, light, solid, w, h, 0.05f, Global.LightDecayAir, Global.LightDecayTiles, stopAtSolid: true);
+
+            // 2.2. From there deeper into the walls. It never comes out on the other side, so closed caves stay dark
+            for (int i = 0; i < w * h; i++)
+            {
+                if (!solid[i]) continue;
+                if (sun[i] > 0.05f) sunQueue.Enqueue(i);
+                if (light[i] != Vector3.Zero) lightQueue.Enqueue(i);
+            }
+            PropagateSun(sunQueue, sun, solid, w, h, 0.05f, NoPassage, Global.LightDecayTiles, stopAtSolid: false);
+            Propagate(lightQueue, light, solid, w, h, 0.05f, NoPassage, Global.LightDecayTiles, stopAtSolid: false);
 
             // 2.5. Background light propagation (extended range, travels through solid tiles)
             PropagateSun(backgroundSunQueue, backgroundSun, solid, w, h, 0.02f, Global.LightDecayBackgroundAir, Global.LightDecayOnBackground, stopAtSolid: false);
@@ -393,9 +409,21 @@ namespace TileMaster.Manager
             }
         }
 
+        /// <summary>Takes the solid tiles out of the queue, and calls <paramref name="emit"/> for each. The open ones stay.</summary>
+        private static void EmitFromSolids(Queue<int> queue, bool[] solid, Action<int> emit)
+        {
+            for (int count = queue.Count; count > 0; count--)
+            {
+                int i = queue.Dequeue();
+                if (solid[i]) emit(i);
+                else queue.Enqueue(i);
+            }
+        }
+
         /// <summary>
         /// Flood fill with decay. Light loses <paramref name="decayAir"/> entering an open tile and
-        /// <paramref name="decaySolid"/> entering a solid one.
+        /// <paramref name="decaySolid"/> entering a solid one. That is for its brightest channel: the others fade in
+        /// proportion, so it keeps its color, and orange doesn't turn red where it ends.
         /// </summary>
         private static void Propagate(Queue<int> queue, Vector3[] lightMap, bool[] solid, int w, int h,
             float threshold, float decayAir, float decaySolid, bool stopAtSolid)
@@ -406,21 +434,34 @@ namespace TileMaster.Manager
                 Vector3 current = lightMap[i];
                 if (current.X <= threshold && current.Y <= threshold && current.Z <= threshold) continue;
 
-                int lx = i % w;
-                int ly = i / w;
-                if (lx + 1 < w) Spread(queue, lightMap, solid, current, i + 1, decayAir, decaySolid, stopAtSolid);
-                if (lx > 0) Spread(queue, lightMap, solid, current, i - 1, decayAir, decaySolid, stopAtSolid);
-                if (ly + 1 < h) Spread(queue, lightMap, solid, current, i + w, decayAir, decaySolid, stopAtSolid);
-                if (ly > 0) Spread(queue, lightMap, solid, current, i - w, decayAir, decaySolid, stopAtSolid);
+                SpreadAround(queue, lightMap, solid, current, i, w, h, decayAir, decaySolid, stopAtSolid);
             }
         }
 
-        private static void Spread(Queue<int> queue, Vector3[] lightMap, bool[] solid, Vector3 current, int n,
+        private static void SpreadAround(Queue<int> queue, Vector3[] lightMap, bool[] solid, Vector3 current, int i, int w, int h,
             float decayAir, float decaySolid, bool stopAtSolid)
         {
+            Vector3 inAir = Fade(current, decayAir);
+            Vector3 inSolid = Fade(current, decaySolid);
+            int lx = i % w;
+            int ly = i / w;
+            if (lx + 1 < w) Spread(queue, lightMap, solid, i + 1, inAir, inSolid, stopAtSolid);
+            if (lx > 0) Spread(queue, lightMap, solid, i - 1, inAir, inSolid, stopAtSolid);
+            if (ly + 1 < h) Spread(queue, lightMap, solid, i + w, inAir, inSolid, stopAtSolid);
+            if (ly > 0) Spread(queue, lightMap, solid, i - w, inAir, inSolid, stopAtSolid);
+        }
+
+        /// <summary>Takes <paramref name="decay"/> from the brightest channel, and the same share from the others.</summary>
+        private static Vector3 Fade(Vector3 light, float decay)
+        {
+            float brightest = Math.Max(light.X, Math.Max(light.Y, light.Z));
+            return brightest <= decay ? Vector3.Zero : light * ((brightest - decay) / brightest);
+        }
+
+        private static void Spread(Queue<int> queue, Vector3[] lightMap, bool[] solid, int n, Vector3 inAir, Vector3 inSolid, bool stopAtSolid)
+        {
             bool isSolid = solid[n];
-            Vector3 potential = current - new Vector3(isSolid ? decaySolid : decayAir);
-            if (RaiseTo(ref lightMap[n], potential) && !(stopAtSolid && isSolid))
+            if (RaiseTo(ref lightMap[n], isSolid ? inSolid : inAir) && !(stopAtSolid && isSolid))
             {
                 queue.Enqueue(n);
             }
@@ -436,13 +477,19 @@ namespace TileMaster.Manager
                 float current = lightMap[i];
                 if (current <= threshold) continue;
 
-                int lx = i % w;
-                int ly = i / w;
-                if (lx + 1 < w) SpreadSun(queue, lightMap, solid, current, i + 1, decayAir, decaySolid, stopAtSolid);
-                if (lx > 0) SpreadSun(queue, lightMap, solid, current, i - 1, decayAir, decaySolid, stopAtSolid);
-                if (ly + 1 < h) SpreadSun(queue, lightMap, solid, current, i + w, decayAir, decaySolid, stopAtSolid);
-                if (ly > 0) SpreadSun(queue, lightMap, solid, current, i - w, decayAir, decaySolid, stopAtSolid);
+                SpreadSunAround(queue, lightMap, solid, current, i, w, h, decayAir, decaySolid, stopAtSolid);
             }
+        }
+
+        private static void SpreadSunAround(Queue<int> queue, float[] lightMap, bool[] solid, float current, int i, int w, int h,
+            float decayAir, float decaySolid, bool stopAtSolid)
+        {
+            int lx = i % w;
+            int ly = i / w;
+            if (lx + 1 < w) SpreadSun(queue, lightMap, solid, current, i + 1, decayAir, decaySolid, stopAtSolid);
+            if (lx > 0) SpreadSun(queue, lightMap, solid, current, i - 1, decayAir, decaySolid, stopAtSolid);
+            if (ly + 1 < h) SpreadSun(queue, lightMap, solid, current, i + w, decayAir, decaySolid, stopAtSolid);
+            if (ly > 0) SpreadSun(queue, lightMap, solid, current, i - w, decayAir, decaySolid, stopAtSolid);
         }
 
         private static void SpreadSun(Queue<int> queue, float[] lightMap, bool[] solid, float current, int n,
@@ -458,13 +505,16 @@ namespace TileMaster.Manager
             }
         }
 
+        /// <summary>The least a channel is raised by. Less is a rounding error, and would send the light over the same tiles again.</summary>
+        private const float MinRaise = 0.0001f;
+
         /// <summary>Raises each channel of <paramref name="target"/> to <paramref name="value"/>; returns true if any changed.</summary>
         private static bool RaiseTo(ref Vector3 target, Vector3 value)
         {
             bool updated = false;
-            if (value.X > target.X) { target.X = value.X; updated = true; }
-            if (value.Y > target.Y) { target.Y = value.Y; updated = true; }
-            if (value.Z > target.Z) { target.Z = value.Z; updated = true; }
+            if (value.X > target.X + MinRaise) { target.X = value.X; updated = true; }
+            if (value.Y > target.Y + MinRaise) { target.Y = value.Y; updated = true; }
+            if (value.Z > target.Z + MinRaise) { target.Z = value.Z; updated = true; }
             return updated;
         }
 

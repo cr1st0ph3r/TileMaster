@@ -162,8 +162,8 @@ namespace TileMaster.Map
         }
 
         private static bool IsFree(Tile tile) =>
-            tile != null && tile.PlacedItem == null && tile.MultiTileOffset == Point.Zero &&
-            (tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId) || TreeSpecies.IsSapling(tile.TileId));
+            tile != null && tile.PlacedItem == null && (DecorationKind.IsDecoration(tile.TileId) || tile.MultiTileOffset == Point.Zero &&
+            (tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId) || TreeSpecies.IsSapling(tile.TileId)));
 
         private static bool IsSoil(Tile tile) => tile != null && TreeSpecies.Common.StandsOn(tile.TileId);
     }

@@ -809,5 +809,345 @@
     "Name": "Cobweb3",
     "X": 2,
     "Y": 22
+  },
+  {
+    "Id": 131,
+    "Name": "MossyRocks1",
+    "X": 0,
+    "Y": 23,
+    "Width": 3,
+    "Height": 2
+  },
+  {
+    "Id": 132,
+    "Name": "MossyRocks2",
+    "X": 3,
+    "Y": 23,
+    "Width": 2
+  },
+  {
+    "Id": 133,
+    "Name": "MossyRocks3",
+    "X": 3,
+    "Y": 24,
+    "Width": 2
+  },
+  {
+    "Id": 134,
+    "Name": "MossyRocks4",
+    "X": 5,
+    "Y": 23
+  },
+  {
+    "Id": 135,
+    "Name": "MossyRocks5",
+    "X": 5,
+    "Y": 24
+  },
+  {
+    "Id": 136,
+    "Name": "DeadWood1",
+    "X": 0,
+    "Y": 25,
+    "Width": 3,
+    "Height": 2
+  },
+  {
+    "Id": 137,
+    "Name": "DeadWood2",
+    "X": 3,
+    "Y": 25,
+    "Width": 2
+  },
+  {
+    "Id": 138,
+    "Name": "DeadWood3",
+    "X": 3,
+    "Y": 26,
+    "Width": 2
+  },
+  {
+    "Id": 139,
+    "Name": "DeadWood4",
+    "X": 5,
+    "Y": 25
+  },
+  {
+    "Id": 140,
+    "Name": "DeadWood5",
+    "X": 5,
+    "Y": 26
+  },
+  {
+    "Id": 141,
+    "Name": "Rubble1",
+    "X": 0,
+    "Y": 27,
+    "Width": 3,
+    "Height": 2
+  },
+  {
+    "Id": 142,
+    "Name": "Rubble2",
+    "X": 3,
+    "Y": 27,
+    "Width": 2
+  },
+  {
+    "Id": 143,
+    "Name": "Rubble3",
+    "X": 3,
+    "Y": 28,
+    "Width": 2
+  },
+  {
+    "Id": 144,
+    "Name": "Rubble4",
+    "X": 5,
+    "Y": 27
+  },
+  {
+    "Id": 145,
+    "Name": "Rubble5",
+    "X": 5,
+    "Y": 28
+  },
+  {
+    "Id": 146,
+    "Name": "GraniteRubble1",
+    "X": 0,
+    "Y": 29,
+    "Width": 3,
+    "Height": 2
+  },
+  {
+    "Id": 147,
+    "Name": "GraniteRubble2",
+    "X": 3,
+    "Y": 29,
+    "Width": 2
+  },
+  {
+    "Id": 148,
+    "Name": "GraniteRubble3",
+    "X": 3,
+    "Y": 30,
+    "Width": 2
+  },
+  {
+    "Id": 149,
+    "Name": "GraniteRubble4",
+    "X": 5,
+    "Y": 29
+  },
+  {
+    "Id": 150,
+    "Name": "GraniteRubble5",
+    "X": 5,
+    "Y": 30
+  },
+  {
+    "Id": 151,
+    "Name": "Bones1",
+    "X": 0,
+    "Y": 31,
+    "Width": 3,
+    "Height": 2
+  },
+  {
+    "Id": 152,
+    "Name": "Bones2",
+    "X": 3,
+    "Y": 31,
+    "Width": 2
+  },
+  {
+    "Id": 153,
+    "Name": "Bones3",
+    "X": 3,
+    "Y": 32,
+    "Width": 2
+  },
+  {
+    "Id": 154,
+    "Name": "Bones4",
+    "X": 5,
+    "Y": 31
+  },
+  {
+    "Id": 155,
+    "Name": "Bones5",
+    "X": 5,
+    "Y": 32
+  },
+  {
+    "Id": 156,
+    "Name": "SandstoneRocks1",
+    "X": 0,
+    "Y": 33,
+    "Width": 3,
+    "Height": 2
+  },
+  {
+    "Id": 157,
+    "Name": "SandstoneRocks2",
+    "X": 3,
+    "Y": 33,
+    "Width": 2
+  },
+  {
+    "Id": 158,
+    "Name": "SandstoneRocks3",
+    "X": 3,
+    "Y": 34,
+    "Width": 2
+  },
+  {
+    "Id": 159,
+    "Name": "SandstoneRocks4",
+    "X": 5,
+    "Y": 33
+  },
+  {
+    "Id": 160,
+    "Name": "SandstoneRocks5",
+    "X": 5,
+    "Y": 34
+  },
+  {
+    "Id": 161,
+    "Name": "IceRocks1",
+    "X": 0,
+    "Y": 35,
+    "Width": 3,
+    "Height": 2
+  },
+  {
+    "Id": 162,
+    "Name": "IceRocks2",
+    "X": 3,
+    "Y": 35,
+    "Width": 2
+  },
+  {
+    "Id": 163,
+    "Name": "IceRocks3",
+    "X": 3,
+    "Y": 36,
+    "Width": 2
+  },
+  {
+    "Id": 164,
+    "Name": "IceRocks4",
+    "X": 5,
+    "Y": 35
+  },
+  {
+    "Id": 165,
+    "Name": "IceRocks5",
+    "X": 5,
+    "Y": 36
+  },
+  {
+    "Id": 166,
+    "Name": "Crystals1",
+    "X": 0,
+    "Y": 37,
+    "Width": 3,
+    "Height": 2
+  },
+  {
+    "Id": 167,
+    "Name": "Crystals2",
+    "X": 3,
+    "Y": 37,
+    "Width": 2
+  },
+  {
+    "Id": 168,
+    "Name": "Crystals3",
+    "X": 3,
+    "Y": 38,
+    "Width": 2
+  },
+  {
+    "Id": 169,
+    "Name": "Crystals4",
+    "X": 5,
+    "Y": 37
+  },
+  {
+    "Id": 170,
+    "Name": "Crystals5",
+    "X": 5,
+    "Y": 38
+  },
+  {
+    "Id": 171,
+    "Name": "MinerRelics1",
+    "X": 0,
+    "Y": 39,
+    "Width": 3,
+    "Height": 2
+  },
+  {
+    "Id": 172,
+    "Name": "MinerRelics2",
+    "X": 3,
+    "Y": 39,
+    "Width": 2
+  },
+  {
+    "Id": 173,
+    "Name": "MinerRelics3",
+    "X": 3,
+    "Y": 40,
+    "Width": 2
+  },
+  {
+    "Id": 174,
+    "Name": "MinerRelics4",
+    "X": 5,
+    "Y": 39
+  },
+  {
+    "Id": 175,
+    "Name": "MinerRelics5",
+    "X": 5,
+    "Y": 40
+  },
+  {
+    "Id": 176,
+    "Name": "FungalRocks1",
+    "X": 0,
+    "Y": 41,
+    "Width": 3,
+    "Height": 2
+  },
+  {
+    "Id": 177,
+    "Name": "FungalRocks2",
+    "X": 3,
+    "Y": 41,
+    "Width": 2
+  },
+  {
+    "Id": 178,
+    "Name": "FungalRocks3",
+    "X": 3,
+    "Y": 42,
+    "Width": 2
+  },
+  {
+    "Id": 179,
+    "Name": "FungalRocks4",
+    "X": 5,
+    "Y": 41
+  },
+  {
+    "Id": 180,
+    "Name": "FungalRocks5",
+    "X": 5,
+    "Y": 42
   }
 ]

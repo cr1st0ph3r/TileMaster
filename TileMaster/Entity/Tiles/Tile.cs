@@ -121,6 +121,11 @@ namespace TileMaster.Entity.Tiles
             {
                 return;
             }
+            if (DecorationKind.IsDecoration(TileId))
+            {
+                DecorationKind.ApplyTexture(this);
+                return;
+            }
             //temporary fix
             //add number to txturename that does not end with number
             //TODO fix

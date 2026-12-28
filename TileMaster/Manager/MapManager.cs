@@ -29,7 +29,7 @@ namespace TileMaster.Manager
         private readonly List<(int index, Chunk chunk)> _waitingChunks = new List<(int index, Chunk chunk)>();
 
         /// <summary>Tiles around the screen where chunks are needed at once. Light from further away doesn't reach the screen.</summary>
-        private const int NearMarginTiles = 24;
+        private const int NearMarginTiles = 32;
 
         /// <summary>
         /// Chunks that changed and are not in the file yet, by their 1-based id, as they will be saved. The ones that go out of
@@ -375,7 +375,13 @@ namespace TileMaster.Manager
             reportProgress?.Invoke("Scattering plants");
             map.plants.PlantWorld(random, reserved);
 
+            // After the plants, which are needed more
+            reportProgress?.Invoke("Scattering decorations");
+            map.ModifiedTiles.Clear(); // nothing needs them here, and a long list makes each change slow
+            WorldDecorator.ScatterDecorations(map, random, reserved);
+
             reportProgress?.Invoke("Hanging cobwebs");
+            map.ModifiedTiles.Clear();
             WorldDecorator.HangCobwebs(map, random);
             // these chunks are only saved; textures are chosen when they are loaded again
             map.ModifiedTiles.Clear();

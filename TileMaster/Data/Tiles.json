@@ -710,5 +710,109 @@
     "IsSolid": false,
     "Color": "White",
     "Hardness": 5
+  },
+  {
+    "Id": 64,
+    "Name": "MossyRocks",
+    "TextureName": "MossyRocks",
+    "TileId": 64,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 65,
+    "Name": "DeadWood",
+    "TextureName": "DeadWood",
+    "TileId": 65,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 66,
+    "Name": "Rubble",
+    "TextureName": "Rubble",
+    "TileId": 66,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 67,
+    "Name": "GraniteRubble",
+    "TextureName": "GraniteRubble",
+    "TileId": 67,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 68,
+    "Name": "Bones",
+    "TextureName": "Bones",
+    "TileId": 68,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 69,
+    "Name": "SandstoneRocks",
+    "TextureName": "SandstoneRocks",
+    "TileId": 69,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 70,
+    "Name": "IceRocks",
+    "TextureName": "IceRocks",
+    "TileId": 70,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 71,
+    "Name": "Crystals",
+    "TextureName": "Crystals",
+    "LightColorName": "CornflowerBlue",
+    "LightIntensity": 0.4,
+    "TileId": 71,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 72,
+    "Name": "MinerRelics",
+    "TextureName": "MinerRelics",
+    "TileId": 72,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 73,
+    "Name": "FungalRocks",
+    "TextureName": "FungalRocks",
+    "LightColorName": "MediumSpringGreen",
+    "LightIntensity": 0.35,
+    "TileId": 73,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
   }
 ]

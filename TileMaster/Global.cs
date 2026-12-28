@@ -67,7 +67,7 @@ namespace TileMaster
         /// <summary>
         /// The light the background loses on each tile that has no block in front
         /// </summary>
-        public static readonly float LightDecayBackgroundAir = 0.05f;
+        public static readonly float LightDecayBackgroundAir = 0.04f;
 
         /// <summary>
         /// Brightness of the background relative to the light on it, to tell it apart from the blocks in front
@@ -75,9 +75,14 @@ namespace TileMaster
         public static readonly float BackgroundBrightness = 0.5f;
 
         /// <summary>
-        /// The light decay factor applied to tiles that are on foreground
+        /// The light lost on each open tile in front. Full brightness reaches about 15 tiles
         /// </summary>
-        public static readonly float LightDecayTiles = 0.25f;
+        public static readonly float LightDecayAir = 0.065f;
+
+        /// <summary>
+        /// The light lost on each solid tile in front. Full brightness gets about 6 tiles into a wall
+        /// </summary>
+        public static readonly float LightDecayTiles = 0.15f;
 
         /// <summary>
         /// The least light the player, mobs and other moving things are drawn with, from 0 to 1
