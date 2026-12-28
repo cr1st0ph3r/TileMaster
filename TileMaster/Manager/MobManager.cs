@@ -447,14 +447,20 @@ namespace TileMaster.Manager
                 bool fits = roosts ? CanRoostAt(bounds, reference.Spawn.MaxLight)
                     : reference.Flies ? IsFreeAndDark(bounds, reference.Spawn.MaxLight)
                     : CanSpawnAt(bounds, reference.Spawn.MaxLight);
-                if (fits
-                    && (reference.Spawn.Biome is not Biome biome || Map.BiomeFinder.GetBiome(map, x, y) == biome))
+                if (fits && IsAtHome(reference, x, y))
                 {
                     position = new Vector2(bounds.X, bounds.Y);
                     return true;
                 }
             }
             return false;
+        }
+
+        /// <summary>Whether a mob belongs to the biome of a tile. Those without a biome belong everywhere but in the void, which only has its own.</summary>
+        private bool IsAtHome(ReferenceMob reference, int x, int y)
+        {
+            var biome = Map.BiomeFinder.GetBiome(map, x, y);
+            return reference.Spawn.Biome is Biome home ? biome == home : biome != Biome.Void;
         }
 
         /// <summary>Whether a mob fits in <paramref name="bounds"/> (world pixels), standing on a block, out of the water and of cacti, and in the dark.</summary>

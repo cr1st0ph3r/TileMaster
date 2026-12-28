@@ -166,7 +166,7 @@ Chunks that changed and went out of range are kept in memory until the next save
 
 ## World Generation
 
-A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, tundra forest, clay and mud patches, fungal chambers, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, the beds of the ones under the open sky, fungal caves, ores, grass, moss pockets, the sandstone that holds the sand over caves and the openings in the walls of large caverns. The same seed always gives the same blocks, caves and lakes.
+A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, tundra forest, the void, clay and mud patches, fungal chambers, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, the lava lakes of the void, the beds of the ones under the open sky, fungal caves, ores, grass, moss pockets, the sandstone that holds the sand over caves and the openings in the walls of large caverns. The same seed always gives the same blocks, caves and lakes.
 
 - **New block or ore**: add it to `TileType` and `Data/Tiles.json`, then add a rule to `WorldGenRules` saying which blocks it replaces, in which layers, how often and how large. A color in `ImageHelper.MapColors` makes it show in the debug image `GeneratedMap.png`, and one in `ExploredMap.BlockColors` in the map of the player.
 - **New kind of feature**: implement `IWorldGenPass` and add it to `WorldGenerator.CreateDefaultPasses`. Passes that open caves draw with `WorldGenContext.Carve` and go before the smoothing pass.
@@ -185,7 +185,7 @@ The map (M key) starts black. Tiles are revealed when they are on screen with so
 
 ## Weather
 
-`WeatherCycle` holds the weather of the world: sunny, overcast or rainy. It changes on its own every few minutes, day and night, with clouds always before the rain, and is saved with the world. During the day an overcast sky lets 75% of the light through, and a rainy one 50%; nights are as dark as always. It only rains in the forest: in the tundra forest it snows instead, just as dark, and in the desert a rainy world is overcast. In caves the last biome of the surface still counts.
+`WeatherCycle` holds the weather of the world: sunny, overcast or rainy. It changes on its own every few minutes, day and night, with clouds always before the rain, and is saved with the world. During the day an overcast sky lets 75% of the light through, and a rainy one 50%; nights are as dark as always. It only rains in the forest: in the tundra forest it snows instead, just as dark, and in the desert and [the void](#the-void) a rainy world is overcast. The void also takes away 80% of the light of any day, and leaves its nights just as dark (`VoidDaylight`, `VoidMoonlight`). In caves the last biome of the surface still counts.
 
 Rain lets zombies appear on the surface during the day, because its light is within their `MaxLight` (see [Mobs](#mobs)). An overcast day is too bright for that, but those already there stay until the sky clears. The drops (`RainManager`) are only for show: they stop at blocks and water, and leave no water behind. So do the flakes of snow (`SnowManager`), which are slower and make no sound. The sound of the rain replaces the one of the forest, but is not heard in caves. The command `set weather <sunny|overcast|rainy>` changes the weather.
 
@@ -224,6 +224,7 @@ Each kind of tree gives its own wood. They are all worth the same: recipes ask f
 | Boreal wood | the snowy pines of the [tundra forest](#tundra-forest) | The darkest |
 | Palm wood | the palms of the [desert](#desert) | Golden |
 | Ipe wood | the ipes, of any color | The lightest |
+| Void wood | the dead trees of [the void](#the-void) | Almost black, with a hint of purple |
 
 Pines and palms from before they had their own wood still give the common one; those that grow from now on give theirs.
 
@@ -261,23 +262,23 @@ Veins of iron ore run through the stone of the rock layers, few near the top and
 
 Copper is the first metal: it is found in the rocks of the dirt layer and in the upper rock. Tin starts in the upper rock. The furnace smelts two ores into an ingot in 2 seconds, and melts 3 copper and 1 tin ingot into 4 of bronze in 3 seconds. Worlds made before they were added have none.
 
-The anvil makes armor (see [Equipment](#equipment)), a sword and a pickaxe of copper, bronze and iron (see [Iron ore](#iron-ore)). Tin is only good for bronze.
+The anvil makes armor (see [Equipment](#equipment)), a sword and a pickaxe of copper, bronze, iron (see [Iron ore](#iron-ore)) and the metal of [the void](#the-void). Tin is only good for bronze.
 
-| | Ingots | Wood | Plain, for comparison | Copper | Bronze | Iron |
-|---|---|---|---|---|---|---|
-| Sword, damage | 6 | 1 | - | 15 | 20 | 26 |
-| Pickaxe, mining power | 8 | 3 | 20 | 30 | 40 | 50 |
+| | Ingots | Wood | Plain, for comparison | Copper | Bronze | Iron | Void |
+|---|---|---|---|---|---|---|---|
+| Sword, damage | 6 | 1 | - | 15 | 20 | 26 | 42 |
+| Pickaxe, mining power | 8 | 3 | 20 | 30 | 40 | 50 | 70 |
 
 Before any metal there is the wooden sword, with a damage of 5, made from 8 wood at the crafting table.
 
-The steel sword is the best one, with a damage of 32. It takes twice the iron of the iron sword: 12 iron ingots and 1 wood.
+The steel sword is the best one without going into the void, with a damage of 32. It takes twice the iron of the iron sword: 12 iron ingots and 1 wood.
 
 - **Sprites**: `Tools/GenerateCopperAndTinOreSprites.ps1` draws the ores from those of the iron ore, and `Tools/GenerateMetalGearSprites.ps1` everything made of metal.
 - **New metal**: add its colors to `GenerateMetalGearSprites.ps1`, its ore as any other block (see [World Generation](#world-generation)), and its items, recipes and set to the files in `Data`.
 
 ## Clay and mud
 
-Soft materials for recipes. Patches of both are scattered in the dirt, from the surface down, and fewer in the rock below (`WorldGenRules.Soils`). All water that reaches the open sky has a bed of them two to four blocks thick, also in the desert and the tundra forest (`LakeBedPass`); lakes that are only in caves don't. The furnace bakes clay into [roof tiles](#roof-tiles), and dries two mud into one clay. At the crafting table, one of either makes one clay brick or mud brick, harder blocks for building; not in the furnace, which only makes the first recipe that its input allows. Both can be placed back, also in the background, and the hammer turns them into slopes. Only [fungal grass](#fungal-caves) grows on mud, and nothing on clay. On the surface they don't count when `BiomeFinder` looks for the biome of a place. Worlds made before they were added have none.
+Soft materials for recipes. Patches of both are scattered in the dirt, from the surface down, and fewer in the rock below (`WorldGenRules.Soils`). All water that reaches the open sky has a bed of them two to four blocks thick, also in the desert and the tundra forest but not in [the void](#the-void) (`LakeBedPass`); lakes that are only in caves don't. The furnace bakes clay into [roof tiles](#roof-tiles), and dries two mud into one clay. At the crafting table, one of either makes one clay brick or mud brick, harder blocks for building; not in the furnace, which only makes the first recipe that its input allows. Both can be placed back, also in the background, and the hammer turns them into slopes. Only [fungal grass](#fungal-caves) grows on mud, and nothing on clay. On the surface they don't count when `BiomeFinder` looks for the biome of a place. Worlds made before they were added have none.
 
 - **Sprites**: `Tools/GenerateClaySprites.ps1` draws both blocks, their slopes, their bricks and the icons.
 
@@ -307,7 +308,7 @@ The landscape behind it is also its own, with snowy mountains, snowfields and pi
 
 At night, and while it [snows](#weather), the frozen zombie appears here besides the normal one. It is slower but tougher, its hits [freeze](#status-effects) the player, and it leaves snow and ice.
 
-The evil snowman appears at the same times, but only about a third as often. It is stronger than any zombie: 90 health, 22 attack and 5 defense. From 5 to 22 tiles away it stops to throw snowballs at the player, each doing 12 damage, and in between it keeps coming. Up close it hits on contact, which also freezes. It always leaves 3 to 6 snow, and 15% of the time a frozen core, a material that no recipe uses yet.
+The evil snowman appears at the same times, but only about a third as often. It is stronger than any zombie but that of [the void](#the-void): 90 health, 22 attack and 5 defense. From 5 to 22 tiles away it stops to throw snowballs at the player, each doing 12 damage, and in between it keeps coming. Up close it hits on contact, which also freezes. It always leaves 3 to 6 snow, and 15% of the time a frozen core, a material that no recipe uses yet.
 
 - **Sprites**: `Tools/GenerateTundraSprites.ps1` draws the snow, its slope, the ice and their icons, `Tools/GenerateFrozenZombieSprites.ps1` the zombie, and `Tools/GenerateEvilSnowmanSprites.ps1` the snowman, its snowball and the frozen core.
 
@@ -321,9 +322,43 @@ Fungal trees are giant mushrooms (`TreeShape.Mushroom`), planted when the world 
 
 - **Sprites**: `Tools/GenerateFungalSprites.ps1` draws the grass slope, the plants, the fungus, also planted, its lamp and the zombie, `Tools/GenerateSlimeSprites.ps1` the slime and `Tools/GenerateCaveBatSprites.ps1` the bat. `GrassAutotile` recolors the grass and `TreeAutotile` draws the trees when the game starts.
 
+## The void
+
+The void is the most dangerous place of a new world: a dark and barren shaft of ground, 340 to 440 tiles wide, that goes from the surface down to the depths, with steep sides and a round bottom (`VoidPass`, `VoidLand`). It is where the spawn, the desert and the tundra forest leave room for it. Small worlds have little, so there it is narrower, and one with less than 110 tiles left has none. Hills, caves and lakes are the same as elsewhere, but half of its bodies of water, on the surface and in the caves, are lava instead (`VoidLakePass`). Its only metal is void ore, and it has no moss. Worlds made before it was added have none.
+
+Only 20% of the light of the day gets through its sky, and it never rains (see [Weather](#weather)). The biome counts both on the surface and in the caves.
+
+| Block | Instead of | Hardness |
+| --- | --- | --- |
+| Void dirt | Dirt | 60, twice as much |
+| Void stone | Stone | 100, twice as much |
+| Void granite | Granite, in veins | 140, twice as much |
+| Void ore | Iron ore, in veins | 140, twice as much |
+| Trunk of a void tree | Tree trunk | 500, ten times as much |
+
+Recipes that need stone don't take the one of the void.
+
+Void ore is found nowhere else, and no mob drops it. Its veins run through the void stone, more in the depths (`WorldGenRules.Ores`). The furnace smelts two into a void ingot in 3 seconds. The anvil makes the best armor, sword and pickaxe of them (see [Copper, tin and bronze](#copper-tin-and-bronze) and [Equipment](#equipment)): 34 ingots for everything, or 68 ores. The void pickaxe breaks any rock of the void with two blows, and the trunk of a void tree with 8. Voids made before it was added have none.
+
+Void grass covers the void dirt that faces the sky, and is the only one that grows on it. It gives off a faint purple light, like the plants over it, too dim to keep any mob away. Lava doesn't harm it, and it even grows below it (`GrassManager`).
+
+The trees are crooked and almost bare (`TreeShape.Dead`), and there are few (`WorldDecorator.PlantVoid`). They give void [wood](#wood). A tree seed planted on void grass grows into one.
+
+No mob from elsewhere appears here, only three of its own, which drop more ore than any other and leave a ring twice as often:
+
+| Mob | Id | Health | Attack | Defense | Speed |
+|---|---|---|---|---|---|
+| Void slime | 16 | 160 | 34 | 10 | 170 |
+| Void zombie | 17 | 200 | 40 | 12 | 110 |
+| Void bat | 18 | 80 | 24 | 6 | 210 |
+
+They appear at any time of the day, as it is always dark enough, and don't leave at dawn. The zombie breaks doors twice as fast as the others.
+
+- **Sprites**: `Tools/GenerateVoidSprites.ps1` draws the blocks and the ore, their icons, the plants and the zombie, `Tools/GenerateMetalGearSprites.ps1` the ingot, `Tools/GenerateSlimeSprites.ps1` the slime, `Tools/GenerateCaveBatSprites.ps1` the bat, and `Tools/GenerateWoodenBlockSprites.ps1` the wood. `GrassAutotile` recolors the grass and `TreeAutotile` draws the trees when the game starts.
+
 ## Landscapes
 
-The forest, the tundra forest and the desert each have a landscape behind the surface, in three layers: `Hills_Back`, `Hills_Middle` and `Hills_Front`. It fades into the next one when the player changes biome (`SceneryFade`), while the sky and the clouds stay the same. Caves and the sky keep the last one.
+The forest, the tundra forest, the desert and the void each have a landscape behind the surface, in three layers: `Hills_Back`, `Hills_Middle` and `Hills_Front`. It fades into the next one when the player changes biome (`SceneryFade`), while the sky and the clouds stay the same. Caves and the sky keep the last one.
 
 - **Images**: `Tools/GenerateSurfaceBackgrounds.ps1` draws them.
 - **New landscape**: put its three images in a folder of `Content/Layers` and in `Content.mgcb`, and add the folder to `BackgroundManager.LandscapeFolders`.
@@ -340,7 +375,7 @@ The main menu shows the landscape of the forest.
 
 Mining the base of a trunk, or the ground under it, brings down the whole tree; mining higher up brings down what is above. Wide trunks stand until both halves are cut. Each piece of trunk gives 1 to 3 of the [wood](#wood) of its tree and has a 10% chance of a tree seed (see `TreeTrunk` in `Tiles.json`); leaves give nothing. `TreeFelling` decides what falls.
 
-A tree seed used on flat grass, sand or snow becomes a sapling, which `SaplingManager` turns into a tree after 5 to 10 minutes of play (`MinGrowTime`, `MaxGrowTime`), also while the player is far away. On sand the tree is a palm, and on snow a pine covered in snow (`TreeSpecies.SnowyPine`). Without enough room it waits. Mining a sapling gives the seed back.
+A tree seed used on flat grass, void grass, sand or snow becomes a sapling, which `SaplingManager` turns into a tree after 5 to 10 minutes of play (`MinGrowTime`, `MaxGrowTime`), also while the player is far away. On sand the tree is a palm, and on snow a pine covered in snow (`TreeSpecies.SnowyPine`), and in [the void](#the-void) a dead tree. Without enough room it waits. Mining a sapling gives the seed back.
 
 Some of the trees on grass are ipes (`WorldDecorator.IpeChance`), of the genus Handroanthus: yellow (*H. albus*), pink (*H. heptaphyllus*), purple (*H. impetiginosus*) and white (*H. roseoalbus*). They are always in bloom. Each blossom has a 3% chance of the seed of its color, whether it is mined on its own or comes down with the tree; the trunks give ipe wood but no seeds. Ipe seeds are planted like tree seeds, but only on grass, and always grow into an ipe of the same color.
 
@@ -399,22 +434,25 @@ Crystals and fungal rocks give off a faint light. Each kind has five sprites, of
 
 ## Mining
 
-Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which breaks when that reaches its `Hardness` (`Tiles.json`). The table is for the plain pickaxe, which has 20 and new players no longer get. Copper has 30, bronze 40 and iron 50, which need fewer. Each swing is a blow, and those of the copper pickaxe are slower: 0.3 seconds instead of 0.25.
+Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which breaks when that reaches its `Hardness` (`Tiles.json`). The table is for the plain pickaxe, which has 20 and new players no longer get. Copper has 30, bronze 40, iron 50 and the void one 70, which need fewer. Each swing is a blow, and those of the copper pickaxe are slower: 0.3 seconds instead of 0.25.
 
 | Blows | Hardness | Blocks |
 | --- | --- | --- |
 | 1 | up to 20 | Leaves, plants, torches and lanterns |
 | 2 | up to 40 | Dirt, clay, mud, sand, snow, glass, wooden blocks and platforms, cactus, roof tiles, mud bricks, fungal stems |
-| 3 | up to 60 | Stone, ice, sandstone, clay bricks, copper and tin ore, tree trunks, stations and chests |
+| 3 | up to 60 | Stone, ice, sandstone, clay bricks, copper and tin ore, tree trunks, stations and chests, void dirt |
 | 4 | up to 80 | Granite, stone and sandstone bricks, iron ore, ipe trunks |
+| 5 | up to 100 | Void stone, leaves of the void trees |
+| 7 | up to 140 | Void granite and void ore |
+| 25 | up to 500 | Trunks of the void trees |
 
 Grass and moss take one more, which scrapes them off. Placed items have their `Hardness` in `Items.json`.
 
-- **Sounds**: `Map.BlockHit` is raised by every blow to a block, and `SoundManager.GetHitSound` says what is heard. Dirt, clay, mud and fungal grass share the `dig_dirt` files; the other blocks have no sound yet.
+- **Sounds**: `Map.BlockHit` is raised by every blow to a block, and `SoundManager.GetHitSound` says what is heard. Dirt, void dirt, clay, mud and their grass share the `dig_dirt` files; the other blocks have no sound yet.
 
 ## Blended edges
 
-Where two natural materials meet, the softer one spills over the edge of the harder one: snow over sand, sand over sandstone, sandstone over mud, mud over dirt, dirt over clay, clay over ice, ice over stone, and stone over granite. Iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
+Where two natural materials meet, the softer one spills over the edge of the harder one: void dirt over void stone, void stone over snow, snow over sand, sand over sandstone, sandstone over mud, mud over dirt, dirt over clay, clay over ice, ice over stone, and stone over granite, also that of the void. Iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
 
 - **Blend another block**: give it a rank in `BlendAutotile.CreateRanks`. The ones above granite also need their texture in `Textures`, in the same order.
 
@@ -459,17 +497,17 @@ The `Defense` of everything worn adds up, and is taken from the damage of each h
 
 The panel below the inventory sums up the stats of the player (`PlayerStats`). "6 (4 + 2) defense" is the total, then what the pieces, the complete sets and the potions give, without those that give nothing. While something multiplies the defense, like [broken armor](#status-effects), the total is what is left, and a line below says by how much it changes. The other [bonuses](#bonuses), also those of the weapon in the hand, only show when something gives them. The panel scrolls if they don't fit. An open chest takes the place of the panel.
 
-Armor is made at the anvil from ingots of copper, bronze or iron, 20 for the whole set:
+Armor is made at the anvil from ingots of copper, bronze, iron or the void, 20 for the whole set:
 
-| Piece | Ingots | Copper | Bronze | Iron |
-|---|---|---|---|---|
-| Helmet | 4 | 1 | 2 | 2 |
-| Chestplate | 6 | 2 | 2 | 3 |
-| Leggings | 5 | 2 | 2 | 2 |
-| Boots | 3 | 1 | 1 | 1 |
-| Gloves | 2 | 1 | 1 | 1 |
-| Bonus of the whole set | | 1 | 3 | 5 |
-| **Total defense** | **20** | **8** | **11** | **14** |
+| Piece | Ingots | Copper | Bronze | Iron | Void |
+|---|---|---|---|---|---|
+| Helmet | 4 | 1 | 2 | 2 | 3 |
+| Chestplate | 6 | 2 | 2 | 3 | 4 |
+| Leggings | 5 | 2 | 2 | 2 | 3 |
+| Boots | 3 | 1 | 1 | 1 | 2 |
+| Gloves | 2 | 1 | 1 | 1 | 2 |
+| Bonus of the whole set | | 1 | 3 | 5 | 7 |
+| **Total defense** | **20** | **8** | **11** | **14** | **21** |
 
 A piece of a better metal never protects less, but the bonus of the whole set is most of what makes it worth it.
 
@@ -599,10 +637,11 @@ A `Spawn` rule can also have a `Layer`, the only one where the mob appears, and 
 | Sand (desert only) | 6 | 40 | 12 | 3 | 120 | 380 | 1.5 s | 12% |
 | Ice (tundra forest only) | 7 | 45 | 10 | 3 | 110 | 380 | 1.5 s | 12% |
 | Fungal (fungal caves only) | 10 | 45 | 12 | 3 | 120 | 400 | 1.3 s | 12% |
+| Void ([the void](#the-void) only) | 16 | 160 | 34 | 10 | 170 | 460 | 1 s | 15% |
 
 `TopLayer` is the highest layer where a mob appears; it also appears in those below. The miner zombie uses `Underground`, so it only appears below the caverns, down to the depths.
 
-A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`, snow or ice is `TundraForest`. Air doesn't count, and where another block is the most common, there is no biome. These three are only on the surface layer. Below it the only one is `Fungal`, where mud is the most common and there are at least 10 blocks of fungal grass (`MinFungalGrass`). The sand, ice and fungal slimes, the frozen and fungal zombies, the fungal bat and the evil snowman use it. The fungal ones have a `MaxLight` of 0.8, because the grass of their caves shines.
+A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`, snow or ice is `TundraForest`. Air doesn't count, and where another block is the most common, there is no biome. These three are only on the surface layer. The blocks of the void are `Void`, on the surface and below it, and mobs without a `Biome` don't appear there. Only below the surface there is `Fungal`, where mud is the most common and there are at least 10 blocks of fungal grass (`MinFungalGrass`). The sand, ice and fungal slimes, the frozen and fungal zombies, the fungal bat and the evil snowman use it. The fungal ones have a `MaxLight` of 0.8, because the grass of their caves shines.
 
 
 Mobs with `"MobType": 1` are critters: harmless, and only the player hurts them, enemies leave them alone. They use the same `Spawn` rules, except that `MaxEnemies` and the difficulty don't count for them: at most `MobManager.MaxCritters` are alive at once, besides the enemies, and they stay until the player goes away. The snail appears on the surface of the forest. The glowing snail appears in the dark of the caverns, and lights them because its `WornItem` is the fungus lamp.
@@ -613,7 +652,7 @@ The fungal bat (id 15) is its variant of the [fungal caves](#fungal-caves), and 
 
 - **New enemy**: add it to `Mobs.json` with its hitbox size and a `Spawn` rule, and its sprites to `Content/Entities/<Name>`. Enemies with `AttackPower` hurt the player on contact.
 - **New slime color**: add it to `Tools/GenerateSlimeSprites.ps1`, which recolors the blue slime, and run it. Then add the mob to `Mobs.json` and its sprites to `Content.mgcb`.
-- **Bat sprites**: `Tools/GenerateCaveBatSprites.ps1` draws both bats, the fungal one with other colors and a mushroom on its head.
+- **Bat sprites**: `Tools/GenerateCaveBatSprites.ps1` draws the bats, the fungal one with other colors and a mushroom on its head, and the one of the void with other colors.
 - **Snail sprites**: `Tools/GenerateSnailSprites.ps1` draws both snails, the same drawing with other colors. There is one frame: the game turns it to the side it is on, also on the diagonals of slopes, and swings it around outer corners (`Snail.Slopes.cs`).
 - **Stuck mobs**: a mob that chases the player but gets nowhere for 3 seconds (`Movement.StuckTime`), like behind a high wall or right above the player, goes 4 to 8 tiles away and then chases again. Zombies that are breaking a door stay at it.
 - **Flying**: mobs with the movement `Fly` never stop in mid-air. Their speed changes only little by little, so to turn back they first slow down, and swoop around. They bounce off blocks, water and lava, pass through platforms, and when a block is between them and the player they fly along it for a moment to look for a way around. They appear in the air, and with a `RoostChance` in their `Spawn` rule some of them hang from a ceiling instead. The sprite `<Name>` is the one hanging, and `Walk` the flapping.
@@ -634,7 +673,7 @@ The player goes through ages by working better metals. Mobs only drop the ores o
 |---|---|---|
 | Copper | The start | Copper ore |
 | Bronze | Anything of bronze at the anvil | Tin ore |
-| Iron | Anything of iron at the anvil, or the steel sword | Iron ore |
+| Iron | Anything of iron or of the metal of the void at the anvil, or the steel sword | Iron ore |
 
 Only making an item counts, not smelting ingots nor finding it. Making something of iron first skips the Bronze Age, and unlocks its drops too. Slimes and bats have a 5% chance of leaving each ore, zombies and evil snowmen 8%, and miner zombies, which leave up to 3, 25% for copper and tin and 40% for iron. A banner and a sound announce each new age.
 
@@ -682,7 +721,7 @@ Achievements are things to accomplish, once in each world. They give nothing but
 | Zombie Slayer | Defeating one of each type of zombie |
 | Meltdown | Defeating an evil snowman |
 | Monster Hunter | Defeating 100 enemies |
-| Explorer | Visiting every biome, also the fungal caves |
+| Explorer | Visiting every biome, also the fungal caves and the void |
 | Rock Bottom | Reaching the underworld |
 | Veteran | Reaching level 10 |
 | Legend | Reaching level 30 |

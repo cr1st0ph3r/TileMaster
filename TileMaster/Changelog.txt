@@ -301,3 +301,10 @@
 			They are only for show: nothing collides with them, they give nothing when broken, and blocks and items can be placed over them.
 			Caves are easier to see in: light reaches further through the air, and several blocks into the walls instead of only the first one.
 			Colored light keeps its color as it fades: the light of torches stays orange, instead of turning red where it ends.
+			Add the void to new worlds: a dark and barren shaft of ground, from the surface to the depths, with only 20% of the daylight. Half of its lakes are lava.
+			Its dirt, stone and granite are twice as hard as the common ones. Void grass only grows on void dirt, glows faintly, and lava does nothing to it.
+			Few trees stand in it, dead and very dark. They are ten times as hard as the others, and give void wood, for crafting and for void wood blocks.
+			The void slime, the void zombie and the void bat live there, much stronger than any other enemy, and nothing else does. They drop more ore, and rings more often.
+			The void has its own landscape. Small worlds have a narrower one, or none if there is no room left.
+			Add void ore, a metal only found in the void. The furnace smelts two into a void ingot.
+			Add void armor, a void sword and a void pickaxe, made at the anvil from void ingots. They are better than those of iron, and the sword beats the steel one.

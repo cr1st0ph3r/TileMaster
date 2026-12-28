@@ -9,8 +9,8 @@ namespace TileMaster.Manager
     /// </summary>
     /// <remarks>
     /// There is one weather for the whole world, which goes on day and night. It only rains in the forest: in the
-    /// tundra forest it snows instead, and in the desert a rainy world is overcast. Clouds always come before the rain,
-    /// and each change fades in.
+    /// tundra forest it snows instead, and in the desert and the void a rainy world is overcast. Clouds always come before the rain,
+    /// and each change fades in. The void also takes most of the light away, whatever the weather.
     /// </remarks>
     public class WeatherCycle
     {
@@ -25,6 +25,12 @@ namespace TileMaster.Manager
         /// can appear on the surface then.
         /// </summary>
         public const float RainBrightness = 0.5f;
+
+        /// <summary>Part of the light of the day that reaches the void.</summary>
+        public const float VoidDaylight = 0.2f;
+
+        /// <summary>The same at night, which is dim already. It leaves about as little as the day.</summary>
+        public const float VoidMoonlight = 0.4f;
 
         private const float OvercastCloudCover = 0.85f;
 
@@ -61,6 +67,9 @@ namespace TileMaster.Manager
         /// <summary>How hard it snows where the player is, from 0 to 1.</summary>
         public float SnowAmount { get; private set; }
 
+        /// <summary>How much the void darkens the sky where the player is, from 0 to 1.</summary>
+        public float Gloom { get; private set; }
+
         /// <summary>Whether it rains where the player is. Changes halfway through the fade.</summary>
         public bool IsRaining => RainAmount > 0.5f;
 
@@ -80,7 +89,7 @@ namespace TileMaster.Manager
         public float Stars => dayNight.Stars * SunOpacity;
 
         /// <summary>Opacity of the sun and the moon, from 0 to 1.</summary>
-        public float SunOpacity => 1f - CloudCover;
+        public float SunOpacity => (1f - CloudCover) * MathHelper.Lerp(1f, VoidDaylight, Gloom);
 
         /// <summary>Starts another weather, which fades in.</summary>
         public void Set(Weather weather)
@@ -140,16 +149,18 @@ namespace TileMaster.Manager
             };
             Brightness = MoveTowards(Brightness, brightness, amount * (1f - RainBrightness));
             CloudCover = MoveTowards(CloudCover, cloudCover, amount);
+            Gloom = MoveTowards(Gloom, biome == Biome.Void ? 1f : 0f, amount);
             bool isSnow = biome == Biome.TundraForest;
             RainAmount = MoveTowards(RainAmount, isSnow ? 0f : rain, amount);
             SnowAmount = MoveTowards(SnowAmount, isSnow ? rain : 0f, amount);
         }
 
-        /// <summary>Darkens a colour of the day. Those of the night are dark enough already, and stay the same.</summary>
+        /// <summary>Darkens a colour of the day. Those of the night are dark enough already, and stay the same outside the void.</summary>
         private Color Dim(Color color)
         {
             // The stars come out as the daylight goes, and there are none while the sun is up
-            float brightness = MathHelper.Lerp(Brightness, 1f, dayNight.Stars);
+            float day = Brightness * MathHelper.Lerp(1f, VoidDaylight, Gloom), night = MathHelper.Lerp(1f, VoidMoonlight, Gloom);
+            float brightness = MathHelper.Lerp(day, night, dayNight.Stars);
             return new Color((int)(color.R * brightness), (int)(color.G * brightness), (int)(color.B * brightness), color.A);
         }
 

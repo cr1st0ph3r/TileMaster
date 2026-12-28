@@ -98,17 +98,21 @@ namespace TileMaster.Test
         [Fact]
         public void AChunkThatWasAway_GrowsAboutAsMuchAsOneThatStayed()
         {
+            // Always the same random numbers, and enough runs for the averages to be close to the real ones, about 1.2 and 1.14
+            const int Runs = 600;
+            var grass = new GrassManager(_map, new Random(1)) { TallGrassChance = 0 };
+
             // 60 ticks, in 60 passes or in 10
             double Grow(int passes)
             {
                 int total = 0;
-                for (int run = 0; run < 200; run++)
+                for (int run = 0; run < Runs; run++)
                 {
                     PlantGrass();
-                    for (int i = 0; i < passes; i++) _map.grass.GrowGrass(1, 60.0 / passes);
+                    for (int i = 0; i < passes; i++) grass.GrowGrass(1, 60.0 / passes);
                     total += CountGrass(_map) - 1;
                 }
-                return total / 200.0;
+                return total / (double)Runs;
             }
             double stayed = Grow(60), away = Grow(GrowthManager.MaxCatchUpPasses);
             Assert.InRange(away, stayed * 0.7, stayed * 1.3);

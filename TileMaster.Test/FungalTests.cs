@@ -190,7 +190,7 @@ namespace TileMaster.Test
             int key = GrassAutotile.ComputeKey(map, map.GetTileAt(10, CeilingY));
             Assert.Equal(GrassAutotile.EncodeKey(GrassAutotile.QuadrantState.None, GrassAutotile.QuadrantState.None,
                 GrassAutotile.QuadrantState.EdgeA, GrassAutotile.QuadrantState.EdgeB), key);
-            Assert.Equal(GrassAutotile.GetSourceRectangle(key, isFungal: true), map.GetTileAt(10, CeilingY).SourceRectangle);
+            Assert.Equal(GrassAutotile.GetSourceRectangle(key, TileType.Mud), map.GetTileAt(10, CeilingY).SourceRectangle);
 
             // Dies like on the other sides when it is covered
             Set(map, 10, CeilingY + 1, TileType.Stone);
@@ -252,7 +252,7 @@ namespace TileMaster.Test
             var grass = map.GetTileAt(X, GroundY);
             map.UpdateModifiedTiles();
             var fungal = grass.SourceRectangle;
-            Assert.Equal(GrassAutotile.GetSourceRectangle(GrassAutotile.ComputeKey(map, grass), isFungal: true), fungal);
+            Assert.Equal(GrassAutotile.GetSourceRectangle(GrassAutotile.ComputeKey(map, grass), TileType.Mud), fungal);
 
             for (int x = X - 1; x <= X + 1; x++) Set(map, x, GroundY, TileType.DirtWithGrass);
             map.UpdateModifiedTiles();

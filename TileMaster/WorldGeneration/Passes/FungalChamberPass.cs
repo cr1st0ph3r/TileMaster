@@ -61,7 +61,8 @@ namespace TileMaster.WorldGeneration.Passes
                 for (int y = chamber.Y - chamber.RadiusY - Margin; y <= chamber.Y + chamber.RadiusY + Margin; y += 4)
                 {
                     if (!context.Contains(x, y)) continue;
-                    if ((TileType)context.Tiles[x, y] is TileType.Snow or TileType.Ice or TileType.Sand or TileType.Sandstone) return false;
+                    if ((TileType)context.Tiles[x, y] is TileType.Snow or TileType.Ice or TileType.Sand or TileType.Sandstone
+                        or TileType.VoidDirt or TileType.VoidStone) return false;
                 }
             }
             return true;

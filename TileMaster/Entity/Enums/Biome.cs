@@ -6,7 +6,9 @@ namespace TileMaster.Entity.Enums
         Forest = 0,
         Desert = 1,
         TundraForest = 2,
-        /// <summary>Caves of mud and fungal grass. The only one underground.</summary>
-        Fungal = 3
+        /// <summary>Caves of mud and fungal grass. Only underground.</summary>
+        Fungal = 3,
+        /// <summary>The dark and barren ground of the void. The only one both on the surface and underground.</summary>
+        Void = 4
     }
 }

@@ -211,7 +211,7 @@ namespace TileMaster.Manager
             }
             else if (TreeSpecies.FromSapling(item.TileId) is TreeSpecies species)
             {
-                string soil = species == TreeSpecies.Fungal ? "fungal grass" : species.GrowsOn((int)TileType.Sand) ? "grass, sand or snow" : "grass";
+                string soil = species == TreeSpecies.Fungal ? "fungal grass" : species.GrowsOn((int)TileType.Sand) ? "grass, void grass, sand or snow" : "grass";
                 string seed = species == TreeSpecies.Fungal ? "Fungus" : species == TreeSpecies.Common ? "Tree seeds" : "Ipe seeds";
                 Hint($"{seed} can only be planted on flat {soil} with nothing above it.");
             }

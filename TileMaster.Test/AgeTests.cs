@@ -43,6 +43,7 @@ namespace TileMaster.Test
         [InlineData(Items.IronBoots, Age.Iron)]
         [InlineData(Items.IronBucket, Age.Iron)]
         [InlineData(Items.SteelSword, Age.Iron)]
+        [InlineData(Items.VoidSword, Age.Iron)]
         public void MakingAnItem_BringsThePlayerToItsAge(Items item, Age expected)
         {
             Craft(item);
@@ -55,7 +56,7 @@ namespace TileMaster.Test
             foreach (var recipe in new CraftingManager().Recipes.Where(r => r.RequiredStation == "Anvil"))
             {
                 bool Uses(Items item) => recipe.Ingredients.Any(i => i.ItemId == (int)item);
-                Age? expected = Uses(Items.IronIngot) ? Age.Iron : Uses(Items.BronzeIngot) ? Age.Bronze : null;
+                Age? expected = Uses(Items.IronIngot) || Uses(Items.VoidIngot) ? Age.Iron : Uses(Items.BronzeIngot) ? Age.Bronze : null;
                 Assert.True(expected == Global.ReferenceItems[recipe.OutputItemId].Age, recipe.Name);
             }
         }
@@ -89,7 +90,7 @@ namespace TileMaster.Test
             _player.Age = age;
             var mobs = new MobManager(_map, _player, null, new Random(1));
             var references = DataLoader.LoadMobs(Global.ReferenceItems).Where(m => m.MobType == MobType.Enemy).ToList();
-            Assert.Equal(14, references.Count);
+            Assert.Equal(17, references.Count);
 
             foreach (var reference in references)
             {

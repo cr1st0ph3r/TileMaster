@@ -153,9 +153,10 @@ namespace TileMaster.Manager
         /// <summary>What is heard with each blow to a block, or null for those that have no sound yet.</summary>
         public static Sound? GetHitSound(int tileId) => (TileType)tileId switch
         {
-            TileType.Dirt or TileType.DirtWithGrass or TileType.Clay or TileType.Mud or TileType.FungalGrass => Sound.DigDirt,
-            TileType.Stone or TileType.Granite or TileType.Sandstone or TileType.Stalactite or TileType.Stalagmite
-                or TileType.IronOre or TileType.CopperOre or TileType.TinOre
+            TileType.Dirt or TileType.DirtWithGrass or TileType.Clay or TileType.Mud or TileType.FungalGrass
+                or TileType.VoidDirt or TileType.VoidGrass => Sound.DigDirt,
+            TileType.Stone or TileType.Granite or TileType.VoidStone or TileType.VoidGranite or TileType.Sandstone or TileType.Stalactite or TileType.Stalagmite
+                or TileType.IronOre or TileType.CopperOre or TileType.TinOre or TileType.VoidOre
                 or TileType.StoneBrick or TileType.SandstoneBrick or TileType.ClayBrick or TileType.MudBrick or TileType.RoofTiles
                 or TileType.MossyRocks or TileType.Rubble or TileType.GraniteRubble or TileType.SandstoneRocks or TileType.IceRocks
                 or TileType.Crystals or TileType.FungalRocks
@@ -205,7 +206,7 @@ namespace TileMaster.Manager
         private static bool IsCave(Layer layer) => layer == Layer.Caverns || layer == Layer.Underground;
 
         /// <summary>The place whose background is heard, or null where there is silence.</summary>
-        /// <param name="biome">The biome of the surface. Those of the caves sound like the rest of them.</param>
+        /// <param name="biome">The biome of the surface. Those of the caves sound like the rest of them, and the void like a cave.</param>
         /// <param name="isRaining">Whether it rains outside. The animals are quiet meanwhile.</param>
         public static Ambience? GetAmbience(Layer layer, Biome? biome, bool isRaining = false)
         {
@@ -216,6 +217,7 @@ namespace TileMaster.Manager
                 Biome.Forest => Ambience.Forest,
                 Biome.Desert => Ambience.Desert,
                 Biome.TundraForest => Ambience.Tundra,
+                Biome.Void => Ambience.Caves,
                 _ => null
             };
         }

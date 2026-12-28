@@ -15,7 +15,7 @@ namespace TileMaster.Test
         private const int GroundY = 45;
         private const int X = 48;
 
-        private static readonly Items[] Woods = { Items.Wood, Items.BorealWood, Items.PalmWood, Items.IpeWood };
+        private static readonly Items[] Woods = { Items.Wood, Items.BorealWood, Items.PalmWood, Items.IpeWood, Items.VoidWood };
 
         private readonly Map.Map _map = TestHelper.CreateTestMap(3, 2);
         private readonly CraftingManager _crafting = new CraftingManager();
@@ -34,6 +34,7 @@ namespace TileMaster.Test
         [InlineData(TileType.Snow, false, Items.BorealWood)]
         [InlineData(TileType.Sand, false, Items.PalmWood)]
         [InlineData(TileType.DirtWithGrass, true, Items.IpeWood)]
+        [InlineData(TileType.VoidGrass, false, Items.VoidWood)]
         public void EachTree_OnlyGivesItsOwnWood(TileType soil, bool isIpe, Items wood)
         {
             for (int x = 0; x < _map.TilesWide; x++)
@@ -51,7 +52,7 @@ namespace TileMaster.Test
                 for (int x = X; x <= X + 1; x++) // some trunks are two tiles wide
                 {
                     var foot = _map.GetTileAt(x, GroundY - 1);
-                    if (TreeSpecies.IsTrunk(foot.TileId)) drops.AddRange(_map.PerformActionOnTile(foot.ChunkId, foot.GlobalId, ToolAction.MineBlock).Select(i => i.Name));
+                    if (TreeSpecies.IsTrunk(foot.TileId)) drops.AddRange(TestHelper.Mine(_map, foot, null!).Select(i => i.Name));
                 }
                 drops.AddRange(_map.UpdateModifiedTiles().Select(f => f.Item.Name));
 
@@ -64,7 +65,7 @@ namespace TileMaster.Test
         [MemberData(nameof(EveryWood))]
         public void AnyWood_MakesEverythingButTheBlocksOfOthers(Items wood)
         {
-            var blocks = new[] { Items.WoodenBlock, Items.BorealWoodBlock, Items.PalmWoodBlock, Items.IpeWoodBlock };
+            var blocks = new[] { Items.WoodenBlock, Items.BorealWoodBlock, Items.PalmWoodBlock, Items.IpeWoodBlock, Items.VoidWoodBlock };
             var recipes = _crafting.Recipes.Where(r => r.Ingredients.Any(i => Woods.Any(w => i.Accepts((int)w)))).ToList();
             Assert.True(recipes.Count > 15);
 

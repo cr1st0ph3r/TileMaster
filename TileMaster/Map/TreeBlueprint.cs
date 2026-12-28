@@ -24,7 +24,9 @@ namespace TileMaster.Map
         /// <summary>Straight trunk that opens into three limbs with round crowns, like a vase. The shape of the ipes.</summary>
         Ipe,
         /// <summary>A giant mushroom, sometimes with a small one on its side. The shape of the fungal trees.</summary>
-        Mushroom
+        Mushroom,
+        /// <summary>Crooked trunk with bare branches, and only a few clumps of leaves left at the ends of some. The shape of the trees of the void.</summary>
+        Dead
     }
 
     /// <summary>
@@ -73,6 +75,7 @@ namespace TileMaster.Map
                 case TreeShape.Palm: tree.BuildPalm(); break;
                 case TreeShape.Ipe: tree.BuildIpe(); break;
                 case TreeShape.Mushroom: tree.BuildMushroom(); break;
+                case TreeShape.Dead: tree.BuildDead(); break;
                 default: tree.BuildOak(); break;
             }
             tree.TidyLeaves();
@@ -237,6 +240,26 @@ namespace TileMaster.Map
             }
         }
 
+        private void BuildDead()
+        {
+            int side = RandomSide();
+            var bend = Limb(new Point(0, 0), 0, random.Next(4, 7));
+            bend = Limb(bend, side * random.Next(1, 3), random.Next(2, 4));
+            var high = Limb(bend, -side * random.Next(1, 4), random.Next(4, 7));
+            var low = Limb(bend, side * random.Next(3, 6), random.Next(1, 4));
+
+            // Only one end always keeps a few leaves
+            Crown(high, Range(1.6, 2.3), Range(1.3, 1.7));
+            if (random.Next(3) == 0) Crown(low, Range(1.4, 2.0), Range(1.2, 1.5));
+
+            int branches = random.Next(1, 4);
+            for (int i = 0; i < branches; i++)
+            {
+                side = -side;
+                Branch(Clearance - 1 + i * 2, side, random.Next(2, 5), random.Next(1, 3), 0, 0);
+            }
+        }
+
         /// <summary>Adds the domed cap of a mushroom, flat at the bottom, on top of a stem.</summary>
         private void Cap(Point top, int radius, int rows)
         {
@@ -264,7 +287,7 @@ namespace TileMaster.Map
 
         /// <summary>
         /// Adds a side branch with a crown to the trunk, at the given height or the closest one above where it does not
-        /// touch other wood. Adds nothing if there is no such place.
+        /// touch other wood. Adds nothing if there is no such place. Without a radius, the branch is bare.
         /// </summary>
         private void Branch(int height, int side, int length, int up, double crownRadiusX, double crownRadiusY)
         {
@@ -282,7 +305,7 @@ namespace TileMaster.Map
                 if (!free || !wood.Contains(new Point(start.X, start.Y + 1))) continue;
 
                 wood.UnionWith(path);
-                Crown(path[path.Count - 1], crownRadiusX, crownRadiusY);
+                if (crownRadiusX > 0) Crown(path[path.Count - 1], crownRadiusX, crownRadiusY);
                 return;
             }
         }

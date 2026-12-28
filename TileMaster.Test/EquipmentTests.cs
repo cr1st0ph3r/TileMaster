@@ -185,6 +185,7 @@ namespace TileMaster.Test
         [InlineData("Copper", new[] { 1, 2, 2, 1, 1 }, 8)]
         [InlineData("Bronze", new[] { 2, 2, 2, 1, 1 }, 11)]
         [InlineData("Iron", new[] { 2, 3, 2, 1, 1 }, 14)]
+        [InlineData("Void", new[] { 3, 4, 3, 2, 2 }, 21)]
         public void MetalArmor_IsMadeFromTwentyIngots_AndProtectsMoreAsASet(string metal, int[] piecesDefense, int setDefense)
         {
             Item Find(string name) => Assert.Single(Global.ReferenceItems, i => i.Name == $"{metal} {name}");

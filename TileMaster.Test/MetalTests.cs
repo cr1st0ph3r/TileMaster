@@ -28,6 +28,7 @@ namespace TileMaster.Test
         [Theory]
         [InlineData(TileType.CopperOre, Items.CopperOre)]
         [InlineData(TileType.TinOre, Items.TinOre)]
+        [InlineData(TileType.VoidOre, Items.VoidOre)]
         public void Ores_GiveThemselvesBackWhenMined_AndHaveThreeTextures(TileType type, Items item)
         {
             var map = TestHelper.CreateTestMap();
@@ -56,6 +57,8 @@ namespace TileMaster.Test
             Assert.Equal(((int)Items.CopperIngot, 3), (Smelt(Items.CopperOre, 6) is var copper ? copper.ItemId : 0, copper.Quantity));
             Assert.Equal(((int)Items.TinIngot, 1), (Smelt(Items.TinOre, 2) is var tin ? tin.ItemId : 0, tin.Quantity));
 
+            Assert.Equal(((int)Items.VoidIngot, 1), (Smelt(Items.VoidOre, 2) is var metal ? metal.ItemId : 0, metal.Quantity));
+
             // In either order, and one metal alone makes nothing
             Assert.Null(Smelt(Items.CopperIngot, 3));
             var bronze = Smelt(Items.TinIngot, 1, Items.CopperIngot, 3);
@@ -80,8 +83,8 @@ namespace TileMaster.Test
         [Fact]
         public void BetterMetals_MakeBetterTools()
         {
-            Assert.Equal(new[] { 15, 20, 26, 32 }, new[] { Items.CopperSword, Items.BronzeSword, Items.IronSword, Items.SteelSword }.Select(i => Get(i).WeaponDamage));
-            Assert.Equal(new[] { 20, 30, 40, 50 }, new[] { Items.Pickaxe, Items.CopperPickaxe, Items.BronzePickaxe, Items.IronPickaxe }.Select(i => Get(i).ToolPower));
+            Assert.Equal(new[] { 15, 20, 26, 32, 42 }, new[] { Items.CopperSword, Items.BronzeSword, Items.IronSword, Items.SteelSword, Items.VoidSword }.Select(i => Get(i).WeaponDamage));
+            Assert.Equal(new[] { 20, 30, 40, 50, 70 }, new[] { Items.Pickaxe, Items.CopperPickaxe, Items.BronzePickaxe, Items.IronPickaxe, Items.VoidPickaxe }.Select(i => Get(i).ToolPower));
         }
 
         [Fact]
@@ -118,6 +121,7 @@ namespace TileMaster.Test
         [InlineData("Copper")]
         [InlineData("Bronze")]
         [InlineData("Iron")]
+        [InlineData("Void")]
         public void Tools_AreMadeAtTheAnvil_FromIngotsAndWood(string metal)
         {
             var recipes = new CraftingManager().Recipes;

@@ -6,7 +6,7 @@ using TileMaster.Util.Noise;
 namespace TileMaster.WorldGeneration.Passes
 {
     /// <summary>
-    /// Covers the bottom of the water that reaches the open sky with clay and mud, whatever the ground was.
+    /// Covers the bottom of the water that reaches the open sky with clay and mud, whatever the ground was, except in the void.
     /// Lakes that are only in caves keep theirs. Must run after all the water is placed.
     /// </summary>
     public class LakeBedPass : IWorldGenPass
@@ -68,6 +68,6 @@ namespace TileMaster.WorldGeneration.Passes
         }
 
         private static bool IsGround(WorldGenContext context, int x, int y) =>
-            context.Contains(x, y) && context.Tiles[x, y] != (int)TileType.Air;
+            context.Contains(x, y) && (TileType)context.Tiles[x, y] is not (TileType.Air or TileType.VoidDirt or TileType.VoidStone);
     }
 }

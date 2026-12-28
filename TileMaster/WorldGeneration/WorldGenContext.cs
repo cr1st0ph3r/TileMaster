@@ -61,6 +61,8 @@ namespace TileMaster.WorldGeneration
         public Desert Desert { get; set; }
         /// <summary>Null if the map is too small to have one.</summary>
         public Tundra Tundra { get; set; }
+        /// <summary>Null if there is no room left for one.</summary>
+        public VoidLand Void { get; set; }
 
         public WorldGenContext(int seed, int width, int height, int groundLevel, int rockLevel)
         {

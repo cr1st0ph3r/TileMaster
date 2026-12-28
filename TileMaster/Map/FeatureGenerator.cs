@@ -23,7 +23,7 @@ namespace TileMaster.Map
         private const int MaxAttempts = 12;
 
         /// <summary>
-        /// Grows a random tree near a tile, on the closest dirt, grass, sand or snow surface (see <see cref="TreeBlueprint"/>).
+        /// Grows a random tree near a tile, on the closest dirt, grass, sand, snow or void surface (see <see cref="TreeBlueprint"/>).
         /// Only air, tall grass and saplings are replaced, and only in chunks that are loaded.
         /// </summary>
         /// <param name="chunkId">1-based chunk ID</param>
@@ -39,7 +39,7 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Plants a random tree, a palm if it is on sand and a pine covered in snow if it is on snow, whose trunk starts at (<paramref name="x"/>, <paramref name="y"/>), the free tile above the soil.
+        /// Plants a random tree, a palm if it is on sand, a pine covered in snow if it is on snow and a dead tree if it is in the void, whose trunk starts at (<paramref name="x"/>, <paramref name="y"/>), the free tile above the soil.
         /// </summary>
         /// <param name="species">One of the <see cref="TreeSpecies.Ipes"/>, <see cref="TreeSpecies.Fungal"/>, or null for the common trees.</param>
         public static bool PlantTree(Map map, int x, int y, Random random, TreeSpecies species = null)
@@ -48,9 +48,11 @@ namespace TileMaster.Map
             int? soil = map.GetTileAt(x, y + 1)?.TileId;
             if (species == TreeSpecies.Common && soil == (int)TileType.Snow) species = TreeSpecies.SnowyPine;
             if (species == TreeSpecies.Common && soil == (int)TileType.Sand) species = TreeSpecies.Palm;
+            if (species == TreeSpecies.Common && soil is (int)TileType.VoidGrass or (int)TileType.VoidDirt) species = TreeSpecies.Void;
             TreeShape? shape = species == TreeSpecies.SnowyPine ? TreeShape.Pine
                 : species == TreeSpecies.Fungal ? TreeShape.Mushroom
                 : species == TreeSpecies.Palm ? TreeShape.Palm
+                : species == TreeSpecies.Void ? TreeShape.Dead
                 : species != TreeSpecies.Common ? TreeShape.Ipe : null;
             for (int attempt = 0; attempt < MaxAttempts; attempt++)
             {

@@ -92,7 +92,7 @@ namespace TileMaster.Manager
                 if (Enum.TryParse(commandParts[1], ignoreCase: true, out Weather weather) && Enum.IsDefined(weather))
                 {
                     _map.weather.Set(weather);
-                    _map.Notify($"Weather set to {weather}" + (_map.weather.Local != weather ? ", but it never rains in the desert" : ""), Color.Green);
+                    _map.Notify($"Weather set to {weather}" + (_map.weather.Local != weather ? ", but it never rains here" : ""), Color.Green);
                 }
                 else
                 {

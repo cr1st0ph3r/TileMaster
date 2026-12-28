@@ -49,7 +49,8 @@ namespace TileMaster.WorldGeneration.Passes
                 for (int nearY = y - Seal; nearY <= y + Seal; nearY++)
                 {
                     if (!context.IsGround(nearX, nearY) ||
-                        (TileType)context.Tiles[nearX, nearY] is TileType.Air or TileType.Snow or TileType.Ice or TileType.FungalGrass) return false;
+                        (TileType)context.Tiles[nearX, nearY] is TileType.Air or TileType.Snow or TileType.Ice or TileType.FungalGrass
+                            or TileType.VoidDirt or TileType.VoidStone or TileType.VoidGranite or TileType.VoidOre) return false;
                 }
             }
             return true;

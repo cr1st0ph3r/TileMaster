@@ -15,6 +15,11 @@
     "Defense": 5
   },
   {
+    "Name": "Void armor",
+    "Items": [ "Void Helmet", "Void Chestplate", "Void Leggings", "Void Boots", "Void Gloves" ],
+    "Defense": 7
+  },
+  {
     "Name": "Cactus armor",
     "Items": [ "Cactus Helmet", "Cactus Chestplate", "Cactus Leggings", "Cactus Boots" ],
     "Defense": 2,

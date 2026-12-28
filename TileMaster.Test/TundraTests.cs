@@ -135,7 +135,8 @@ namespace TileMaster.Test
         public void FrozenEnemies_OnlyAppearInTheDarkOfTheTundra(Mobs type, TileType ground, byte light, bool appears)
         {
             const int GroundRow = 60;
-            var reference = DataLoader.LoadMobs(Global.ReferenceItems ?? DataLoader.LoadItems(null))[(int)type];
+            TestHelper.Initialize();
+            var reference = DataLoader.LoadMobs(Global.ReferenceItems)[(int)type];
             Assert.Equal((int)type, reference.Id);
             var screen = new Rectangle(80 * 16, 45 * 16, 32 * 16, 20 * 16);
             var persistence = new Rectangle(50 * 16, 25 * 16, 92 * 16, 60 * 16);

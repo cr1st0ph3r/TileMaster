@@ -100,7 +100,16 @@ namespace TileMaster.Map
             [TileType.IceRocks] = new Color(162, 211, 238),
             [TileType.Crystals] = new Color(79, 134, 238),
             [TileType.MinerRelics] = new Color(135, 89, 44),
-            [TileType.FungalRocks] = new Color(84, 120, 100)
+            [TileType.FungalRocks] = new Color(84, 120, 100),
+            [TileType.VoidDirt] = new Color(48, 36, 62),
+            [TileType.VoidStone] = new Color(92, 92, 128),
+            [TileType.VoidGranite] = new Color(80, 44, 98),
+            [TileType.VoidOre] = new Color(214, 84, 196),
+            [TileType.VoidGrass] = new Color(112, 72, 176),
+            [TileType.TallVoidGrass] = new Color(134, 92, 200),
+            [TileType.VoidTrunk] = new Color(54, 42, 74),
+            [TileType.VoidLeaf] = new Color(66, 42, 104),
+            [TileType.VoidWoodBlock] = new Color(62, 50, 84)
         };
 
         /// <summary>The color of every possible cell.</summary>

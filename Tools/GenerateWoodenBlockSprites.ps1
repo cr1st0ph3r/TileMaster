@@ -4,7 +4,7 @@
 # UIWoodenBlock.png, UI<Wood>WoodBlock.png   the icons
 # <Wood> Wood\<Wood>Wood.png, UI<Wood>Wood.png  the logs, which are those of Wood.png in other colors
 # atlas.png  gets the common block in the fourth cell of its 7th row, and its four slopes in the 8th row. Each of the
-#            other woods has a row from the 19th on, with the block and then its slopes. Rows are added if missing;
+#            other woods has a row from the 19th on, and the void wood the 47th, with the block and then its slopes. Rows are added if missing;
 #            nothing else in it changes
 #
 # The game turns slopes clockwise once per rotation when it draws them. They are saved turned the other way,
@@ -24,7 +24,8 @@ $woods = @(
     @{ Name = '';       Block = @(3, 6);  Slope = @(0, 7);  Tones = @((New-Color 104 66 38), (New-Color 146 92 50), (New-Color 176 116 64), (New-Color 208 150 90)) },
     @{ Name = 'Boreal'; Block = @(0, 18); Slope = @(1, 18); Tones = @((New-Color 44 30 28), (New-Color 72 50 42), (New-Color 92 66 54), (New-Color 118 88 72)) },
     @{ Name = 'Palm';   Block = @(0, 19); Slope = @(1, 19); Tones = @((New-Color 132 90 46), (New-Color 184 136 78), (New-Color 208 162 100), (New-Color 230 192 130)) },
-    @{ Name = 'Ipe';    Block = @(0, 20); Slope = @(1, 20); Tones = @((New-Color 164 134 94), (New-Color 214 188 144), (New-Color 232 210 170), (New-Color 248 233 202)) })
+    @{ Name = 'Ipe';    Block = @(0, 20); Slope = @(1, 20); Tones = @((New-Color 164 134 94), (New-Color 214 188 144), (New-Color 232 210 170), (New-Color 248 233 202)) },
+    @{ Name = 'Void';   Block = @(0, 46); Slope = @(1, 46); Tones = @((New-Color 18 12 28), (New-Color 44 34 62), (New-Color 62 48 86), (New-Color 90 72 122)) })
 
 # Each letter is a color, a dot is transparent. Case matters. d, n, N and h are the tones of the wood
 $colors = [System.Collections.Generic.Dictionary[string, System.Drawing.Color]]::new()

@@ -27,6 +27,7 @@ namespace TileMaster.Test
         [InlineData(TileType.CopperOre)]
         [InlineData(TileType.TinOre)]
         [InlineData(TileType.IronOre)]
+        [InlineData(TileType.VoidOre)]
         public void BuriedOres_GlowFaintly_OnlyWithTheEffect(TileType ore)
         {
             _map.SetTile(_map.GetTileAt(X + 8, Y), (int)ore);

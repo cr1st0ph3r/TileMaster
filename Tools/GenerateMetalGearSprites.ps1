@@ -1,4 +1,4 @@
-# Generates the sprites of what is made of metal: the armor, swords and pickaxes of iron, copper and bronze, and the ingots of copper, tin and bronze.
+# Generates the sprites of what is made of metal: the armor, swords and pickaxes of iron, copper, bronze and the metal of the void, and the ingots of copper, tin, bronze and the void.
 # Also those of the wooden armor and sword, which are the same in the colors of wood, and of the cactus armor, which has spines too.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateMetalGearSprites.ps1
 #
@@ -24,6 +24,9 @@ $metals = @{
     Copper = @((New-Color 58 26 22), (New-Color 134 62 40), (New-Color 184 92 56), (New-Color 224 138 92), (New-Color 255 206 168), (New-Color 84 54 42))
     Tin    = @((New-Color 56 56 60), (New-Color 134 136 130), (New-Color 178 180 170), (New-Color 214 216 204), (New-Color 252 252 244), (New-Color 122 78 48))
     Bronze = @((New-Color 50 38 20), (New-Color 112 82 34), (New-Color 156 120 50), (New-Color 202 166 82), (New-Color 246 224 152), (New-Color 104 48 40))
+    Void   = @((New-Color 40 12 48), (New-Color 112 30 108), (New-Color 168 48 154), (New-Color 226 96 208), (New-Color 255 204 250), (New-Color 46 38 62))
+    # For the gear of the void: nearly black, with a glint of its ore. The ingot is brighter
+    DarkVoid = @((New-Color 16 8 26), (New-Color 42 24 62), (New-Color 68 38 98), (New-Color 108 60 148), (New-Color 244 120 224), (New-Color 168 48 154))
     # Not a metal, but drawn the same way. The straps are of rope
     Wood   = @((New-Color 48 30 18), (New-Color 98 64 36), (New-Color 134 92 54), (New-Color 170 122 76), (New-Color 204 160 108), (New-Color 206 186 138))
     # The greens of the cactus sword. The shine is the color of the spines
@@ -193,12 +196,13 @@ function Save-Recolored([string]$original, [string]$metal, [string]$name) {
 }
 
 foreach ($metal in 'Iron', 'Copper', 'Bronze') { Save-Armor $metal }
+Save-Armor 'DarkVoid' 'Void'
 Save-Armor 'Wood' 'Wooden' @('Helmet', 'Chestplate', 'Leggings')
 Save-Armor 'Cactus' 'Cactus' @('Helmet', 'Chestplate', 'Leggings', 'Boots')
 Save-Recolored 'Steel Sword' 'Wood' 'Wooden Sword'
-foreach ($metal in 'Copper', 'Tin', 'Bronze') { Save-Recolored 'Iron Ingot' $metal "$metal Ingot" }
-foreach ($metal in 'Iron', 'Copper', 'Bronze') {
-    $colors = if ($metal -eq 'Iron') { 'DarkIron' } else { $metal }
+foreach ($metal in 'Copper', 'Tin', 'Bronze', 'Void') { Save-Recolored 'Iron Ingot' $metal "$metal Ingot" }
+foreach ($metal in 'Iron', 'Copper', 'Bronze', 'Void') {
+    $colors = if ($metal -in 'Iron', 'Void') { "Dark$metal" } else { $metal }
     Save-Recolored 'Steel Sword' $colors "$metal Sword"
     Save-Recolored 'Pickaxe' $colors "$metal Pickaxe"
 }

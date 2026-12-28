@@ -166,7 +166,8 @@ namespace TileMaster.Test
         [Fact]
         public void Atlas_FitsInATexture()
         {
-            const int Width = 96, Height = 352, MaxTextureSize = 4096;
+            const int Width = 96, MaxTextureSize = 4096;
+            int Height = Global.AtlasMap.Values.Max(data => data.Rectangle.Bottom);
             GrassAutotile.ComposeFullAtlas(new Color[Width * Height], Width, Height, out int width, out int height);
             Assert.InRange(width, Width, MaxTextureSize);
             Assert.InRange(height, Height, MaxTextureSize);

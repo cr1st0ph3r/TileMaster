@@ -106,6 +106,7 @@ namespace TileMaster.Manager
         {
             TileType.TreeLeaf => new Color(98, 156, 56),
             TileType.SnowyPineLeaf => new Color(74, 122, 106),
+            TileType.VoidLeaf => new Color(72, 44, 112),
             TileType.YellowIpeBlossom => new Color(246, 200, 54),
             TileType.PinkIpeBlossom => new Color(240, 146, 188),
             TileType.PurpleIpeBlossom => new Color(184, 100, 200),

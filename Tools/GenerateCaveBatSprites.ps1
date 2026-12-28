@@ -1,4 +1,5 @@
-# Generates the sprites of the cave bat, and of the fungal one: the same with other colors, a mushroom for a hat and spots on the wings.
+# Generates the sprites of the cave bat, of the fungal one: the same with other colors, a mushroom for a hat and spots on the wings,
+# and of the void one, which only has other colors.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateCaveBatSprites.ps1
 # Sprites face right, like every other mob.
 #
@@ -41,6 +42,17 @@ $fungalColors['d'] = New-Color 16 84 78       # cap
 $fungalColors['c'] = New-Color 36 158 134
 $fungalColors['C'] = New-Color 104 218 170
 $fungalColors['s'] = New-Color 214 255 222    # spots
+
+# Close to those of the other void mobs, see GenerateVoidSprites.ps1
+$voidColors = [System.Collections.Generic.Dictionary[string, System.Drawing.Color]]::new()
+$voidColors['o'] = New-Color 14 8 24
+$voidColors['b'] = New-Color 32 22 48
+$voidColors['f'] = New-Color 52 38 76
+$voidColors['F'] = New-Color 84 64 116
+$voidColors['w'] = New-Color 54 26 92
+$voidColors['W'] = New-Color 92 50 146
+$voidColors['e'] = New-Color 255 92 246
+$voidColors['t'] = New-Color 240 226 255
 
 $roosting = @(
     '.............oo.oo..............',
@@ -167,6 +179,7 @@ function Save-Bat([string]$name, $colors, $roosting, $up, $level, $down) {
 }
 
 Save-Bat 'Cave Bat' $colors $roosting $up $level $down
+Save-Bat 'Void Bat' $voidColors $roosting $up $level $down
 Save-Bat 'Fungal Bat' $fungalColors `
     (Add-Fungi $roosting $hangingHat 13 @(@(12, 5), @(18, 8))) `
     (Add-Fungi $up $hat 1 @(@(3, 3), @(7, 6), @(26, 3), @(23, 6))) `

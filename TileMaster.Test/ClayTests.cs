@@ -95,6 +95,7 @@ namespace TileMaster.Test
                         if (!IsSoil(below)) rockBeds++;
                         continue;
                     }
+                    if ((TileType)below is TileType.VoidDirt or TileType.VoidStone or TileType.VoidGranite) continue; // the void keeps its own ground
                     Assert.True(IsSoil(below), $"{(TileType)below} at ({x}, {y + 1})");
                     found.Add((TileType)below);
                     bed++;

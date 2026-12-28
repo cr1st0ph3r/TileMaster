@@ -76,6 +76,15 @@
         IceRocks = 70,
         Crystals = 71,
         MinerRelics = 72,
-        FungalRocks = 73
+        FungalRocks = 73,
+        VoidDirt = 74,
+        VoidStone = 75,
+        VoidGranite = 76,
+        VoidGrass = 77,
+        TallVoidGrass = 78,
+        VoidTrunk = 79,
+        VoidLeaf = 80,
+        VoidWoodBlock = 81,
+        VoidOre = 82
     }
 }

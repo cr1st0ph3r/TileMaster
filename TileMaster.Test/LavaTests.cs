@@ -229,7 +229,7 @@ namespace TileMaster.Test
         [InlineData(1)]
         [InlineData(4321)]
         [InlineData(73210455)]
-        public void GeneratedWorld_HasLavaOnlyInTheDepths(int seed)
+        public void GeneratedWorld_HasLavaOnlyInTheDepthsAndTheVoid(int seed)
         {
             var world = WorldGenerator.Generate(
                 new WorldGenContext(seed, 48 * Global.ChunkSize, 24 * Global.ChunkSize, Global.GroundLevel, Global.RockLevel),
@@ -240,8 +240,10 @@ namespace TileMaster.Test
                 for (int y = 0; y < world.Height; y++)
                 {
                     if (!world.Lava[x, y]) continue;
-                    lava++;
-                    Assert.True(y >= world.LavaLevel, $"lava at row {y}, above {world.LavaLevel}");
+                    // A lake of the void can reach a bit further than its edge
+                    bool isInVoid = world.Void != null && x > world.Void.Left - 60 && x < world.Void.Right + 60;
+                    if (y >= world.LavaLevel) lava++;
+                    Assert.True(y >= world.LavaLevel || isInVoid, $"lava at row {y}, above {world.LavaLevel}");
                     Assert.True(world.Water[x, y] > 0);
                     Assert.Equal((int)TileType.Air, world.Tiles[x, y]);
                 }

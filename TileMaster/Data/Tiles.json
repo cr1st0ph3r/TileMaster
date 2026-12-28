@@ -814,5 +814,105 @@
     "IsSolid": false,
     "Color": "White",
     "Hardness": 5
+  },
+  {
+    "Id": 74,
+    "Name": "VoidDirt",
+    "TextureName": "VoidDirt",
+    "TileId": 74,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 60
+  },
+  {
+    "Id": 75,
+    "Name": "VoidStone",
+    "TextureName": "VoidStone",
+    "TileId": 75,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 100
+  },
+  {
+    "Id": 76,
+    "Name": "VoidGranite",
+    "TextureName": "VoidGranite",
+    "TileId": 76,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 140
+  },
+  {
+    "Id": 77,
+    "Name": "VoidGrass",
+    "TextureName": "VoidDirt",
+    "LightColorName": "MediumPurple",
+    "LightIntensity": 0.55,
+    "TileId": 77,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 60
+  },
+  {
+    "Id": 78,
+    "Name": "TallVoidGrass",
+    "TextureName": "TallVoidGrass",
+    "LightColorName": "MediumPurple",
+    "LightIntensity": 0.55,
+    "TileId": 78,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 10
+  },
+  {
+    "Id": 79,
+    "Name": "VoidTrunk",
+    "TextureName": "TreeTrunk",
+    "DropItem": "Void Wood",
+    "DropMin": 1,
+    "DropMax": 3,
+    "BonusDropItem": "Tree Seed",
+    "BonusDropChance": 0.1,
+    "TileId": 79,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 500
+  },
+  {
+    "Id": 80,
+    "Name": "VoidLeaf",
+    "TextureName": "TreeLeaf",
+    "TileId": 80,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 100
+  },
+  {
+    "Id": 81,
+    "Name": "VoidWoodBlock",
+    "TextureName": "VoidWoodBlock",
+    "TileId": 81,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 30
+  },
+  {
+    "Id": 82,
+    "Name": "VoidOre",
+    "TextureName": "VoidOre",
+    "TileId": 82,
+    "IsOre": true,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 140
   }
 ]

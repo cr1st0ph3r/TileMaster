@@ -48,11 +48,11 @@ namespace TileMaster.Map
         private const int LeafTileCount = LeafKeyCount * LeafVariants * LeafShades;
 
         // The tiles of each trunk come first in the atlas, and then those of each kind of leaves, in this order
-        private static readonly TileType[] Trunks = { TileType.TreeTrunk, TileType.BorealTrunk, TileType.PalmTrunk, TileType.IpeTrunk, TileType.FungalTrunk };
+        private static readonly TileType[] Trunks = { TileType.TreeTrunk, TileType.BorealTrunk, TileType.PalmTrunk, TileType.IpeTrunk, TileType.FungalTrunk, TileType.VoidTrunk };
         private static readonly TileType[] LeafTypes =
         {
             TileType.TreeLeaf, TileType.YellowIpeBlossom, TileType.PinkIpeBlossom, TileType.PurpleIpeBlossom, TileType.WhiteIpeBlossom,
-            TileType.SnowyPineLeaf, TileType.FungalCap
+            TileType.SnowyPineLeaf, TileType.FungalCap, TileType.VoidLeaf
         };
         private static readonly int TileCount = WoodKeyCount * Trunks.Length + LeafTileCount * LeafTypes.Length;
 
@@ -234,6 +234,7 @@ namespace TileMaster.Map
                     TileType.PalmTrunk => new Color(172, 134, 88),
                     TileType.IpeTrunk => new Color(122, 104, 92),
                     TileType.FungalTrunk => new Color(198, 202, 178),
+                    TileType.VoidTrunk => new Color(52, 42, 70),
                     _ => Average(ReadTile(source, width, "TreeTrunk1"))
                 };
                 for (int key = 0; key < WoodKeyCount; key++) Write(GetWoodRectangle(trunk, key), DrawWood(key, bark));
@@ -529,6 +530,7 @@ namespace TileMaster.Map
                 case TileType.PurpleIpeBlossom: colors = (new Color(62, 22, 88), new Color(158, 68, 176), new Color(224, 150, 232)); break;
                 case TileType.WhiteIpeBlossom: colors = (new Color(112, 104, 134), new Color(222, 214, 226), new Color(255, 253, 248)); break;
                 case TileType.FungalCap: colors = (new Color(10, 58, 66), new Color(36, 158, 134), new Color(206, 255, 214)); break;
+                case TileType.VoidLeaf: colors = (new Color(14, 8, 26), new Color(46, 28, 74), new Color(104, 66, 150)); break;
                 case TileType.SnowyPineLeaf: return SnowyPinePalette;
                 default: return null;
             }

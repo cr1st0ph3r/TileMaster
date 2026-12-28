@@ -17,7 +17,8 @@ namespace TileMaster.Manager
     /// <item>Lava kills grass and tall grass up to <see cref="LavaRange"/> tiles away, and nothing grows back there while it stays.</item>
     /// </list>
     /// Fungal grass follows the same rules, on mud instead of dirt, but it also grows on the bottom of blocks, so ceilings get it too.
-    /// The two never turn into each other.
+    /// Void grass follows those of the common grass, on void dirt, but lava does nothing to it: it even grows below it.
+    /// None of them turns into another.
     /// </remarks>
     public class GrassManager
     {
@@ -40,6 +41,7 @@ namespace TileMaster.Manager
         {
             TileType.Dirt => TileType.DirtWithGrass,
             TileType.Mud => TileType.FungalGrass,
+            TileType.VoidDirt => TileType.VoidGrass,
             _ => null
         };
 
@@ -48,19 +50,27 @@ namespace TileMaster.Manager
         {
             TileType.DirtWithGrass => TileType.Dirt,
             TileType.FungalGrass => TileType.Mud,
+            TileType.VoidGrass => TileType.VoidDirt,
             _ => null
         };
 
         /// <summary>Whether a tile is mud or fungal grass, which also grows on the bottom of blocks.</summary>
         public static bool IsFungal(int tileId) => (TileType)tileId is TileType.Mud or TileType.FungalGrass;
 
+        /// <summary>Whether a tile is void dirt or one of the plants of the void, which lava does not harm.</summary>
+        private static bool IsVoid(int tileId) => (TileType)tileId is TileType.VoidDirt or TileType.VoidGrass or TileType.TallVoidGrass;
+
         public static bool IsGrass(int tileId) => GetSoilOf(tileId) != null;
 
         /// <summary>Whether a tile is one of the plants that grow over grass, which don't get in the way of anything.</summary>
-        public static bool IsTallGrass(int tileId) => (TileType)tileId is TileType.TallGrass or TileType.TallFungalGrass;
+        public static bool IsTallGrass(int tileId) => (TileType)tileId is TileType.TallGrass or TileType.TallFungalGrass or TileType.TallVoidGrass;
 
-        private static TileType GetTallGrassOf(int grassId) =>
-            grassId == (int)TileType.FungalGrass ? TileType.TallFungalGrass : TileType.TallGrass;
+        private static TileType GetTallGrassOf(int grassId) => (TileType)grassId switch
+        {
+            TileType.FungalGrass => TileType.TallFungalGrass,
+            TileType.VoidGrass => TileType.TallVoidGrass,
+            _ => TileType.TallGrass
+        };
 
         public GrassManager(Map.Map map, Random random = null)
         {
@@ -90,12 +100,12 @@ namespace TileMaster.Manager
 
                 if (IsGrass(tile.TileId))
                 {
-                    if (IsExposed(tile) == false || IsNearLava(tile)) toDirt.Add(tile);
+                    if (IsExposed(tile) == false || IsKilledByLava(tile)) toDirt.Add(tile);
                 }
                 else if (GetGrassOf(tile.TileId) is TileType grass &&
                          IsExposed(tile) == true &&
                          Touches(tile, grass) &&
-                         !IsNearLava(tile) &&
+                         !IsKilledByLava(tile) &&
                          random.NextDouble() < spreadChance)
                 {
                     toGrass.Add(tile);
@@ -113,7 +123,7 @@ namespace TileMaster.Manager
 
         /// <summary>
         /// Whether the tile touches air (any non-solid tile that isn't under water) on its top, left or right,
-        /// or on its bottom if fungal grass grows on it.
+        /// or on its bottom if fungal grass grows on it. For void grass, lava is as good as air.
         /// Null when it is covered on every side that is known but a side is in a chunk that is not loaded.
         /// </summary>
         private bool? IsExposed(Tile tile)
@@ -127,7 +137,7 @@ namespace TileMaster.Manager
                 if (x < 0 || x >= map.TilesWide || y >= map.TilesHigh) continue; // the other borders of the map count as covered
                 var neighbor = map.GetTileAt(x, y);
                 if (neighbor == null) { unknown = true; continue; }            // chunk not loaded
-                if (!neighbor.IsSolid && !neighbor.IsSubmerged) return true;
+                if (!neighbor.IsSolid && (!neighbor.IsSubmerged || (neighbor.IsLava && IsVoid(tile.TileId)))) return true;
             }
             return unknown ? null : false;
         }
@@ -146,6 +156,9 @@ namespace TileMaster.Manager
             return false;
         }
 
+        /// <summary>Whether lava is so close to a kind of grass, or the soil for it, that it can't live there.</summary>
+        private bool IsKilledByLava(Tile tile) => !IsVoid(tile.TileId) && IsNearLava(tile);
+
         /// <summary>Whether there is lava in the tile or up to <see cref="LavaRange"/> tiles away. Blocks in between don't matter.</summary>
         internal bool IsNearLava(Tile tile)
         {
@@ -159,7 +172,7 @@ namespace TileMaster.Manager
             return false;
         }
 
-        /// <summary>Turns a block of dirt or mud into its grass, or back, keeping its slope.</summary>
+        /// <summary>Turns a block of dirt, mud or void dirt into its grass, or back, keeping its slope.</summary>
         internal void SetGrass(Tile tile, bool grass)
         {
             bool isSlope = tile.IsSlope;
@@ -190,7 +203,7 @@ namespace TileMaster.Manager
                 var tileAbove = map.GetTileAt(tile.X, tile.Y - 1);
                 if (tileAbove != null && tileAbove.TileId == (int)TileType.Air && tileAbove.PlacedItem == null &&
                     tileAbove.MultiTileOffset == Microsoft.Xna.Framework.Point.Zero && tileAbove.Water == 0 &&
-                    random.NextDouble() < chance && !IsNearLava(tileAbove))
+                    random.NextDouble() < chance && (IsVoid(tile.TileId) || !IsNearLava(tileAbove)))
                 {
                     map.SetTile(tileAbove.ChunkId, tileAbove.GlobalId, (int)GetTallGrassOf(tile.TileId));
                     changed = true;
@@ -210,7 +223,7 @@ namespace TileMaster.Manager
                 if (tile == null || !IsTallGrass(tile.TileId)) continue;
 
                 var tileBelow = map.GetTileAt(tile.X, tile.Y + 1);
-                if ((tileBelow != null && (tileBelow.IsSlope || !IsGrass(tileBelow.TileId) || (int)GetTallGrassOf(tileBelow.TileId) != tile.TileId)) || IsNearLava(tile))
+                if ((tileBelow != null && (tileBelow.IsSlope || !IsGrass(tileBelow.TileId) || (int)GetTallGrassOf(tileBelow.TileId) != tile.TileId)) || IsKilledByLava(tile))
                 {
                     map.SetTileAsAir(tile);
                     changed = true;

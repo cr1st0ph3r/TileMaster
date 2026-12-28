@@ -17,6 +17,9 @@
         FrozenZombie = 12,
         EvilSnowman = 13,
         CaveBat = 14,
-        FungalBat = 15
+        FungalBat = 15,
+        VoidSlime = 16,
+        VoidZombie = 17,
+        VoidBat = 18
     }
 }

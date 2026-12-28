@@ -431,5 +431,60 @@
     "Output": "Bronze Ingot",
     "OutputQuantity": 4,
     "Time": 3
+  },
+  {
+    "Name": "Void Wood Block",
+    "Ingredients": { "Void Wood": 1 },
+    "Output": "Void Wood Block",
+    "OutputQuantity": 5
+  },
+  {
+    "Name": "Void Ingot",
+    "Station": "Furnace",
+    "Ingredients": { "Void Ore": 2 },
+    "Output": "Void Ingot",
+    "Time": 3
+  },
+  {
+    "Name": "Void Helmet",
+    "Station": "Anvil",
+    "Ingredients": { "Void Ingot": 4 },
+    "Output": "Void Helmet"
+  },
+  {
+    "Name": "Void Chestplate",
+    "Station": "Anvil",
+    "Ingredients": { "Void Ingot": 6 },
+    "Output": "Void Chestplate"
+  },
+  {
+    "Name": "Void Leggings",
+    "Station": "Anvil",
+    "Ingredients": { "Void Ingot": 5 },
+    "Output": "Void Leggings"
+  },
+  {
+    "Name": "Void Boots",
+    "Station": "Anvil",
+    "Ingredients": { "Void Ingot": 3 },
+    "Output": "Void Boots"
+  },
+  {
+    "Name": "Void Gloves",
+    "Station": "Anvil",
+    "Ingredients": { "Void Ingot": 2 },
+    "Output": "Void Gloves"
+  },
+  {
+    "Name": "Void Sword",
+    "Station": "Anvil",
+    "Ingredients": { "Void Ingot": 6, "Any Wood": 1 },
+    "Output": "Void Sword"
+  },
+  {
+    "Name": "Void Pickaxe",
+    "Station": "Anvil",
+    "Ingredients": { "Void Ingot": 8, "Any Wood": 3 },
+    "Output": "Void Pickaxe"
   }
 ]

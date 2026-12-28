@@ -35,6 +35,7 @@ namespace TileMaster.Manager
             (Biome.Forest, "Surface"),
             (Biome.TundraForest, "Tundra"),
             (Biome.Desert, "Desert"),
+            (Biome.Void, "Void"),
         };
 
         public void Load(ContentManager Content, GraphicsDevice graphicsDevice, Player player, DayNightCycle dayNight, WeatherCycle weather)

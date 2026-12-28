@@ -1149,5 +1149,175 @@
     "Name": "FungalRocks5",
     "X": 5,
     "Y": 42
+  },
+  {
+    "Id": 181,
+    "Name": "VoidDirt1",
+    "X": 0,
+    "Y": 43,
+    "Alt": [
+      181,
+      182,
+      183,
+      184
+    ]
+  },
+  {
+    "Id": 182,
+    "Name": "VoidDirt2",
+    "X": 1,
+    "Y": 43
+  },
+  {
+    "Id": 183,
+    "Name": "VoidDirt3",
+    "X": 2,
+    "Y": 43
+  },
+  {
+    "Id": 184,
+    "Name": "VoidDirt4",
+    "X": 3,
+    "Y": 43
+  },
+  {
+    "Id": 185,
+    "Name": "VoidDirtSlope",
+    "X": 4,
+    "Y": 43
+  },
+  {
+    "Id": 186,
+    "Name": "VoidGrassSlope",
+    "X": 5,
+    "Y": 43
+  },
+  {
+    "Id": 187,
+    "Name": "VoidStone1",
+    "X": 0,
+    "Y": 44,
+    "Alt": [
+      187,
+      188,
+      189
+    ]
+  },
+  {
+    "Id": 188,
+    "Name": "VoidStone2",
+    "X": 1,
+    "Y": 44
+  },
+  {
+    "Id": 189,
+    "Name": "VoidStone3",
+    "X": 2,
+    "Y": 44
+  },
+  {
+    "Id": 190,
+    "Name": "VoidGranite1",
+    "X": 3,
+    "Y": 44,
+    "Alt": [
+      190,
+      191,
+      192
+    ]
+  },
+  {
+    "Id": 191,
+    "Name": "VoidGranite2",
+    "X": 4,
+    "Y": 44
+  },
+  {
+    "Id": 192,
+    "Name": "VoidGranite3",
+    "X": 5,
+    "Y": 44
+  },
+  {
+    "Id": 193,
+    "Name": "TallVoidGrass1",
+    "X": 0,
+    "Y": 45,
+    "Alt": [
+      193,
+      194,
+      195
+    ]
+  },
+  {
+    "Id": 194,
+    "Name": "TallVoidGrass2",
+    "X": 1,
+    "Y": 45
+  },
+  {
+    "Id": 195,
+    "Name": "TallVoidGrass3",
+    "X": 2,
+    "Y": 45
+  },
+  {
+    "Id": 196,
+    "Name": "VoidWoodBlock1",
+    "X": 0,
+    "Y": 46
+  },
+  {
+    "Id": 197,
+    "Name": "VoidWoodBlockSlope",
+    "X": 1,
+    "Y": 46,
+    "Alt": [
+      197,
+      198,
+      199,
+      200
+    ]
+  },
+  {
+    "Id": 198,
+    "Name": "VoidWoodBlockSlope1",
+    "X": 2,
+    "Y": 46
+  },
+  {
+    "Id": 199,
+    "Name": "VoidWoodBlockSlope2",
+    "X": 3,
+    "Y": 46
+  },
+  {
+    "Id": 200,
+    "Name": "VoidWoodBlockSlope3",
+    "X": 4,
+    "Y": 46
+  },
+  {
+    "Id": 201,
+    "Name": "VoidOre1",
+    "X": 3,
+    "Y": 45,
+    "Alt": [
+      201,
+      202,
+      203
+    ]
+  },
+  {
+    "Id": 202,
+    "Name": "VoidOre2",
+    "X": 4,
+    "Y": 45
+  },
+  {
+    "Id": 203,
+    "Name": "VoidOre3",
+    "X": 5,
+    "Y": 45
   }
 ]

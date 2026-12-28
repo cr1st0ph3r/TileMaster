@@ -128,7 +128,7 @@ namespace TileMaster.Test
                     tile.IsOccupied = tile.TileId != (int)TileType.Air;
                 }
 
-            int desert = 0, forest = 0, tundra = 0, columns = 0, tundraColumns = 0, others = 0;
+            int desert = 0, forest = 0, tundra = 0, columns = 0, tundraColumns = 0, inVoid = 0, voidColumns = 0, others = 0;
             for (int x = 0; x < world.Width; x++)
             {
                 var biome = BiomeFinder.GetBiome(map, x, world.Surface[x] - 1);
@@ -144,8 +144,14 @@ namespace TileMaster.Test
                     if (hasBiome) tundraColumns++;
                     if (biome == Biome.TundraForest) tundra++;
                 }
+                else if (world.Void != null && x >= world.Void.Left && x <= world.Void.Right)
+                {
+                    if (hasBiome) voidColumns++;
+                    if (biome == Biome.Void) inVoid++;
+                }
                 else
                 {
+                    if (world.Void == null || x < world.Void.Left - BiomeFinder.HalfWidth || x > world.Void.Right + BiomeFinder.HalfWidth) Assert.NotEqual(Biome.Void, biome);
                     if (x < world.Tundra.Left - BiomeFinder.HalfWidth || x > world.Tundra.Right + BiomeFinder.HalfWidth) Assert.NotEqual(Biome.TundraForest, biome);
                     if (x < world.Desert.Left - BiomeFinder.HalfWidth || x > world.Desert.Right + BiomeFinder.HalfWidth) Assert.NotEqual(Biome.Desert, biome);
                     if (hasBiome) others++;
@@ -155,6 +161,7 @@ namespace TileMaster.Test
             Assert.True(desert > columns * 0.8, $"{desert} of {columns} columns of the desert");
             Assert.True(tundra > tundraColumns * 0.8, $"{tundra} of {tundraColumns} columns of the tundra");
             Assert.True(tundraColumns > (world.Tundra.Right - world.Tundra.Left) / 2, $"only {tundraColumns} columns of the tundra are on the surface layer");
+            Assert.True(inVoid >= voidColumns * 0.8, $"{inVoid} of {voidColumns} columns of the void");
             Assert.True(forest > others * 0.8, $"{forest} of {others} other columns");
         }
     }

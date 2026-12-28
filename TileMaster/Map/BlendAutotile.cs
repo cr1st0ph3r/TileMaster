@@ -19,7 +19,7 @@ namespace TileMaster.Map
     public static class BlendAutotile
     {
         /// <summary>The materials that spill, from the weakest to the strongest. Each one covers those before it, and granite.</summary>
-        private static readonly string[] Textures = { "Stone1", "Ice1", "Clay1", "Dirt1", "Mud1", "Sandstone1", "Sand1", "Snow1" };
+        private static readonly string[] Textures = { "Stone1", "Ice1", "Clay1", "Dirt1", "Mud1", "Sandstone1", "Sand1", "Snow1", "VoidStone1", "VoidDirt1" };
 
         // Key: bits 0-3 sides with the other material (up, right, down, left), bits 4-7 diagonals (up-right, down-right,
         // down-left, up-left). A diagonal is only set when both sides next to it are not.
@@ -63,7 +63,7 @@ namespace TileMaster.Map
         private static byte[] CreateRanks()
         {
             var ranks = new byte[256];
-            ranks[(int)TileType.Granite] = 1;
+            ranks[(int)TileType.Granite] = ranks[(int)TileType.VoidGranite] = 1;
             // These are drawn with stone around them, so nothing is needed between them
             ranks[(int)TileType.Stone] = ranks[(int)TileType.IronOre] = ranks[(int)TileType.CopperOre] = ranks[(int)TileType.TinOre] = 2;
             foreach (var moss in Manager.MossManager.Types) ranks[(int)moss] = 2;
@@ -74,6 +74,9 @@ namespace TileMaster.Map
             ranks[(int)TileType.Sandstone] = 7;
             ranks[(int)TileType.Sand] = 8;
             ranks[(int)TileType.Snow] = 9;
+            // The void creeps over everything around it
+            ranks[(int)TileType.VoidStone] = ranks[(int)TileType.VoidOre] = 10;
+            ranks[(int)TileType.VoidDirt] = ranks[(int)TileType.VoidGrass] = 11;
             return ranks;
         }
 

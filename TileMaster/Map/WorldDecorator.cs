@@ -303,6 +303,20 @@ namespace TileMaster.Map
         }
 
         /// <summary>
+        /// Leaves a few dead trees on the grass of the void, far from each other.
+        /// Must be called at the same time as <see cref="PlantTrees"/>.
+        /// </summary>
+        /// <param name="reserved">Columns to leave alone, see <see cref="StructureGenerator.GetReservedColumns"/>.</param>
+        public static void PlantVoid(Map map, Random random, bool[] reserved = null)
+        {
+            for (int x = random.Next(5, 15); x < map.TilesWide; x++)
+            {
+                if (!CanPlantTree(map, x, out int groundY, TileType.VoidGrass, reserved)) continue;
+                if (FeatureGenerator.PlantTree(map, x, groundY - 1, random)) x += random.Next(12, 34);
+            }
+        }
+
+        /// <summary>
         /// Turns one-tile steps of the surface into slopes. Smooth stretches alternate with others that keep
         /// their blocky steps, except sand, snow, clay and mud, which are always smooth. Higher steps always stay as cliffs.
         /// Must be called after planting the trees and before the map is saved.
@@ -408,7 +422,9 @@ namespace TileMaster.Map
                        tile.TileId != (int)TileType.Stalagmite &&
                        // They are made of stone, and would be in the way of the fungal trees
                        tile.TileId != (int)TileType.Mud &&
-                       tile.TileId != (int)TileType.FungalGrass;
+                       tile.TileId != (int)TileType.FungalGrass &&
+                       // Nor do stones of another color belong in the void
+                       (TileType)tile.TileId is not (TileType.VoidDirt or TileType.VoidStone or TileType.VoidGranite or TileType.VoidOre or TileType.VoidGrass);
             }
             return false; // Out of bounds is not solid for attachment purposes usually
         }

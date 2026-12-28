@@ -531,5 +531,103 @@
       { "Item": "Iron Ore", "Chance": 0.05 },
       { "Item": "Ring of Swiftness", "Chance": 0.005 }
     ]
+  },
+  {
+    "Id": 16,
+    "Name": "Void Slime",
+    "Family": "Slime",
+    "Movement": "Hop",
+    "MoveSpeed": 170,
+    "JumpVelocity": 460,
+    "HopInterval": 1.0,
+    "JumpSound": "SlimeJump",
+    "IdleFrames": 4,
+    "WalkFrames": 4,
+    "DamageFrames": 1,
+    "HitboxWidth": 28,
+    "HitboxHeight": 20,
+    "MobType": 0,
+    "Health": 160,
+    "AttackPower": 34,
+    "Defense": 10,
+    "Spawn": {
+      "Chance": 0.15,
+      "MaxLight": 0.5,
+      "Biome": "Void",
+      "MaxEnemies": 3
+    },
+    "Drops": [
+      { "Item": "Gel", "Min": 3, "Max": 6 },
+      { "Item": "Void Dirt", "Chance": 0.5, "Min": 2, "Max": 5 },
+      { "Item": "Copper Ore", "Chance": 0.25, "Min": 1, "Max": 3 },
+      { "Item": "Tin Ore", "Chance": 0.25, "Min": 1, "Max": 3 },
+      { "Item": "Iron Ore", "Chance": 0.25, "Min": 1, "Max": 3 },
+      { "Item": "Ring of Vigor", "Chance": 0.01 },
+      { "Item": "Ring of Peace", "Chance": 0.01 }
+    ]
+  },
+  {
+    "Id": 17,
+    "Name": "Void Zombie",
+    "Family": "Zombie",
+    "Movement": "Walk",
+    "MoveSpeed": 110,
+    "WalkFrames": 8,
+    "WalkFrameSpeed": 0.1,
+    "IdleSound": "ZombieGrowl",
+    "HurtSound": "ZombieHurt",
+    "FallSound": "HumanoidFall",
+    "DamageFrames": 1,
+    "HitboxWidth": 18,
+    "HitboxHeight": 48,
+    "MobType": 0,
+    "Health": 200,
+    "AttackPower": 40,
+    "Defense": 12,
+    "DoorDamage": 10,
+    "Spawn": {
+      "Chance": 0.15,
+      "MaxLight": 0.5,
+      "Biome": "Void"
+    },
+    "Drops": [
+      { "Item": "Void Stone", "Chance": 0.5, "Min": 1, "Max": 4 },
+      { "Item": "Void Wood", "Chance": 0.35, "Min": 1, "Max": 3 },
+      { "Item": "Copper Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
+      { "Item": "Tin Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
+      { "Item": "Iron Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
+      { "Item": "Ring of Might", "Chance": 0.01 },
+      { "Item": "Ring of War", "Chance": 0.01 }
+    ]
+  },
+  {
+    "Id": 18,
+    "Name": "Void Bat",
+    "Movement": "Fly",
+    "MoveSpeed": 210,
+    "WalkFrames": 4,
+    "WalkFrameSpeed": 0.07,
+    "HurtSound": "BatHurt",
+    "DeathSound": "BatDeath",
+    "DamageFrames": 1,
+    "HitboxWidth": 16,
+    "HitboxHeight": 16,
+    "MobType": 0,
+    "Health": 80,
+    "AttackPower": 24,
+    "Defense": 6,
+    "Spawn": {
+      "Chance": 0.15,
+      "MaxLight": 0.5,
+      "Biome": "Void",
+      "MaxEnemies": 4,
+      "RoostChance": 0.5
+    },
+    "Drops": [
+      { "Item": "Copper Ore", "Chance": 0.2, "Min": 1, "Max": 3 },
+      { "Item": "Tin Ore", "Chance": 0.2, "Min": 1, "Max": 3 },
+      { "Item": "Iron Ore", "Chance": 0.2, "Min": 1, "Max": 3 },
+      { "Item": "Ring of Swiftness", "Chance": 0.01 }
+    ]
   }
 ]

@@ -60,7 +60,15 @@ namespace TileMaster.Helper
             [TileType.PalmTrunk] = Color.BurlyWood,
             [TileType.BorealWoodBlock] = Color.DarkSlateBlue,
             [TileType.PalmWoodBlock] = Color.SandyBrown,
-            [TileType.IpeWoodBlock] = Color.Wheat
+            [TileType.IpeWoodBlock] = Color.Wheat,
+            [TileType.VoidDirt] = Color.FromArgb(77, 96, 128),
+            [TileType.VoidStone] = Color.FromArgb(96, 121, 158),
+            [TileType.VoidGranite] = Color.FromArgb(52, 62, 84),
+            [TileType.VoidOre] = Color.FromArgb(214, 60, 190),
+            [TileType.VoidGrass] = Color.FromArgb(28, 34, 50),
+            [TileType.VoidTrunk] = Color.FromArgb(60, 40, 90),
+            [TileType.VoidLeaf] = Color.FromArgb(90, 60, 130),
+            [TileType.VoidWoodBlock] = Color.FromArgb(110, 80, 150)
         };
 
         private static Color GetMapColor(CollisionTile tile) => GetMapColor(tile.IsLava ? (int)TileType.Lava : tile.Water > 0 ? (int)TileType.Water : tile.TileId);

@@ -7,7 +7,7 @@ using TileMaster.Manager;
 namespace TileMaster.Map
 {
     /// <summary>
-    /// Picks the grass texture of dirt and grass tiles, and of mud and fungal grass, from their neighbours (quadrant autotiling).
+    /// Picks the grass texture of dirt and grass tiles, of mud and fungal grass, and of void dirt and void grass, from their neighbours (quadrant autotiling).
     /// </summary>
     /// <remarks>
     /// Each tile is split into four 8x8 quadrants: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left.
@@ -15,7 +15,7 @@ namespace TileMaster.Map
     /// five pieces (<see cref="QuadrantState"/>). The four states form a key (0..624) that points to a tile
     /// composed at startup by <see cref="BuildAtlas"/>, so every combination is covered with one draw call.
     /// Bottom edges never get grass, so the undersides of overhangs stay dirt. Only fungal grass grows there too.
-    /// Fungal grass has the same tiles in its own colors, to the right of the others in the atlas.
+    /// Each kind of grass has the same tiles in its own colors, side by side in the atlas.
     /// </remarks>
     public static class GrassAutotile
     {
@@ -25,6 +25,9 @@ namespace TileMaster.Map
         public const int StateCount = 5;
         public const int KeyCount = StateCount * StateCount * StateCount * StateCount;
         private const int KeysPerRow = 25;
+
+        /// <summary>The soils of each kind of grass, in the order of their tiles in the atlas.</summary>
+        private static readonly TileType[] Soils = { TileType.Dirt, TileType.Mud, TileType.VoidDirt };
 
         /// <summary>
         /// Width of the composed atlas in pixels. It is wide so that it doesn't get taller than 4096 pixels, the most that
@@ -52,7 +55,7 @@ namespace TileMaster.Map
         private static readonly Point[] Diagonal = { new Point(-1, -1), new Point(1, -1), new Point(1, 1), new Point(-1, 1) };
 
         /// <summary>
-        /// Whether the tile's look is handled by the autotiler: plain dirt, mud and grass blocks, not slopes.
+        /// Whether the tile's look is handled by the autotiler: plain dirt, mud, void dirt and grass blocks, not slopes.
         /// </summary>
         public static bool Handles(Tile tile)
         {
@@ -71,15 +74,15 @@ namespace TileMaster.Map
             return (QuadrantState)(key % StateCount);
         }
 
-        /// <param name="isFungal">Whether it is mud and fungal grass instead of dirt and grass.</param>
-        public static Rectangle GetSourceRectangle(int key, bool isFungal = false)
+        /// <param name="soil">The block that the grass grows on.</param>
+        public static Rectangle GetSourceRectangle(int key, TileType soil = TileType.Dirt)
         {
             int size = Global.TileSize;
-            return new Rectangle((key % KeysPerRow + (isFungal ? KeysPerRow : 0)) * size, AtlasOriginY + (key / KeysPerRow) * size, size, size);
+            return new Rectangle((key % KeysPerRow + System.Array.IndexOf(Soils, soil) * KeysPerRow) * size, AtlasOriginY + (key / KeysPerRow) * size, size, size);
         }
 
         /// <summary>
-        /// Computes the autotile key of a dirt, mud or grass tile from the current map state.
+        /// Computes the autotile key of a dirt, mud, void dirt or grass tile from the current map state.
         /// </summary>
         public static int ComputeKey(Map map, Tile tile)
         {
@@ -130,7 +133,7 @@ namespace TileMaster.Map
 
         /// <summary>Whether a tile is a full block of the grass that grows on, or is, the block next to it.</summary>
         private static bool IsGrassBlock(Tile tile, Tile next) =>
-            tile != null && GrassManager.IsGrass(tile.TileId) && !tile.IsSlope && IsFungal(tile) == IsFungal(next);
+            tile != null && GrassManager.IsGrass(tile.TileId) && !tile.IsSlope && GetSoil(tile) == GetSoil(next);
 
         /// <summary>
         /// Whether a tile is a slope of fungal grass facing the corner of a quadrant. The block behind the joint of two slopes
@@ -138,6 +141,9 @@ namespace TileMaster.Map
         /// </summary>
         private static bool IsFungalSlope(Tile tile, int q) =>
             tile != null && tile.IsSlope && tile.SlopeRotation == q && tile.TileId == (int)TileType.FungalGrass;
+
+        /// <summary>The block that a grass grows on, or the tile itself if it is one of those.</summary>
+        private static TileType GetSoil(Tile tile) => GrassManager.GetSoilOf(tile.TileId) ?? (TileType)tile.TileId;
 
         private static bool IsFungal(Tile tile) => GrassManager.IsFungal(tile.TileId);
 
@@ -159,7 +165,7 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Updates the texture of a dirt, mud or grass tile. Plain dirt and mud keep their variant.
+        /// Updates the texture of a dirt, mud, void dirt or grass tile. Plain soil keeps their variant.
         /// </summary>
         /// <returns>True when the tile's texture changed.</returns>
         public static bool Apply(Map map, Tile tile)
@@ -173,14 +179,14 @@ namespace TileMaster.Map
                 {
                     return false; // already plain
                 }
-                string plain = IsFungal(tile) ? "Mud1" : "Dirt1";
+                string plain = GetPlainTexture(GetSoil(tile));
                 tile.TextureName = plain;
                 tile.SourceRectangle = Global.AtlasMap[plain].GetVariant(tile.X, tile.Y);
                 tile.Rotation = 0f;
                 return true;
             }
 
-            var rect = GetSourceRectangle(key, IsFungal(tile));
+            var rect = GetSourceRectangle(key, GetSoil(tile));
             if (tile.TextureName == TextureName && tile.SourceRectangle == rect && tile.Rotation == 0f)
             {
                 return false;
@@ -191,6 +197,8 @@ namespace TileMaster.Map
             return true;
         }
 
+        private static string GetPlainTexture(TileType soil) => soil + "1";
+
         #region Atlas generation
         /// <summary>
         /// Returns a copy of the atlas with every composed grass, tree, moss and cactus tile, and the edges between materials, appended below it.
@@ -198,7 +206,7 @@ namespace TileMaster.Map
         /// <remarks>
         /// Pieces are cut from existing atlas tiles, drawn for the top-left quadrant and rotated clockwise for the others:
         /// plain dirt (Dirt1), top edge (DirtWithGrass1), outer corner (DirtWithGrass5) and inner corner (DirtWithGrass6).
-        /// Those of the fungal grass are the same ones, with mud in place of the dirt and the blades in other colors.
+        /// Those of the other kinds are the same ones, with their soil in place of the dirt and the blades in other colors.
         /// </remarks>
         public static Texture2D BuildAtlas(GraphicsDevice device, Texture2D atlas)
         {
@@ -251,69 +259,58 @@ namespace TileMaster.Map
             var outer = Piece("DirtWithGrass5");
             var inner = Piece("DirtWithGrass6");
 
-            var mud = Piece("Mud1");
-            var pieces = (Soil: dirt, Edge: edge, Outer: outer, Inner: inner);
-            var fungalPieces = (Soil: mud, Edge: ToFungal(edge, mud), Outer: ToFungal(outer, mud), Inner: ToFungal(inner, mud));
-
             AtlasOriginY = sourceHeight;
-            for (int i = 0; i < KeyCount * 2; i++)
+            foreach (var soil in Soils)
             {
-                int key = i % KeyCount;
-                bool isFungal = i >= KeyCount;
-                var kind = isFungal ? fungalPieces : pieces;
-
-                // Source tile and clockwise quarter turns that put each piece in the top-left quadrant.
-                (Color[] Pixels, int Turns) Canonical(QuadrantState state) => state switch
+                var soilPixels = Piece(GetPlainTexture(soil));
+                for (int key = 0; key < KeyCount; key++)
                 {
-                    QuadrantState.EdgeA => (kind.Edge, 0),       // grass on top
-                    QuadrantState.EdgeB => (kind.Edge, 3),       // top rotated to the left
-                    QuadrantState.OuterCorner => (kind.Outer, 0),
-                    QuadrantState.InnerCorner => (kind.Inner, 0),
-                    _ => (kind.Soil, 0)
-                };
+                    // Source tile and clockwise quarter turns that put each piece in the top-left quadrant.
+                    (Color[] Pixels, int Turns) Canonical(QuadrantState state) => state switch
+                    {
+                        QuadrantState.EdgeA => (edge, 0),       // grass on top
+                        QuadrantState.EdgeB => (edge, 3),       // top rotated to the left
+                        QuadrantState.OuterCorner => (outer, 0),
+                        QuadrantState.InnerCorner => (inner, 0),
+                        _ => (dirt, 0)
+                    };
 
-                var target = GetSourceRectangle(key, isFungal);
-                int ox = target.X, oy = target.Y;
-                for (int q = 0; q < 4; q++)
-                {
-                    var (pixels, turns) = Canonical(DecodeQuadrant(key, q));
-                    turns = (turns + q) % 4;
-                    int qx = (q == 1 || q == 2) ? half : 0;
-                    int qy = (q >= 2) ? half : 0;
-                    for (int y = qy; y < qy + half; y++)
-                        for (int x = qx; x < qx + half; x++)
-                        {
-                            // Only the blades turn. The clods of the soil are always lit from the top left
-                            var pixel = SampleRotated(pixels, size, x, y, turns);
-                            bool isSoil = pixel.A > 0 && pixel.G <= pixel.R;
-                            result[(oy + y) * width + ox + x] = isSoil ? kind.Soil[y * size + x] : pixel;
-                        }
+                    var target = GetSourceRectangle(key, soil);
+                    int ox = target.X, oy = target.Y;
+                    for (int q = 0; q < 4; q++)
+                    {
+                        var (pixels, turns) = Canonical(DecodeQuadrant(key, q));
+                        turns = (turns + q) % 4;
+                        int qx = (q == 1 || q == 2) ? half : 0;
+                        int qy = (q >= 2) ? half : 0;
+                        for (int y = qy; y < qy + half; y++)
+                            for (int x = qx; x < qx + half; x++)
+                            {
+                                // Only the blades turn. The clods of the soil are always lit from the top left
+                                var pixel = SampleRotated(pixels, size, x, y, turns);
+                                bool isSoil = pixel.A > 0 && pixel.G <= pixel.R;
+                                result[(oy + y) * width + ox + x] = isSoil ? soilPixels[y * size + x] : GetBladeColor(soil, pixel);
+                            }
+                    }
                 }
             }
             return result;
         }
 
-        private static readonly Color FungalShadow = new Color(16, 84, 78);
-        private static readonly Color FungalMiddle = new Color(58, 190, 132);
-        private static readonly Color FungalHighlight = new Color(196, 255, 206);
-
-        /// <summary>Turns a piece of dirt with grass into one of mud with fungal grass.</summary>
-        private static Color[] ToFungal(Color[] piece, Color[] mud)
+        /// <summary>The color that a pixel of the blades of the common grass has in the one that grows on a soil.</summary>
+        private static Color GetBladeColor(TileType soil, Color pixel)
         {
-            var result = new Color[piece.Length];
-            for (int i = 0; i < piece.Length; i++)
+            if (pixel.A == 0) return pixel;
+            (Color Shadow, Color Middle, Color Highlight) colors;
+            switch (soil)
             {
-                var pixel = piece[i];
-                bool isBlade = pixel.G > pixel.R;
-                if (pixel.A == 0) result[i] = pixel;
-                else if (!isBlade) result[i] = mud[i];
-                else
-                {
-                    float light = pixel.G / 255f;
-                    result[i] = light < 0.6f ? Color.Lerp(FungalShadow, FungalMiddle, light / 0.6f) : Color.Lerp(FungalMiddle, FungalHighlight, (light - 0.6f) / 0.4f);
-                }
+                case TileType.Mud: colors = (new Color(16, 84, 78), new Color(58, 190, 132), new Color(196, 255, 206)); break;
+                // The same as in Tools/GenerateVoidSprites.ps1, which draws its slope and its tall grass
+                case TileType.VoidDirt: colors = (new Color(22, 12, 40), new Color(74, 44, 122), new Color(178, 122, 246)); break;
+                default: return pixel;
             }
-            return result;
+            float light = pixel.G / 255f;
+            return light < 0.6f ? Color.Lerp(colors.Shadow, colors.Middle, light / 0.6f) : Color.Lerp(colors.Middle, colors.Highlight, (light - 0.6f) / 0.4f);
         }
 
         /// <summary>Pixel (x, y) of the tile after rotating it clockwise by the given quarter turns.</summary>

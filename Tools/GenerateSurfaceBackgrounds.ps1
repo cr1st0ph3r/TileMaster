@@ -1,10 +1,11 @@
-# Generates the low-res, horizontally tiling pixel art of the surface background, and the landscapes that replace it in the tundra and the desert.
+# Generates the low-res, horizontally tiling pixel art of the surface background, and the landscapes that replace it in the tundra, the desert and the void.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateSurfaceBackgrounds.ps1
-# The images are drawn at 2x by BackgroundManager. Tweak the palettes, seeds and sizes in Generate(), GenerateTundra() and GenerateDesert() below.
+# The images are drawn at 2x by BackgroundManager. Tweak the palettes, seeds and sizes in Generate(), GenerateTundra(), GenerateDesert() and GenerateVoid() below.
 param(
     [string]$OutDir = (Join-Path $PSScriptRoot '..\TileMaster\Content\Layers\Surface'),
     [string]$TundraOutDir = (Join-Path $PSScriptRoot '..\TileMaster\Content\Layers\Tundra'),
-    [string]$DesertOutDir = (Join-Path $PSScriptRoot '..\TileMaster\Content\Layers\Desert')
+    [string]$DesertOutDir = (Join-Path $PSScriptRoot '..\TileMaster\Content\Layers\Desert'),
+    [string]$VoidOutDir = (Join-Path $PSScriptRoot '..\TileMaster\Content\Layers\Void')
 )
 
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
@@ -353,6 +354,44 @@ public static class SurfaceArt
         }
     }
 
+    // A branch of a dead tree, which splits in two until it is too short
+    static void DeadBranch(Bitmap b, Random r, double x, double y, double angle, double length, double thick, Color c)
+    {
+        for (double i = 0; i < length; i += 0.5)
+        {
+            x += Math.Cos(angle) * 0.5; y -= Math.Sin(angle) * 0.5;
+            angle += (r.NextDouble() - 0.5) * 0.16;
+            for (int t = 0; t < Math.Max(1, (int)Math.Round(thick)); t++) Put(b, (int)x + t, (int)y, c);
+        }
+        if (length < 3) return;
+        DeadBranch(b, r, x, y, angle + 0.3 + r.NextDouble() * 0.5, length * (0.55 + r.NextDouble() * 0.2), thick * 0.6, c);
+        DeadBranch(b, r, x, y, angle - 0.3 - r.NextDouble() * 0.5, length * (0.55 + r.NextDouble() * 0.2), thick * 0.6, c);
+    }
+
+    static void DeadTrees(Bitmap b, Random r, int[] ridge, int minGap, int maxGap, int minHeight, int maxHeight, int sink, Color c)
+    {
+        for (int x = r.Next(maxGap); x < b.Width - minGap; x += r.Next(minGap, maxGap))
+        {
+            int height = r.Next(minHeight, maxHeight + 1);
+            DeadBranch(b, r, x, ridge[x] + sink, Math.PI / 2 + (r.NextDouble() - 0.5) * 0.4, height * 0.45, height / 9.0, c);
+        }
+    }
+
+    // Leaning spikes of rock, lit on one side
+    static void Spikes(Bitmap b, Random r, int[] ridge, int minGap, int maxGap, int minHeight, int maxHeight, int sink, Color light, Color dark)
+    {
+        for (int x = r.Next(maxGap); x < b.Width - minGap; x += r.Next(minGap, maxGap))
+        {
+            int height = r.Next(minHeight, maxHeight + 1), ground = ridge[x] + sink;
+            double lean = (r.NextDouble() - 0.5) * 0.7, half = height * (0.12 + r.NextDouble() * 0.08);
+            for (int y = 0; y <= height; y++)
+            {
+                double reach = half * (1 - y / (double)height), middle = x + lean * y;
+                for (int px = (int)(middle - reach); px <= (int)(middle + reach); px++) Put(b, px, ground - y, px < middle - reach * 0.2 ? light : dark);
+            }
+        }
+    }
+
     static Color[] P(params int[] rgb) { return Array.ConvertAll(rgb, new Converter<int, Color>(C)); }
     static void Save(Bitmap b, string dir, string name) { b.Save(Path.Combine(dir, name + ".png"), ImageFormat.Png); b.Dispose(); }
 
@@ -442,6 +481,36 @@ public static class SurfaceArt
         Cacti(b, r, ridge, 14, 52, 20, 34, 24, 0.4, P(0x5F8A49, 0x47703E, 0x365834), P(0x8A7A42, 0x726438, 0x5D5030));
         Save(b, dir, "Hills_Front");
     }
+
+    // Barren. Lighter than it looks in the game, where the sunlight of the void takes most of it away
+    public static void GenerateVoid(string dir)
+    {
+        // Back: jagged mountains without snow
+        Save(Mountains(91, 960, 220, 15, P(0x77689C, 0x7D6EA2, 0x8576AA, 0x8E80B2), P(0x55487A, 0x625488, 0x74669A, 0x8E80B2),
+            C(0x77689C), C(0x55487A), C(0x8E80B2), -1000), dir, "Hills_Back");
+
+        // Middle: bare hills with spikes of rock and a few dead trees
+        Random r = new Random(37);
+        Bitmap b = new Bitmap(1120, 190, PixelFormat.Format32bppArgb);
+        int[] far = Ridge(r, b.Width, 26, 76, 9);
+        Spikes(b, r, far, 14, 70, 10, 26, 4, C(0x7A6A9E), C(0x5C4D80));
+        FillHill(b, far, P(0x6C5D92, 0x625388, 0x584A7C), 60, C(0x8474AC));
+        DeadTrees(b, r, far, 18, 70, 9, 16, 2, C(0x4A3D6A));
+        int[] near = Ridge(r, b.Width, 62, 76, 11);
+        Spikes(b, r, near, 24, 90, 14, 34, 5, C(0x64558A), C(0x483B68));
+        FillHill(b, near, P(0x564878, 0x4C3F6C, 0x433760), 65, C(0x6E5E96));
+        DeadTrees(b, r, near, 20, 80, 14, 24, 3, C(0x362B50));
+        Save(b, dir, "Hills_Middle");
+
+        // Front: dead trees over dark ground
+        r = new Random(74);
+        b = new Bitmap(1280, 170, PixelFormat.Format32bppArgb);
+        int[] ridge = Ridge(r, b.Width, 56, 40, 9);
+        Spikes(b, r, ridge, 40, 150, 16, 34, 5, C(0x46395F), C(0x30264A));
+        FillHill(b, ridge, P(0x3A2F54, 0x32284A, 0x2B2240), 60, C(0x52446F));
+        DeadTrees(b, r, ridge, 16, 62, 26, 46, 3, C(0x261D3A));
+        Save(b, dir, "Hills_Front");
+    }
 }
 '@
 
@@ -450,3 +519,5 @@ New-Item -ItemType Directory -Force $TundraOutDir | Out-Null
 [SurfaceArt]::GenerateTundra((Resolve-Path $TundraOutDir).Path)
 New-Item -ItemType Directory -Force $DesertOutDir | Out-Null
 [SurfaceArt]::GenerateDesert((Resolve-Path $DesertOutDir).Path)
+New-Item -ItemType Directory -Force $VoidOutDir | Out-Null
+[SurfaceArt]::GenerateVoid((Resolve-Path $VoidOutDir).Path)
