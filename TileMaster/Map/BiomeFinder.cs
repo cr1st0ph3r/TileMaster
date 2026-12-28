@@ -5,8 +5,9 @@ using TileMaster.Entity.Enums;
 namespace TileMaster.Map
 {
     /// <summary>
-    /// Tells the biome of a place from the most common block around it. Nothing is saved: a place changes biome
-    /// when enough of its blocks are replaced.
+    /// Tells the biome of a place. In the caves the background right behind it decides, as it reaches exactly as far as the biome,
+    /// and then the most common block around it, which is all that counts on the surface. A biome comes before the plain caves.
+    /// Nothing is saved: a place changes biome when enough of its blocks are replaced.
     /// </summary>
     public static class BiomeFinder
     {
@@ -17,18 +18,24 @@ namespace TileMaster.Map
         public const int Above = 10;
         public const int Below = 15;
 
+        /// <summary>Tiles of the background counted to each side of the place, in the caves. Few, so that a biome ends where its background does.</summary>
+        public const int WallReach = 2;
+
         /// <summary>The least fungal grass around a place that makes it the fungal biome. Mud alone is found anywhere.</summary>
         public const int MinFungalGrass = 10;
 
         /// <summary>The same as <see cref="GetBiome"/>, but null in the caves, also in the fungal biome and the geodes.</summary>
         public static Biome? GetSurfaceBiome(Map map, int x, int y) => map.GetLayer(y) == Layer.Surface ? GetBiome(map, x, y) : null;
 
-        /// <returns>The biome, or null in the sky or where another block is the most common. The fungal one and the geodes are only below the surface layer, the void anywhere under the sky, and the others only on the surface layer.</returns>
+        /// <returns>The biome, or null in the sky and where nothing tells of one. The fungal one and the geodes are only below the surface layer, the void anywhere under the sky, and the others only on the surface layer.</returns>
         public static Biome? GetBiome(Map map, int x, int y)
         {
             var layer = map.GetLayer(y);
             if (layer == Layer.Sky) return null;
             bool isCave = layer != Layer.Surface;
+            var wall = isCave ? GetMostWalls(map, x, y) : null;
+            if (wall == TileType.Quartz) return Biome.Geode;
+            if (wall == TileType.VoidDirt) return Biome.Void;
 
             var counts = new Dictionary<TileType, int>();
             var mostCommon = TileType.Air;
@@ -56,7 +63,7 @@ namespace TileMaster.Map
 
             if (mostCommon == TileType.VoidDirt) return Biome.Void;
             if (isCave && mostCommon == TileType.Quartz) return Biome.Geode;
-            if (isCave) return mostCommon == TileType.Mud && fungalGrass >= MinFungalGrass ? Biome.Fungal : null;
+            if (isCave) return (wall == TileType.Mud || mostCommon == TileType.Mud) && fungalGrass >= MinFungalGrass ? Biome.Fungal : null;
             return mostCommon switch
             {
                 TileType.Dirt => Biome.Forest,
@@ -64,6 +71,27 @@ namespace TileMaster.Map
                 TileType.Snow => Biome.TundraForest,
                 _ => null
             };
+        }
+
+        /// <summary>What more than half of the background right behind a place is made of, or null if nothing is.</summary>
+        private static TileType? GetMostWalls(Map map, int x, int y)
+        {
+            const int Side = 2 * WallReach + 1;
+            var counts = new Dictionary<TileType, int>();
+            for (int tileY = y - WallReach; tileY <= y + WallReach; tileY++)
+            {
+                for (int tileX = x - WallReach; tileX <= x + WallReach; tileX++)
+                {
+                    // Null outside the world and while the chunk is not loaded
+                    var wall = map.GetBackgroundTileAt(tileX, tileY);
+                    if (wall == null || wall.TileId == (int)TileType.Air) continue;
+
+                    var ground = GetGround((TileType)wall.TileId);
+                    int count = counts[ground] = counts.GetValueOrDefault(ground) + 1;
+                    if (count > Side * Side / 2) return ground;
+                }
+            }
+            return null;
         }
 
         /// <summary>Counts grass as the dirt or mud it grows on, sandstone and ice as the sand and snow they are found in, and all the blocks of the void and the colors of quartz as one.</summary>

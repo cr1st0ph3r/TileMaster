@@ -157,6 +157,22 @@ namespace TileMaster.Test
             Assert.Null(BiomeFinder.GetBiome(bare, X, GroundY - 1));
         }
 
+        [Theory]
+        [InlineData(TileType.FungalGrass, TileType.Mud, Biome.Fungal)]
+        [InlineData(TileType.FungalGrass, TileType.Stone, null)]
+        [InlineData(TileType.Mud, TileType.Mud, null)]
+        public void MudWalls_MakeTheBiome_AlsoWhereThereIsMoreStone_ButNotWithoutFungalGrass(TileType floor, TileType wall, Biome? expected)
+        {
+            var map = CreateMap(floor);
+            map.GroundLevel = GroundY - 60;
+            for (int x = 0; x < map.TilesWide; x++)
+            {
+                for (int y = GroundY + 1; y < GroundY + 10; y++) Set(map, x, y, TileType.Stone);
+                for (int y = GroundY - 10; y < GroundY; y++) map.GetBackgroundTileAt(x, y).TileId = (int)wall;
+            }
+            Assert.Equal(expected, BiomeFinder.GetBiome(map, X, GroundY - 3));
+        }
+
         [Fact]
         public void FungalGrass_SpreadsOverMudOnly_AndGrassOverDirtOnly()
         {

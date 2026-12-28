@@ -349,6 +349,19 @@ namespace TileMaster.Test
             }
         }
 
+        [Theory]
+        [InlineData(TileType.VoidDirt)]
+        [InlineData(TileType.VoidStone)]
+        public void VoidWalls_MakeTheVoid_InTheCaves_AlsoNextToOtherRock(TileType wall)
+        {
+            var map = CreateMap(ground: TileType.Stone, top: TileType.Stone);
+            map.GroundLevel = -200;
+            Assert.Null(BiomeFinder.GetBiome(map, X, GroundY - 3));
+            for (int x = X - 5; x <= X + 5; x++)
+                for (int y = GroundY - 10; y < GroundY; y++) map.GetBackgroundTileAt(x, y).TileId = (int)wall;
+            Assert.Equal(Biome.Void, BiomeFinder.GetBiome(map, X, GroundY - 3));
+        }
+
         private static WeatherCycle CreateWeather(Biome biome, float time, Weather weather = Weather.Sunny)
         {
             var cycle = new WeatherCycle(new DayNightCycle { TimeOfDay = time }, new Random(1));

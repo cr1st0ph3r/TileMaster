@@ -341,3 +341,4 @@
 			Some rains now come with fog, which drifts with the wind and hides the landscape. In the tundra forest it comes with the snow.
 			Add the raincoat zombie, which only appears in the forest while it rains. It is a bit faster and tougher than the normal one, and sometimes leaves water bombs.
 			The geodes now have their own music, which is heard instead of the sound of the caves.
+			Geodes, fungal caves and the caves of the void now reach up to their edges: their music, enemies and achievements no longer stop shortly before them. What is in the background decides it first.
