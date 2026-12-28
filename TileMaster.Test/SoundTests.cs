@@ -219,6 +219,8 @@ namespace TileMaster.Test
         [InlineData(Layer.Underground, null, Ambience.Caves)]
         [InlineData(Layer.Underworld, null, null)]
         [InlineData(Layer.Caverns, Biome.Fungal, Ambience.Caves)]
+        [InlineData(Layer.Caverns, Biome.Geode, Ambience.Geode)]
+        [InlineData(Layer.Underground, Biome.Geode, Ambience.Geode)]
         [InlineData(Layer.Surface, Biome.Void, Ambience.Void)]
         [InlineData(Layer.Caverns, Biome.Void, Ambience.Void)]
         [InlineData(Layer.Underground, Biome.Void, Ambience.Void)]
@@ -253,6 +255,7 @@ namespace TileMaster.Test
         [InlineData(Layer.Surface, null, true, Ambience.Rain)]
         [InlineData(Layer.Sky, null, true, Ambience.Rain)]
         [InlineData(Layer.Caverns, null, true, Ambience.Caves)]
+        [InlineData(Layer.Caverns, Biome.Geode, true, Ambience.Geode)]
         [InlineData(Layer.Underworld, null, true, null)]
         [InlineData(Layer.Surface, Biome.Void, true, Ambience.Void)]
         public void Rain_IsHeardInsteadOfTheForest_ButNotUnderground(Layer layer, Biome? biome, bool isRaining, Ambience? expected)
@@ -268,6 +271,7 @@ namespace TileMaster.Test
         [InlineData("tundra_bg")]
         [InlineData("rain_bg")]
         [InlineData("void_bg")]
+        [InlineData("geode_bg")]
         public void Backgrounds_RepeatWithoutAGap(string file)
         {
             string path = Path.Combine(AppContext.BaseDirectory, "Content", "Audio", file + ".ogg");

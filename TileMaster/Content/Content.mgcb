@@ -217,6 +217,9 @@
 /processorParam:Quality=Best
 /build:Audio/take_damage.ogg
 
+#begin Audio/geode_bg.ogg
+/copy:Audio/geode_bg.ogg
+
 #begin Audio/rain_bg.ogg
 /copy:Audio/rain_bg.ogg
 

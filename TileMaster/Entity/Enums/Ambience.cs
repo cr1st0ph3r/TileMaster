@@ -8,6 +8,7 @@ namespace TileMaster.Entity.Enums
         Tundra,
         Caves,
         Rain,
-        Void
+        Void,
+        Geode
     }
 }

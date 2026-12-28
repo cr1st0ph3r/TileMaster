@@ -45,6 +45,13 @@ namespace TileMaster.Test
             return new List<Item>();
         }
 
+        /// <summary>Gives a map the background of a generated world of the same size.</summary>
+        public static void CopyWalls(WorldGeneration.WorldGenContext world, Map.Map map)
+        {
+            for (int x = 0; x < world.Width; x++)
+                for (int y = 0; y < world.Height; y++) map.GetBackgroundTileAt(x, y).TileId = world.Walls[x, y];
+        }
+
         /// <summary>A map of air, with all its chunks.</summary>
         /// <param name="groundLevel">If null, the one of a real world, which is below the end of a map this small.</param>
         public static Map.Map CreateTestMap(int widthChunks = 2, int heightChunks = 2, int? groundLevel = null)

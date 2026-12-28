@@ -186,6 +186,50 @@ namespace TileMaster.Test
             });
         }
 
+        [Theory]
+        [InlineData(1)]
+        [InlineData(4321)]
+        public void Geodes_AreTheBiome_UpToTheirEdges(int seed)
+        {
+            var world = Generate(seed);
+            var map = WaterTests.CreateMap(world);
+            TestHelper.CopyWalls(world, map);
+            Assert.All(world.Geodes, geode =>
+            {
+                var inside = FindInside(world, geode);
+                int wrong = inside.Count(tile => BiomeFinder.GetBiome(map, tile.X, tile.Y) != Biome.Geode);
+                Assert.True(wrong == 0, $"{geode}: {wrong} of {inside.Count} open tiles are not the biome");
+            });
+        }
+
+        [Fact]
+        public void QuartzWalls_ComeBeforeTheBlocksAround_ButOnlyInTheCaves()
+        {
+            const int X = 50, Y = 50;
+            var map = TestHelper.CreateTestMap(6, 6, 0);
+            for (int x = 0; x < map.TilesWide; x++)
+                for (int y = 0; y < map.TilesHigh; y++)
+                {
+                    var tile = map.GetTileAt(x, y);
+                    tile.TileId = (int)TileType.Stone;
+                    tile.IsOccupied = tile.IsSolid = true;
+                    // The colors count together
+                    if (x <= X) map.GetBackgroundTileAt(x, y).TileId = (int)Geode.Colors[(x + y) % Geode.Colors.Length];
+                }
+            map.GroundLevel = Y - 60;
+            Assert.NotEqual(Layer.Surface, map.GetLayer(Y));
+            Assert.Equal(Biome.Geode, BiomeFinder.GetBiome(map, X, Y));
+            Assert.Null(BiomeFinder.GetBiome(map, X + 1, Y));
+
+            // A missing wall changes nothing
+            map.GetBackgroundTileAt(X - 1, Y).TileId = (int)TileType.Air;
+            Assert.Equal(Biome.Geode, BiomeFinder.GetBiome(map, X - 1, Y));
+
+            map.GroundLevel = Y;
+            Assert.Equal(Layer.Surface, map.GetLayer(Y));
+            Assert.Null(BiomeFinder.GetBiome(map, X, Y));
+        }
+
         [Fact]
         public void Tunnels_GoAroundGeodes_AndArrive()
         {

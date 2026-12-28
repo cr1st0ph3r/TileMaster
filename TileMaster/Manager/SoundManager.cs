@@ -81,7 +81,8 @@ namespace TileMaster.Manager
             [Ambience.Caves] = new Background("cave_bg", null, 0.35f),
             [Ambience.Rain] = new Background("rain_bg", null, 1f),
             // A lot louder than the other files
-            [Ambience.Void] = new Background("void_bg", null, 0.2f)
+            [Ambience.Void] = new Background("void_bg", null, 0.2f),
+            [Ambience.Geode] = new Background("geode_bg", null, 0.15f)
         };
 
         private readonly Random random;
@@ -211,11 +212,12 @@ namespace TileMaster.Manager
         private static bool IsCave(Layer layer) => layer == Layer.Caverns || layer == Layer.Underground;
 
         /// <summary>The place whose background is heard, or null where there is silence.</summary>
-        /// <param name="biome">The biome around the player, also in the caves. The void sounds the same at any depth, and the fungal biome like the other caves.</param>
+        /// <param name="biome">The biome around the player, also in the caves. The void sounds the same at any depth, the geodes have their own background, and the fungal biome sounds like the other caves.</param>
         /// <param name="isRaining">Whether it rains outside. The animals are quiet meanwhile.</param>
         public static Ambience? GetAmbience(Layer layer, Biome? biome, bool isRaining = false)
         {
             if (biome == Biome.Void) return Ambience.Void;
+            if (biome == Biome.Geode) return Ambience.Geode;
             if (IsCave(layer)) return Ambience.Caves;
             if (isRaining && layer is (Layer.Surface or Layer.Sky)) return Ambience.Rain;
             return biome switch
