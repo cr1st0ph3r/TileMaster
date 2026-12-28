@@ -2,6 +2,10 @@
 
 Mining, the background layer, building blocks and ores.
 
+## Reach
+
+Blocks can only be mined, hammered and placed up to 5 tiles away from the player (`Player.InteractionRange`), in the background too. The same goes for placed items, using them included, and for buckets. Further away nothing happens, and a message says why. `PlayerActions.CheckReach` is the check; weapons and typed commands have no such limit.
+
 ## Mining
 
 Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which breaks when that reaches its `Hardness` (`Tiles.json`). The table is for the plain pickaxe, which has 20 and new players no longer get. Copper has 30, bronze 40, iron 50 and the void one 70, which need fewer. Each swing is a blow, and those of the copper pickaxe are slower: 0.3 seconds instead of 0.25.

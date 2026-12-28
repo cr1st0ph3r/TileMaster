@@ -149,11 +149,7 @@ namespace TileMaster.Manager
             }
             if (tile?.PlacedItem?.IsInteractive != true) return null;
 
-            if (!_player.CanReach(new Point(tile.X, tile.Y)))
-            {
-                Hint("You are too far away!");
-                return null;
-            }
+            if (!CheckReach(new Point(tile.X, tile.Y))) return null;
 
             switch (tile.PlacedItem.InteractionType)
             {
@@ -183,6 +179,8 @@ namespace TileMaster.Manager
 
         private void PlaceBackgroundTile(MapCursor cursor, Item item, int slotIndex)
         {
+            if (!CheckReach(cursor.Grid)) return;
+
             if (_map.PlaceBackgroundTile(cursor.TileId, item.TileId))
             {
                 _player.RemoveItemFromSlot(slotIndex, 1);
@@ -196,6 +194,8 @@ namespace TileMaster.Manager
 
         private void RemoveBackgroundTile(MapCursor cursor, Item hammer)
         {
+            if (!CheckReach(cursor.Grid)) return;
+
             _player.Swing(hammer, cursor.TileCenter);
             Drop(cursor, _map.RemoveBackgroundTile(cursor.TileId));
             _player.UseCooldown = BackgroundHammerTime;
@@ -203,6 +203,8 @@ namespace TileMaster.Manager
 
         private void PlaceTile(MapCursor cursor, Item item, int slotIndex)
         {
+            if (!CheckReach(cursor.Grid)) return;
+
             if (_map.PlaceTile(cursor.ChunkId, cursor.TileId, item.TileId))
             {
                 _player.RemoveItemFromSlot(slotIndex, 1);
@@ -228,6 +230,8 @@ namespace TileMaster.Manager
 
         private void PlaceItem(MapCursor cursor, Item item, int slotIndex)
         {
+            if (!CheckReach(cursor.Grid)) return;
+
             if (_map.PlaceItem(cursor.ChunkId, cursor.TileId, item))
             {
                 _player.RemoveItemFromSlot(slotIndex, 1);
@@ -258,11 +262,7 @@ namespace TileMaster.Manager
         {
             var tile = _map.GetTileAt(cursor.GridX, cursor.GridY);
             if (tile == null) return;
-            if (!_player.CanReach(new Point(tile.X, tile.Y)))
-            {
-                Hint("You are too far away!");
-                return;
-            }
+            if (!CheckReach(cursor.Grid)) return;
 
             LiquidType content; // after using it
             if (bucket.BucketLiquid == LiquidType.None)
@@ -312,6 +312,8 @@ namespace TileMaster.Manager
             }
             else
             {
+                if (!CheckReach(cursor.Grid)) return;
+
                 _player.Swing(item, cursor.TileCenter);
 
                 var spilled = new List<InventoryItem>();
@@ -330,6 +332,15 @@ namespace TileMaster.Manager
 
         private void DropAtPlayer(Item item, int quantity) =>
             _map.pickups.Spawn(_player.GetRectangle().Center.ToVector2(), item, quantity, _player);
+
+        /// <summary>Whether the player is close enough to change or use a tile. If not, a message says so.</summary>
+        private bool CheckReach(Point tile)
+        {
+            if (_player.CanReach(tile)) return true;
+
+            Hint("You are too far away!");
+            return false;
+        }
 
         private void Hint(string message) => _map.Notify(message, Color.Yellow, HintTime);
     }

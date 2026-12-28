@@ -167,6 +167,45 @@ namespace TileMaster.Test
             Assert.Equal("You are too far away!", Assert.Single(_messages));
         }
 
+        [Theory]
+        [InlineData(Items.Stone, false)]
+        [InlineData(Items.Stone, true)]
+        [InlineData(Items.Chest, false)]
+        public void Placing_OnlyWorksInReach(Items item, bool onBackground)
+        {
+            int y = Floor - 2;
+            int x = 20;
+            while (_player.CanReach(new Point(x + 1, y))) x++;
+            Select(item, 2);
+
+            Use(x + 1, y, onBackground);
+            Assert.Equal(2, _player.ActionBar[0].Quantity);
+            Assert.Equal("You are too far away!", Assert.Single(_messages));
+
+            Use(x, y, onBackground);
+            Assert.Equal(1, _player.ActionBar[0].Quantity);
+            Assert.Single(_messages);
+        }
+
+        [Theory]
+        [InlineData(ToolAction.MineBlock, false)]
+        [InlineData(ToolAction.TransformBlock, false)]
+        [InlineData(ToolAction.TransformBlock, true)]
+        public void Tool_OutOfReach_ChangesNothing(ToolAction action, bool onBackground)
+        {
+            var front = _map.GetTileAt(30, Floor);
+            var behind = _map.GetTileAt(30, Floor - 1);
+            Assert.True(_map.PlaceBackgroundTile(behind.GlobalId, (int)TileType.Stone));
+            _player.ActionBar[0] = new InventoryItem(Global.ReferenceItems.First(i => i.ToolAction == action), 1);
+
+            for (int blows = 0; blows < 20; blows++) Use(30, onBackground ? Floor - 1 : Floor, onBackground);
+
+            Assert.Equal((int)TileType.Stone, front.TileId);
+            Assert.Empty(_map.pickups.GetItems());
+            Assert.All(_messages, message => Assert.Equal("You are too far away!", message));
+            Assert.Equal(20, _messages.Count);
+        }
+
         [Fact]
         public void Pickaxe_DropsWhatItMines()
         {

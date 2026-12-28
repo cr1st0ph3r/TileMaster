@@ -315,3 +315,4 @@
 			The surface of new worlds can have slopes of them too.
 			Moss also grows on slopes of stone, with its strands along them, and the hammer turns blocks of moss into slopes.
 			The floors and ceilings of the caves and moss pockets of new worlds now have slopes too.
+			Blocks can only be mined, hammered and placed up to 5 blocks away from the player, instead of anywhere on the screen. The same goes for placed items like torches and chests.

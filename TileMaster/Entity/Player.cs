@@ -698,10 +698,10 @@ namespace TileMaster.Entity
             return map.IsUnderwater(position + new Vector2(HitboxWidth / 2f, HitboxHeight / 2f));
         }
 
-        /// <summary>How far away placed items can be used, in tiles.</summary>
+        /// <summary>How far away blocks can be mined and placed, and placed items used, in tiles.</summary>
         public const int InteractionRange = 5;
 
-        /// <summary>Whether the player is close enough to use a placed item, or a bucket on a tile.</summary>
+        /// <summary>Whether the player is close enough to mine a tile, place something on it, or use what is there.</summary>
         /// <param name="tile">Grid position of the tile.</param>
         public bool CanReach(Point tile) =>
             Vector2.Distance(position, tile.ToVector2() * Global.TileSize) <= InteractionRange * Global.TileSize;
