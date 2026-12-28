@@ -96,7 +96,7 @@ namespace TileMaster.Manager
                 }
                 else
                 {
-                    _map.Notify("Usage: set weather <sunny|overcast|rainy>", Color.Red);
+                    _map.Notify("Usage: set weather <sunny|overcast|rainy|foggyrain>", Color.Red);
                 }
             }
         }

@@ -99,6 +99,7 @@ namespace TileMaster.Test
         [InlineData(Mobs.MinerZombie)]
         [InlineData(Mobs.FungalZombie)]
         [InlineData(Mobs.FrozenZombie)]
+        [InlineData(Mobs.RaincoatZombie)]
         public void Zombies_SoundOncePerHit_AlsoTheLastOne(Mobs type)
         {
             var mobs = new MobManager(CreateMap(), null, null);

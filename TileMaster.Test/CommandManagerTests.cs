@@ -78,6 +78,14 @@ namespace TileMaster.Test
             Assert.Contains(_messages, m => m.StartsWith("Weather set to Rainy"));
         }
 
+        [Fact]
+        public void Set_CanMakeTheRainFoggy()
+        {
+            _commands.Run("set weather foggyrain", Cursor);
+
+            Assert.Equal(Weather.FoggyRain, _map.weather.Current);
+        }
+
         [Theory]
         [InlineData("add item lantren 2")]
         [InlineData("add item")]

@@ -5,6 +5,8 @@ namespace TileMaster.Entity.Enums
     {
         Sunny = 0,
         Overcast = 1,
-        Rainy = 2
+        Rainy = 2,
+        /// <summary>Rain with fog.</summary>
+        FoggyRain = 3
     }
 }

@@ -337,3 +337,6 @@
 			The iron sword now pushes enemies back a bit further than other swords, and the steel sword further still.
 			Solid blocks can no longer be placed where the player or a mob is, who got stuck in them.
 			The hammer no longer changes a slope while the player or a mob is in it.
+			Blocks can no longer be placed in mid-air: they need a wall behind them, or a block, platform or trunk next to them. Walls stay when their bottom is removed.
+			Some rains now come with fog, which drifts with the wind and hides the landscape. In the tundra forest it comes with the snow.
+			Add the raincoat zombie, which only appears in the forest while it rains. It is a bit faster and tougher than the normal one, and sometimes leaves water bombs.

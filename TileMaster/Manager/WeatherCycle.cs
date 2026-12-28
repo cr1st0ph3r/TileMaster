@@ -10,7 +10,7 @@ namespace TileMaster.Manager
     /// <remarks>
     /// There is one weather for the whole world, which goes on day and night. It only rains in the forest: in the
     /// tundra forest it snows instead, and in the desert and the void a rainy world is overcast. Clouds always come before the rain,
-    /// and each change fades in. The void also takes most of the light away, whatever the weather.
+    /// and each change fades in. Some rains, and snowfalls, come with fog. The void also takes most of the light away, whatever the weather.
     /// </remarks>
     public class WeatherCycle
     {
@@ -34,6 +34,9 @@ namespace TileMaster.Manager
 
         private const float OvercastCloudCover = 0.85f;
 
+        /// <summary>One of this many rains is foggy.</summary>
+        private const int FoggyRainOdds = 3;
+
         private readonly DayNightCycle dayNight;
         private readonly Random random;
         /// <summary>The last biome the player was in, or null when none was found since the weather was set.</summary>
@@ -53,7 +56,7 @@ namespace TileMaster.Manager
         public float TimeLeft { get; private set; }
 
         /// <summary>The weather where the player is. In the tundra forest, the rain is snow.</summary>
-        public Weather Local => Current == Weather.Rainy && biome is not (null or Biome.Forest or Biome.TundraForest) ? Weather.Overcast : Current;
+        public Weather Local => Current is (Weather.Rainy or Weather.FoggyRain) && biome is not (null or Biome.Forest or Biome.TundraForest) ? Weather.Overcast : Current;
 
         /// <summary>How much of the sunlight gets through the clouds during the day, from 0 to 1.</summary>
         public float Brightness { get; private set; }
@@ -66,6 +69,9 @@ namespace TileMaster.Manager
 
         /// <summary>How hard it snows where the player is, from 0 to 1.</summary>
         public float SnowAmount { get; private set; }
+
+        /// <summary>How thick the fog is where the player is, from 0 to 1.</summary>
+        public float FogAmount { get; private set; }
 
         /// <summary>How much the void darkens the sky where the player is, from 0 to 1.</summary>
         public float Gloom { get; private set; }
@@ -133,10 +139,12 @@ namespace TileMaster.Manager
             return Current switch
             {
                 Weather.Sunny => Weather.Overcast,
-                Weather.Overcast => even ? Weather.Rainy : Weather.Sunny,
+                Weather.Overcast => even ? PickRain() : Weather.Sunny,
                 _ => even ? Weather.Overcast : Weather.Sunny
             };
         }
+
+        private Weather PickRain() => random.Next(FoggyRainOdds) == 0 ? Weather.FoggyRain : Weather.Rainy;
 
         /// <param name="amount">Part of the way from sunny to rainy, or back, that is covered.</param>
         private void Fade(float amount)
@@ -150,6 +158,7 @@ namespace TileMaster.Manager
             Brightness = MoveTowards(Brightness, brightness, amount * (1f - RainBrightness));
             CloudCover = MoveTowards(CloudCover, cloudCover, amount);
             Gloom = MoveTowards(Gloom, biome == Biome.Void ? 1f : 0f, amount);
+            FogAmount = MoveTowards(FogAmount, Local == Weather.FoggyRain ? 1f : 0f, amount);
             bool isSnow = biome == Biome.TundraForest;
             RainAmount = MoveTowards(RainAmount, isSnow ? 0f : rain, amount);
             SnowAmount = MoveTowards(SnowAmount, isSnow ? rain : 0f, amount);

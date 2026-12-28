@@ -119,6 +119,7 @@ namespace TileMaster
         private SoundManager soundManager;
         private RainManager rainManager;
         private SnowManager snowManager;
+        private readonly FogManager fogManager = new FogManager();
         private LeafManager leafManager;
         #endregion
 
@@ -543,6 +544,7 @@ namespace TileMaster
             _mainPanel.AchievementToast.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
             rainManager.Update(gameTime, camera.VisibleArea, map.weather.RainAmount);
             snowManager.Update(gameTime, camera.VisibleArea, map.weather.SnowAmount);
+            fogManager.Update(gameTime);
             leafManager.Update(gameTime, camera.VisibleArea);
             explosions.Update(gameTime);
             //update background
@@ -717,6 +719,11 @@ namespace TileMaster
             else
             {
                 backgroundManager.Draw(gameTime, spriteBatch, camera);
+                // Behind the blocks there is only sky and landscape on these layers. Deeper, there are caves
+                if (player.Layer is Layer.Surface or Layer.Sky)
+                {
+                    fogManager.DrawBack(spriteBatch, camera.Transform, camera.VisibleArea, map.weather.FogAmount, map.weather.SkyHorizon);
+                }
 
                 bool drawMap = map.IsLoaded;
                 Rectangle visibleTiles = camera.GetVisibleTileBounds(DrawMarginTiles);
@@ -756,6 +763,7 @@ namespace TileMaster
                     tileBatch.Begin(camera.Transform);
                     map.DrawWater(tileBatch, visibleTiles);
                     tileBatch.End();
+                    fogManager.DrawFront(spriteBatch, camera.Transform, map, visibleTiles, map.weather.FogAmount, map.weather.SkyHorizon);
                     spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, camera.Transform);
                 }
 

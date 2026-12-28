@@ -299,6 +299,30 @@ namespace TileMaster.Map
             Global.ReferenceTiles[referenceTileId].IsSolid && IsOpenForBlock(tile) && !CheckTileForPlacedItem(tile) && falling.IsAreaInUse?.Invoke(tile.Rectangle) == true;
 
         /// <summary>
+        /// Whether there is nothing that a block could be attached to at an open place: a wall behind it, or a block, slope,
+        /// platform or trunk at one of its four sides. Blocks of the background also hold each other.
+        /// </summary>
+        /// <remarks>Only for what the player places. Blocks that lose what held them stay.</remarks>
+        public bool IsInMidAir(Point place, bool onBackground)
+        {
+            var wall = GetBackgroundTileAt(place.X, place.Y);
+            var front = GetTileAt(place.X, place.Y);
+            if (wall == null || front == null || wall.TileId != (int)TileType.Air || CanHoldBlock(front)) return false;
+            // Something else is there, which is a different problem
+            if (!onBackground && (!IsOpenForBlock(front) || CheckTileForPlacedItem(front))) return false;
+
+            foreach (var side in new[] { new Point(0, 1), new Point(-1, 0), new Point(1, 0), new Point(0, -1) })
+            {
+                var next = place + side;
+                if (CanHoldBlock(GetTileAt(next.X, next.Y))) return false;
+                if (onBackground && (GetBackgroundTileAt(next.X, next.Y)?.TileId ?? (int)TileType.Air) != (int)TileType.Air) return false;
+            }
+            return true;
+        }
+
+        private static bool CanHoldBlock(Tile tile) => tile != null && (tile.IsSolid || PlatformHelper.IsPlatform(tile) || TreeSpecies.IsTrunk(tile.TileId));
+
+        /// <summary>
         /// Plants a sapling or a sprout on a full block where its species grows. Either the block or the open tile above it can be given.
         /// </summary>
         private bool PlantSeed(CollisionTile tile, Func<int, bool> growsOn, TileType planted)

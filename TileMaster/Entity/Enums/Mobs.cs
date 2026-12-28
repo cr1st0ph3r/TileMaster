@@ -22,6 +22,7 @@
         VoidZombie = 17,
         VoidBat = 18,
         QuartzSlime = 19,
-        QuartzGuardian = 20
+        QuartzGuardian = 20,
+        RaincoatZombie = 21
     }
 }

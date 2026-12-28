@@ -715,5 +715,41 @@
       { "Item": "Ring of Might", "Chance": 0.01 },
       { "Item": "Ring of the Guardian", "Chance": 0.02 }
     ]
+  },
+  {
+    "Id": 21,
+    "Name": "Raincoat Zombie",
+    "Family": "Zombie",
+    "Movement": "Walk",
+    "MoveSpeed": 100,
+    "WalkFrames": 8,
+    "WalkFrameSpeed": 0.1,
+    "IdleSound": "ZombieGrowl",
+    "HurtSound": "ZombieHurt",
+    "FallSound": "HumanoidFall",
+    "DamageFrames": 1,
+    "HitboxWidth": 18,
+    "HitboxHeight": 48,
+    "MobType": 0,
+    "Health": 40,
+    "AttackPower": 16,
+    "Defense": 2,
+    "DoorDamage": 5,
+    "RetreatsAtDawn": true,
+    "Spawn": {
+      "Chance": 0.12,
+      "MaxLight": 0.5,
+      "Layer": "Surface",
+      "Biome": "Forest",
+      "NeedsRain": true
+    },
+    "Drops": [
+      { "Item": "Water Bomb", "Chance": 0.15, "Min": 1, "Max": 2 },
+      { "Item": "Copper Ore", "Chance": 0.08 },
+      { "Item": "Tin Ore", "Chance": 0.08 },
+      { "Item": "Iron Ore", "Chance": 0.08 },
+      { "Item": "Ring of Might", "Chance": 0.005 },
+      { "Item": "Ring of War", "Chance": 0.005 }
+    ]
   }
 ]

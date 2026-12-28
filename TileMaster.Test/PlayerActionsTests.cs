@@ -90,6 +90,7 @@ namespace TileMaster.Test
         {
             WatchForBodies(new Rectangle(22 * Global.TileSize + 10, (Floor - 2) * Global.TileSize, 18, 2 * Global.TileSize));
             Select(Items.Stone, 5);
+            _map.SetTile(_map.GetTileAt(24, Floor - 2), (int)TileType.Stone); // to hold the second one
 
             // The body covers part of both columns
             Use(22, Floor - 1);
@@ -105,13 +106,13 @@ namespace TileMaster.Test
         public void SolidBlock_CanTouchSomeone()
         {
             WatchForBodies(new Rectangle(22 * Global.TileSize, (Floor - 2) * Global.TileSize, Global.TileSize, 2 * Global.TileSize));
-            Select(Items.Stone, 5);
+            Select(Items.Stone, 6);
 
-            Use(21, Floor - 1);
             Use(23, Floor - 1);
+            for (int y = Floor - 1; y >= Floor - 3; y--) Use(21, y);
             Use(22, Floor - 3);
 
-            Assert.Equal(2, _player.ActionBar[0].Quantity);
+            Assert.Equal(1, _player.ActionBar[0].Quantity);
             Assert.DoesNotContain("Someone is in the way.", _messages);
         }
 
@@ -149,6 +150,75 @@ namespace TileMaster.Test
             Select(Items.Stone, 2);
             Use(22, Floor - 2, onBackground: true);
             Assert.Equal((int)TileType.Stone, _map.GetBackgroundTileAt(22, Floor - 2).TileId);
+        }
+
+        private const string MidAir = "Blocks can't be placed in mid-air.";
+
+        [Theory]
+        [InlineData(Items.Stone, false)]
+        [InlineData(Items.Stone, true)]
+        [InlineData(Items.WoodenPlatform, false)]
+        public void Block_IsNotPlacedInMidAir(Items item, bool onBackground)
+        {
+            _map.SetTile(_map.GetTileAt(22, Floor - 4), (int)TileType.Stone); // only touches it at a corner
+            Select(item, 2);
+
+            Use(23, Floor - 3, onBackground);
+
+            Assert.Equal((int)TileType.Air, _map.GetTileAt(23, Floor - 3).TileId);
+            Assert.Equal((int)TileType.Air, _map.GetBackgroundTileAt(23, Floor - 3).TileId);
+            Assert.Equal(2, _player.ActionBar[0].Quantity);
+            Assert.Contains(MidAir, _messages);
+        }
+
+        [Theory]
+        [InlineData(0, 1, TileType.Stone)]
+        [InlineData(0, -1, TileType.Stone)]
+        [InlineData(1, 0, TileType.Stone)]
+        [InlineData(-1, 0, TileType.Stone)]
+        [InlineData(-1, 0, TileType.WoodenPlatform)]
+        [InlineData(1, 0, TileType.TreeTrunk)]
+        public void Block_IsHeldFromAnySide(int x, int y, TileType holder)
+        {
+            foreach (bool onBackground in new[] { true, false })
+            {
+                _map.SetBackgroundTile(_map.GetBackgroundTileAt(23, Floor - 3), (int)TileType.Air);
+                _map.SetTile(_map.GetTileAt(23 + x, Floor - 3 + y), (int)holder);
+                Select(Items.Stone, 2);
+
+                Use(23, Floor - 3, onBackground);
+
+                Assert.Equal(1, _player.ActionBar[0].Quantity);
+            }
+        }
+
+        [Fact]
+        public void Background_HoldsBlocks_InFrontAndNextToIt()
+        {
+            _map.SetBackgroundTile(_map.GetBackgroundTileAt(23, Floor - 3), (int)TileType.Stone);
+            Select(Items.Stone, 5);
+
+            Use(24, Floor - 3); // in front, a wall at the side is not enough
+            Assert.Equal(5, _player.ActionBar[0].Quantity);
+            Use(24, Floor - 3, onBackground: true);
+            Use(23, Floor - 3);
+
+            Assert.Equal((int)TileType.Stone, _map.GetBackgroundTileAt(24, Floor - 3).TileId);
+            Assert.Equal((int)TileType.Stone, _map.GetTileAt(23, Floor - 3).TileId);
+        }
+
+        [Fact]
+        public void Wall_CanBeContinuedWithoutItsBottom()
+        {
+            Select(Items.Stone, 5);
+            Use(23, Floor - 1);
+            Use(23, Floor - 2);
+            _map.SetTileAsAir(_map.GetTileAt(23, Floor - 1));
+
+            Use(23, Floor - 3);
+
+            Assert.Equal((int)TileType.Stone, _map.GetTileAt(23, Floor - 2).TileId);
+            Assert.Equal((int)TileType.Stone, _map.GetTileAt(23, Floor - 3).TileId);
         }
 
         [Fact]
@@ -245,6 +315,7 @@ namespace TileMaster.Test
             int y = Floor - 2;
             int x = 20;
             while (_player.CanReach(new Point(x + 1, y))) x++;
+            _map.SetTile(_map.GetTileAt(x, y - 1), (int)TileType.Stone); // to hold the block
             Select(item, 2);
 
             Use(x + 1, y, onBackground);

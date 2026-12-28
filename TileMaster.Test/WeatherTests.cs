@@ -64,6 +64,7 @@ namespace TileMaster.Test
         [InlineData(Weather.Sunny, 255)]
         [InlineData(Weather.Overcast, 191)]
         [InlineData(Weather.Rainy, 127)]
+        [InlineData(Weather.FoggyRain, 127)]
         public void Clouds_DimTheDay_ButNotTheNight(Weather weather, int noon)
         {
             Assert.Equal(new Color(noon, noon, noon), Create(weather).Sunlight);
@@ -80,9 +81,9 @@ namespace TileMaster.Test
                 var previous = cycle.Current;
                 cycle.Update(Frame(1f), Biome.Forest);
                 seen.Add(cycle.Current);
-                Assert.False(previous == Weather.Sunny && cycle.Current == Weather.Rainy);
+                Assert.False(previous == Weather.Sunny && cycle.Current is Weather.Rainy or Weather.FoggyRain);
             }
-            Assert.Equal(3, seen.Count);
+            Assert.Equal(4, seen.Count);
         }
 
         [Fact]
@@ -129,6 +130,92 @@ namespace TileMaster.Test
             Assert.Equal(WeatherCycle.RainBrightness, cycle.Brightness);
         }
 
+        [Theory]
+        [InlineData(Biome.Forest, Weather.FoggyRain, 1f, 0f, 1f)]
+        [InlineData(Biome.TundraForest, Weather.FoggyRain, 0f, 1f, 1f)]
+        [InlineData(Biome.Desert, Weather.Overcast, 0f, 0f, 0f)]
+        [InlineData(Biome.Void, Weather.Overcast, 0f, 0f, 0f)]
+        public void FoggyRain_IsRainOrSnowWithFog(Biome biome, Weather expected, float rain, float snow, float fog)
+        {
+            var cycle = Create(Weather.FoggyRain);
+            cycle.Update(Frame(1f), biome);
+            Assert.Equal(expected, cycle.Local);
+            Assert.Equal((rain, snow, fog), (cycle.RainAmount, cycle.SnowAmount, cycle.FogAmount));
+        }
+
+        [Fact]
+        public void Fog_FadesOut_WhileItKeepsRaining()
+        {
+            var cycle = Create(Weather.FoggyRain);
+            cycle.Update(Frame(1f), Biome.Forest);
+            cycle.Set(Weather.Rainy);
+
+            cycle.Update(Frame(WeatherCycle.FadeSeconds * 0.4f), Biome.Forest);
+            Assert.InRange(cycle.FogAmount, 0.59f, 0.61f);
+            Assert.Equal(1f, cycle.RainAmount);
+
+            cycle.Update(Frame(WeatherCycle.FadeSeconds * 0.7f), Biome.Forest);
+            Assert.Equal(0f, cycle.FogAmount);
+        }
+
+        [Fact]
+        public void Fog_EndsAtTheGroundWaterAndRoofs_AndStaysOutOfHousesAndCaves()
+        {
+            var map = CreateMap();
+            SetGround(map, 91, 55); // a roof on screen
+            SetGround(map, 92, 20); // another far above it
+            map.GetTileAt(93, 57).Water = 100;
+            for (int y = 50; y < GroundRow; y++) map.GetBackgroundTileAt(94, y).TileId = (int)TileType.Dirt; // a wall without a roof
+
+            var veil = FogManager.GetVeil(map, new Rectangle(90, 45, 5, 20)).Where(part => part.Amount == 1f)
+                .ToDictionary(part => part.Area.X / Tile, part => (part.Area.Top / Tile, part.Area.Bottom / Tile));
+
+            Assert.Equal((45, GroundRow + 1), veil[90]); // the block it ends at is covered too
+            Assert.Equal((45, 56), veil[91]);
+            Assert.False(veil.ContainsKey(92));
+            Assert.Equal((45, 58), veil[93]);
+            Assert.Equal((45, 50), veil[94]);
+            Assert.Empty(FogManager.GetVeil(map, new Rectangle(90, GroundRow + 2, 5, 20)));
+        }
+
+        [Fact]
+        public void Fog_ThinsOutBelowARoof_ButDoesntPassWalls()
+        {
+            var map = CreateMap();
+            for (int x = 90; x < 115; x++) SetGround(map, x, 50);
+            for (int y = 51; y < GroundRow; y++) map.GetBackgroundTileAt(112, y).TileId = (int)TileType.Dirt;
+
+            float GetAmount(int x, int y, Rectangle visible) =>
+                FogManager.GetVeil(map, visible).Where(part => part.Area.Contains(x * Tile, y * Tile)).Sum(part => part.Amount);
+            var screen = new Rectangle(80, 45, 40, 20);
+            float step = 1f / FogManager.Reach;
+
+            Assert.Equal(1f, GetAmount(89, 55, screen));
+            Assert.Equal(1f - step, GetAmount(90, 55, screen), 0.001f);
+            Assert.Equal(1f - 3 * step, GetAmount(92, 55, screen), 0.001f);
+            Assert.Equal(1f - 3 * step, GetAmount(92, GroundRow, screen), 0.001f); // the ground, like the air above it
+            Assert.Equal(0f, GetAmount(92, GroundRow + 1, screen));
+            Assert.Equal(0f, GetAmount(100, 55, screen));
+            Assert.Equal(0f, GetAmount(112, 55, screen));
+            Assert.Equal(0f, GetAmount(111, 55, screen)); // the wall keeps out what comes from the right
+            Assert.Equal(1f - 3 * step, GetAmount(92, 55, new Rectangle(91, 45, 20, 20)), 0.001f); // the same when the open sky is off the screen
+        }
+
+        [Fact]
+        public void Fog_HasBanks_AndRepeatsWithoutSeams()
+        {
+            const int size = FogManager.TextureSize;
+            var density = FogManager.CreateDensity(new Random(1));
+
+            Assert.All(density, value => Assert.InRange(value, FogManager.MinDensity, 1f));
+            Assert.True(density.Max() - density.Min() > 0.5f);
+            for (int i = 0; i < size; i++)
+            {
+                Assert.InRange(density[i * size] - density[i * size + size - 1], -0.1f, 0.1f);
+                Assert.InRange(density[i] - density[(size - 1) * size + i], -0.1f, 0.1f);
+            }
+        }
+
         [Fact]
         public void Weather_IsSavedWithTheWorld()
         {
@@ -160,6 +247,7 @@ namespace TileMaster.Test
         [InlineData(Weather.Sunny, false)]
         [InlineData(Weather.Overcast, false)]
         [InlineData(Weather.Rainy, true)]
+        [InlineData(Weather.FoggyRain, true)]
         public void Zombies_AppearOnTheSurfaceDuringTheDay_OnlyWhileItRains(Weather weather, bool expected)
         {
             var map = CreateMap();
@@ -171,6 +259,30 @@ namespace TileMaster.Test
                 var mobs = new MobManager(map, null, null, new Random(1));
                 Assert.Equal(expected, mobs.TryFindSpawnPosition(Zombie, Screen, Persistence, out _));
             }
+        }
+
+        [Theory]
+        [InlineData(Weather.Rainy, Biome.Forest, 0.5f, TileType.Dirt, true)]
+        [InlineData(Weather.FoggyRain, Biome.Forest, 0.5f, TileType.Dirt, true)]
+        [InlineData(Weather.Rainy, Biome.Forest, 0f, TileType.Dirt, true)]
+        [InlineData(Weather.Overcast, Biome.Forest, 0f, TileType.Dirt, false)]
+        [InlineData(Weather.Sunny, Biome.Forest, 0f, TileType.Dirt, false)]
+        [InlineData(Weather.Rainy, Biome.TundraForest, 0f, TileType.Snow, false)]
+        [InlineData(Weather.Rainy, Biome.Forest, 0f, TileType.Snow, false)] // the tundra next to a rainy forest
+        public void RaincoatZombie_OnlyAppearsInTheForestWhileItRains(Weather weather, Biome playerBiome, float time, TileType ground, bool expected)
+        {
+            var raincoatZombie = DataLoader.LoadMobs(Global.ReferenceItems)[(int)Mobs.RaincoatZombie];
+            Assert.Equal((int)Mobs.RaincoatZombie, raincoatZombie.Id);
+            var map = TestHelper.CreateTestMap(6, 4, GroundRow);
+            for (int y = GroundRow; y < map.TilesHigh; y++)
+                for (int x = 0; x < map.TilesWide; x++) map.SetTile(map.GetTileAt(x, y), (int)ground);
+            map.dayNight.TimeOfDay = time;
+            map.weather.Restore(weather, 1000f);
+            map.weather.Update(Frame(1 / 60f), playerBiome);
+            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Surface, 0, map.weather.Sunlight);
+
+            var mobs = new MobManager(map, null, null, new Random(1));
+            Assert.Equal(expected, Enumerable.Range(0, 20).Any(_ => mobs.TryFindSpawnPosition(raincoatZombie, Screen, Persistence, out Vector2 _)));
         }
 
         /// <summary>A zombie on the surface, just before sunrise.</summary>

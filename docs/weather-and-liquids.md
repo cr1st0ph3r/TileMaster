@@ -1,12 +1,14 @@
 # Weather and liquids
 
-Rain and snow, water, buckets and lava.
+Rain, snow and fog, water, buckets and lava.
 
 ## Weather
 
-`WeatherCycle` holds the weather of the world: sunny, overcast or rainy. It changes on its own every few minutes, day and night, with clouds always before the rain, and is saved with the world. During the day an overcast sky lets 75% of the light through, and a rainy one 50%; nights are as dark as always. It only rains in the forest: in the tundra forest it snows instead, just as dark, and in the desert and [the void](biomes.md#the-void) a rainy world is overcast. The void also takes away 80% of the light of any day, and leaves its nights just as dark (`VoidDaylight`, `VoidMoonlight`). In caves the last biome of the surface still counts.
+`WeatherCycle` holds the weather of the world: sunny, overcast, rainy or rainy with fog. It changes on its own every few minutes, day and night, with clouds always before the rain, and is saved with the world. During the day an overcast sky lets 75% of the light through, and a rainy one 50%; nights are as dark as always. It only rains in the forest: in the tundra forest it snows instead, just as dark, and in the desert and [the void](biomes.md#the-void) a rainy world is overcast. The void also takes away 80% of the light of any day, and leaves its nights just as dark (`VoidDaylight`, `VoidMoonlight`). In caves the last biome of the surface still counts.
 
-Rain lets zombies appear on the surface during the day, because its light is within their `MaxLight` (see [Mobs](mobs.md#mobs)). An overcast day is too bright for that, but those already there stay until the sky clears. The drops (`RainManager`) are only for show: they stop at blocks and water, and leave no water behind. So do the flakes of snow (`SnowManager`), which are slower and make no sound. The sound of the rain replaces the one of the forest, but is not heard in caves. The command `set weather <sunny|overcast|rainy>` changes the weather.
+Rain lets zombies appear on the surface during the day, because its light is within their `MaxLight` (see [Mobs](mobs.md#mobs)). The raincoat zombie only appears while it rains. An overcast day is too bright for zombies to appear, but those already there stay until the sky clears. The drops (`RainManager`) are only for show: they stop at blocks and water, and leave no water behind. So do the flakes of snow (`SnowManager`), which are slower and make no sound. The sound of the rain replaces the one of the forest, but is not heard in caves. The command `set weather <sunny|overcast|rainy|foggyrain>` changes the weather.
+
+One of every three rains is foggy (`Weather.FoggyRain`). It does all that a normal rain does, and is just as dark. In the tundra forest it is snow with fog, and in the desert and the void it is overcast, without fog. `FogManager` draws the fog, which is only for show: most of it is behind the blocks and hides the landscape, and a thin veil covers what is under the open sky and thins out below roofs and overhangs, but doesn't enter places with a wall behind, like caves and houses. `WeatherCycle.FogAmount` fades it in and out.
 
 ## Water
 

@@ -415,6 +415,8 @@ namespace TileMaster.Manager
         public bool TryFindSpawnPosition(ReferenceMob reference, Rectangle visibleArea, Rectangle persistenceArea, out Vector2 position, bool roosts = false)
         {
             position = Vector2.Zero;
+            if (reference.Spawn.NeedsRain && !map.weather.IsRaining) return false;
+
             int tileSize = Global.TileSize;
 
             Rectangle spawnArea = visibleArea;

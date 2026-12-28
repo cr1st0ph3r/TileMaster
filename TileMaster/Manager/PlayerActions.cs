@@ -186,7 +186,7 @@ namespace TileMaster.Manager
 
         private void PlaceBackgroundTile(MapCursor cursor, Item item, int slotIndex)
         {
-            if (!CheckReach(cursor.Grid)) return;
+            if (!CheckReach(cursor.Grid) || !CheckSupport(cursor.Grid, true)) return;
 
             if (_map.PlaceBackgroundTile(cursor.TileId, item.TileId))
             {
@@ -211,6 +211,9 @@ namespace TileMaster.Manager
         private void PlaceTile(MapCursor cursor, Item item, int slotIndex)
         {
             if (!CheckReach(cursor.Grid)) return;
+            // What is planted needs its own ground, and says so below
+            bool isPlanted = TreeSpecies.FromSapling(item.TileId) != null || PlantSpecies.FromSprout(item.TileId) != null || item.TileId == (int)TileType.Cactus;
+            if (!isPlanted && !CheckSupport(cursor.Grid, false)) return;
 
             if (_map.PlaceTile(cursor.ChunkId, cursor.TileId, item.TileId))
             {
@@ -357,6 +360,15 @@ namespace TileMaster.Manager
             if (_player.CanReach(tile)) return true;
 
             Hint("You are too far away!");
+            return false;
+        }
+
+        /// <summary>Whether a block placed there would be attached to something. If not, a message says so.</summary>
+        private bool CheckSupport(Point tile, bool onBackground)
+        {
+            if (!_map.IsInMidAir(tile, onBackground)) return true;
+
+            Hint("Blocks can't be placed in mid-air.");
             return false;
         }
 

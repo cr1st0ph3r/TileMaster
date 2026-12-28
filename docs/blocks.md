@@ -8,6 +8,10 @@ Blocks can only be mined, hammered and placed up to 5 tiles away from the player
 
 Solid blocks can't be placed where the player or a mob is, who would get stuck in them (`Map.IsSomeoneInTheWay`); a message says so. Platforms, plants and the background are in nobody's way.
 
+## Support
+
+The player can't start building in mid-air: a block needs a wall behind it, or a block, slope, platform or trunk at one of its four sides (`Map.IsInMidAir`). Corners are not enough. In the background the blocks around it, in front or behind, hold it too. This is only looked at when placing: what was built stays when the blocks that held it are removed, and can be continued. Typed commands and [bombs](equipment-and-combat.md#bombs) have no such limit. Seeds and placed items have their own rules.
+
 ## Mining
 
 Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which breaks when that reaches its `Hardness` (`Tiles.json`). The table is for the plain pickaxe, which has 20 and new players no longer get. Copper has 30, bronze 40, iron 50 and the void one 70, which need fewer. Each swing is a blow, and those of the copper pickaxe are slower: 0.3 seconds instead of 0.25.
