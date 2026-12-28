@@ -166,7 +166,7 @@ namespace TileMaster.Test
         }
 
         /// <summary>Copies a generated world into a map, as the game does.</summary>
-        private static Map.Map CreateMap(WorldGenContext world)
+        internal static Map.Map CreateMap(WorldGenContext world)
         {
             var map = TestHelper.CreateTestMap(world.Width / Global.ChunkSize, world.Height / Global.ChunkSize);
             for (int x = 0; x < world.Width; x++)
@@ -209,6 +209,8 @@ namespace TileMaster.Test
 
             var map = CreateMap(world);
             Assert.True(WorldDecorator.AddSlopes(map, new Random(seed)) > 0);
+            Assert.True(WorldDecorator.AddCaveSlopes(map, new Random(seed)) > 0);
+            Assert.Contains(map.Chunks.SelectMany(chunk => chunk.Tiles), tile => tile.IsSlope && tile.SlopeRotation >= 2 && tile.Water > 0);
             // stone as well, because lava next to water would turn into it
             var before = map.Chunks.SelectMany(chunk => chunk.Tiles.Select(tile => (tile.Water, tile.IsLava, tile.TileId))).ToArray();
             for (int i = 0; i < map.Chunks.Length; i++) map.water.WakeChunk(i);

@@ -9,6 +9,10 @@ A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in
 - **New block or ore**: add it to `TileType` and `Data/Tiles.json`, then add a rule to `WorldGenRules` saying which blocks it replaces, in which layers, how often and how large. A color in `ImageHelper.MapColors` makes it show in `GeneratedMap.png`, the image that debug builds save in the folder of the game when a world is created, and one in `ExploredMap.BlockColors` in the map of the player.
 - **New kind of feature**: implement `IWorldGenPass` and add it to `WorldGenerator.CreateDefaultPasses`. Passes that open caves draw with `WorldGenContext.Carve` and go before the smoothing pass.
 
+## Slopes
+
+Many steps of one tile in the ground of new worlds are [slopes](blocks.md#slopes), in stretches of 20 to 60 tiles that alternate with others that stay blocky. Sand, snow, clay and mud are always smooth. The surface has them (`WorldDecorator.AddSlopes`), and so do the floors and ceilings of the caves and moss pockets (`WorldDecorator.AddCaveSlopes`). Higher steps stay as they are, and so do blocks that hold a tree, a stalactite or a stalagmite, those of buildings, and steps in the floor under a ceiling too low to walk up them. Worlds made before cave slopes were added only have those of the surface.
+
 ## Structures
 
 A few abandoned buildings stand on the surface of every new world, one for each 384 tiles of its width on average: 4 in a small world, 6 in a medium one and 8 in a big one, or fewer if there are not enough flat places. They are worn down, with blocks and walls missing, and can be mined for their materials or repaired. One of them is always the workshop, not far from the spawn if the ground allows it. It has a furnace, an anvil and a chest with a hammer, a slingshot with pebbles, torches, blocks for repairs and some copper ingots. The others are cabins, towers and halls, all empty. In the desert they are made of sandstone brick. Worlds made before they were added have none.

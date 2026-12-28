@@ -314,3 +314,4 @@
 			The hammer now makes slopes of every solid block that can be placed: also stone, granite, sandstone, ice, the stones of the void, all bricks, glass and ores.
 			The surface of new worlds can have slopes of them too.
 			Moss also grows on slopes of stone, with its strands along them, and the hammer turns blocks of moss into slopes.
+			The floors and ceilings of the caves and moss pockets of new worlds now have slopes too.

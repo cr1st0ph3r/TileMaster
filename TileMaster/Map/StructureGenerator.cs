@@ -111,6 +111,16 @@ namespace TileMaster.Map
             return reserved;
         }
 
+        /// <summary>The areas of the buildings of the caves where nothing else may change the blocks, with their foundations.</summary>
+        public static List<Rectangle> GetReservedAreas(IEnumerable<(Structure Structure, Rectangle Area)> built) =>
+            built.Select(building =>
+            {
+                var area = building.Area;
+                area.Height += MaxFoundation;
+                area.Inflate(UndergroundMargin, UndergroundMargin);
+                return area;
+            }).ToList();
+
         /// <summary>Builds a structure at a random place, among all those that are good for it.</summary>
         /// <param name="reach">How far from the spawn it can be, in tiles.</param>
         private static bool TryBuild(Map map, Random random, Structure structure, int[] surface,

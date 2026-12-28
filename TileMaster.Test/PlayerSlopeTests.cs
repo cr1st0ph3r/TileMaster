@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Microsoft.Xna.Framework;
@@ -9,7 +10,9 @@ using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Helper;
 using TileMaster.Manager;
+using TileMaster.Map;
 using TileMaster.Model;
+using TileMaster.WorldGeneration;
 using Xunit;
 
 namespace TileMaster.Test
@@ -307,6 +310,53 @@ namespace TileMaster.Test
             float x = player.GetPosition().X;
             if (key == Keys.D) Assert.True(x > 15 * Global.TileSize, $"Stuck at X {x}");
             else Assert.True(x + PlayerWidth < 10 * Global.TileSize, $"Stuck at X {x}");
+        }
+
+        /// <summary>Walking up a slope must not push the head into the ceiling, however narrow the cave is.</summary>
+        [Fact]
+        public void PlayerWalking_OverTheSlopesOfCaves_NeverEndsInsideABlock()
+        {
+            var world = WorldGenerator.Generate(
+                new WorldGenContext(4321, 48 * Global.ChunkSize, 24 * Global.ChunkSize, Global.GroundLevel, Global.RockLevel),
+                WorldGenerator.CreateDefaultPasses());
+            var map = WaterTests.CreateMap(world);
+            WorldDecorator.AddCaveSlopes(map, new Random(1));
+            foreach (var tile in map.Chunks.SelectMany(chunk => chunk.Tiles)) tile.Water = 0;
+            int walks = 0;
+            var failures = new List<string>();
+            foreach (var slope in map.Chunks.SelectMany(chunk => chunk.Tiles).Where(tile => tile.IsSlope && tile.SlopeRotation < 2))
+            {
+                // Up the slope from its foot
+                var key = slope.SlopeRotation == 0 ? Keys.D : Keys.A;
+                int x = key == Keys.D ? slope.X * Global.TileSize - PlayerWidth : (slope.X + 1) * Global.TileSize;
+                var player = new TestPlayer(new Vector2(x, (slope.Y + 1) * Global.TileSize - PlayerHeight));
+                if (IsInsideABlock(player, map)) continue; // no room to stand there
+
+                walks++;
+                for (int step = 0; step < 12; step++)
+                {
+                    Walk(player, map, key, 1 / 60f, 60f);
+                    if (!IsInsideABlock(player, map)) continue;
+                    failures.Add($"slope {slope.X}, {slope.Y}: {player.GetPosition()}");
+                    break;
+                }
+            }
+
+            Assert.True(walks > 100, $"only {walks} slopes");
+            Assert.True(failures.Count == 0, $"{failures.Count} of {walks}:\n{string.Join("\n", failures.Take(20))}");
+        }
+
+        private static bool IsInsideABlock(Player player, Map.Map map)
+        {
+            var bounds = player.GetRectangle();
+            for (int x = bounds.Left / Global.TileSize; x <= (bounds.Right - 1) / Global.TileSize; x++)
+            {
+                for (int y = bounds.Top / Global.TileSize; y <= (bounds.Bottom - 1) / Global.TileSize; y++)
+                {
+                    if (map.GetTileAt(x, y) is { IsSolid: true, IsSlope: false }) return true;
+                }
+            }
+            return false;
         }
 
         [Theory]

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Microsoft.Xna.Framework;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 
@@ -117,7 +119,8 @@ namespace TileMaster.Map
         /// <returns>The number of tiles with cobweb.</returns>
         public static int HangCobwebs(Map map, Random random)
         {
-            bool IsWall(int x, int y) => map.GetTileAt(x, y)?.IsSolid == true;
+            // Not from slopes, which are open towards the corner
+            bool IsWall(int x, int y) => IsFullBlock(map, x, y);
 
             int hung = 0;
             for (int y = 1; y < map.TilesHigh; y++)
@@ -339,8 +342,7 @@ namespace TileMaster.Map
                     stretchEnd = x + random.Next(MinSlopeStretch, MaxSlopeStretch);
                 }
                 if (reserved?[x] == true) continue;
-                bool isLoose = (TileType?)map.GetTileAt(x, surface[x])?.TileId is TileType.Sand or TileType.Snow or TileType.Clay or TileType.Mud;
-                if (!smooth && !isLoose) continue;
+                if (!smooth && !IsLoose(map.GetTileAt(x, surface[x]))) continue;
 
                 bool risesRight = surface[x - 1] == surface[x] + 1;
                 bool risesLeft = surface[x + 1] == surface[x] + 1;
@@ -356,18 +358,112 @@ namespace TileMaster.Map
         private const int MinSlopeStretch = 20;
         private const int MaxSlopeStretch = 60;
 
+        /// <summary>Rows that share their smooth stretches in the caves, so that the ones above each other are not all smooth in the same columns.</summary>
+        private const int SlopeBandHeight = 24;
+
+        /// <summary>Free rows over a slope on the floor of a cave. The tallest that walk need them, or it would push them into the ceiling.</summary>
+        private const int SlopeHeadroom = 3;
+
+        /// <summary>
+        /// Turns one-tile steps in the floors and ceilings of the caves into slopes, in stretches like those of <see cref="AddSlopes"/>.
+        /// Must be called at the same time as it.
+        /// </summary>
+        /// <param name="reserved">Columns to leave alone in the layer of the surface, see <see cref="StructureGenerator.GetReservedColumns"/>.</param>
+        /// <param name="buildings">Areas to leave alone, see <see cref="StructureGenerator.GetReservedAreas"/>.</param>
+        /// <returns>The number of slopes made.</returns>
+        public static int AddCaveSlopes(Map map, Random random, bool[] reserved = null, IReadOnlyCollection<Rectangle> buildings = null)
+        {
+            var surface = new int[map.TilesWide];
+            for (int x = 0; x < surface.Length; x++) surface[x] = FindSurface(map, x);
+
+            int slopes = 0;
+            bool[] smooth = null;
+            for (int y = 1; y < map.TilesHigh - 1; y++)
+            {
+                if (smooth == null || y % SlopeBandHeight == 0) smooth = CreateSmoothStretches(map.TilesWide, random);
+                bool isSurfaceLayer = map.GetLayer(y) == Layer.Surface;
+                for (int x = 1; x < map.TilesWide - 1; x++)
+                {
+                    // The ground under the open sky is for AddSlopes
+                    if (y <= surface[x] || !IsFullBlock(map, x, y)) continue;
+                    if (!smooth[x] && !IsLoose(map.GetTileAt(x, y))) continue;
+                    if (GetCaveSlope(map, x, y) is not int rotation) continue;
+                    if (isSurfaceLayer && reserved?[x] == true) continue;
+                    if (buildings?.Any(area => area.Contains(x, y)) == true) continue;
+
+                    int highSide = rotation is 0 or 3 ? x + 1 : x - 1;
+                    if (TryAddSlope(map, x, y, 2 * x - highSide, highSide, rotation)) slopes++;
+                }
+            }
+            return slopes;
+        }
+
+        /// <summary>Which columns are smooth, in stretches that alternate with others that are not.</summary>
+        private static bool[] CreateSmoothStretches(int width, Random random)
+        {
+            var smooth = new bool[width];
+            bool isSmooth = random.Next(2) == 0;
+            int stretchEnd = random.Next(MinSlopeStretch, MaxSlopeStretch);
+            for (int x = 0; x < width; x++)
+            {
+                if (x >= stretchEnd)
+                {
+                    isSmooth = !isSmooth;
+                    stretchEnd = x + random.Next(MinSlopeStretch, MaxSlopeStretch);
+                }
+                smooth[x] = isSmooth;
+            }
+            return smooth;
+        }
+
+        /// <summary>The rotation of the slope that smooths a block at a step of one tile in a floor or a ceiling, or null if it is not at one.</summary>
+        private static int? GetCaveSlope(Map map, int x, int y)
+        {
+            bool isFloor = IsAir(map, x, y - 1);
+            if (isFloor == IsAir(map, x, y + 1)) return null; // inside the rock, or a ledge too thin
+
+            int open = isFloor ? -1 : 1; // the way from the block to the air
+            if (!IsFullBlock(map, x, y - open)) return null;
+
+            bool openLeft = IsAir(map, x - 1, y);
+            if (openLeft == IsAir(map, x + 1, y)) return null; // flat, or a bump one tile wide
+            int lowSide = openLeft ? x - 1 : x + 1;
+            if (map.GetTileAt(lowSide, y - open)?.IsSolid != true) return null; // higher than a step
+
+            if (!isFloor) return openLeft ? 3 : 2;
+            for (int column = x - 1; column <= x + 1; column++)
+            {
+                for (int up = 1; up <= SlopeHeadroom; up++)
+                {
+                    if (map.GetTileAt(column, y - up)?.IsSolid != false) return null;
+                }
+            }
+            return openLeft ? 0 : 1;
+        }
+
+        private static bool IsAir(Map map, int x, int y) => map.GetTileAt(x, y)?.TileId == (int)TileType.Air;
+
+        private static bool IsFullBlock(Map map, int x, int y) => map.GetTileAt(x, y) is { IsSolid: true, IsSlope: false };
+
+        /// <summary>Soft ground that never keeps blocky steps.</summary>
+        private static bool IsLoose(Tile tile) => (TileType?)tile?.TileId is TileType.Sand or TileType.Snow or TileType.Clay or TileType.Mud;
+
+        /// <param name="lowSide">The column next to the block that is open.</param>
+        /// <param name="highSide">The column of the block that the slope leans on.</param>
+        /// <param name="rotation">See <see cref="Map.SetSlope"/>.</param>
         private static bool TryAddSlope(Map map, int x, int y, int lowSide, int highSide, int rotation)
         {
             var tile = map.GetTileAt(x, y);
             if (tile == null) return false;
 
-            // Keep full blocks under and next to trees
-            if (map.GetTileAt(x, y - 1)?.TileId != (int)TileType.Air) return false;
-            if (map.GetTileAt(lowSide, y)?.TileId != (int)TileType.Air) return false;
+            // The row it is open to: above on the ground, and below on a ceiling
+            int openRow = rotation < 2 ? y - 1 : y + 1;
+
+            // Keep full blocks under and next to trees, and where stalactites and stalagmites grow
+            if (!IsAir(map, x, openRow) || !IsAir(map, lowSide, y)) return false;
 
             // A slope has to lean on a full block, so bumps two tiles wide don't end up as a spike
-            var support = map.GetTileAt(highSide, y);
-            if (support == null || !support.IsSolid || support.IsSlope) return false;
+            if (!IsFullBlock(map, highSide, y)) return false;
 
             if (!Map.SetSlope(tile, rotation)) return false;
 
@@ -376,9 +472,9 @@ namespace TileMaster.Map
             tile.IsLava = map.GetTileAt(lowSide, y).IsLava;
 
             // The wall behind would fill the open half of the slope. Inside cave entrances there is
-            // also wall above, and removing a single tile of it would leave a hole.
+            // also wall there, and removing a single tile of it would leave a hole.
             var wall = map.GetBackgroundTileAt(x, y);
-            if (wall != null && map.GetBackgroundTileAt(x, y - 1)?.TileId == (int)TileType.Air) map.SetBackgroundTile(wall, (int)TileType.Air);
+            if (wall != null && map.GetBackgroundTileAt(x, openRow)?.TileId == (int)TileType.Air) map.SetBackgroundTile(wall, (int)TileType.Air);
             return true;
         }
 
