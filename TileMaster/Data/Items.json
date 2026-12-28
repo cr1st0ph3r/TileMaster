@@ -1216,5 +1216,29 @@
     "Name": "Frozen Core",
     "UIIcon": "UIFrozenCore",
     "Description": "The heart of an evil snowman. It never melts, and something in it still beats."
+  },
+  {
+    "Id": 108,
+    "Name": "Basic Survival Book",
+    "UIIcon": "UIBasicSurvivalBook",
+    "Description": "Everything a newcomer should know. Right-click it to read it.",
+    "StackSize": 1,
+    "Book": [
+      "WELCOME\nYou start with this book and a copper pickaxe. Everything else must be found or made. Keep the book in the inventory, and right-click it there to read it.",
+      "MOVING AROUND\nWalk with A and D or the arrow keys, and jump with the space bar. Hold it to jump higher. S and the space bar together drop you through a platform.",
+      "USING ITEMS\nPick an item of the action bar with the number keys or the mouse wheel, and use it with the left button of the mouse. The right button opens doors, chests and crafting stations. E opens the inventory, M the map, and Esc closes the windows.",
+      "TAKE DOWN A TREE\nSelect the pickaxe and hold the left button on the base of a trunk until it breaks. The whole tree comes down and leaves its wood. Walk over it to pick it up.",
+      "Trees sometimes leave seeds too. Plant them on flat grass, sand or snow, with room above, and you will not run out of wood.",
+      "THE CRAFTING TABLE\nPress C to see what you can make by hand. Make a crafting table from 10 wood, place it on the floor and right-click it. There you can make a wooden sword, a bow, wooden armor, a door, a furnace and an anvil.",
+      "LIGHT\nCaves are dark, and enemies like the dark. Slimes leave gel: 1 gel and 1 wood make 3 torches. A torch in your hand lights the way, and one on a wall keeps a place lit.",
+      "THE NIGHT\nZombies come out at night, and also while it rains. Before the sun sets, build walls and a roof from blocks, with a door, and light the inside. Wooden blocks are cheap: 1 wood makes 5.",
+      "THE PICKAXE\nIt mines blocks, and takes back what you placed, like torches, stations and doors. A better metal needs fewer blows.",
+      "THE HAMMER\nIt shapes blocks instead of breaking them. Each blow turns a block into the next of its four slopes, and then back into a full block. Use it to make ramps, stairs and roofs.",
+      "The hammer also removes the walls of the background, where no block is in front. Press B to work on the background, and hit the wall with it. Press B again to go back. In that mode you can also place blocks as walls.",
+      "You can not make a hammer. Look for the workshop, an abandoned building on the surface: there is one in the chest, next to a furnace and an anvil that you can use.",
+      "METAL\nLook for copper ore in the rocks among the dirt, not far below the surface. The furnace, made from 20 stone, smelts 2 ore into an ingot. The anvil, also from 20 stone, turns ingots into weapons, armor and pickaxes.",
+      "Deeper down there is tin, to make bronze with copper, and then iron. The deeper you go the stronger the enemies are, so get better gear first.",
+      "STAYING ALIVE\nWear your armor: open the inventory and right-click a piece to put it on. Keep away from lava and cacti. Defeating enemies gives experience, and each level gives you more health. Good luck!"
+    ]
   }
 ]

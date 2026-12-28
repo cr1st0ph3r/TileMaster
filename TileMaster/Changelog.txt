@@ -288,3 +288,7 @@
 			Add the cave bat, a weak but annoying enemy of the caves. It never stops flying and hits a little on every pass. Some hang from the ceilings, and wake when the player comes near.
 			Add the fungal bat, a stronger bat with a mushroom on its head that only appears in the fungal caves, and leaves fungus.
 			Leaves now fall from the trees now and then, and petals from the ipes.
+28-12-2026 Add books, items that show a text. Right-click one in the inventory, the action bar or a chest to read it, or use it from the hand. Long ones have several pages.
+			Add the basic survival book, which explains the first steps. New players start with it.
+			In slots, left click now selects or moves an item and right click uses it: it reads books, drinks potions and puts on armor. Right click no longer picks items up.
+			Fix right click in the window of a station also moving the whole stack.

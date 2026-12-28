@@ -322,6 +322,7 @@ namespace TileMaster
             projectiles = new ProjectileManager(map, player, mobManager.Mobs);
             mobManager.Thrown += projectiles.Add;
             actions = new PlayerActions(map, player, projectiles);
+            actions.BookOpened += _mainPanel.ShowBook;
             commands = new CommandManager(map, player, mobManager);
             achievements = new AchievementManager(map, player);
             achievements.Unlocked += achievement =>
@@ -403,6 +404,7 @@ namespace TileMaster
                 // HasExternalTextInput = true
             };
             _mainPanel = new MainPanel(this);
+            _mainPanel.SlotUsed += (slots, index) => actions.UseFromSlot(slots, index);
 
             _desktop.Root = _mainPanel;
 

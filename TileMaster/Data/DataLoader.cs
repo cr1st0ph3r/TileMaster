@@ -125,7 +125,7 @@ namespace TileMaster.Data
         /// </summary>
         /// <exception cref="JsonException">The JSON is malformed, or has unknown or repeated properties.</exception>
         /// <exception cref="System.IO.InvalidDataException">
-        /// A variant is of an item that doesn't exist, or that is itself a variant, or an item has bonuses that would do nothing.
+        /// A variant is of an item that doesn't exist, or that is itself a variant, an item has bonuses that would do nothing, or a book has no text.
         /// </exception>
         public static List<Item> ParseItems(string json)
         {
@@ -150,6 +150,7 @@ namespace TileMaster.Data
                 var useless = item.EquipmentType != null || item.IsWeapon ? Enumerable.Empty<string>()
                     : item.GetKinds().Where(kind => !(item.IsAmmo && kind == nameof(Bonuses.BonusDamage)));
                 if (useless.Any()) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": {string.Join(", ", useless)} would do nothing, because it is not worn nor a weapon.");
+                if (item.Book != null && !item.Book.Any(paragraph => !string.IsNullOrWhiteSpace(paragraph))) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Book has no text.");
                 items.Add(item);
             }
             return items;

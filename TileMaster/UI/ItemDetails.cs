@@ -73,6 +73,7 @@ namespace TileMaster.UI
             if (item.IsWeapon) return item.IsRangedWeapon ? "Ranged weapon" : "Melee weapon";
             if (item.IsAmmo) return "Ammunition";
             if (item.Potion != null) return "Potion";
+            if (item.Book != null) return "Book";
             if (item.IsContainer) return "Container";
             if (item.IsDoor) return "Door";
             if (item.IsInteractive) return "Crafting station";

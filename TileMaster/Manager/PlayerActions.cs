@@ -23,6 +23,9 @@ namespace TileMaster.Manager
         private readonly Player _player;
         private readonly ProjectileManager _projectiles;
 
+        /// <summary>Raised when the player uses a book, to show its text.</summary>
+        public event Action<Item> BookOpened;
+
         public PlayerActions(Map.Map map, Player player, ProjectileManager projectiles)
         {
             _map = map;
@@ -60,6 +63,11 @@ namespace TileMaster.Manager
                     // Once per click, or holding the button would drink the whole stack
                     if (isClick) Drink(item, slotIndex);
                 }
+                else if (item.Book != null)
+                {
+                    // Once per click, or it would open again when it is closed with the button down
+                    if (isClick) BookOpened?.Invoke(item);
+                }
                 else if (item.IsTile)
                 {
                     PlaceTile(cursor, item, slotIndex);
@@ -80,6 +88,51 @@ namespace TileMaster.Manager
                 _map.Notify($"Error using item:{e.Message}", Color.Red);
             }
             return slotIndex == Player.CursorSlot && _player.CursorItem == null;
+        }
+
+        /// <summary>
+        /// Uses an item where it is, in the inventory, the action bar or a chest, without taking it in the hand: reads a book,
+        /// drinks a potion or puts on what can be worn. The others need a place in the world to be used on, so nothing happens.
+        /// </summary>
+        public void UseFromSlot(Dictionary<int, InventoryItem> slots, int index)
+        {
+            var stack = slots.GetValueOrDefault(index);
+            // An item at the cursor is being moved
+            if (stack == null || _player.CursorItem != null) return;
+
+            if (stack.Item.Book != null)
+            {
+                BookOpened?.Invoke(stack.Item);
+            }
+            else if (stack.Item.Potion != null && _player.UseCooldown <= 0 && TryDrink(stack.Item))
+            {
+                stack.Quantity--;
+                if (stack.Quantity <= 0) slots[index] = null;
+            }
+            else if (stack.Item.EquipmentType != null && slots != _player.Equipment)
+            {
+                Wear(slots, index);
+            }
+        }
+
+        /// <summary>Puts on an item, in a free slot of its kind or else in the first one. What was worn there takes its place.</summary>
+        private void Wear(Dictionary<int, InventoryItem> slots, int index)
+        {
+            var stack = slots[index];
+            var places = Enumerable.Range(0, Player.EquipmentSlots.Count).Where(i => Player.EquipmentSlots[i] == stack.Item.EquipmentType).ToList();
+            int free = places.FindIndex(i => _player.Equipment.GetValueOrDefault(i) == null);
+            int place = places[Math.Max(free, 0)];
+
+            if (stack.Quantity == 1)
+            {
+                slots[index] = _player.Equipment.GetValueOrDefault(place);
+                _player.Equipment[place] = stack;
+            }
+            else if (free >= 0)
+            {
+                _player.Equipment[place] = new InventoryItem(stack.Item, 1);
+                stack.Quantity--;
+            }
         }
 
         /// <summary>
@@ -186,13 +239,18 @@ namespace TileMaster.Manager
 
         private void Drink(Item item, int slotIndex)
         {
+            if (TryDrink(item)) _player.RemoveItemFromSlot(slotIndex, 1);
+        }
+
+        private bool TryDrink(Item item)
+        {
             if (!_player.Drink(item.Potion, out string problem))
             {
                 if (problem != null) Hint(problem);
-                return;
+                return false;
             }
-            _player.RemoveItemFromSlot(slotIndex, 1);
             _player.UseCooldown = item.UseTime;
+            return true;
         }
 
         /// <summary>Fills an empty bucket with the liquid under the cursor, or pours a full one there.</summary>

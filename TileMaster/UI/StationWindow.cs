@@ -84,6 +84,7 @@ namespace TileMaster.UI
                 {
                     Index = index,
                     SourceInventory = inventory,
+                    UsesOnRightClick = false,
                     Width = SlotSize,
                     Height = SlotSize,
                     Padding = new Thickness(5, 5),

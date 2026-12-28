@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.Collections.Generic;
 using TileMaster.Entity.Enums;
 using TileMaster.Model;
 
@@ -185,6 +186,9 @@ namespace TileMaster.Entity
 
         /// <summary>What drinking it does, or null if it can't be drunk.</summary>
         public Potion Potion { get; set; }
+
+        /// <summary>For books: the paragraphs of the text that is read by using it, or null if it is not a book. The window divides them into pages.</summary>
+        public List<string> Book { get; set; }
 
         // Lighting properties
         public bool IsLightSource { get; set; }

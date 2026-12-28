@@ -25,11 +25,14 @@ namespace TileMaster.UI
         private CraftingWindow _craftingWindow;
         private ContainerInventoryWindow _containerInventoryWindow;
         private readonly StationWindow _stationWindow = new StationWindow();
+        private readonly BookWindow _bookWindow = new BookWindow();
         /// <summary>Where the placed item is that each window was opened from.</summary>
         private readonly Dictionary<Window, Point> _itemPositions = new Dictionary<Window, Point>();
         private readonly ItemInfoPanel _itemInfoPanel = new ItemInfoPanel();
         private readonly WorldMapPanel _worldMapPanel = new WorldMapPanel();
         private Player _player;
+        /// <summary>Raised by a right click on an item, with the slots it is in and which one it is.</summary>
+        public event Action<Dictionary<int, InventoryItem>, int> SlotUsed;
         public Panel ActionBarPanel;
         private const int ActionBarSlots = 10;
         public int SelectedItem = 0;
@@ -185,7 +188,7 @@ namespace TileMaster.UI
             _craftingWindow.Build(player, cm, name);
             if (wasVisible) return;
 
-            _craftingWindow.Show(Desktop, WindowLayout.Crafting(Global.WindowWidth));
+            ShowCrafting();
         }
 
         /// <summary>Opens the crafting window with only the recipes that need no station, or closes it if it is open.</summary>
@@ -200,7 +203,24 @@ namespace TileMaster.UI
             // It belongs to no placed item, so it stays open wherever the player goes
             _itemPositions.Remove(_craftingWindow);
             _craftingWindow.Build(player, cm, null);
+            ShowCrafting();
+        }
+
+        private void ShowCrafting()
+        {
+            if (_bookWindow.Visible) _bookWindow.Close();
             _craftingWindow.Show(Desktop, WindowLayout.Crafting(Global.WindowWidth));
+        }
+
+        /// <summary>Opens a book, in the place of the crafting window. Nothing changes if it is already open, to stay on its page.</summary>
+        public void ShowBook(Item book)
+        {
+            if (_bookWindow.IsShowing(book)) return;
+
+            if (_bookWindow.Visible) _bookWindow.Close();
+            if (_craftingWindow.Visible) _craftingWindow.Close();
+            _bookWindow.Build(book, WindowLayout.CraftingHeight(Global.WindowHeight));
+            _bookWindow.Show(Desktop, WindowLayout.Crafting(Global.WindowWidth));
         }
 
         public void ShowStation(Player player, StationManager stations, ProcessingStation station, string title, Point itemPosition)
@@ -225,6 +245,13 @@ namespace TileMaster.UI
             _containerInventoryWindow.Update();
             _craftingWindow.Update();
             UpdateStats(player);
+
+            bool rightClick = mouse.RightButton == ButtonState.Pressed && previousMouse.RightButton == ButtonState.Released;
+            if (rightClick && _game.IsActive && ItemButton.Hovered is { UsesOnRightClick: true, Item: not null } slot)
+            {
+                SlotUsed?.Invoke(slot.SourceInventory, slot.Index);
+                slot.RefreshSlot();
+            }
         }
 
         /// <summary>Shows the stats of the player below the inventory, unless an open container is there.</summary>
@@ -373,7 +400,7 @@ namespace TileMaster.UI
         public bool CloseAll()
         {
             bool anyOpen = _openInventoryButton.IsPressed || _debugButton.IsPressed || _craftingWindow.Visible
-                || _containerInventoryWindow.Visible || _stationWindow.Visible || CommandBox.Visible || _worldMapPanel.Visible;
+                || _containerInventoryWindow.Visible || _stationWindow.Visible || _bookWindow.Visible || CommandBox.Visible || _worldMapPanel.Visible;
 
             // The windows of these two follow their buttons
             _openInventoryButton.IsPressed = false;
@@ -382,6 +409,7 @@ namespace TileMaster.UI
             if (_craftingWindow.Visible) _craftingWindow.Close();
             if (_containerInventoryWindow.Visible) _containerInventoryWindow.Close();
             if (_stationWindow.Visible) _stationWindow.Close();
+            if (_bookWindow.Visible) _bookWindow.Close();
             CloseWorldMap();
 
             if (CommandBox.Visible)

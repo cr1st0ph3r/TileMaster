@@ -120,6 +120,29 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void PotionInASlot_IsDrunkFromThere()
+        {
+            _player.Inventory[7] = new InventoryItem(Get(Items.HealingPotion), 1);
+            _actions.UseFromSlot(_player.Inventory, 7); // at full health
+            Assert.Equal(1, _player.Inventory[7].Quantity);
+            Assert.Single(_messages);
+
+            Hurt(90);
+            _actions.UseFromSlot(_player.Inventory, 7);
+            Assert.Equal(50, _player.Health);
+            Assert.Null(_player.Inventory[7]);
+        }
+
+        [Fact]
+        public void OtherItemInASlot_StaysAsItIs()
+        {
+            _player.Inventory[7] = new InventoryItem(Get(Items.Torch), 5);
+            _actions.UseFromSlot(_player.Inventory, 7);
+            Assert.Equal(5, _player.Inventory[7].Quantity);
+            Assert.Null(_player.CursorItem);
+        }
+
+        [Fact]
         public void HoldingTheButton_DrinksNothingMore()
         {
             Select(Items.SwiftnessPotion, 5);

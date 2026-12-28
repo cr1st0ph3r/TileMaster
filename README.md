@@ -90,6 +90,7 @@ The game features standard platformer controls:
 - **Inventory and equipment**: E key
 - **Close all windows**: Esc key. With none open it pauses the game, from where you can save and exit to the main menu. In a menu it goes one step back
 - **Move a stack to or from a chest**: Shift + left click on it, in the chest, the inventory or the action bar, while the chest is open
+- **Items in slots**: Left click selects or moves the item, right click uses it: reads a book, drinks a potion or puts on armor, in the inventory, the action bar or a chest. In the window of a station, right click moves a part of the stack
 - **Crafting**: C key, for recipes that need no station
 - **Background mode**: B key, or the button next to the action bar
 - **World map**: M key. Shows the explored parts of the world
@@ -134,7 +135,7 @@ The logic of the game runs in steps of 1/60 s (`FixedStepClock`), whatever the f
 
 The rules of what the player does are not in `Game` either, which only reads the mouse and the keyboard, runs the steps, draws, and opens the windows. That way they can be tested without it:
 
-- **`PlayerActions`**: using the item in the hand, and what is placed in the world (chests, doors).
+- **`PlayerActions`**: using the item in the hand (blocks, tools, potions, books), and what is placed in the world (chests, doors).
 - **`ProjectileManager`**: shooting, and what was shot.
 - **`CommandManager`**: the typed commands.
 - **`MapCursor`**: the tile under the mouse, which `Game` works out each frame and hands to them.
@@ -174,7 +175,7 @@ A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in
 
 A few abandoned buildings stand on the surface of every new world, one for each 384 tiles of its width on average: 4 in a small world, 6 in a medium one and 8 in a big one, or fewer if there are not enough flat places. They are worn down, with blocks and walls missing, and can be mined for their materials or repaired. One of them is always the workshop, not far from the spawn if the ground allows it. It has a furnace, an anvil and a chest with a hammer, a slingshot with pebbles, torches, blocks for repairs and some copper ingots. The others are cabins, towers and halls, all empty. In the desert they are made of sandstone brick. Worlds made before they were added have none.
 
-New players start with only a copper pickaxe: nothing can be mined without one, and all the recipes for pickaxes need metal. The bronze and iron ones, made at the anvil, are the upgrades. The hammer and the slingshot can't be made, only found in the workshop.
+New players start with only a copper pickaxe and the [basic survival book](#books): nothing can be mined without one, and all the recipes for pickaxes need metal. The bronze and iron ones, made at the anvil, are the upgrades. The hammer and the slingshot can't be made, only found in the workshop.
 
 - **New structure**: draw its plan in `Structure` and add it to `Structure.Common`. `StructureGenerator` chooses the places, wears the buildings down and fills the chest (`_loot`).
 
@@ -431,7 +432,7 @@ What mined blocks, felled trees and defeated mobs leave falls to the ground and 
 
 ## Equipment
 
-The equipment window ("Gear") opens and closes with the inventory (E key). It has slots for headgear, chest, leggings, boots, gloves and three accessories (`Player.EquipmentSlots`). Click an item in the inventory, then its slot, to put it on; each slot only takes what is worn there, one at a time. What is worn is saved with the player, stays on after a respawn, and doesn't change how the player looks.
+The equipment window ("Gear") opens and closes with the inventory (E key). It has slots for headgear, chest, leggings, boots, gloves and three accessories (`Player.EquipmentSlots`). Right-click an item in the inventory to put it on, in a free slot or else in exchange for what is worn. Clicking it and then its slot also works; each slot only takes what is worn there, one at a time. What is worn is saved with the player, stays on after a respawn, and doesn't change how the player looks.
 
 The `Defense` of everything worn adds up, and is taken from the damage of each hit, also from lava and cacti. A hit always does at least 1. The details of the item show it.
 
@@ -475,6 +476,15 @@ The slime slayer is made at the crafting table from a wooden sword and 10 gel, f
 
 - **New variant**: add an item to `Items.json` with an `Id`, a `Name`, `"VariantOf": "Wooden Sword"` and `"Quality": "Magical"`, and its id to `Items.cs`. Give it a recipe or a drop, because it doesn't take those of the other item. It takes everything else from that item, also its textures and icon, so only write what is different. A variant can't be of another variant.
 - **Attributes**: any of the [bonuses](#bonuses).
+
+## Books
+
+Books are items that show a text. They can't be placed. A right click on one in the inventory, the action bar or a chest opens its window (`BookWindow`), and so does a left click with it in the hand. The window is where the crafting window would be, so opening one closes the other. If the text doesn't fit, the window has buttons to go through its pages, as many as the size of the screen makes necessary (`BookPages`). Esc closes it.
+
+New players start with the basic survival book, which explains the first steps: the controls, trees, crafting, the night, the hammer and metals. Players of worlds from before it was added get it with the command `add item`.
+
+- **New book**: add an item to `Items.json` with a `StackSize` of 1 and a `Book`, the list of its paragraphs, and its id to `Items.cs`. An empty line separates them, and they stay whole on a page if they fit in one. `\n` starts a new line, like after a title. Then give it a recipe, a drop or a place in a chest.
+- **Sprites**: `Tools/GenerateBookSprites.ps1` draws the icon.
 
 ## Bonuses
 
@@ -667,7 +677,7 @@ Potions are brewed at the alchemy table from [wild plants](#wild-plants), a glas
 | Greater healing | 1 emberbloom, 2 sunpetal | +80 health. Needs level 8 |
 | Lava ward | 2 emberbloom, 1 paleroot | Lava does nothing for 30 seconds. Needs level 10 |
 
-Left click drinks the selected one, wherever the cursor is, once per click. After a potion that heals, no other can be drunk for 30 seconds (`Potion.HealingCooldown`), and at full health they are kept. The bottle is used up.
+Left click drinks the selected one, wherever the cursor is, once per click. Right click on one in the inventory, the action bar or a chest drinks it from there. After a potion that heals, no other can be drunk for 30 seconds (`Potion.HealingCooldown`), and at full health they are kept. The bottle is used up.
 
 - **New potion**: add it to `Items` and `Items.json` with a `Potion`, like `{ "Heals": 40 }` or `{ "Effect": "Swiftness", "Seconds": 120 }`, and its recipe to `Recipes.json`.
 - **Sprites**: `Tools/GeneratePotionSprites.ps1` draws the potions, the bottle, the alchemy table and the icon of the cooldown.

@@ -1,13 +1,18 @@
-﻿using Myra.Graphics2D.UI;
+﻿using Myra;
+using Myra.Graphics2D.UI;
 using System.Linq;
 using TileMaster.Entity.Tiles;
 
 namespace TileMaster.UI
 {
+    /// <summary>A slot with an item. Left click selects or moves the item, and right click uses it, in every window.</summary>
     public class ItemButton : Button
     {
         public int Index { get; set; }
         public System.Collections.Generic.Dictionary<int, InventoryItem> SourceInventory { get; set; }
+
+        /// <summary>Whether a right click uses the item. Not in stations, where it moves a part of the stack.</summary>
+        public bool UsesOnRightClick { get; set; } = true;
 
         private static ItemButton _hovered;
 
@@ -21,6 +26,13 @@ namespace TileMaster.UI
         public ItemButton()
         {
             MouseEntered += (sender, args) => _hovered = this;
+        }
+
+        /// <summary>Buttons react to any button of the mouse, so a right click would also pick up the item.</summary>
+        public override void OnTouchDown()
+        {
+            var mouse = MyraEnvironment.MouseInfoGetter();
+            if (mouse.IsLeftButtonDown || !(mouse.IsRightButtonDown || mouse.IsMiddleButtonDown)) base.OnTouchDown();
         }
 
         public void RefreshSlot()

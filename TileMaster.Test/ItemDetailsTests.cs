@@ -60,6 +60,7 @@ namespace TileMaster.Test
         [InlineData(Items.HealingPotion, "Potion", "Heals: 40", "Next healing after: 30 s")]
         [InlineData(Items.IronskinPotion, "Potion", "Lasts: 3 min")]
         [InlineData(Items.LavaWardPotion, "Potion", "Lasts: 30 s")]
+        [InlineData(Items.BasicSurvivalBook, "Book")]
         public void For_OnlyHasWhatMattersForTheItem(Items item, string kind, params string[] stats)
         {
             var details = Get(item);

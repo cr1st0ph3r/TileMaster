@@ -29,6 +29,44 @@ namespace TileMaster.Test
         private static Item Reference(Items item) => Global.ReferenceItems[(int)item];
         private static Item Helmet => Reference(Items.MiningHelmet);
 
+        private void RightClick(int index)
+        {
+            var map = TestHelper.CreateTestMap();
+            new PlayerActions(map, _player, new ProjectileManager(map, _player, new List<Mob>())).UseFromSlot(_player.Inventory, index);
+        }
+
+        [Fact]
+        public void RightClick_PutsItOn_InExchangeForWhatIsWorn()
+        {
+            int head = Player.EquipmentSlots.ToList().IndexOf(EquipmentType.Head);
+            _player.Inventory[2] = new InventoryItem(Global.ReferenceItems[(int)Items.WoodenHelmet], 1);
+            _player.Inventory[5] = new InventoryItem(Global.ReferenceItems[(int)Items.IronHelmet], 1);
+
+            RightClick(2);
+            Assert.Equal("Wooden Helmet", _player.Equipment[head].Item.Name);
+            Assert.Null(_player.Inventory[2]);
+
+            RightClick(5);
+            Assert.Equal("Iron Helmet", _player.Equipment[head].Item.Name);
+            Assert.Equal("Wooden Helmet", _player.Inventory[5].Item.Name);
+            Assert.Null(_player.CursorItem);
+        }
+
+        [Fact]
+        public void RightClick_UsesTheFreeSlotsOfAccessories_BeforeReplacingOne()
+        {
+            var accessories = Enumerable.Range(0, Player.EquipmentSlots.Count).Where(i => Player.EquipmentSlots[i] == EquipmentType.Accessory).ToList();
+            Item Accessory(string name) => new Item { Name = name, EquipmentType = EquipmentType.Accessory, StackSize = 1 };
+            for (int i = 0; i <= accessories.Count; i++)
+            {
+                _player.Inventory[0] = new InventoryItem(Accessory("Ring " + i), 1);
+                RightClick(0);
+            }
+
+            Assert.Equal(new[] { "Ring 3", "Ring 1", "Ring 2" }, accessories.Select(i => _player.Equipment[i].Item.Name));
+            Assert.Equal("Ring 0", _player.Inventory[0].Item.Name);
+        }
+
         private void Click(int slot) => new ItemSlot(_player, _player.Equipment, slot, Wears: Player.EquipmentSlots[slot]).MoveStack();
 
         [Fact]

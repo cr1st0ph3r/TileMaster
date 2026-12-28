@@ -148,6 +148,7 @@ namespace TileMaster.Manager
                     player.Teleport(map.SpawnPoint);
                     // Everything else has to be found or made, but nothing can be mined without a pickaxe, and making one takes metal
                     player.ActionBar[0] = new InventoryItem(Global.ReferenceItems[(int)Items.CopperPickaxe], 1);
+                    player.ActionBar[1] = new InventoryItem(Global.ReferenceItems[(int)Items.BasicSurvivalBook], 1);
                 }
             }
 

@@ -6,7 +6,7 @@ namespace TileMaster.UI
     /// <summary>
     /// The place of each window. They never cover each other, the action bar or the player in the middle of the screen:
     /// the inventory and containers are stacked on the player's left, with the equipment beside them if it fits, and crafting and stations on the right.
-    /// The stats of the player take the place of the container while none is open.
+    /// The stats of the player take the place of the container while none is open, and a book that of the crafting window.
     /// </summary>
     public static class WindowLayout
     {
