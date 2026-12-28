@@ -9,6 +9,7 @@ using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Helper;
 using TileMaster.Manager;
+using TileMaster.Model;
 
 namespace TileMaster.Map
 {
@@ -50,7 +51,7 @@ namespace TileMaster.Map
         // How many of the modified tiles are only because of growing plants
         private int _grownTiles;
 
-        // What came down with felled trees since the last UpdateModifiedTiles
+        // What came down with felled trees, or was blown up, since the last UpdateModifiedTiles
         private readonly List<(Item Item, int Quantity, Point Tile)> _fallen = new List<(Item Item, int Quantity, Point Tile)>();
 
         private static readonly Point[] _sides = { new Point(0, -1), new Point(0, 1), new Point(-1, 0), new Point(1, 0) };
@@ -743,7 +744,92 @@ namespace TileMaster.Map
         /// from the definitions, so it doesn't matter how the tile was made: generated, loaded or placed.
         /// </summary>
         /// <param name="tile">The top left tile, if it is an item.</param>
-        private static int GetHardness(Tile tile) => tile.PlacedItem?.Hardness ?? Global.ReferenceTiles[tile.TileId].Hardness;
+        internal static int GetHardness(Tile tile) => tile.PlacedItem?.Hardness ?? Global.ReferenceTiles[tile.TileId].Hardness;
+
+        /// <summary>The top left tile of the item that a tile is part of, or else the tile itself. Null if that part is not loaded.</summary>
+        public CollisionTile GetMasterTile(CollisionTile tile) =>
+            tile.MultiTileOffset == Point.Zero ? tile : GetTileAt(tile.X + tile.MultiTileOffset.X, tile.Y + tile.MultiTileOffset.Y);
+
+        /// <summary>
+        /// Breaks the blocks and placed items that an explosion gets to, see <see cref="Blast"/>. What they give is returned
+        /// by the next <see cref="UpdateModifiedTiles"/>. Chests with something inside and ores that need a better pickaxe
+        /// withstand it, and so does the background.
+        /// </summary>
+        /// <param name="center">In world pixels.</param>
+        public void Explode(Vector2 center, Explosive explosive)
+        {
+            foreach (var position in Blast.FindReached(this, center, explosive.Power))
+            {
+                var tile = GetTileAt(position.X, position.Y);
+                var master = GetMasterTile(tile);
+                // It can also be gone with another one, like the rest of a tree
+                if (master == null || (master.PlacedItem == null && master.TileId == (int)TileType.Air)) continue;
+                if (master.PlacedItem != null && containers.HasItems(master.ContainerId)) continue;
+                if (master.PlacedItem == null && Global.ReferenceTiles[master.TileId].RequiredToolPower > explosive.MiningPower) continue;
+
+                // They give what is under the grass or the moss
+                if (GrassManager.IsGrass(tile.TileId)) grass.SetGrass(tile, false);
+                else if (MossManager.IsMoss(tile.TileId)) SetTileKeepingSlope(tile, (int)TileType.Stone);
+
+                var dropped = new List<Item>();
+                var spilled = new List<InventoryItem>();
+                RemoveBlock(tile, master, dropped, spilled);
+                foreach (var drop in dropped.GroupBy(item => item)) _fallen.Add((drop.Key, drop.Count(), position));
+                foreach (var stack in spilled) _fallen.Add((stack.Item, stack.Quantity, position));
+            }
+        }
+
+        /// <summary>How far the bombs that create something get, in tiles. Only reached in narrow tunnels.</summary>
+        private const int MaxFillDistance = 12;
+
+        /// <summary>
+        /// Fills the free space around a place with the block or the water of an explosive, the closest tiles first. It goes
+        /// around walls, never through them. Placed items stay, and blocks are not put where someone stands. The blocks that
+        /// don't fit are returned as items by the next <see cref="UpdateModifiedTiles"/>; water that doesn't is lost.
+        /// </summary>
+        /// <param name="center">In world pixels.</param>
+        public void Fill(Vector2 center, Explosive explosive)
+        {
+            int tileId = (int)explosive.Creates.Value;
+            bool isWater = tileId == (int)TileType.Water;
+            int left = explosive.Amount * (isWater ? WaterManager.Full : 1);
+
+            var start = new Point((int)MathF.Floor(center.X / Global.TileSize), (int)MathF.Floor(center.Y / Global.TileSize));
+            var seen = new HashSet<Point> { start };
+            var next = new PriorityQueue<Point, float>();
+            next.Enqueue(start, 0f);
+            while (left > 0 && next.TryDequeue(out var position, out _))
+            {
+                var tile = GetTileAt(position.X, position.Y);
+                if (tile == null) continue;
+
+                // Found before it is filled, which closes the way. The bomb can be in the open half of a slope
+                if (!tile.IsOccupied || position == start)
+                {
+                    foreach (var side in _sides)
+                    {
+                        var other = position + side;
+                        float distance = Vector2.Distance(center, (other.ToVector2() + new Vector2(0.5f)) * Global.TileSize);
+                        if (distance <= MaxFillDistance * Global.TileSize && seen.Add(other)) next.Enqueue(other, distance);
+                    }
+                }
+
+                if (isWater)
+                {
+                    if (!WaterManager.CanHoldWater(tile) || (tile.Water > 0 && tile.IsLava)) continue;
+                    int amount = Math.Min(left, WaterManager.Full - tile.Water);
+                    water.SetWater(tile, tile.Water + amount);
+                    left -= amount;
+                }
+                else if (IsOpenForBlock(tile) && !CheckTileForPlacedItem(tile) && falling.IsAreaInUse?.Invoke(tile.Rectangle) != true)
+                {
+                    SetTile(tile, tileId);
+                    left--;
+                }
+            }
+
+            if (!isWater && left > 0) _fallen.Add((Global.ReferenceItems.First(item => item.IsTile && item.TileId == tileId), left, start));
+        }
 
         /// <summary>
         /// Performs an action on a tile at a given global ID and action
@@ -758,7 +844,6 @@ namespace TileMaster.Map
             var droppedItems = new List<Item>();
             var targetTile = GetTileByGlobalId(globalId);
             if (targetTile == null) return droppedItems;
-            int minedId = targetTile.TileId;
 
             if (action == ToolAction.MineBlock)
             {
@@ -817,58 +902,7 @@ namespace TileMaster.Map
                     masterTile.MiningProgress = 0;
                 }
 
-                // Check if it's a multi-tile part
-                if (targetTile.MultiTileOffset != Point.Zero || targetTile.PlacedItem != null)
-                {
-                    // masterTile is already resolved above
-                    if (masterTile != null && masterTile.PlacedItem != null)
-                    {
-                        var item = masterTile.PlacedItem;
-                        droppedItems.Add(item);
-                        int mX = masterTile.X;
-                        int mY = masterTile.Y;
-
-                        // Clear all parts
-                        for (int ix = 0; ix < item.Width; ix++)
-                        {
-                            for (int iy = 0; iy < item.Height; iy++)
-                            {
-                                var part = GetTileAt(mX + ix, mY + iy);
-                                if (part != null)
-                                {
-                                    if (part.ContainerId.HasValue)
-                                    {
-                                        containers.RemoveContainer(part.ContainerId.Value);
-                                        var station = stations.Remove(part.ContainerId);
-                                        if (station != null) spilled?.AddRange(station.GetContents());
-                                    }
-                                    part.PlacedItem = null;
-                                    part.ContainerId = null;
-                                    part.MultiTileOffset = Point.Zero;
-                                    part.MiningProgress = 0;
-                                    // Every tile of a closed door blocks the way
-                                    SetTileAsAir(item.IsDoor ? part : targetTile);
-                                    // It can be in another chunk than the target
-                                    if (GetChunk(part.ChunkId) is Chunk partChunk) partChunk.HasBeenModified = true;
-                                }
-                            }
-                        }
-                        DropUnsupported(targetTile, minedId);
-                        return droppedItems;
-                    }
-                }
-
-                // Standard block removal
-                if (targetTile.TileId != (int)TileType.Air)
-                {
-                    foreach (var (item, quantity) in RollDrops(targetTile.TileId))
-                    {
-                        droppedItems.AddRange(Enumerable.Repeat(item, quantity));
-                    }
-                    targetTile.MiningProgress = 0;
-                    SetTileAsAir(targetTile);
-                    DropUnsupported(targetTile, minedId);
-                }
+                RemoveBlock(targetTile, masterTile, droppedItems, spilled);
             }
             else if (action == ToolAction.TransformBlock)
             {
@@ -876,6 +910,68 @@ namespace TileMaster.Map
             }
 
             return droppedItems;
+        }
+
+        /// <summary>Takes away a block, or the whole item placed there, with what it held up.</summary>
+        /// <param name="masterTile">The top left tile of the item, or the tile itself.</param>
+        /// <param name="droppedItems">Receives what it gives, repeated if it gives several.</param>
+        /// <param name="spilled">Receives what was inside a station, like a furnace.</param>
+        private void RemoveBlock(CollisionTile targetTile, CollisionTile masterTile, List<Item> droppedItems, List<InventoryItem> spilled)
+        {
+            int minedId = targetTile.TileId;
+
+            // Check if it's a multi-tile part
+            if (targetTile.MultiTileOffset != Point.Zero || targetTile.PlacedItem != null)
+            {
+                // masterTile is already resolved above
+                if (masterTile != null && masterTile.PlacedItem != null)
+                {
+                    var item = masterTile.PlacedItem;
+                    droppedItems.Add(item);
+                    int mX = masterTile.X;
+                    int mY = masterTile.Y;
+
+                    // Clear all parts
+                    for (int ix = 0; ix < item.Width; ix++)
+                    {
+                        for (int iy = 0; iy < item.Height; iy++)
+                        {
+                            var part = GetTileAt(mX + ix, mY + iy);
+                            if (part != null)
+                            {
+                                if (part.ContainerId.HasValue)
+                                {
+                                    containers.RemoveContainer(part.ContainerId.Value);
+                                    var station = stations.Remove(part.ContainerId);
+                                    if (station != null) spilled?.AddRange(station.GetContents());
+                                }
+                                part.PlacedItem = null;
+                                part.ContainerId = null;
+                                part.MultiTileOffset = Point.Zero;
+                                part.MiningProgress = 0;
+                                // Every tile of a closed door blocks the way
+                                SetTileAsAir(item.IsDoor ? part : targetTile);
+                                // It can be in another chunk than the target
+                                if (GetChunk(part.ChunkId) is Chunk partChunk) partChunk.HasBeenModified = true;
+                            }
+                        }
+                    }
+                    DropUnsupported(targetTile, minedId);
+                    return;
+                }
+            }
+
+            // Standard block removal
+            if (targetTile.TileId != (int)TileType.Air)
+            {
+                foreach (var (item, quantity) in RollDrops(targetTile.TileId))
+                {
+                    droppedItems.AddRange(Enumerable.Repeat(item, quantity));
+                }
+                targetTile.MiningProgress = 0;
+                SetTileAsAir(targetTile);
+                DropUnsupported(targetTile, minedId);
+            }
         }
 
         /// <summary>Picks at random what a block gives when it is removed.</summary>

@@ -17,6 +17,7 @@ namespace TileMaster.Entity.Enums
         SwordSwing,
         AgeReached,
         Drink,
-        LevelUp
+        LevelUp,
+        Explosion
     }
 }

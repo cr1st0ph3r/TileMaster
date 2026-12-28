@@ -33,6 +33,8 @@ Ores have to be mined in order, each with at least the pickaxe of the metal befo
 
 The rule is `RequiredToolPower` in `Tiles.json`, the least `ToolPower` that can mine the block. It also counts for ores that the player placed, but not for those in the background, which the hammer removes. Pickaxes found in chests skip steps.
 
+[Bombs](equipment-and-combat.md#bombs) break blocks too: the hardness says how far they dig, and `RequiredToolPower` which ores withstand them.
+
 - **Require a pickaxe for another block**: set its `RequiredToolPower` to the `ToolPower` of the weakest one.
 - **Sounds**: `Map.BlockHit` is raised by every blow to a block, and `SoundManager.GetHitSound` says what is heard. Dirt, void dirt, clay, mud and their grass share the `dig_dirt` files; the other blocks have no sound yet.
 

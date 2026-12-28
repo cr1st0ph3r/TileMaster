@@ -71,6 +71,8 @@ namespace TileMaster
         /// <summary>Pixels per second. The hills move slower, each layer at its own speed.</summary>
         private const float MenuCameraSpeed = 45f;
         private ProjectileManager projectiles;
+        private BombManager bombs;
+        private ExplosionManager explosions;
         private PlayerActions actions;
         private CommandManager commands;
         private AchievementManager achievements;
@@ -325,7 +327,14 @@ namespace TileMaster
             mobManager.MobDamaged += ShowDamage;
             projectiles = new ProjectileManager(map, player, mobManager.Mobs);
             mobManager.Thrown += projectiles.Add;
-            actions = new PlayerActions(map, player, projectiles);
+            bombs = new BombManager(map, player, mobManager.Mobs);
+            explosions = new ExplosionManager(Content);
+            bombs.Exploded += (center, explosive) =>
+            {
+                explosions.Add(center, explosive);
+                soundManager.PlayAt(Sound.Explosion, center, player.GetRectangle().Center.ToVector2());
+            };
+            actions = new PlayerActions(map, player, projectiles, bombs);
             actions.BookOpened += _mainPanel.ShowBook;
             commands = new CommandManager(map, player, mobManager);
             achievements = new AchievementManager(map, player);
@@ -522,6 +531,7 @@ namespace TileMaster
             player.SetDrawMoment(_clock.Alpha);
             foreach (var mob in mobManager.Mobs) mob.SetDrawMoment(_clock.Alpha);
             foreach (var projectile in projectiles.Projectiles) projectile.SetDrawMoment(_clock.Alpha);
+            foreach (var bomb in bombs.Bombs) bomb.SetDrawMoment(_clock.Alpha);
             camera.Update(player.DrawPosition, map.Width, map.Height);
 
             _mainPanel.HealthBar.SetHealth(player.Health, player.MaxHealth);
@@ -531,6 +541,7 @@ namespace TileMaster
             rainManager.Update(gameTime, camera.VisibleArea, map.weather.RainAmount);
             snowManager.Update(gameTime, camera.VisibleArea, map.weather.SnowAmount);
             leafManager.Update(gameTime, camera.VisibleArea);
+            explosions.Update(gameTime);
             //update background
             backgroundManager.Update(gameTime, playerBiome);
             float elapsed = (float)gameTime.ElapsedGameTime.TotalMilliseconds;
@@ -549,6 +560,8 @@ namespace TileMaster
             var carriedLights = mobManager.GetLights();
             carriedLights.AddRange(player.GetLights());
             carriedLights.AddRange(projectiles.GetLights());
+            carriedLights.AddRange(bombs.GetLights());
+            carriedLights.AddRange(explosions.GetLights());
 
             // Before the next pass starts, which would change the light while it is read
             var visibleTiles = camera.GetVisibleTileBounds();
@@ -575,6 +588,7 @@ namespace TileMaster
             player.RememberPosition();
             foreach (var mob in mobManager.Mobs) mob.RememberPosition();
             foreach (var projectile in projectiles.Projectiles) projectile.RememberPosition();
+            foreach (var bomb in bombs.Bombs) bomb.RememberPosition();
 
             if (_stepInput.TakeUse(out bool isClick) && !_waitForLeftRelease)
             {
@@ -606,6 +620,7 @@ namespace TileMaster
             }
             //update projectiles
             projectiles.Update(step);
+            bombs.Update(step);
 
             float elapsed = (float)step.ElapsedGameTime.TotalMilliseconds;
             biomeCheckTimer -= elapsed;
@@ -713,6 +728,7 @@ namespace TileMaster
                 leafManager.Draw(spriteBatch);
                 mobManager.Draw(spriteBatch, GetLight);
                 projectiles.Draw(spriteBatch, GetLight);
+                bombs.Draw(spriteBatch, GetLight);
                 map.pickups.Draw(spriteBatch, map, _clock.Alpha);
 
                 // Last of the entities, so the player is never hidden behind one
@@ -720,6 +736,7 @@ namespace TileMaster
                 {
                     player.Draw(spriteBatch, GetLight(player));
                 }
+                explosions.Draw(spriteBatch, map.GetLightAt);
                 rainManager.Draw(spriteBatch, map.weather.Sunlight);
                 snowManager.Draw(spriteBatch, map.weather.Sunlight);
 

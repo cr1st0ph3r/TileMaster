@@ -62,6 +62,13 @@ namespace TileMaster.UI
             }
             if (item.Potion?.Effect != null) stats.Add($"Lasts: {(item.Potion.Seconds < 60 ? $"{Number(item.Potion.Seconds)} s" : $"{Number(item.Potion.Seconds / 60)} min")}");
 
+            if (item.Explosive != null)
+            {
+                if (item.Explosive.Creates is TileType created) stats.Add($"Creates: {item.Explosive.Amount} blocks of {created.ToString().ToLowerInvariant()}");
+                else stats.Add($"Damage: up to {item.Explosive.Damage}");
+                stats.Add($"Explodes: {Number(item.Explosive.Fuse)} s after it touches something");
+            }
+
             AddNames(stats, "Makes", recipes.Where(r => r.RequiredStation == item.Name).Select(r => GetName(r.OutputItemId, items)));
             AddNames(stats, "Used to make", recipes.Where(r => r.Ingredients.Any(i => i.Accepts(item.Id))).Select(r => GetName(r.OutputItemId, items)));
 
@@ -75,6 +82,7 @@ namespace TileMaster.UI
             if (item.IsAmmo) return "Ammunition";
             if (item.Potion != null) return "Potion";
             if (item.Book != null) return "Book";
+            if (item.Explosive != null) return "Explosive";
             if (item.IsContainer) return "Container";
             if (item.IsDoor) return "Door";
             if (item.IsInteractive) return "Crafting station";

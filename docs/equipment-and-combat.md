@@ -1,6 +1,6 @@
 # Equipment and combat
 
-What the player wears, shoots and drinks, and the bonuses it gives.
+What the player wears, shoots, throws and drinks, and the bonuses it gives.
 
 ## Equipment
 
@@ -102,6 +102,43 @@ Ammunition with `SticksToBlocks`, like the arrows, stays in the block it hits fo
 
 - **New ammunition**: add an item with `"IsAmmo": true`, its `AmmoType` and its `WeaponDamage` to `Items.json`. Its texture must point right; the game turns it to where it flies.
 - **Sprites**: `Tools/GenerateBowSprites.ps1` draws the bow, the arrows and their icons.
+
+## Bombs
+
+A click throws the bomb in the hand towards the cursor, and uses it up. It bounces, rolls and falls when there is nothing under it. The first thing it touches, also a wall, starts its fuse, and it explodes 3 seconds later; the wick gets shorter meanwhile and gives a bit of light. The sticky bomb stays on the first surface it touches instead, also a wall or a ceiling, and only falls if that is removed. Both fly past mobs, and bombs that were thrown aren't saved.
+
+An explosion starts with a force (`Power`), which goes out in straight lines and loses the `Hardness` of each block it goes through, or 20 for each tile of air (`Blast`). What it still gets to breaks. So the harder the block, the smaller the crater, a crater where two materials meet is lopsided, and a hard wall protects what is behind it. How far a bomb digs, from its center:
+
+| Block | Hardness | Tiles |
+|---|---|---|
+| Air | | 7.5 |
+| Dirt, sand, wooden blocks | 30 | 5 |
+| Stone, ice, sandstone | 50 | 3 |
+| Granite, stone bricks | 70 | 2 |
+| Void stone | 100 | 1.5 |
+| Void granite | 140 | 1 |
+
+What breaks drops its items as if it was mined, with the grass and moss at once. Three things withstand it, although they still take their part of the force: ores that need a better pickaxe than the bronze one (`MiningPower`), so void ore; chests with something inside; and the background.
+
+It also hurts mobs and the player, up to 60 next to it and less where less of the force gets, and throws them away. Defense helps, and so does a wall in between.
+
+Bombs are made at the anvil, 3 from an iron ingot and 2 gel. One more gel makes one sticky, by hand.
+
+### Bombs that create
+
+The water, dirt and stone bombs are thrown the same way, but break and hurt nothing: they fill the free space around them, the closest tiles first (`Map.Fill`). In the open that is a mound smaller than the crater of a bomb in dirt. They go around walls and not through them, up to 12 tiles away in a tunnel. Placed items stay, and no block is put where someone stands. Dirt and stone that don't fit drop as items; water that doesn't is lost.
+
+Each gives more than it costs, and is made by hand from a bomb:
+
+| Bomb | Besides the bomb | Creates |
+|---|---|---|
+| Water | 1 water bucket, which comes back empty | 20 tiles of water |
+| Dirt | 15 dirt | 20 dirt |
+| Stone | 15 stone | 20 stone |
+
+- **New bomb that creates**: write what and how much in its `Explosive`, like `{ "Power": 110, "Creates": "Dirt", "Amount": 20 }`, with the name of a solid block of `TileType` or `Water`. `Power` is then only how big the explosion looks. It needs its own `Particles/Explosion<block>.png`, a line in `$ramps` in the script.
+- **New bomb**: add an item with an `Explosive` to `Items.json`, like `{ "Power": 150, "Damage": 60, "MiningPower": 40, "Fuse": 3, "Sticks": true }`, and its id to `Items.cs`. Its texture has the 6 frames that the script draws, with the sparks in a second row. `LightColorName` and `LightIntensity` are those of the burning wick; without `IsLightSource`, or it would also shine in the hand.
+- **Sprites and sound**: `Tools/GenerateBombSprites.ps1` draws the bombs, their icons and the explosion (`ExplosionManager`), and `Tools/GenerateExplosionSound.ps1` makes the sound.
 
 ## Potions
 

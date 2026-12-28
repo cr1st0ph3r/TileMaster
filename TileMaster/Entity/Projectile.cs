@@ -190,7 +190,7 @@ namespace TileMaster.Entity
 
         /// <summary>Whether a rectangle, in world pixels, overlaps a block. Only the filled half of slopes counts.</summary>
         /// <param name="unloaded">What to answer where the map is not loaded, because the player is far away.</param>
-        private static bool IsHittingBlock(Rectangle rect, Map.Map map, bool unloaded = false)
+        internal static bool IsHittingBlock(Rectangle rect, Map.Map map, bool unloaded = false)
         {
             int left = MathHelper.Clamp(rect.Left / Global.TileSize, 0, map.TilesWide - 1);
             int right = MathHelper.Clamp((rect.Right - 1) / Global.TileSize, 0, map.TilesWide - 1);

@@ -32,7 +32,7 @@ namespace TileMaster.Test
         private void RightClick(int index)
         {
             var map = TestHelper.CreateTestMap();
-            new PlayerActions(map, _player, new ProjectileManager(map, _player, new List<Mob>())).UseFromSlot(_player.Inventory, index);
+            new PlayerActions(map, _player, new ProjectileManager(map, _player, new List<Mob>()), new BombManager(map, _player, new List<Mob>())).UseFromSlot(_player.Inventory, index);
         }
 
         [Fact]

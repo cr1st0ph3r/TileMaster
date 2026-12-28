@@ -190,6 +190,9 @@ namespace TileMaster.Entity
         /// <summary>For books: the paragraphs of the text that is read by using it, or null if it is not a book. The window divides them into pages.</summary>
         public List<string> Book { get; set; }
 
+        /// <summary>For bombs: what happens when it goes off after throwing it, or null if it is not a bomb. Its light is that of the burning wick, so it is not a light source in the hand.</summary>
+        public Explosive Explosive { get; set; }
+
         // Lighting properties
         public bool IsLightSource { get; set; }
         /// <summary>

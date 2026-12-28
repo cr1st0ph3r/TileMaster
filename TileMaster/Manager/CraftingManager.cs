@@ -63,7 +63,11 @@ namespace TileMaster.Manager
                 foreach (int itemId in ingredient.ItemIds)
                 {
                     int used = Math.Min(left, GetTotalItemQuantity(player, itemId));
-                    if (used > 0) player.ConsumeItem(itemId, used);
+                    if (used > 0)
+                    {
+                        player.ConsumeItem(itemId, used);
+                        GiveBackBuckets(player, itemId, used);
+                    }
                     left -= used;
                 }
             }
@@ -79,6 +83,16 @@ namespace TileMaster.Manager
             }
 
             return true;
+        }
+
+        /// <summary>Only the liquid of a full bucket is used up.</summary>
+        private void GiveBackBuckets(Player player, int usedId, int quantity)
+        {
+            if (Global.ReferenceItems.First(i => i.Id == usedId).BucketLiquid == LiquidType.None) return;
+
+            var empty = Global.ReferenceItems.First(i => i.ToolAction == ToolAction.Bucket && i.BucketLiquid == LiquidType.None);
+            int noRoom = player.AddItem(empty, quantity);
+            if (noRoom > 0) NoRoom?.Invoke(player, empty, noRoom);
         }
 
         /// <summary>How many items the player carries that can be used as an ingredient.</summary>

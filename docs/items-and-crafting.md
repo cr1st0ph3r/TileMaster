@@ -20,6 +20,7 @@ Recipes are defined in `Data/Recipes.json`. Items and stations are written with 
 - `Name` must be unique.
 - `Station` is the item it is made at. Leave it out for recipes made by hand: they are in the window that the C key opens, and also show at every crafting station, below its own.
 - `Ingredients` can also name a group of materials, like `"Any Wood"`: every item with that `MaterialGroup` in `Items.json`. They can be mixed, and are used up in the order of that file, so the common wood goes first.
+- A full bucket among the ingredients comes back empty. Not in stations that work over time.
 - `OutputQuantity` is 1 if left out.
 - `Time` is the seconds each craft takes. Stations that work over time (`"InteractionType": 2`) need it; the others ignore it.
 - `Level` is the [level](progression.md#levels) the player needs, 1 if left out. The window shows the recipe before, with "Needs level 5" in red. Stations that work over time can't have it, because they work without the player.

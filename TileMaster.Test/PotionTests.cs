@@ -19,7 +19,7 @@ namespace TileMaster.Test
         public PotionTests()
         {
             var mobs = new MobManager(_map, _player, null, new Random(1));
-            _actions = new PlayerActions(_map, _player, new ProjectileManager(_map, _player, mobs.Mobs));
+            _actions = new PlayerActions(_map, _player, new ProjectileManager(_map, _player, mobs.Mobs), new BombManager(_map, _player, mobs.Mobs));
             _map.Notified += (message, _, _) => _messages.Add(message);
         }
 

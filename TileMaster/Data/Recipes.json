@@ -486,5 +486,32 @@
     "Station": "Anvil",
     "Ingredients": { "Void Ingot": 8, "Any Wood": 3 },
     "Output": "Void Pickaxe"
+  },
+  {
+    "Name": "Bomb",
+    "Station": "Anvil",
+    "Ingredients": { "Iron Ingot": 1, "Gel": 2 },
+    "Output": "Bomb",
+    "OutputQuantity": 3
+  },
+  {
+    "Name": "Sticky Bomb",
+    "Ingredients": { "Bomb": 1, "Gel": 1 },
+    "Output": "Sticky Bomb"
+  },
+  {
+    "Name": "Water Bomb",
+    "Ingredients": { "Bomb": 1, "Water Bucket": 1 },
+    "Output": "Water Bomb"
+  },
+  {
+    "Name": "Dirt Bomb",
+    "Ingredients": { "Bomb": 1, "Dirt": 15 },
+    "Output": "Dirt Bomb"
+  },
+  {
+    "Name": "Stone Bomb",
+    "Ingredients": { "Bomb": 1, "Stone": 15 },
+    "Output": "Stone Bomb"
   }
 ]

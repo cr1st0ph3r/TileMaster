@@ -131,5 +131,10 @@
         VoidGloves = 126,
         VoidSword = 127,
         VoidPickaxe = 128,
+        Bomb = 129,
+        StickyBomb = 130,
+        WaterBomb = 131,
+        DirtBomb = 132,
+        StoneBomb = 133,
     }
 }

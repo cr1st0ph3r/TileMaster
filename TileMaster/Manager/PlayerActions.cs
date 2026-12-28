@@ -22,15 +22,17 @@ namespace TileMaster.Manager
         private readonly Map.Map _map;
         private readonly Player _player;
         private readonly ProjectileManager _projectiles;
+        private readonly BombManager _bombs;
 
         /// <summary>Raised when the player uses a book, to show its text.</summary>
         public event Action<Item> BookOpened;
 
-        public PlayerActions(Map.Map map, Player player, ProjectileManager projectiles)
+        public PlayerActions(Map.Map map, Player player, ProjectileManager projectiles, BombManager bombs)
         {
             _map = map;
             _player = player;
             _projectiles = projectiles;
+            _bombs = bombs;
         }
 
         /// <summary>Uses the item at the cursor or else the selected one, if it is ready.</summary>
@@ -67,6 +69,11 @@ namespace TileMaster.Manager
                 {
                     // Once per click, or it would open again when it is closed with the button down
                     if (isClick) BookOpened?.Invoke(item);
+                }
+                else if (item.Explosive != null)
+                {
+                    // Once per click, or holding the button would throw the whole stack
+                    if (isClick) ThrowBomb(cursor, item, slotIndex);
                 }
                 else if (item.IsTile)
                 {
@@ -238,6 +245,13 @@ namespace TileMaster.Manager
                 _map.tileShadeMgr.MarkDirty();
             }
             // Also after a failed attempt, so holding the button doesn't flood the log
+            _player.UseCooldown = item.UseTime;
+        }
+
+        private void ThrowBomb(MapCursor cursor, Item item, int slotIndex)
+        {
+            _bombs.Throw(item, cursor.Position);
+            _player.RemoveItemFromSlot(slotIndex, 1);
             _player.UseCooldown = item.UseTime;
         }
 

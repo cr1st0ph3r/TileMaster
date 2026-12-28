@@ -25,7 +25,7 @@ namespace TileMaster.Test
         {
             _mobs = new MobManager(_map, _player, null, new Random(1));
             _projectiles = new ProjectileManager(_map, _player, _mobs.Mobs);
-            _actions = new PlayerActions(_map, _player, _projectiles);
+            _actions = new PlayerActions(_map, _player, _projectiles, new BombManager(_map, _player, _mobs.Mobs));
             _map.Notified += (message, _, _) => _messages.Add(message);
             for (int x = 0; x < _map.TilesWide; x++) _map.SetTile(_map.GetTileAt(x, Floor), (int)TileType.Stone);
             _player.Teleport(new Vector2(20, Floor - 3) * Global.TileSize);

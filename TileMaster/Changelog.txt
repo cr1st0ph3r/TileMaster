@@ -316,3 +316,9 @@
 			Moss also grows on slopes of stone, with its strands along them, and the hammer turns blocks of moss into slopes.
 			The floors and ceilings of the caves and moss pockets of new worlds now have slopes too.
 			Blocks can only be mined, hammered and placed up to 5 blocks away from the player, instead of anywhere on the screen. The same goes for placed items like torches and chests.
+			Add bombs, made at the anvil from iron and gel. They are thrown at the cursor, bounce and roll, and explode 3 seconds after they touch something.
+			Explosions lose force in everything they go through, more the harder it is: the crater is wide in dirt, small in stone and tiny in the granite of the void. Hard walls protect what is behind them.
+			They also hurt and push enemies and the player. Void ore and chests with something inside withstand them.
+			Add sticky bombs, made by hand from a bomb and gel, which stay on the first surface they touch, also walls and ceilings.
+			Add water, dirt and stone bombs, made by hand from a bomb and a water bucket, 15 dirt or 15 stone. They break nothing: they fill the space around them with 20 tiles of water, dirt or stone.
+			Water buckets used to make something come back empty.
