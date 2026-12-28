@@ -1,0 +1,29 @@
+# Worlds and saving
+
+World files and sizes, autosave, the save format and the explored map.
+
+## Worlds
+
+START in the main menu leads to loading a saved world or creating a new one. Each world is a file in `SaveData`, `World 2.tlm` and so on; `map.tlm`, from before there could be several, is shown as World 1.
+
+New worlds have one of the sizes in `WorldSize`, each with twice the area of the one before:
+
+| Size | Chunks | Tiles |
+| --- | --- | --- |
+| Small | 48 x 24 | 1536 x 768 |
+| Medium | 72 x 32 | 2304 x 1024 |
+| Big | 96 x 48 | 3072 x 1536 |
+
+The surface is at the same height in all of them, so what larger worlds add is width and depth. Creating a big one takes about half a minute and 2 GB of memory; playing in it takes no more than in a small one.
+
+### Saving
+
+The world is saved every 2 minutes of play (`Game.AutosaveTime`), and when leaving it. Each save has the chunks, the chests, the stations and the player as they were at the same moment (`WorldSnapshot`), so a crash can undo the last minutes but not duplicate or lose items. The snapshot is taken between two frames and written on another thread.
+
+Chunks that changed and went out of range are kept in memory until the next save (`MapManager._unsavedChunks`); walking around never writes to the file. A save is written to a copy of the file, `World 2.tlm.tmp`, which replaces it once it is complete. An item carried by the cursor is saved as if it had been dropped.
+
+`WorldData.Version` is the version of the format. A world saved by a newer version than `SaveDataManager.CurrentVersion` is not opened.
+
+## World Map
+
+The map (M key) starts black. Tiles are revealed when they are on screen with some light on them, so dark caves have to be lit first, and they keep the look they had when they were last seen (`ExploredMap`). It is saved with the world, in the entry `explored.bin` of its file. In worlds from before the map was added, nothing is explored yet.

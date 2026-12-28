@@ -1,0 +1,134 @@
+# Equipment and combat
+
+What the player wears, shoots and drinks, and the bonuses it gives.
+
+## Equipment
+
+The equipment window ("Gear") opens and closes with the inventory (E key). It has slots for headgear, chest, leggings, boots, gloves and three accessories (`Player.EquipmentSlots`). Right-click an item in the inventory to put it on, in a free slot or else in exchange for what is worn. Clicking it and then its slot also works; each slot only takes what is worn there, one at a time. What is worn is saved with the player, stays on after a respawn, and doesn't change how the player looks.
+
+The `Defense` of everything worn adds up, and is taken from the damage of each hit, also from lava and cacti. A hit always does at least 1. The details of the item show it.
+
+The panel below the inventory sums up the stats of the player (`PlayerStats`). "6 (4 + 2) defense" is the total, then what the pieces, the complete sets and the potions give, without those that give nothing. While something multiplies the defense, like [broken armor](#status-effects), the total is what is left, and a line below says by how much it changes. The other [bonuses](#bonuses), also those of the weapon in the hand, only show when something gives them. The panel scrolls if they don't fit. An open chest takes the place of the panel.
+
+Armor is made at the anvil from ingots of copper, bronze, iron or the void, 20 for the whole set:
+
+| Piece | Ingots | Copper | Bronze | Iron | Void |
+|---|---|---|---|---|---|
+| Helmet | 4 | 1 | 2 | 2 | 3 |
+| Chestplate | 6 | 2 | 2 | 3 | 4 |
+| Leggings | 5 | 2 | 2 | 2 | 3 |
+| Boots | 3 | 1 | 1 | 1 | 2 |
+| Gloves | 2 | 1 | 1 | 1 | 2 |
+| Bonus of the whole set | | 1 | 3 | 5 | 7 |
+| **Total defense** | **20** | **8** | **11** | **14** | **21** |
+
+A piece of a better metal never protects less, but the bonus of the whole set is most of what makes it worth it.
+
+The first armor is of wood, made at the crafting table: a helmet (5 wood), a chestplate (8) and leggings (7), with a defense of 1 each. There are no wooden boots or gloves, and no set bonus, so its total of 3 stays well below copper.
+
+The cactus armor has the same three pieces for the same amounts, but of cactus instead of wood, and boots (4 cactus), also with a defense of 1. Making them takes level 5. Its set needs all four, and adds 2 defense, for a total of 6, a bit less than copper. Every enemy that hits the player gets 1 damage back.
+
+The mining helmet has a defense of 1. Its lamp gives white light while it is worn, also with something else in the hand. It is dropped by miner zombies (see [Mobs](mobs.md#mobs)).
+
+An item set gives a bonus while all of its items are worn at once. The details of each item show it. An item can be in several sets, and every complete set gives its bonus (`Player.CompleteSets`).
+
+- **New item set**: add it to `ItemSets.json` with a `Name`, its `Items` (names from `Items.json`) and its [bonuses](#bonuses). Mistakes, like items that can't all be worn at once, are reported when the game starts.
+- **New equipment**: add the item to `Items.json` with an `EquipmentType` (`Head`, `Chest`, `Legs`, `Feet`, `Hands` or `Accessory`) and a `StackSize` of 1. With `IsLightSource` it lights the way while it is worn, but not in the hand. `Defense` is 0 when left out.
+- **Sprites**: `Tools/GenerateMetalGearSprites.ps1` draws the armor, also the wooden one and its sword and the cactus one, and `Tools/GenerateMiningHelmetSprites.ps1` the mining helmet and the outlines of the empty slots.
+
+## Magical items
+
+Items are normal or magical (`Quality` in `Items.json`). Magical ones have a special attribute that normal ones don't, and their name is green instead of white in the details of the item, in the crafting window and when they are picked up (`CommonComponents.GetNameColor`).
+
+| Item | Like | Attribute |
+|---|---|---|
+| Slime Slayer | Wooden Sword | +5 damage against slimes |
+| Ring of Vigor | | +1 health per second while health comes back |
+| Ring of Might | | +1 damage with any weapon |
+| Ring of Swiftness | | +1 walking speed, in tiles per second (about 5%) |
+| Ring of Resilience | | +1 defense |
+| Ring of Peace | | Enemies appear 10% less often |
+| Ring of War | | Enemies appear 10% more often |
+
+The slime slayer is made at the crafting table from a wooden sword and 10 gel, from level 3.
+
+The rings are accessories, so up to three can be worn at once, also several of the same, which add up. They can't be made. Each chest of the caves has a 3% chance of having each of them, and the mobs leave them with a chance of 0.5% (`Tools/GenerateRingSprites.ps1` draws them):
+
+| Mobs | Rings |
+|---|---|
+| Slimes | Vigor, Peace |
+| Zombies | Might, War |
+| Miner zombies | Might, War, Resilience |
+| Bats | Swiftness |
+| Evil snowmen | Resilience |
+
+- **New variant**: add an item to `Items.json` with an `Id`, a `Name`, `"VariantOf": "Wooden Sword"` and `"Quality": "Magical"`, and its id to `Items.cs`. Give it a recipe or a drop, because it doesn't take those of the other item. It takes everything else from that item, also its textures and icon, so only write what is different. A variant can't be of another variant.
+- **Attributes**: any of the [bonuses](#bonuses).
+
+## Bonuses
+
+Items (`Items.json`), item sets (`ItemSets.json`) and [status effects](#status-effects) (`StatusEffectRules`) share the same bonuses, in the class `Bonuses`. Each kind works in any of them:
+
+| Property | What it does | Together |
+|---|---|---|
+| `Defense` | Each hit hurts the player less | Adds up |
+| `DefenseFactor` | Multiplies the whole defense of the player, rounded down: 0.5 is half | Multiplies |
+| `AttackerDamage` | Each mob that hits the player gets this damage back, before its defense is taken from it | Adds up |
+| `Damage` | More damage to any mob, before its defense is taken from it | Adds up |
+| `BonusDamage` | More damage to a family of mobs, like `{ "Slime": 5 }`, before their defense is taken from it. The families are in `MobFamily`, and the `Family` of each mob in `Mobs.json` | Adds up |
+| `Regeneration` | More health comes back each second, on top of the 2 that do after 5 seconds without a hit | Adds up |
+| `Speed` | More tiles walked each second, before `SpeedFactor` | Adds up |
+| `SpeedFactor` | Multiplies the walking speed: 1.1 is 10% faster | Multiplies |
+| `JumpHeightFactor` | Multiplies the height of jumps | Multiplies |
+| `StopsLava` | Lava does nothing to the player | |
+| `OreGlowRadius` | The ores up to this many tiles away glow | The longest |
+| `SpawnRateFactor` | Multiplies how often enemies appear, on top of the [difficulty](mobs.md#difficulty). Not how many there can be, nor the critters | Multiplies |
+
+What is worn gives its bonuses while it is worn, a set while it is complete, and a weapon while it is in the hand. Those of ammunition only count for its own hits, so it can only have `BonusDamage`. A shot keeps the bonuses that the player had when shooting. An item with a bonus that would do nothing, like a material, is reported when the game starts, and so are unknown properties.
+
+- **New kind of bonus**: add a property to `Bonuses`, say in `Bonuses.Combine` what several do together, describe it in `BonusDetails`, and use it where it matters from `Player.ActiveBonuses`. Then it works everywhere, and shows in the details of the items and in the stats of the player. The tests fail if it is not combined or described.
+
+## Ranged weapons
+
+The slingshot and the wooden bow shoot at the cursor, and use up one piece of ammunition each time. A weapon takes any ammunition whose `AmmoType` is its `RequiredAmmoType` (1 is pebbles, 2 is arrows). With more than one kind at hand it uses the first one in the action bar, then in the inventory. The damage and knockback of the ammunition are added to those of the weapon:
+
+| Weapon | Ammunition | Damage |
+|---|---|---|
+| Slingshot | Pebble | 5 |
+| Wooden Bow | Wooden Arrow | 6 + 2 |
+| Wooden Bow | Fire Arrow | 6 + 6 |
+
+Ammunition with `SticksToBlocks`, like the arrows, stays in the block it hits for 30 seconds (`Projectile.StuckTime`). The player takes it back by coming near it (see [Picking up items](items-and-crafting.md#picking-up-items)); if the block is removed, it falls to the ground as an item. Stuck ammunition isn't saved. Ammunition that is also a light source, like the fire arrow, lights its surroundings in flight, while stuck, and in the hand (see [Light sources](items-and-crafting.md#light-sources)).
+
+- **New ammunition**: add an item with `"IsAmmo": true`, its `AmmoType` and its `WeaponDamage` to `Items.json`. Its texture must point right; the game turns it to where it flies.
+- **Sprites**: `Tools/GenerateBowSprites.ps1` draws the bow, the arrows and their icons.
+
+## Potions
+
+Potions are brewed at the alchemy table from [wild plants](plants.md#wild-plants), a glass bottle and something else. The alchemy table (10 wood, 5 glass and 5 stone) and the bottles (2 from one glass) are made at the crafting table.
+
+| Potion | Ingredients | What it does |
+|---|---|---|
+| Healing | 2 sunpetal, 1 gel | +40 health |
+| Swiftness | 2 sunpetal, 1 cactus | 25% faster walking for 2 minutes |
+| Ironskin | 2 paleroot, 1 iron ore | +4 defense for 3 minutes |
+| Glow | 2 paleroot, 1 fungus | The player gives off light for 4 minutes |
+| Spelunker | 2 paleroot, 1 copper ore | Ores up to 20 tiles away glow faintly for 3 minutes, also inside the rock |
+| Greater healing | 1 emberbloom, 2 sunpetal | +80 health. Needs level 8 |
+| Lava ward | 2 emberbloom, 1 paleroot | Lava does nothing for 30 seconds. Needs level 10 |
+
+Left click drinks the selected one, wherever the cursor is, once per click. Right click on one in the inventory, the action bar or a chest drinks it from there. After a potion that heals, no other can be drunk for 30 seconds (`Potion.HealingCooldown`), and at full health they are kept. The bottle is used up.
+
+- **New potion**: add it to `Items` and `Items.json` with a `Potion`, like `{ "Heals": 40 }` or `{ "Effect": "Swiftness", "Seconds": 120 }`, and its recipe to `Recipes.json`.
+- **Sprites**: `Tools/GeneratePotionSprites.ps1` draws the potions, the bottle, the alchemy table and the icon of the cooldown.
+
+## Status effects
+
+Status effects help or hinder the player for a while. They are shown above the health bar as icons with the time left: green boxes for the good ones and red for the harmful ones, the debuffs. Getting one again starts its time over, but doesn't make it stronger. Different ones add up. They are not saved, and end when the player respawns.
+
+- **Frozen**: the player turns blue, walks at half speed and jumps half as high, which is still enough to get onto a block. The hits of the ice slime give it for 4 seconds, and those of the frozen zombie for 3.
+- **Broken armor**: the player has half the defense, rounded down, also of that from sets and potions. The hits of the sand slime give it for 8 seconds. The hit that gives it still counts the whole defense. `Tools/GenerateBrokenArmorSprites.ps1` draws its icon.
+- **Swiftness, Ironskin, Glow, Spelunker and Lava ward**: from [potions](#potions).
+- **Ores that glow**: those with `"IsOre": true` in `Tiles.json`. `OreGlow` has how bright they are, and the light fades over the last 5 tiles.
+- **Healing cooldown**: no potion that heals can be drunk.
+- **New effect**: add it to `StatusEffect`, and what it does to `StatusEffectRules`: any of the [bonuses](#bonuses), or something that only status effects do. Then give it with a `Potion` in `Items.json`, with `HitDebuff` in `Mobs.json`, or with `Player.AddEffect`.

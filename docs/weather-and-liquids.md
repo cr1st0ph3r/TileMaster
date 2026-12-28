@@ -1,0 +1,21 @@
+# Weather and liquids
+
+Rain and snow, water, buckets and lava.
+
+## Weather
+
+`WeatherCycle` holds the weather of the world: sunny, overcast or rainy. It changes on its own every few minutes, day and night, with clouds always before the rain, and is saved with the world. During the day an overcast sky lets 75% of the light through, and a rainy one 50%; nights are as dark as always. It only rains in the forest: in the tundra forest it snows instead, just as dark, and in the desert and [the void](biomes.md#the-void) a rainy world is overcast. The void also takes away 80% of the light of any day, and leaves its nights just as dark (`VoidDaylight`, `VoidMoonlight`). In caves the last biome of the surface still counts.
+
+Rain lets zombies appear on the surface during the day, because its light is within their `MaxLight` (see [Mobs](mobs.md#mobs)). An overcast day is too bright for that, but those already there stay until the sky clears. The drops (`RainManager`) are only for show: they stop at blocks and water, and leave no water behind. So do the flakes of snow (`SnowManager`), which are slower and make no sound. The sound of the rain replaces the one of the forest, but is not heard in caves. The command `set weather <sunny|overcast|rainy>` changes the weather.
+
+## Water
+
+Water is not a block. Each tile holds an amount of it (`CollisionTile.Water`), so it can share a tile with slopes, plants or placed items. `WaterManager` lets it fall and level out, and only looks at tiles that are awake: water at rest costs nothing until something changes next to it. There is no pressure, so water never rises. Change amounts with `WaterManager.SetWater`; the command `set tile 8 (x,y)` fills a tile (`cur` instead of the coordinates means the one under the cursor).
+
+The iron bucket moves liquids around. It is made at the anvil from 3 iron ingots (see [Iron ore](blocks.md#iron-ore)). There is one item per content (`BucketLiquid` in `Items.json`: 0 empty, 1 water, 2 lava), and using a bucket swaps the item in its slot for another. A bucket holds one full tile, taken from the tiles connected to the chosen one, up to 3 away. `Tools/GenerateBucketSprites.ps1` draws the icons.
+
+## Lava
+
+Lava works like water: it is the same amount on each tile, with `CollisionTile.IsLava` set, moved by the same `WaterManager`. World generation puts it only in the caves of the depths, below `WorldGenContext.LavaLevel` (`LavaLakePass`). It glows, and burns the player and the mobs that touch it (`Entity.LavaDamage`). Dropped items that fall into it are destroyed, unless they are already flying to the player. Grass and tall grass up to 2 tiles away from it die, and don't grow back while it is there (`GrassManager.LavaRange`). Lava that touches water turns to stone. The command `set tile 21 (x,y)` fills a tile with it.
+
+- **Sprites**: `Tools/GenerateLavaSprites.ps1` draws its texture.

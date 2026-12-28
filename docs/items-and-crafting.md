@@ -1,0 +1,68 @@
+# Items and crafting
+
+Recipes, stations, dropped items, light sources and books.
+
+## Recipes
+
+Recipes are defined in `Data/Recipes.json`. Items and stations are written with their `Name` from `Items.json`:
+
+```json
+{
+  "Name": "Stone Brick",
+  "Station": "Furnace",
+  "Ingredients": { "Stone": 1 },
+  "Output": "Stone Brick",
+  "OutputQuantity": 1,
+  "Time": 0.5
+}
+```
+
+- `Name` must be unique.
+- `Station` is the item it is made at. Leave it out for recipes made by hand: they are in the window that the C key opens, and also show at every crafting station, below its own.
+- `Ingredients` can also name a group of materials, like `"Any Wood"`: every item with that `MaterialGroup` in `Items.json`. They can be mixed, and are used up in the order of that file, so the common wood goes first.
+- `OutputQuantity` is 1 if left out.
+- `Time` is the seconds each craft takes. Stations that work over time (`"InteractionType": 2`) need it; the others ignore it.
+- `Level` is the [level](progression.md#levels) the player needs, 1 if left out. The window shows the recipe before, with "Needs level 5" in red. Stations that work over time can't have it, because they work without the player.
+
+A mistake, like an item that doesn't exist, stops the game at startup with a message that says which recipe is wrong.
+
+It starts with wood, which tree trunks drop: a crafting table is made by hand, and so are torches, from wood and the gel that slimes drop; the furnace and the anvil at the crafting table, the bow and its arrows also at the crafting table, and the swords of metal at the anvil. The wooden sword and [armor](equipment-and-combat.md#equipment) are also made there, from wood alone, to face the first slimes. Cactus dyes torches green by hand, and makes the cactus sword at the crafting table: weaker than the others, but faster. A tile drops the item that places it, unless `DropItem` in `Tiles.json` names another one. `DropMin` and `DropMax` say how many, and `BonusDropItem` with `BonusDropChance` adds another item now and then.
+
+- **New crafting station**: add a placeable item with `"IsInteractive": true` and `"InteractionType": 0` to `Items.json`, and use its name as the `Station` of its recipes.
+- **Sprites**: `Tools/GenerateCraftingTableSprites.ps1` draws the crafting table and the wood, `Tools/GenerateAnvilSprites.ps1` the anvil, and `Tools/GenerateGelSprites.ps1` the gel.
+
+## Stations
+
+Stations are placed items that make things over time, like the furnace: right-click it, put items in, and it works through them on its own, also while the window is closed or the player is far away. While it works it shows its fire and lights its surroundings. In its window, left click moves whole stacks and right click puts in one item or takes half. Mining a station gives back what is inside.
+
+- **New recipe**: add it to `Recipes.json` with the `Station` and a `Time` in seconds (see [Recipes](#recipes)). It can have several ingredients if the station has enough input slots.
+- **New station**: add an item with `"InteractionType": 2` to `Items.json`. `ActiveTextureName` is drawn over it while it works, and `LightsOnlyWhenActive` ties its light to that. `ProcessingStation` takes the number of input and output slots; every station has two inputs (`StationManager.InputSlots`) and one output.
+- **Sprites**: `Tools/GenerateFurnaceSprites.ps1` draws the furnace, its fire and the stone brick.
+
+## Picking up items
+
+What mined blocks, felled trees and defeated mobs leave falls to the ground and stays there. Once the player is within 2 tiles of it (`PickupManager.PickupRange`, counted from the hitbox) and has room for it, it flies to the inventory. It joins the stacks of the same item in the action bar or the inventory first, and only then takes an empty slot. Items on the ground are saved with the player.
+
+## Light sources
+
+Any placeable item with `"IsLightSource": true` in `Items.json` lights its surroundings. `LightColorName` is the name of an XNA color, `LightIntensity` goes up to 1 (full brightness) and `IsFlickeringLight` makes it flicker. A tile only shows the colors that are in the light: the orange of the torch has no blue in it, so caves look dull. The lantern is the upgrade: steady, white and at full brightness. It is made at the anvil from stone bricks and granite, which is only found in the rock layers.
+
+Light loses strength on every tile it crosses, set in `Global`: full brightness reaches about 15 tiles through the air (`LightDecayAir`) and 25 on the background (`LightDecayBackgroundAir`). It also gets about 6 blocks into a wall (`LightDecayTiles`), but never comes out on the other side, so closed caves stay dark.
+
+Blocks can shine too: `LightColorName` and `LightIntensity` in `Tiles.json` do the same for a tile, like the [fungal grass](biomes.md#fungal-caves).
+
+Lights also work in the hand: while one is selected in the action bar, the player carries it and it lights the way. `GripX` and `GripY` say which pixel of the texture is held.
+
+A light with an `UprightTextureName` is drawn according to what holds it: upright on the floor, on a background wall or under a ceiling, and with `TextureName` leaning away from a block at its side. That texture is drawn for a block on the left, and mirrored for one on the right. The pose comes from the neighboring tiles (`Map.GetAttachedPose`), so it isn't saved.
+
+- **Sprites**: `Tools/GenerateLanternSprites.ps1` draws the lantern, `Tools/GenerateGraniteSprites.ps1` the three textures of the granite and its icon, and `Tools/GenerateTorchSprites.ps1` the upright torch and the green one.
+- **Testing**: the command `add item lantern cur` places a lantern at the cursor. It takes the name or id of any item, and `(x,y)` instead of `cur` for another tile. Items that can't be placed, like tools, go to the action bar or the inventory instead. So does everything when the position is left out, or with an amount: `add item bronze ingot 20`.
+
+## Books
+
+Books are items that show a text. They can't be placed. A right click on one in the inventory, the action bar or a chest opens its window (`BookWindow`), and so does a left click with it in the hand. The window is where the crafting window would be, so opening one closes the other. If the text doesn't fit, the window has buttons to go through its pages, as many as the size of the screen makes necessary (`BookPages`). Esc closes it.
+
+New players start with the basic survival book, which explains the first steps: the controls, trees, crafting, the night, the hammer and metals. Players of worlds from before it was added get it with the command `add item`.
+
+- **New book**: add an item to `Items.json` with a `StackSize` of 1 and a `Book`, the list of its paragraphs, and its id to `Items.cs`. An empty line separates them, and they stay whole on a page if they fit in one. `\n` starts a new line, like after a title. Then give it a recipe, a drop or a place in a chest.
+- **Sprites**: `Tools/GenerateBookSprites.ps1` draws the icon.

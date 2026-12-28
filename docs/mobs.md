@@ -1,0 +1,61 @@
+# Mobs
+
+Enemies and critters: spawning, behavior, drops and difficulty.
+
+## Mobs
+
+Mobs are defined in `Data/Mobs.json` and owned by `MobManager`, which spawns, updates and removes them. A mob with a `Spawn` rule appears on its own: each second it has `Chance` of being placed just off-screen, on the ground, where the light is at most `MaxLight`. The zombie uses 0.5, which allows the surface at night and while it rains, and dark caves at any time, but not places lit by torches. At most `MobManager.MaxEnemies` are alive at once, and those that stay off-screen for too long are removed.
+
+A `Spawn` rule can also have a `Layer`, the only one where the mob appears, and its own `MaxEnemies`, to stop appearing before the limit and leave room for others. Slimes use both: they appear on the surface at any time of the day, but only while fewer than 3 enemies are alive, so there is always room for zombies at night. Water is solid for them (`Hop`): they hop across its surface, and float up if it covers them. Lava is not.
+
+| Slime | Id | Health | Attack | Defense | Speed | Jump | Hops every | Chance |
+|---|---|---|---|---|---|---|---|---|
+| Blue (`Slime`) | 0 | 25 | 6 | 0 | 100 | 350 | 1.4 s | 6% |
+| Green | 3 | 35 | 10 | 2 | 130 | 350 | 1.1 s | 4% |
+| Red | 4 | 50 | 16 | 4 | 170 | 400 | 0.8 s | 2% |
+| Purple | 5 | 80 | 22 | 6 | 140 | 460 | 1.6 s | 1% |
+| Sand (desert only) | 6 | 40 | 12 | 3 | 120 | 380 | 1.5 s | 12% |
+| Ice (tundra forest only) | 7 | 45 | 10 | 3 | 110 | 380 | 1.5 s | 12% |
+| Fungal (fungal caves only) | 10 | 45 | 12 | 3 | 120 | 400 | 1.3 s | 12% |
+| Void ([the void](biomes.md#the-void) only) | 16 | 160 | 34 | 10 | 170 | 460 | 1 s | 15% |
+
+`TopLayer` is the highest layer where a mob appears; it also appears in those below. The miner zombie uses `Underground`, so it only appears below the caverns, down to the depths.
+
+A `Spawn` rule can have a `Biome` too, the only one where the mob appears. `BiomeFinder` tells it from the most common block around the place where the mob would appear: dirt or grass is `Forest`, sand or sandstone is `Desert`, snow or ice is `TundraForest`. Air doesn't count, and where another block is the most common, there is no biome. These three are only on the surface layer. The blocks of the void are `Void`, on the surface and below it, and mobs without a `Biome` don't appear there. Only below the surface there is `Fungal`, where mud is the most common and there are at least 10 blocks of fungal grass (`MinFungalGrass`). The sand, ice and fungal slimes, the frozen and fungal zombies, the fungal bat and the evil snowman use it. The fungal ones have a `MaxLight` of 0.8, because the grass of their caves shines.
+
+
+Mobs with `"MobType": 1` are critters: harmless, and only the player hurts them, enemies leave them alone. They use the same `Spawn` rules, except that `MaxEnemies` and the difficulty don't count for them: at most `MobManager.MaxCritters` are alive at once, besides the enemies, and they stay until the player goes away. The snail appears on the surface of the forest. The glowing snail appears in the dark of the caverns, and lights them because its `WornItem` is the fungus lamp.
+
+The cave bat (id 14) appears on the surface at night and while it rains, like the zombie, and in dark caves at any time. On the surface it leaves at dawn, except those that hang from a ceiling of blocks. It is weak, with 15 health, 5 attack and no defense, but it is fast and passes over the player again and again. Half of them (`RoostChance`) appear hanging from a ceiling, or from a horizontal branch of a tree (`TreeAutotile.IsHorizontalBranch`). They stay there until the player is within 10 tiles (`Fly.WakeDistance`), something hurts them or the block or branch above is gone, and from then on they never stop flying. At most `MobManager.MaxRoosting` hang at once. They don't count as enemies for `MaxEnemies` until they wake, and are not removed for being off-screen.
+
+The fungal bat (id 15) is its variant of the [fungal caves](biomes.md#fungal-caves), and only appears there. It is a bit slower but stronger, with 22 health, 8 attack and 1 defense, and half of the time it leaves a fungus.
+
+- **New enemy**: add it to `Mobs.json` with its hitbox size and a `Spawn` rule, and its sprites to `Content/Entities/<Name>`. Enemies with `AttackPower` hurt the player on contact.
+- **New slime color**: add it to `Tools/GenerateSlimeSprites.ps1`, which recolors the blue slime, and run it. Then add the mob to `Mobs.json` and its sprites to `Content.mgcb`.
+- **Bat sprites**: `Tools/GenerateCaveBatSprites.ps1` draws the bats, the fungal one with other colors and a mushroom on its head, and the one of the void with other colors.
+- **Snail sprites**: `Tools/GenerateSnailSprites.ps1` draws both snails, the same drawing with other colors. There is one frame: the game turns it to the side it is on, also on the diagonals of slopes, and swings it around outer corners (`Snail.Slopes.cs`).
+- **Stuck mobs**: a mob that chases the player but gets nowhere for 3 seconds (`Movement.StuckTime`), like behind a high wall or right above the player, goes 4 to 8 tiles away and then chases again. Zombies that are breaking a door stay at it.
+- **Flying**: mobs with the movement `Fly` never stop in mid-air. Their speed changes only little by little, so to turn back they first slow down, and swoop around. They bounce off blocks, water and lava, pass through platforms, and when a block is between them and the player they fly along it for a moment to look for a way around. They appear in the air, and with a `RoostChance` in their `Spawn` rule some of them hang from a ceiling instead. The sprite `<Name>` is the one hanging, and `Walk` the flapping.
+- **Leaving at dawn**: mobs with `RetreatsAtDawn` that are on the surface layer at sunrise, or when the sky clears during the day, walk off the screen, and are removed as soon as they are out of sight.
+- **Held items**: a mob with a `HeldItem` rule has `Chance` of spawning with that item in its hand, held at `HandX`, `HandY` of its sprite. Light sources light the way as the mob moves; 5% of the zombies carry a torch. The item is in `Mob.HeldItem`, and always drops when the mob is defeated.
+- **Worn items**: `WornItem` is the `Name` of an item that all the mobs of a kind wear. A light source lights the way, like the helmet of the miner zombie. It has to be drawn in the sprite, and only drops if it is also in `Drops`.
+- **Drops**: `Drops` lists what a mob can leave when it is defeated, like `{ "Item": "Pebble", "Chance": 0.5, "Min": 1, "Max": 3 }`. `Item` is a `Name` from `Items.json`. Each line has its own chance, so a mob can leave several items or none. `Chance`, `Min` and `Max` are 1 when left out. Mobs that leave or despawn drop nothing, and mistakes in the file are reported when the game starts.
+- **Debuffs**: `HitDebuff` gives a debuff to the player with each hit, like `{ "Type": "Frozen", "Seconds": 4 }` (see [Status effects](equipment-and-combat.md#status-effects)).
+- **Sounds**: `JumpSound`, `IdleSound`, `HurtSound`, `DeathSound` and `FallSound` are names from the enum `Sound`, all optional. The last hit plays the `DeathSound` instead of the `HurtSound`, or the `HurtSound` again for mobs without one.
+- **Throwing**: `Throw` lets a mob throw something at the player from a distance, like the snowballs of the evil snowman. It needs a `Name`, `Damage`, `Speed`, `Interval`, and the `MinDistance` and `MaxDistance` to the player in tiles; `Knockback` and `Sound` are optional. The mob has to be on screen with no block between it and the player. It aims at where the player is when it lets go, so moving away dodges it. The level and the difficulty change the damage as they do for hits. The sprites `Throw` (one frame, with the arm up) and `<Name>` go with the others of the mob. Only mobs that walk stand still to throw.
+- **Testing**: the command `add mob 2 cur` places a zombie at the cursor, `add mob 2 5 cur` five of them side by side (up to 50), `add mob 2 cur item` one that always carries its item, `add mob 14 cur roost` a bat hanging from the block or branch above the cursor, and `set time night` brings the night.
+
+## Difficulty
+
+The difficulty is chosen in the settings menu, is the same for every world, and takes effect right away. The values in `Mobs.json` are those of normal, and `DifficultyRules` multiplies them for the others:
+
+| | Peaceful | Easy | Normal | Hard |
+|---|---|---|---|---|
+| Spawn chance | x0.5 | x0.75 | x1 | x1.5 |
+| Enemies at once (slimes stop at) | 2 (1) | 4 (2) | 5 (3) | 8 (5) |
+| Mob damage | none | x0.5 | x1 | x1.5 |
+| Drop chance | x0.5 | x0.75 | x1 | x1.5 |
+| Levels of enemies (see [Levels](progression.md#levels)) | +0 | +0 | +0 | +1 to 3 |
+| Zombies break [doors](blocks.md#doors) | no | no | no | yes |
+
+Drops that are certain, like gel from slimes, stay certain on every difficulty. A drop chance above 1 is a chance to leave the drop twice. On peaceful, mobs still appear, because torches need gel, but they don't hit or give debuffs. Lava, cacti and the items that mobs carry are the same on all of them.

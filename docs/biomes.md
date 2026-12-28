@@ -1,0 +1,92 @@
+# Biomes
+
+The places of the world, each with its blocks, mobs and landscape.
+
+## Desert
+
+Every new world has a desert at one side of the spawn: a half ellipse of sand in the ground with dunes on top (`DesertPass`). Most have an oasis in the middle, unless caves are in the way. Cacti grow on the sand, and palms around the water (`WorldDecorator.PlantDesert`). Cacti come down like trees, and each piece gives a cactus item. Used on flat sand, away from other cacti, it plants a segment that grows into a whole cactus in the same time as a sapling (`SaplingManager`); other cacti don't grow. Worlds made before it was added have none.
+
+The landscape behind it is also its own, with mesas, dunes and cacti (see [Landscapes](#landscapes)).
+
+Cacti hurt the player and the mobs that touch them, about once every 0.7 seconds. To make another tile hurt, set `ContactDamage` in `Tiles.json`.
+
+Sand can't stay in mid-air: `FallingBlockManager` drops it when what is under it goes away, and it waits above players and mobs instead of burying them. It falls through water, leaves and plants, knocks off torches, and rests on blocks, platforms, trunks and furniture. It can't be placed in the background. To make another block fall, set `Falls` in `Tiles.json`.
+
+Sandstone is the rock of the desert: as hard as stone, and it stays where it is placed, also in the background. World generation puts it over caves to hold the sand (`SandSupportPass`), and in place of the stone patches that are in sand (`DepositRule.TileInSand`). Moss doesn't grow on it, and recipes that need stone don't take it. The furnace bakes it into sandstone brick, a harder block for building.
+
+- **Sprites**: `Tools/GenerateDesertSprites.ps1` draws the sand, its slope, the sandstone and its brick, the color of the cactus and their icons. `CactusAutotile` draws the shape of the cactus when the game starts, and `Tools/GenerateCactusSwordSprites.ps1` makes the cactus sword from the steel one, whose texture is still called `Sword`.
+
+The furnace also melts sand into glass. It is a solid block, but light goes through it and the background shows behind it. In the background it works as a window, which lets in the light of the sky. To make another block see-through, set `IsTransparent` in `Tiles.json` and draw it with some transparency. `Tools/GenerateGlassSprites.ps1` draws the glass and its icon.
+
+## Tundra forest
+
+Every new world has a tundra forest at the other side of the spawn from the desert: a cone of frozen ground, wide at the surface and with its tip deep in the rock (`TundraPass`). Everything that would be dirt in it is snow, and everything that would be stone is ice, also in the patches of one inside the other. Hills, caves and lakes are the same as elsewhere, but it has no ores and no moss. A dense wood of snowy pines covers it (`WorldDecorator.PlantTundra`). Worlds made before it was added have none.
+
+Snow is as soft as sand but doesn't fall, and ice is as hard as stone, but recipes that need stone don't take it. Grass doesn't grow on either.
+
+The landscape behind it is also its own, with snowy mountains, snowfields and pines (see [Landscapes](#landscapes)).
+
+At night, and while it [snows](weather-and-liquids.md#weather), the frozen zombie appears here besides the normal one. It is slower but tougher, its hits [freeze](equipment-and-combat.md#status-effects) the player, and it leaves snow and ice.
+
+The evil snowman appears at the same times, but only about a third as often. It is stronger than any zombie but that of [the void](#the-void): 90 health, 22 attack and 5 defense. From 5 to 22 tiles away it stops to throw snowballs at the player, each doing 12 damage, and in between it keeps coming. Up close it hits on contact, which also freezes. It always leaves 3 to 6 snow, and 15% of the time a frozen core, a material that no recipe uses yet.
+
+- **Sprites**: `Tools/GenerateTundraSprites.ps1` draws the snow, its slope, the ice and their icons, `Tools/GenerateFrozenZombieSprites.ps1` the zombie, and `Tools/GenerateEvilSnowmanSprites.ps1` the snowman, its snowball and the frozen core.
+
+## Fungal caves
+
+The fungal biome is a stretch of the caves of every new world, far below the surface: at least one, and more in bigger worlds. In the middle there is a huge chamber, more than 100 tiles wide unless there is no room for it, with hills on its floor, sometimes a small lake, and ledges in mid-air (`FungalChamberPass`). Tunnels link it to at least five of the caverns around it. `FungalPass` follows them for 50 to 80 steps from its sides, and turns the stone, dirt and clay around them into mud. Worlds made before it was added have none.
+
+Fungal grass covers the mud that touches the air, also on ceilings and under blocks, where other grass doesn't grow. It grows, spreads and is scraped off like the grass of the surface, but only on mud (`GrassManager.GetGrassOf`), and it gives off green light. So do its small plants and the caps of the fungal trees.
+
+Fungal trees are giant mushrooms (`TreeShape.Mushroom`), planted when the world is made (`WorldDecorator.PlantFungalTrees`). They come down like the other trees, and each piece of stem gives 1 or 2 fungus. Fungus is also their seed: planted on flat fungal grass, it grows into a new one in the same time as a [sapling](plants.md#trees), if there is room for it. The fungal zombie, slime and bat only appear here, and leave fungus too. At the crafting table, 5 fungus and 2 wood make a fungus lamp: a steady green light at full brightness, placed or in the hand like the [lantern](items-and-crafting.md#light-sources).
+
+- **Sprites**: `Tools/GenerateFungalSprites.ps1` draws the grass slope, the plants, the fungus, also planted, its lamp and the zombie, `Tools/GenerateSlimeSprites.ps1` the slime and `Tools/GenerateCaveBatSprites.ps1` the bat. `GrassAutotile` recolors the grass and `TreeAutotile` draws the trees when the game starts.
+
+## The void
+
+The void is the most dangerous place of a new world: a dark and barren shaft of ground, 340 to 440 tiles wide, that goes from the surface down to the depths, with steep sides and a round bottom (`VoidPass`, `VoidLand`). It is where the spawn, the desert and the tundra forest leave room for it. Small worlds have little, so there it is narrower, and one with less than 110 tiles left has none. Hills, caves and lakes are the same as elsewhere, but half of its bodies of water, on the surface and in the caves, are lava instead (`VoidLakePass`). Its only metal is void ore, and it has no moss. Worlds made before it was added have none.
+
+Only 20% of the light of the day gets through its sky, and it never rains (see [Weather](weather-and-liquids.md#weather)). The biome counts both on the surface and in the caves.
+
+| Block | Instead of | Hardness |
+| --- | --- | --- |
+| Void dirt | Dirt | 60, twice as much |
+| Void stone | Stone | 100, twice as much |
+| Void granite | Granite, in veins | 140, twice as much |
+| Void ore | Iron ore, in veins | 140, twice as much |
+| Trunk of a void tree | Tree trunk | 500, ten times as much |
+
+Recipes that need stone don't take the one of the void.
+
+Void ore is found nowhere else, and no mob drops it. Its veins run through the void stone, more in the depths (`WorldGenRules.Ores`). The furnace smelts two into a void ingot in 3 seconds. The anvil makes the best armor, sword and pickaxe of them (see [Copper, tin and bronze](blocks.md#copper-tin-and-bronze) and [Equipment](equipment-and-combat.md#equipment)): 34 ingots for everything, or 68 ores. The void pickaxe breaks any rock of the void with two blows, and the trunk of a void tree with 8. Voids made before it was added have none.
+
+Void grass covers the void dirt that faces the sky, and is the only one that grows on it. It gives off a faint purple light, like the plants over it, too dim to keep any mob away. Lava doesn't harm it, and it even grows below it (`GrassManager`).
+
+The trees are crooked and almost bare (`TreeShape.Dead`), and there are few (`WorldDecorator.PlantVoid`). They give void [wood](blocks.md#wood). A tree seed planted on void grass grows into one.
+
+No mob from elsewhere appears here, only three of its own, which drop more ore than any other and leave a ring twice as often:
+
+| Mob | Id | Health | Attack | Defense | Speed |
+|---|---|---|---|---|---|
+| Void slime | 16 | 160 | 34 | 10 | 170 |
+| Void zombie | 17 | 200 | 40 | 12 | 110 |
+| Void bat | 18 | 80 | 24 | 6 | 210 |
+
+They appear at any time of the day, as it is always dark enough, and don't leave at dawn. The zombie breaks doors twice as fast as the others.
+
+- **Sprites**: `Tools/GenerateVoidSprites.ps1` draws the blocks and the ore, their icons, the plants and the zombie, `Tools/GenerateMetalGearSprites.ps1` the ingot, `Tools/GenerateSlimeSprites.ps1` the slime, `Tools/GenerateCaveBatSprites.ps1` the bat, and `Tools/GenerateWoodenBlockSprites.ps1` the wood. `GrassAutotile` recolors the grass and `TreeAutotile` draws the trees when the game starts.
+
+## Landscapes
+
+The forest, the tundra forest, the desert and the void each have a landscape behind the surface, in three layers: `Hills_Back`, `Hills_Middle` and `Hills_Front`. It fades into the next one when the player changes biome (`SceneryFade`), while the sky and the clouds stay the same. Caves and the sky keep the last one.
+
+- **Images**: `Tools/GenerateSurfaceBackgrounds.ps1` draws them.
+- **New landscape**: put its three images in a folder of `Content/Layers` and in `Content.mgcb`, and add the folder to `BackgroundManager.LandscapeFolders`.
+
+Below the surface, the caverns, the underground and the underworld each have their own images: `Back`, `Middle` and `Front`. They repeat in every direction, so they cover the screen at any depth. They show where there is no block and no [background](blocks.md#background) one: the large caverns of new worlds have no wall in the middle (`CavernWallPass`), and the player can remove more. What shows is as dark as a wall there would be, so it has to be lit too. One place fades into the next.
+
+All of this is only from `Global.OpenSkyDepth` rows below the ground on. Further up, a missing wall is a hole to the sky: it lets in the light and the rain, and shows as sky on the world map.
+
+The main menu shows the landscape of the forest.
+
+- **Images**: `Tools/GenerateCaveBackgrounds.ps1` draws them.

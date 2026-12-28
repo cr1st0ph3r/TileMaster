@@ -1,0 +1,108 @@
+# Blocks
+
+Mining, the background layer, building blocks and ores.
+
+## Mining
+
+Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which breaks when that reaches its `Hardness` (`Tiles.json`). The table is for the plain pickaxe, which has 20 and new players no longer get. Copper has 30, bronze 40, iron 50 and the void one 70, which need fewer. Each swing is a blow, and those of the copper pickaxe are slower: 0.3 seconds instead of 0.25.
+
+| Blows | Hardness | Blocks |
+| --- | --- | --- |
+| 1 | up to 20 | Leaves, plants, torches and lanterns |
+| 2 | up to 40 | Dirt, clay, mud, sand, snow, glass, wooden blocks and platforms, cactus, roof tiles, mud bricks, fungal stems |
+| 3 | up to 60 | Stone, ice, sandstone, clay bricks, copper and tin ore, tree trunks, stations and chests, void dirt |
+| 4 | up to 80 | Granite, stone and sandstone bricks, iron ore, ipe trunks |
+| 5 | up to 100 | Void stone, leaves of the void trees |
+| 7 | up to 140 | Void granite and void ore |
+| 25 | up to 500 | Trunks of the void trees |
+
+Grass and moss take one more, which scrapes them off. Placed items have their `Hardness` in `Items.json`.
+
+- **Sounds**: `Map.BlockHit` is raised by every blow to a block, and `SoundManager.GetHitSound` says what is heard. Dirt, void dirt, clay, mud and their grass share the `dig_dirt` files; the other blocks have no sound yet.
+
+## Blended edges
+
+Where two natural materials meet, the softer one spills over the edge of the harder one: void dirt over void stone, void stone over snow, snow over sand, sand over sandstone, sandstone over mud, mud over dirt, dirt over clay, clay over ice, ice over stone, and stone over granite, also that of the void. Iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
+
+- **Blend another block**: give it a rank in `BlendAutotile.CreateRanks`. The ones above granite also need their texture in `Textures`, in the same order.
+
+## Background
+
+Behind each tile there is a background one, which doesn't block movement and can hold torches and lanterns. The B key, or the button next to the action bar, switches between the two: the highlighted square of the button is the layer in use. In background mode blocks are placed in the background, and the hammer removes them from there and gives them back, also those the world was generated with. Everything else works the same in both modes. A background tile can't be changed while a full block in front hides it, nor replaced without removing it first (`Map.PlaceBackgroundTile`, `Map.RemoveBackgroundTile`).
+
+## Platforms
+
+Platforms hold what falls onto them, and let everything through from below and from the sides. The player jumps up through them, and drops down with S + Spacebar, one platform for each press. Zombies and slimes also stand on them, and drop when the player is below. Items lie on them, and torches and stations can be placed on top. They don't stop light, water or projectiles. The rules are the same for all of them and are in `PlatformHelper`.
+
+The wooden platform is made by hand: one piece of any [wood](#wood) gives two.
+
+- **New platform**: add it to `TileType` and to `Data/Tiles.json` with `"IsPlatform": true` and both `IsSolid` and `IsOccupied` false, its texture to `atlas.png` and `Data/TileMap.json`, and an item with its `TileId` to `Data/Items.json`.
+- **Sprites**: `Tools/GenerateWoodenPlatformSprites.ps1` draws the wooden platform and its icon.
+
+## Wood
+
+Each kind of tree gives its own wood. They are all worth the same: recipes ask for "Any Wood", and take them mixed (see [Recipes](items-and-crafting.md#recipes)). Only the blocks are made from one of them.
+
+| Wood | Tree | Color |
+|---|---|---|
+| Wood | the green trees of the forest | Brown |
+| Boreal wood | the snowy pines of the [tundra forest](biomes.md#tundra-forest) | The darkest |
+| Palm wood | the palms of the [desert](biomes.md#desert) | Golden |
+| Ipe wood | the ipes, of any color | The lightest |
+| Void wood | the dead trees of [the void](biomes.md#the-void) | Almost black, with a hint of purple |
+
+Pines and palms from before they had their own wood still give the common one; those that grow from now on give theirs.
+
+- **New wood**: add its trunk and its block to `TileType`, `Data/Tiles.json`, `ImageHelper.MapColors` and `ExploredMap.BlockColors`, and the wood, with `"MaterialGroup": "Any Wood"`, and the block to `Items` and `Data/Items.json`. Add the trunk to `TreeSpecies`, also to `IsTrunk`, and to `TreeAutotile`, in `Trunks` and with a color for the bark. Then add its colors to `Tools/GenerateWoodenBlockSprites.ps1`, its textures to `Data/TileMap.json` and `Content.mgcb`, and the recipe of the block.
+
+## Wooden blocks
+
+Solid blocks for building, one for each kind of [wood](#wood), made by hand: one wood gives five. Like any other block it can also be placed in the background, for the walls of a cabin. The hammer turns it into slopes, for roofs and stairs.
+
+- **Slopes for another block**: add a texture named like its `TileType` plus `Slope` to `atlas.png` and `Data/TileMap.json`, filled at the right and bottom (/). The game turns it for the other three directions. If the pattern must not turn, like these planks, list one texture for each direction in `Alt`, each turned counterclockwise as many times as the game will turn it back.
+- **Sprites**: `Tools/GenerateWoodenBlockSprites.ps1` draws the blocks, their slopes and their icons, and the logs of every wood but the common one.
+
+## Doors
+
+The wooden door is made at the crafting table from 6 of any wood. It is one tile wide and three high, and stands on the floor below the tile that is clicked, anywhere in the doorway. Right-click opens and closes it. While it is closed nothing gets through: neither the player, nor mobs, projectiles or items. Light and water do. It doesn't close while someone is in the way, and is placed open if the player stands there. The pickaxe takes it down and gives it back.
+
+On hard [difficulty](mobs.md#difficulty), zombies hit the closed door between them and the player once a second. Each blow takes their `DoorDamage` (`Mobs.json`) from its `Hardness` (`Items.json`): eight of them destroy it, and leave nothing. The blows add up, also with those of the pickaxe, until the door is taken down or its part of the world is unloaded.
+
+- **New door**: add an item with `"IsInteractive": true` and `"InteractionType": 3` to `Items.json`, with an `OpenTextureName` for when it is open.
+- **Sprites**: `Tools/GenerateWoodenDoorSprites.ps1` draws the door, closed and open, and its icon.
+
+## Roof tiles
+
+A block of red clay tiles for decoration, baked from [clay](#clay-and-mud) in the furnace: one clay gives one, in half a second. It can also be placed in the background, and the hammer turns it into slopes whose tiles stay in line with the blocks around.
+
+- **Sprites**: `Tools/GenerateRoofTilesSprites.ps1` draws the block, its slopes and its icon.
+
+## Clay and mud
+
+Soft materials for recipes. Patches of both are scattered in the dirt, from the surface down, and fewer in the rock below (`WorldGenRules.Soils`). All water that reaches the open sky has a bed of them two to four blocks thick, also in the desert and the tundra forest but not in [the void](biomes.md#the-void) (`LakeBedPass`); lakes that are only in caves don't. The furnace bakes clay into [roof tiles](#roof-tiles), and dries two mud into one clay. At the crafting table, one of either makes one clay brick or mud brick, harder blocks for building; not in the furnace, which only makes the first recipe that its input allows. Both can be placed back, also in the background, and the hammer turns them into slopes. Only [fungal grass](biomes.md#fungal-caves) grows on mud, and nothing on clay. On the surface they don't count when `BiomeFinder` looks for the biome of a place. Worlds made before they were added have none.
+
+- **Sprites**: `Tools/GenerateClaySprites.ps1` draws both blocks, their slopes, their bricks and the icons.
+
+## Iron ore
+
+Veins of iron ore run through the stone of the rock layers, few near the top and more in the depths (`WorldGenRules.Ores`). Mining it gives the ore, which can be placed back like any other block. The furnace smelts two of them into an iron ingot, in 2 seconds. Worlds made before it was added have none.
+
+- **Sprites**: `Tools/GenerateIronOreSprites.ps1` draws its three textures and its icon, and `Tools/GenerateIronIngotSprites.ps1` the ingot.
+
+## Copper, tin and bronze
+
+Copper is the first metal: it is found in the rocks of the dirt layer and in the upper rock. Tin starts in the upper rock. The furnace smelts two ores into an ingot in 2 seconds, and melts 3 copper and 1 tin ingot into 4 of bronze in 3 seconds. Worlds made before they were added have none.
+
+The anvil makes armor (see [Equipment](equipment-and-combat.md#equipment)), a sword and a pickaxe of copper, bronze, iron (see [Iron ore](#iron-ore)) and the metal of [the void](biomes.md#the-void). Tin is only good for bronze.
+
+| | Ingots | Wood | Plain, for comparison | Copper | Bronze | Iron | Void |
+|---|---|---|---|---|---|---|---|
+| Sword, damage | 6 | 1 | - | 15 | 20 | 26 | 42 |
+| Pickaxe, mining power | 8 | 3 | 20 | 30 | 40 | 50 | 70 |
+
+Before any metal there is the wooden sword, with a damage of 5, made from 8 wood at the crafting table.
+
+The steel sword is the best one without going into the void, with a damage of 32. It takes twice the iron of the iron sword: 12 iron ingots and 1 wood.
+
+- **Sprites**: `Tools/GenerateCopperAndTinOreSprites.ps1` draws the ores from those of the iron ore, and `Tools/GenerateMetalGearSprites.ps1` everything made of metal.
+- **New metal**: add its colors to `GenerateMetalGearSprites.ps1`, its ore as any other block (see [World Generation](world-generation.md#world-generation)), and its items, recipes and set to the files in `Data`.

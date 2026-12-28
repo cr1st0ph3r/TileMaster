@@ -1,0 +1,69 @@
+# Progression
+
+Ages, levels and achievements.
+
+## Ages
+
+The player goes through ages by working better metals. Mobs only drop the ores of the ages up to theirs:
+
+| Age | Reached by making | Mobs also drop |
+|---|---|---|
+| Copper | The start | Copper ore |
+| Bronze | Anything of bronze at the anvil | Tin ore |
+| Iron | Anything of iron or of the metal of the void at the anvil, or the steel sword | Iron ore |
+
+Only making an item counts, not smelting ingots nor finding it. Making something of iron first skips the Bronze Age, and unlocks its drops too. Slimes and bats have a 5% chance of leaving each ore, zombies and evil snowmen 8%, and miner zombies, which leave up to 3, 25% for copper and tin and 40% for iron. A banner and a sound announce each new age.
+
+The age is in `Player.Age` and is saved with the player, so each world has its own. In saves from before there were ages, it is that of the gear the player carries and wears (`Player.GuessAge`).
+
+- **Items**: `Age` in `Items.json` is the age that making the item brings, and mobs don't drop the item before it, whatever their `Drops` say. Leave it out for items that don't belong to any.
+- **New age**: add it to the `Age` enum, in order, and set it on its ore and its gear. Then add the ore to the `Drops` of the mobs.
+- **Sound**: `Tools/GenerateAgeSound.ps1` makes it.
+
+## Levels
+
+The player starts at level 1 and gains experience by defeating enemies, up to level 30. Each level gives 3 health. The level is at the left of the health bar, with the experience towards the next one in a line below, and in the stats under the inventory.
+
+Enemies have levels too, shown with their health under the cursor. A new one is at most 1 level away from the player, but always within the range of its layer, so the surface gets safer with time and going deep early is dangerous:
+
+| Layer | Levels |
+|---|---|
+| Sky and surface | 1 to 8 |
+| Caverns | 5 to 15 |
+| Underground and underworld | 10 to 30 |
+
+On hard they are 1 to 3 levels higher than that. The values in `Mobs.json` are those of level 1. Each level after it adds 8% of the health and 5% of the attack, but no defense, which would make weak weapons useless. That is more than the player gains, so better gear is what keeps the player ahead. Critters have no levels.
+
+- **Experience**: an enemy gives as much as its health and its attack together, with its level. From more than 2 levels below the player it gives 20% less for each one, down to 10%. The next level takes 100 for each level the player has. Enemies that only lava or cacti hurt give none, and neither do critters.
+- **Recipes**: some special ones need a level (`Level` in `Recipes.json`): the slime slayer 3, the cactus armor 5, the greater healing potion 8 and the lava ward potion 10. Metals need none, because going down for the ore is what makes them hard to get.
+- **Saves**: the level is saved with the player. In saves from before there were levels, it is 1, 5 or 10 for the Copper, Bronze and Iron [Age](#ages).
+- **Sound**: `Player.LevelReached` plays `level_up`, once even if several levels are gained together.
+- **Balance**: all the numbers are in `LevelRules`, and what hard adds in `DifficultyRules`.
+- **Testing**: the command `set level 10` changes the level of the player. `add mob` picks the level of the mobs as when they appear on their own.
+
+## Achievements
+
+Achievements are things to accomplish, once in each world. They give nothing but the honor. ACHIEVEMENTS in the pause menu lists them all, with the progress of those that take several steps, and a box at the top right corner tells when one is unlocked.
+
+| Achievement | Unlocked by |
+|---|---|
+| First Blood | Defeating an enemy |
+| Bottoms Up | Drinking a potion |
+| Gear Up | Wearing a piece of armor in every slot, of any material. Accessories don't count |
+| Perfect Match | Wearing a complete [set of armor](equipment-and-combat.md#equipment) |
+| Something Special | Getting a [magical item](equipment-and-combat.md#magical-items) |
+| Jack of All Trades | Making 25 different items by hand or at the crafting stations |
+| Prospector | Carrying every kind of ore at once |
+| Slime Time | Defeating one of each type of slime |
+| Zombie Slayer | Defeating one of each type of zombie |
+| Meltdown | Defeating an evil snowman |
+| Monster Hunter | Defeating 100 enemies |
+| Explorer | Visiting every biome, also the fungal caves and the void |
+| Rock Bottom | Reaching the underworld |
+| Veteran | Reaching level 10 |
+| Legend | Reaching level 30 |
+
+Like for experience, enemies that only lava or cacti hurt don't count. An unlocked achievement stays so, also after taking off the armor. In worlds from before there were achievements, what the player has and their level count right away, but what they did before was not written down.
+
+- **New achievement**: add it to `Achievement.All`, with its progress and its goal. `AchievementManager` compares them twice per second. New slimes, zombies, ores and biomes become part of the goals on their own.
+- **What the player has done** is in `Player.Records` (`PlayerRecords`), which is saved with the player. Add there what a new achievement has to count.

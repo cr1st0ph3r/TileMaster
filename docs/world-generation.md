@@ -1,0 +1,39 @@
+# World generation
+
+The passes that build a world, and what is put in it afterwards.
+
+## World Generation
+
+A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, tundra forest, the void, clay and mud patches, fungal chambers, caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, surface lakes, lava lakes, cave lakes, the lava lakes of the void, the beds of the ones under the open sky, fungal caves, ores, grass, moss pockets, the sandstone that holds the sand over caves and the openings in the walls of large caverns. The same seed always gives the same blocks, caves and lakes.
+
+- **New block or ore**: add it to `TileType` and `Data/Tiles.json`, then add a rule to `WorldGenRules` saying which blocks it replaces, in which layers, how often and how large. A color in `ImageHelper.MapColors` makes it show in the debug image `GeneratedMap.png`, and one in `ExploredMap.BlockColors` in the map of the player.
+- **New kind of feature**: implement `IWorldGenPass` and add it to `WorldGenerator.CreateDefaultPasses`. Passes that open caves draw with `WorldGenContext.Carve` and go before the smoothing pass.
+
+## Structures
+
+A few abandoned buildings stand on the surface of every new world, one for each 384 tiles of its width on average: 4 in a small world, 6 in a medium one and 8 in a big one, or fewer if there are not enough flat places. They are worn down, with blocks and walls missing, and can be mined for their materials or repaired. One of them is always the workshop, not far from the spawn if the ground allows it. It has a furnace, an anvil and a chest with a hammer, a slingshot with pebbles, torches, blocks for repairs and some copper ingots. The others are cabins, towers and halls, all empty. In the desert they are made of sandstone brick. Worlds made before they were added have none.
+
+New players start with only a copper pickaxe and the [basic survival book](items-and-crafting.md#books): nothing can be mined without one, and all the recipes for pickaxes need metal. The bronze and iron ones, made at the anvil, are the upgrades. The hammer and the slingshot can't be made, only found in the workshop.
+
+- **New structure**: draw its plan in `Structure` and add it to `Structure.Common`. `StructureGenerator` chooses the places, wears the buildings down and fills the chest (`_loot`).
+
+## Decorations
+
+Rocks, bones, crystals and the like lie on the ground of new worlds only to be looked at (`WorldDecorator.ScatterDecorations`). Nothing collides with them, and they give nothing. One blow breaks a whole one, and it also goes away when the ground under any part of it is mined or made a slope, or when a block or an item is placed there.
+
+| Decoration | Lies on | Where |
+|---|---|---|
+| Mossy rocks | grass | everywhere |
+| Dead wood | grass | the surface |
+| Sandstone rocks | sand and sandstone | everywhere |
+| Ice rocks | snow and ice | everywhere |
+| Bones | sand and sandstone; stone, dirt and granite only in the caves | everywhere |
+| Rubble, granite rubble | stone and dirt, granite | everywhere |
+| Relics of miners | stone and dirt | the caverns and the underground |
+| Crystals | stone and granite | the underground and the underworld |
+| Fungal rocks | fungal grass and mud | the caves |
+
+Crystals and fungal rocks give off a faint light. Each kind has five sprites, of 3x2, 2x1 and 1x1 tiles, and the wide ones are chosen more often where they fit. Worlds made before they were added have none.
+
+- **Sprites**: `Tools/GenerateDecorationSprites.ps1` draws them.
+- **New decoration**: draw it in that script, and add it to `TileType`, `Data/Tiles.json` and `ExploredMap.BlockColors`. Add its sprites to `Data/TileMap.json`, with the name of the type and a number, and their `Width` and `Height` in tiles. Then add it to `DecorationKind.All`, with its ground, its layers and its chance, and to `SoundManager.GetHitSound` if it sounds like rock.
