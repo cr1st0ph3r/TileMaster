@@ -1863,6 +1863,18 @@
 /processorParam:TextureFormat=Color
 /build:Items/Campfire/CampfireFire.png
 
+#begin Items/Shears/Shears.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Shears/Shears.png
+
 #begin Items/Furnace/Furnace.png
 /importer:TextureImporter
 /processor:TextureProcessor

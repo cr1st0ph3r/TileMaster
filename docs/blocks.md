@@ -76,6 +76,17 @@ The wooden platform is made by hand: one piece of any [wood](#wood) gives two.
 - **New platform**: add it to `TileType` and to `Data/Tiles.json` with `"IsPlatform": true` and both `IsSolid` and `IsOccupied` false, its texture to `atlas.png` and `Data/TileMap.json`, and an item with its `TileId` to `Data/Items.json`.
 - **Sprites**: `Tools/GenerateWoodenPlatformSprites.ps1` draws the wooden platform and its icon.
 
+## Ropes
+
+A rope is the way back up from a cave, or down a shaft. It hangs from a ceiling, a trunk or a platform, not from slopes, and is made by hand from two [leaves](plants.md#trees). Using it on what holds it, or on the open tile below, hangs the first piece. Using more on any part of it makes it longer at the lower end, however far down that is.
+
+W and S take hold of a rope and climb it. Without a key the player hangs still, also in water, and grabbing one breaks a fall. Spacebar jumps off, S + Spacebar lets go, and so does moving aside. At the lower end the player stops instead of falling. To climb down from the surface, put platforms over the shaft and hang the rope from one: the player climbs through it, in both directions. The player is wider than a block, so the way needs to be two wide.
+
+Mining a piece also brings down all that hangs from it, and mining what holds the rope brings down the whole. All of it drops in one stack at the upper end. Sand that falls on it does the same. Mobs, light, water and projectiles ignore ropes. The rules of climbing are in `RopeHelper` and `Player.UpdateClimbing`, and those of hanging in `Map.HangRope` and `Map.DropRopeUnder`.
+
+- **New rope**: add it to `TileType` and to `Data/Tiles.json` with `"IsClimbable": true` and both `IsSolid` and `IsOccupied` false, its texture to `atlas.png` and `Data/TileMap.json`, its color to `ExploredMap.BlockColors`, and an item with its `TileId` to `Data/Items.json`.
+- **Sprites**: `Tools/GenerateRopeSprites.ps1` draws the rope, the shears, the leaves and their icons.
+
 ## Wood
 
 Each kind of tree gives its own wood. They are all worth the same: recipes ask for "Any Wood", and take them mixed (see [Recipes](items-and-crafting.md#recipes)). Only the blocks, and the [void arrows](equipment-and-combat.md#ranged-weapons), are made from one of them.

@@ -158,5 +158,8 @@
         Onyx = 153,
         Campfire = 154,
         VoidArrow = 155,
+        Leaves = 156,
+        Rope = 157,
+        Shears = 158,
     }
 }

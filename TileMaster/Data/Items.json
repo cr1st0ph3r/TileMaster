@@ -1232,7 +1232,7 @@
     "StackSize": 1,
     "Book": [
       "WELCOME\nYou start with this book and a copper pickaxe. Everything else must be found or made. Keep the book in the inventory, and right-click it there to read it.",
-      "MOVING AROUND\nWalk with A and D or the arrow keys, and jump with the space bar. Hold it to jump higher. S and the space bar together drop you through a platform.",
+      "MOVING AROUND\nWalk with A and D or the arrow keys, and jump with the space bar. Hold it to jump higher. S and the space bar together drop you through a platform. W and S climb a rope.",
       "USING ITEMS\nPick an item of the action bar with the number keys or the mouse wheel, and use it with the left button of the mouse. The right button opens doors, chests and crafting stations. E opens the inventory, M the map, and Esc closes the windows.",
       "TAKE DOWN A TREE\nSelect the pickaxe and hold the left button on the base of a trunk until it breaks. The whole tree comes down and leaves its wood. Walk over it to pick it up.",
       "Trees sometimes leave seeds too. Plant them on flat grass, sand or snow, with room above, and you will not run out of wood.",
@@ -1245,6 +1245,7 @@
       "You can not make a hammer. Look for the workshop, an abandoned building on the surface: there is one in the chest, next to a furnace and an anvil that you can use.",
       "METAL\nLook for copper ore in the rocks among the dirt, not far below the surface. The furnace, made from 20 stone, smelts 2 ore into an ingot. The anvil, also from 20 stone, turns ingots into weapons, armor and pickaxes.",
       "Deeper down there is tin, to make bronze with copper, and then iron. The deeper you go the stronger the enemies are, so get better gear first.",
+      "THE WAY BACK UP\nBefore you go down, make shears at the anvil and cut the leaves of some trees: 2 make a rope. Hang it from a ceiling or a platform, and use more on it to make it longer.",
       "STAYING ALIVE\nWear your armor: open the inventory and right-click a piece to put it on. Keep away from lava and cacti. Defeating enemies gives experience, and each level gives you more health. Good luck!"
     ]
   },
@@ -1758,5 +1759,35 @@
     "WeaponDamage": 9,
     "HitDebuff": { "Type": "VoidFlames", "Seconds": 3, "Chance": 0.05 },
     "Trail": { "Colors": [ "Black", "Indigo" ], "Width": 8, "Seconds": 0.7, "Spacing": 1.5 }
+  },
+  {
+    "Id": 156,
+    "Name": "Leaves",
+    "UIIcon": "UILeaves",
+    "Description": "Cut from a tree with shears. Their fibers can be twisted into rope."
+  },
+  {
+    "Id": 157,
+    "Name": "Rope",
+    "TextureName": "UIRope",
+    "UIIcon": "UIRope",
+    "Description": "Hangs from a ceiling or a platform. Climb it with W and S. Use more on it to make it longer.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 92,
+    "UseTime": 100
+  },
+  {
+    "Id": 158,
+    "Name": "Shears",
+    "Description": "Cuts the leaves of trees, and keeps them.",
+    "TextureName": "Shears",
+    "StackSize": 1,
+    "UIIcon": "UIShears",
+    "IsTool": true,
+    "ToolAction": 5,
+    "UseTime": 150,
+    "SwingTime": 150,
+    "ToolPower": 20
   }
 ]

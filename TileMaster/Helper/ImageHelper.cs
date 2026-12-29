@@ -28,6 +28,7 @@ namespace TileMaster.Helper
             [TileType.Granite] = Color.DarkRed,
             [TileType.TreeTrunk] = Color.SaddleBrown,
             [TileType.WoodenPlatform] = Color.Peru,
+            [TileType.Rope] = Color.Khaki,
             [TileType.WoodenBlock] = Color.Sienna,
             [TileType.TreeLeaf] = Color.ForestGreen,
             [TileType.Water] = Color.RoyalBlue,

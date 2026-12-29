@@ -1970,5 +1970,11 @@
     "Name": "QuartzWoodBlockSlope3",
     "X": 4,
     "Y": 67
+  },
+  {
+    "Id": 291,
+    "Name": "Rope1",
+    "X": 5,
+    "Y": 67
   }
 ]

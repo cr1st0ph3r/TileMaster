@@ -236,7 +236,9 @@ namespace TileMaster.Manager
             if (!CheckReach(cursor.Grid)) return;
             // What is planted needs its own ground, and says so below
             bool isPlanted = TreeSpecies.FromSapling(item.TileId) != null || PlantSpecies.FromSprout(item.TileId) != null || item.TileId == (int)TileType.Cactus;
-            if (!isPlanted && !CheckSupport(cursor.Grid, false)) return;
+            // So does a rope, which can also be used on what holds it
+            bool isRope = RopeHelper.IsRope(Global.ReferenceTiles[item.TileId]);
+            if (!isPlanted && !isRope && !CheckSupport(cursor.Grid, false)) return;
 
             if (_map.PlaceTile(cursor.ChunkId, cursor.TileId, item.TileId))
             {
@@ -258,6 +260,10 @@ namespace TileMaster.Manager
             else if (item.TileId == (int)TileType.Cactus)
             {
                 Hint("Cacti can only be planted on flat sand, with nothing above it and no other cactus next to it.");
+            }
+            else if (isRope)
+            {
+                if (_map.GetTileByGlobalId(cursor.TileId) is Tile place && _map.IsRopeWithoutHold(place)) Hint("Ropes can only hang from a ceiling, a platform or another rope.");
             }
             else if (_map.GetTileByGlobalId(cursor.TileId) is Tile tile && _map.IsSomeoneInTheWay(tile, item.TileId))
             {

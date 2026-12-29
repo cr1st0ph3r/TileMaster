@@ -1020,5 +1020,16 @@
     "IsSolid": true,
     "Color": "White",
     "Hardness": 30
+  },
+  {
+    "Id": 92,
+    "Name": "Rope",
+    "TextureName": "Rope",
+    "TileId": 92,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "IsClimbable": true,
+    "Color": "White",
+    "Hardness": 10
   }
 ]

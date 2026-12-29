@@ -105,6 +105,7 @@ The game features standard platformer controls:
 - **Movement**: Arrow keys or WASD
 - **Jump**: Spacebar. The longer it is held, the higher the jump
 - **Drop through a platform**: S + Spacebar
+- **Climb a rope**: W and S. Spacebar jumps off, S + Spacebar lets go
 - **Select an action bar item**: 1 to 9 and 0 keys (0 is the tenth slot), or the mouse wheel
 - **Inventory and equipment**: E key
 - **Close all windows**: Esc key. With none open it pauses the game, from where you can save and exit to the main menu. In a menu it goes one step back

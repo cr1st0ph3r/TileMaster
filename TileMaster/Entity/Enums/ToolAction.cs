@@ -25,5 +25,9 @@
         /// Takes liquid from the map, or pours the one it holds, see <see cref="Item.BucketLiquid"/>
         /// </summary>
         Bucket = 4,
+        /// <summary>
+        /// Cuts the leaves of trees and keeps them, see <see cref="Map.TreeSpecies.IsFoliage"/>
+        /// </summary>
+        CutLeaves = 5,
     }
 }

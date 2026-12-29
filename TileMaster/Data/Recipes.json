@@ -642,5 +642,16 @@
     "Station": "Jewelcrafting Station",
     "Ingredients": { "Iron Ingot": 3, "Onyx": 1 },
     "Output": "Ring of War"
+  },
+  {
+    "Name": "Shears",
+    "Station": "Anvil",
+    "Ingredients": { "Copper Ingot": 2, "Any Wood": 1 },
+    "Output": "Shears"
+  },
+  {
+    "Name": "Rope",
+    "Ingredients": { "Leaves": 2 },
+    "Output": "Rope"
   }
 ]

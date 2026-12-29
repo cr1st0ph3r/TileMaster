@@ -320,6 +320,7 @@ namespace TileMaster.Map
             if (TreeSpecies.FromSapling(referenceTileId) is TreeSpecies species) return PlantSeed(targetTile, species.GrowsOn, species.Sapling);
             if (PlantSpecies.FromSprout(referenceTileId) is PlantSpecies plant) return PlantSeed(targetTile, plant.GrowsOn, plant.Sprout);
             if (referenceTileId == (int)TileType.Cactus) return PlantCactus(targetTile);
+            if (RopeHelper.IsRope(Global.ReferenceTiles[referenceTileId])) return HangRope(targetTile, referenceTileId);
             if (!IsOpenForBlock(targetTile) || IsSomeoneInTheWay(targetTile, referenceTileId)) return false;
             return SetTile(chunkId, globalId, referenceTileId);
         }
@@ -386,6 +387,44 @@ namespace TileMaster.Map
             if (!SetTile(tile.ChunkId, tile.GlobalId, (int)TileType.Cactus)) return false;
             saplings.Plant(tile);
             return true;
+        }
+
+        /// <summary>
+        /// Hangs a piece of rope under a ceiling, a platform or a trunk. Either the open tile or what holds it can be given.
+        /// Given a rope, it gets longer at its lower end, however far down that is.
+        /// </summary>
+        private bool HangRope(Tile tile, int ropeId)
+        {
+            if (CanHoldRope(tile)) tile = GetTileAt(tile.X, tile.Y + 1);
+            while (RopeHelper.IsRope(tile)) tile = GetTileAt(tile.X, tile.Y + 1);
+
+            if (tile == null || !IsOpenForBlock(tile) || !CanHoldRope(GetTileAt(tile.X, tile.Y - 1))) return false;
+            return SetTile(tile.ChunkId, tile.GlobalId, ropeId);
+        }
+
+        private static bool CanHoldRope(Tile tile) => RopeHelper.IsRope(tile) || CanStandAttachedItem(tile);
+
+        /// <summary>Whether a rope can't be hung at an open tile because nothing above would hold it.</summary>
+        public bool IsRopeWithoutHold(Tile tile) => IsOpenForBlock(tile) && !CheckTileForPlacedItem(tile) && !CanHoldRope(GetTileAt(tile.X, tile.Y - 1));
+
+        /// <summary>
+        /// Brings down the rope under a tile that no longer holds it. All of it is returned in one stack by the next
+        /// <see cref="UpdateModifiedTiles"/>, at its upper end, where the player usually is.
+        /// </summary>
+        private void DropRopeUnder(Tile holder)
+        {
+            if (CanHoldRope(holder)) return;
+
+            var rope = new List<Tile>();
+            for (var tile = GetTileAt(holder.X, holder.Y + 1); RopeHelper.IsRope(tile); tile = GetTileAt(tile.X, tile.Y + 1)) rope.Add(tile);
+            if (rope.Count == 0) return;
+
+            foreach (var drops in rope.SelectMany(tile => RollDrops(tile.TileId)).GroupBy(drop => drop.Item).ToList())
+            {
+                _fallen.Add((drops.Key, drops.Sum(drop => drop.Quantity), new Point(rope[0].X, rope[0].Y)));
+            }
+            // From the bottom up, or each piece would bring down the next one again
+            for (int i = rope.Count - 1; i >= 0; i--) SetTileAsAir(rope[i]);
         }
 
         /// <summary>Whether a block can be placed at a tile. Tall grass, decorations and water don't get in the way.</summary>
@@ -469,7 +508,7 @@ namespace TileMaster.Map
                     }
 
                     // Check if already occupied by a solid block or another item
-                    if ((currentTile.IsSolid && currentTile.TileId != (int)TileType.Air) || PlatformHelper.IsPlatform(currentTile) || PlantSpecies.IsPlant(currentTile.TileId) || currentTile.TileId == (int)TileType.Cobweb || currentTile.PlacedItem != null
+                    if ((currentTile.IsSolid && currentTile.TileId != (int)TileType.Air) || PlatformHelper.IsPlatform(currentTile) || PlantSpecies.IsPlant(currentTile.TileId) || currentTile.TileId == (int)TileType.Cobweb || RopeHelper.IsRope(currentTile) || currentTile.PlacedItem != null
                         || (currentTile.MultiTileOffset != Point.Zero && !DecorationKind.IsDecoration(currentTile.TileId))
                         || (item.AttachesToBlocks && !IsOpenForAttachedItem(currentTile)) || (item.IsDoor && !IsOpenForBlock(currentTile)))
                     {
@@ -969,6 +1008,10 @@ namespace TileMaster.Map
 
                 RemoveBlock(targetTile, masterTile, droppedItems, spilled);
             }
+            else if (action == ToolAction.CutLeaves)
+            {
+                CutLeaves(targetTile, tool, droppedItems);
+            }
             else if (action == ToolAction.TransformBlock)
             {
                 // Its next shape could fill the part where they are
@@ -977,6 +1020,19 @@ namespace TileMaster.Map
             }
 
             return droppedItems;
+        }
+
+        /// <summary>Cuts a tile of leaves, which gives them, and what it gives to other tools too. Nothing happens to anything else.</summary>
+        private void CutLeaves(CollisionTile tile, Item tool, List<Item> droppedItems)
+        {
+            if (!TreeSpecies.IsFoliage(tile.TileId)) return;
+
+            BlockHit?.Invoke(tile.TileId, new Point(tile.X, tile.Y));
+            tile.MiningProgress += tool?.ToolPower ?? 100;
+            if (tile.MiningProgress < GetHardness(tile)) return;
+
+            RemoveBlock(tile, tile, droppedItems, null);
+            droppedItems.Add(Global.ReferenceItems[(int)Items.Leaves]);
         }
 
         /// <summary>Takes away a block, or the whole item placed there, with what it held up.</summary>
@@ -1365,6 +1421,7 @@ namespace TileMaster.Map
             water.OnTileChanged((CollisionTile)tile);
             saplings.OnTileChanged(tile);
             falling.OnTileChanged(tile);
+            DropRopeUnder(tile);
             if (!ModifiedTiles.Contains((CollisionTile)tile))
             {
                 ModifiedTiles.Add((CollisionTile)tile);

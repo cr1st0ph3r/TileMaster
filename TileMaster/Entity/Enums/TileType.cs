@@ -94,6 +94,7 @@
         AmethystCrystal = 88,
         CitrineCrystal = 89,
         CrystalSapling = 90,
-        QuartzWoodBlock = 91
+        QuartzWoodBlock = 91,
+        Rope = 92
     }
 }

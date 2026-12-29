@@ -88,6 +88,10 @@ namespace TileMaster.Map
             tileId == (int)TileType.VoidLeaf || (tileId >= (int)TileType.QuartzCrystal && tileId <= (int)TileType.CitrineCrystal) ||
             (tileId >= (int)TileType.YellowIpeBlossom && tileId <= (int)TileType.WhiteIpeBlossom);
 
+        /// <summary>Whether a tile is one of the leaves that shears cut. Blossoms count, but not the caps of mushrooms, nor crystals.</summary>
+        public static bool IsFoliage(int? tileId) =>
+            IsLeaf(tileId) && tileId != (int)TileType.FungalCap && !(tileId >= (int)TileType.QuartzCrystal && tileId <= (int)TileType.CitrineCrystal);
+
         public static bool IsSapling(int? tileId) => tileId.HasValue && FromSapling(tileId.Value) != null;
 
         /// <summary>Whether the foot of a grown tree can stand on a block, including the bare soil that grass left.</summary>

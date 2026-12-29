@@ -117,9 +117,10 @@ public int Health { get; protected set; }
         private float FullJumpHeight => JumpVelocity * JumpVelocity / (2f * Gravity);
 
         /// <summary>Call after each move, to notice when it lands from a fall. Water breaks falls.</summary>
-        protected void TrackFall(Map.Map map)
+        /// <param name="isHeld">Whether something holds it in the air, like a rope, which also breaks falls.</param>
+        protected void TrackFall(Map.Map map, bool isHeld = false)
         {
-            if (map.IsUnderwater(rectangle.Center.ToVector2()))
+            if (isHeld || map.IsUnderwater(rectangle.Center.ToVector2()))
             {
                 _fallTop = position.Y;
                 _wasHighUp = false;

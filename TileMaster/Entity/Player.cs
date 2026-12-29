@@ -392,6 +392,7 @@ namespace TileMaster.Entity
             velocity = Vector2.Zero;
             hasJumped = false;
             _canCutJump = false;
+            IsClimbing = false;
             _immunityTimer = 0f;
             ClearEffects();
             _swing.Cancel();
@@ -701,6 +702,72 @@ namespace TileMaster.Entity
             return true;
         }
 
+        /// <summary>How fast the player goes up and down a rope, in pixels per second.</summary>
+        public const float ClimbSpeed = 140f;
+
+        /// <summary>From the top of the hitbox to the hands, which don't go past the lower end of a rope.</summary>
+        private const int HandsHeight = 12;
+
+        /// <summary>How far under the feet a rope is found when climbing down from the platform that holds it.</summary>
+        private const int RopeBelowFeet = 2;
+
+        /// <summary>Whether the player holds on to a rope. Gravity does nothing then, see <see cref="RopeHelper"/>.</summary>
+        public bool IsClimbing { get; private set; }
+
+        // After jumping off a rope, so the up key doesn't grab it again right away
+        private bool _jumpedOffRope;
+
+        /// <summary>Takes hold of a rope with the up and down keys, moves along it, and lets go at its upper end or when there is none.</summary>
+        private void UpdateClimbing(Map.Map map, KeyboardState keyboardState, float dt)
+        {
+            bool isJumpDown = !InterruptInput && keyboardState.IsKeyDown(Keys.Space);
+            if (!isJumpDown) _jumpedOffRope = false;
+            bool up = !InterruptInput && keyboardState.IsKeyDown(Keys.W);
+            bool down = !InterruptInput && !up && keyboardState.IsKeyDown(Keys.S);
+            bool wasClimbing = IsClimbing;
+            IsClimbing = false;
+            IgnorePlatformsAbove = 0f;
+
+            var body = rectangle;
+            if (down) body.Height += RopeBelowFeet;
+            var rope = RopeHelper.Find(map, body);
+            if (rope == null)
+            {
+                // At the top, onto the platform and not over it
+                if (wasClimbing && velocity.Y < 0f) velocity.Y = 0f;
+                return;
+            }
+
+            float step = ClimbSpeed * dt;
+            bool goesOn = RopeHelper.IsClimbable(map, rope.Value.X, (int)(rectangle.Bottom + step) / Global.TileSize);
+            if (!wasClimbing)
+            {
+                if (_jumpedOffRope || !(up || down)) return;
+                // Already on the ground at its lower end
+                if (down && IsOnSolidBlock && !goesOn) return;
+                // Held since before, like when jumping to reach the rope
+                if (isJumpDown) _waitForJumpRelease = true;
+            }
+            else if (down && isJumpDown && !_waitForJumpRelease)
+            {
+                // Lets go without a jump
+                _waitForJumpRelease = true;
+                _jumpedOffRope = true;
+                velocity.Y = 0f;
+                return;
+            }
+
+            IsClimbing = true;
+            hasJumped = false;
+            _canCutJump = false;
+            // The platform that holds the rope, and those beside it, are in the way of the feet. The ones under its end are not
+            if (goesOn) IgnorePlatformsAbove = float.MaxValue;
+
+            int end = (rope.Value.Y + 1) * Global.TileSize;
+            bool isAtEnd = !goesOn && end <= rectangle.Top + HandsHeight + step;
+            velocity.Y = up ? -ClimbSpeed : down && !isAtEnd ? ClimbSpeed : 0f;
+        }
+
         /// <summary>Whether the middle of the player is under water, or under lava, where it swims the same way.</summary>
         public bool IsInWater { get; private set; }
 
@@ -758,11 +825,13 @@ namespace TileMaster.Entity
             // We use a slightly more generous threshold for "stationary" to account for floating point jitter
             isMoving = Math.Abs(velocity.X) > 0.1f || Math.Abs(velocity.Y) > 0.5f;
 
+            UpdateClimbing(map, keyboardState, dt);
+
             // Check if we can skip physics (Stationary check)
             // Skip physics if: Not moving, No movement keys pressed, and already on solid block
             bool moveKeyPressed = keyboardState.IsKeyDown(Keys.A) || keyboardState.IsKeyDown(Keys.D) || keyboardState.IsKeyDown(Keys.Space);
 
-            if (!isMoving && !moveKeyPressed && IsOnSolidBlock && !InterruptInput && !IsInWater)
+            if (!isMoving && !moveKeyPressed && IsOnSolidBlock && !InterruptInput && !IsInWater && !IsClimbing)
             {
                 // We are stationary. We still need a minimal check to see if the block under us was removed.
                 if (InputHelper.HandleMovingDown(this, map))
@@ -803,11 +872,16 @@ namespace TileMaster.Entity
             // out of Input() to avoid duplicate snapping logic. HandleMovingDown
             // returns true if the player should fall (no support under feet).
             bool shouldFall = InputHelper.HandleMovingDown(this, map);
-            IsOnSolidBlock = !shouldFall;
+            // Climbing up leaves the ground. It is slow enough for the feet to be pulled back to it
+            IsOnSolidBlock = !shouldFall && !(IsClimbing && velocity.Y < 0f);
 
             // gravity (time-based) - applied to velocity before integration
             // Water Physics: Buoyancy and Drag
-            if (IsInWater)
+            if (IsClimbing)
+            {
+                // The rope holds the player, also in water
+            }
+            else if (IsInWater)
             {
                 if (IsOnSolidBlock && velocity.Y == 0f)
                 {
@@ -1051,7 +1125,9 @@ namespace TileMaster.Entity
 
             // update grid indices to reflect new position
             UpdateGridPosition(map);
-            TrackFall(map);
+            // At the lower end of a rope that reaches the ground
+            if (IsOnSolidBlock) IsClimbing = false;
+            TrackFall(map, IsClimbing);
 
             // set layers
             UpdateLayer(map);
@@ -1109,7 +1185,7 @@ namespace TileMaster.Entity
             if (_swing.IsActive)
                 _facingLeft = _swing.FacingLeft;
 
-            if (!IsOnSolidBlock && velocity.Y < -AirPoseSpeed)
+            if (IsClimbing || (!IsOnSolidBlock && velocity.Y < -AirPoseSpeed))
                 _animationManager.Play(_animations["Jump"]);
             else if (!IsOnSolidBlock && velocity.Y > AirPoseSpeed)
                 _animationManager.Play(_animations["Fall"]);
@@ -1199,7 +1275,7 @@ namespace TileMaster.Entity
 
             // handle player jump (jump impulse is in px/s)
             // only allow a jump when we believe we are on solid ground OR IN WATER (Swimming)
-            bool canJump = !hasJumped && !_waitForJumpRelease && (IsOnSolidBlock || IsInWater);
+            bool canJump = !hasJumped && !_waitForJumpRelease && (IsOnSolidBlock || IsInWater || IsClimbing);
             if (keyboardState.IsKeyDown(Keys.Space) && canJump && !(keyboardState.IsKeyDown(Keys.S) && TryDropThroughPlatform(map)))
             {
                 var standing = new Rectangle((int)position.X, (int)position.Y, HitboxWidth, HitboxHeight);
@@ -1218,6 +1294,9 @@ namespace TileMaster.Entity
                 hasJumped = true;
                 _canCutJump = !IsInWater;
                 IsOnSolidBlock = false;
+                bool wasClimbing = IsClimbing;
+                IsClimbing = false;
+                _jumpedOffRope = wasClimbing;
 
                 // Only when taking off. In the air Update stops the player at ceilings, and the nudge down
                 // would push the feet into the floor of a tunnel entered while jumping
@@ -1228,6 +1307,8 @@ namespace TileMaster.Entity
                     position.Y += 5F;
                     hasJumped = false;
                     _canCutJump = false;
+                    IsClimbing = wasClimbing;
+                    _jumpedOffRope = false;
                 }
             }
             // Reset jump flag if space is released while in water to allow repeated swim strokes

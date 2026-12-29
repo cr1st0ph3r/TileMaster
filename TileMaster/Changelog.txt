@@ -363,3 +363,5 @@
 			The player no longer gets on top of a ceiling by walking up a slope towards it. The head stops below it.
 			Add automatic block selection, switched with the Alt key. The pickaxe then mines the nearest block in the way of the player, towards the side the cursor is at, and a frame shows which one is next.
 			Fix white lines that flashed between the blocks for a moment when moving up or down.
+			Add ropes, made by hand from 2 leaves. They hang from a ceiling, a trunk or a platform, and get longer with each one that is used on them. W and S climb them, and space jumps off. Mining a rope brings down all that hangs from there.
+			Add shears, made at the anvil from 2 copper ingots and a wood. They cut the leaves of trees and keep them. Other tools still get nothing from leaves.
