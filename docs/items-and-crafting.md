@@ -1,6 +1,6 @@
 # Items and crafting
 
-Recipes, stations, dropped items, light sources and books.
+Recipes, stations, dropped items, light sources, the campfire and books.
 
 ## Recipes
 
@@ -80,6 +80,13 @@ Water puts out lights with `GoesOutUnderwater`, the two torches, and they burn a
 
 - **Sprites**: `Tools/GenerateLanternSprites.ps1` draws the lantern, `Tools/GenerateGraniteSprites.ps1` the three textures of the granite and its icon, and `Tools/GenerateTorchSprites.ps1` the upright torch, the green one, and both without their flame.
 - **Testing**: the command `add item lantern cur` places a lantern at the cursor. It takes the name or id of any item, and `(x,y)` instead of `cur` for another tile. Items that can't be placed, like tools, go to the action bar or the inventory instead. So does everything when the position is left out, or with an amount: `add item bronze ingot 20`.
+
+## Campfire
+
+A campfire is made by hand from 10 wood, 5 stone and a torch, and stands on the floor. It lights its surroundings, and while the player is within 8 tiles of it (`Map.WarmthRange`), also behind a wall, it gives the [status effect](equipment-and-combat.md#status-effects) Warm: 2 more health each second while health comes back, and for 2 seconds after leaving (`Player.WarmthSeconds`). Several campfires don't add up. It never burns out, not even in the rain, but water that covers its wood puts it out until it is gone.
+
+- **New fire that warms**: add a placeable item with `"GivesWarmth": true` to `Items.json`. `ActiveTextureName` is its flames, drawn while it burns, and `LightsOnlyWhenActive` ties its light to them and keeps it from shining in the hand.
+- **Sprites**: `Tools/GenerateCampfireSprites.ps1` draws the campfire, its flames and the icon.
 
 ## Books
 

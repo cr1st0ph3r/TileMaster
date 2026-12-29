@@ -11,6 +11,11 @@
     "OutputQuantity": 3
   },
   {
+    "Name": "Campfire",
+    "Ingredients": { "Any Wood": 10, "Stone": 5, "Torch": 1 },
+    "Output": "Campfire"
+  },
+  {
     "Name": "Green Torch",
     "Ingredients": { "Torch": 3, "Cactus": 1 },
     "Output": "Green Torch",

@@ -369,6 +369,21 @@ namespace TileMaster.Entity
             Health = Math.Min(MaxHealth, Health + whole);
         }
 
+        /// <summary>Seconds that the warmth of a campfire lasts after leaving it.</summary>
+        public const float WarmthSeconds = 2f;
+
+        /// <summary>Seconds between the searches for a campfire, which look at many tiles.</summary>
+        private const float WarmthInterval = 0.25f;
+        private float _warmthTimer;
+
+        private void UpdateWarmth(float dt, Map.Map map)
+        {
+            _warmthTimer -= dt;
+            if (_warmthTimer > 0) return;
+            _warmthTimer = WarmthInterval;
+            if (map.IsNearWarmth(GetRectangle().Center.ToVector2())) AddEffect(StatusEffect.Warm, WarmthSeconds);
+        }
+
         /// <summary>Puts the player back at the start of the world with full health.</summary>
         /// <param name="spawnPoint">See <see cref="Map.Map.SpawnPoint"/>.</param>
         public void Respawn(Vector2 spawnPoint)
@@ -725,6 +740,7 @@ namespace TileMaster.Entity
             _immunityTimer = Math.Max(0f, _immunityTimer - dt);
             Regenerate(dt);
             UpdateEffects(dt, map);
+            UpdateWarmth(dt, map);
             // The time it is immune after each hit sets the pace
             int damage = GetDamageFromTiles(map);
             if (damage > 0) TakeDamage(damage, Vector2.Zero);

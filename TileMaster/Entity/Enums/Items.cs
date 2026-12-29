@@ -156,5 +156,6 @@
         Sapphire = 151,
         Diamond = 152,
         Onyx = 153,
+        Campfire = 154,
     }
 }

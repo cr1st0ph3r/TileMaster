@@ -1839,6 +1839,30 @@
 /processorParam:TextureFormat=Color
 /build:Items/Iron Ingot/IronIngot.png
 
+#begin Items/Campfire/Campfire.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Campfire/Campfire.png
+
+#begin Items/Campfire/CampfireFire.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Campfire/CampfireFire.png
+
 #begin Items/Furnace/Furnace.png
 /importer:TextureImporter
 /processor:TextureProcessor

@@ -230,6 +230,11 @@ namespace TileMaster.Entity
         public bool IsFlickeringLight { get; set; }
         /// <summary>Whether water puts it out (e.g., Torch), placed or in a hand. It burns again as soon as it is out of the water.</summary>
         public bool GoesOutUnderwater { get; set; }
+        /// <summary>
+        /// Whether it is a fire that warms the player once placed (e.g., Campfire), see <see cref="StatusEffect.Warm"/>.
+        /// It always works, except underwater.
+        /// </summary>
+        public bool GivesWarmth { get; set; }
         public Color? LightColor { get; set; } = Color.White;
         public float LightIntensity { get; set; } = 0f;
         public float LightRadius { get; set; } = 0f; // Could be used for gradient logic later

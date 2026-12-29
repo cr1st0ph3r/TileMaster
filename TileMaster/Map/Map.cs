@@ -271,8 +271,41 @@ namespace TileMaster.Map
             return null;
         }
 
-        /// <summary>Whether the item placed at a tile is working, like a furnace that is making something.</summary>
-        public bool IsPlacedItemActive(Tile tile) => tile.PlacedItem?.InteractionType == InteractionType.Processing && stations.IsWorking(tile.ContainerId);
+        /// <summary>Whether the item placed at a tile is working, like a furnace that is making something or a campfire that burns.</summary>
+        public bool IsPlacedItemActive(Tile tile) => tile.PlacedItem?.GivesWarmth == true
+            ? !IsFireOut(tile)
+            : tile.PlacedItem?.InteractionType == InteractionType.Processing && stations.IsWorking(tile.ContainerId);
+
+        /// <summary>Whether water covers the bottom of a placed fire, where the wood is. Lava doesn't count.</summary>
+        private bool IsFireOut(Tile tile)
+        {
+            for (int x = tile.X; x < tile.X + tile.PlacedItem.Width; x++)
+            {
+                if (GetTileAt(x, tile.Y + tile.PlacedItem.Height - 1) is { IsSubmerged: true, IsLava: false }) return true;
+            }
+            return false;
+        }
+
+        /// <summary>How far a campfire warms, in tiles from its center.</summary>
+        public const int WarmthRange = 8;
+
+        /// <summary>Whether a campfire that burns is within <see cref="WarmthRange"/> of a position in world pixels.</summary>
+        public bool IsNearWarmth(Vector2 position)
+        {
+            Vector2 center = position / Global.TileSize;
+            // An item is kept in its top left tile, which is further away than its center
+            const int reach = WarmthRange + 2;
+            for (int y = (int)center.Y - reach; y <= (int)center.Y + reach; y++)
+            {
+                for (int x = (int)center.X - reach; x <= (int)center.X + reach; x++)
+                {
+                    var tile = GetTileAt(x, y);
+                    if (tile?.PlacedItem is not { GivesWarmth: true } fire) continue;
+                    if (Vector2.Distance(center, new Vector2(x + fire.Width / 2f, y + fire.Height / 2f)) <= WarmthRange && IsPlacedItemActive(tile)) return true;
+                }
+            }
+            return false;
+        }
 
         #region Modify Tiles
         /// <summary>

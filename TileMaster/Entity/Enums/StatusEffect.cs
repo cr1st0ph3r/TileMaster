@@ -13,6 +13,8 @@ namespace TileMaster.Entity.Enums
         Spelunker = 6,
         BrokenArmor = 7,
         /// <summary>From lava and fire arrows. Goes out in water and in the rain.</summary>
-        Burning = 8
+        Burning = 8,
+        /// <summary>From being near a campfire, see <see cref="Map.Map.IsNearWarmth"/>.</summary>
+        Warm = 9
     }
 }

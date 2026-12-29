@@ -56,6 +56,7 @@ namespace TileMaster.UI
                 stats.AddRange(BonusDetails.Describe(set).Select(bonus => $"{set.Name}: {bonus} {condition}"));
             }
             if (item.IsLightSource) stats.Add(DescribeLight(item));
+            if (item.GivesWarmth) stats.Add($"Warms: up to {Map.Map.WarmthRange} blocks away, {string.Join(", ", BonusDetails.Describe(StatusEffectRules.For(StatusEffect.Warm)))}");
             if (item.Potion?.Heals > 0)
             {
                 stats.Add($"Heals: {item.Potion.Heals}");
@@ -117,9 +118,9 @@ namespace TileMaster.UI
         {
             string light = string.IsNullOrEmpty(item.LightColorName) ? "white" : Regex.Replace(item.LightColorName, "(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant();
             if (item.IsFlickeringLight) light += ", flickering";
-            if (item.LightsOnlyWhenActive) light += ", only while working";
+            if (item.LightsOnlyWhenActive && !item.GivesWarmth) light += ", only while working";
             if (item.EquipmentType != null) light += ", only while worn";
-            if (item.GoesOutUnderwater) light += ", goes out underwater";
+            if (item.GoesOutUnderwater || item.GivesWarmth) light += ", goes out underwater";
             return "Light: " + light;
         }
 

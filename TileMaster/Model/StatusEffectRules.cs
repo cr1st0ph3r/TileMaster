@@ -42,7 +42,8 @@ namespace TileMaster.Model
                 IsHarmful = true,
                 DamagePerSecond = 4,
                 Light = new Item { Name = "Flames", IsLightSource = true, IsFlickeringLight = true, LightColor = Color.Orange, LightIntensity = 0.8f }
-            }
+            },
+            [StatusEffect.Warm] = new StatusEffectRules("UICampfire") { Regeneration = 2 }
         };
 
         public static StatusEffectRules For(StatusEffect effect) => Rules[effect];

@@ -1726,5 +1726,24 @@
     "Name": "Onyx",
     "UIIcon": "UIOnyx",
     "Description": "A black stone. The light goes in, and does not come out."
+  },
+  {
+    "Id": 154,
+    "Name": "Campfire",
+    "TextureName": "Campfire",
+    "ActiveTextureName": "CampfireFire",
+    "ActiveFrames": 4,
+    "UIIcon": "UICampfire",
+    "Description": "Rest next to it, and health comes back faster.",
+    "IsPlaceable": true,
+    "Width": 2,
+    "Height": 2,
+    "GivesWarmth": true,
+    "IsLightSource": true,
+    "LightsOnlyWhenActive": true,
+    "IsFlickeringLight": true,
+    "LightColorName": "Orange",
+    "LightIntensity": 1.0,
+    "Hardness": 10
   }
 ]

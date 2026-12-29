@@ -136,7 +136,7 @@ How each part of the game works, and how to add to it:
 - [Weather and liquids](docs/weather-and-liquids.md): rain and snow, water, buckets and lava.
 - [Plants](docs/plants.md): everything that grows: grass, trees, moss and wild plants.
 - [Blocks](docs/blocks.md): mining, the background layer, building blocks and ores.
-- [Items and crafting](docs/items-and-crafting.md): recipes, stations, dropped items, light sources and books.
+- [Items and crafting](docs/items-and-crafting.md): recipes, stations, dropped items, light sources, the campfire and books.
 - [Equipment and combat](docs/equipment-and-combat.md): what the player wears, shoots and drinks, and the bonuses it gives.
 - [Mobs](docs/mobs.md): enemies and critters: spawning, behavior, drops and difficulty.
 - [Progression](docs/progression.md): ages, levels and achievements.
