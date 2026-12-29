@@ -2,8 +2,8 @@
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateBowSprites.ps1
 #
 # WoodenBow.png, UIWoodenBow.png       the bow (the same picture)
-# WoodenArrow.png, FireArrow.png       the arrows in flight. They point right, the game turns them to where they fly
-# UIWoodenArrow.png, UIFireArrow.png   the icons of the arrows
+# WoodenArrow.png, FireArrow.png, VoidArrow.png   the arrows in flight. They point right, the game turns them to where they fly
+# UIWoodenArrow.png, UIFireArrow.png, UIVoidArrow.png   the icons of the arrows
 param(
     [string]$ContentDir = (Join-Path $PSScriptRoot '..\TileMaster\Content'))
 
@@ -24,6 +24,15 @@ $colors['d'] = [System.Drawing.Color]::FromArgb(255, 164, 156, 150)  # feathers,
 $colors['R'] = [System.Drawing.Color]::FromArgb(255, 200, 52, 20)    # fire, outside
 $colors['O'] = [System.Drawing.Color]::FromArgb(255, 248, 132, 28)   # fire
 $colors['Y'] = [System.Drawing.Color]::FromArgb(255, 255, 224, 104)  # fire, inside
+# The void arrow is the wooden one in these colors
+$voidColors = [System.Collections.Generic.Dictionary[string, System.Drawing.Color]]::new()
+$voidColors['o'] = [System.Drawing.Color]::FromArgb(255, 16, 8, 28)
+$voidColors['m'] = [System.Drawing.Color]::FromArgb(255, 48, 32, 72)
+$voidColors['l'] = [System.Drawing.Color]::FromArgb(255, 86, 60, 124)
+$voidColors['k'] = [System.Drawing.Color]::FromArgb(255, 56, 24, 96)
+$voidColors['h'] = [System.Drawing.Color]::FromArgb(255, 178, 122, 246)
+$voidColors['f'] = [System.Drawing.Color]::FromArgb(255, 116, 82, 164)
+$voidColors['d'] = [System.Drawing.Color]::FromArgb(255, 66, 44, 100)
 
 $bow = @(
     '................',
@@ -95,7 +104,7 @@ $fireArrowIcon = @(
     '....dff.........',
     '................')
 
-function Save-Sprite([string[]]$rows, [int]$scale, [string[]]$paths) {
+function Save-Sprite([string[]]$rows, [int]$scale, [string[]]$paths, $colors = $script:colors) {
     $bitmap = [System.Drawing.Bitmap]::new($scale * $rows[0].Length, $scale * $rows.Count)
     for ($y = 0; $y -lt $bitmap.Height; $y++) {
         for ($x = 0; $x -lt $bitmap.Width; $x++) {
@@ -114,5 +123,7 @@ function Save-Sprite([string[]]$rows, [int]$scale, [string[]]$paths) {
 Save-Sprite $bow 2 'Items\Wooden Bow\WoodenBow.png', 'UI\UIWoodenBow.png'
 Save-Sprite $arrow 1 'Items\Wooden Arrow\WoodenArrow.png'
 Save-Sprite $fireArrow 1 'Items\Fire Arrow\FireArrow.png'
+Save-Sprite $arrow 1 'Items\Void Arrow\VoidArrow.png' $voidColors
 Save-Sprite $arrowIcon 2 'UI\UIWoodenArrow.png'
+Save-Sprite $arrowIcon 2 'UI\UIVoidArrow.png' $voidColors
 Save-Sprite $fireArrowIcon 2 'UI\UIFireArrow.png'

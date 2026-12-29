@@ -346,6 +346,58 @@ namespace TileMaster.Test
             Assert.True(failures.Count == 0, $"{failures.Count} of {walks}:\n{string.Join("\n", failures.Take(20))}");
         }
 
+        /// <summary>A long slope with a ceiling one block thick over it, so there is room to stand on top of the ceiling.</summary>
+        [Theory]
+        [InlineData(Keys.A, false)]
+        [InlineData(Keys.D, false)]
+        [InlineData(Keys.A, true)]
+        [InlineData(Keys.D, true)]
+        public void ClimbingASlope_IntoACeiling_StopsBelowIt(Keys key, bool jumping)
+        {
+            const int Foot = 30, Steps = 10;
+            bool left = key == Keys.A;
+            var failures = new List<string>();
+            for (int room = 1; room <= 4; room++)
+            for (int width = 1; width <= 4; width += 3)
+            for (float offset = 0f; offset < Global.TileSize; offset += 1.3f)
+            {
+                var map = TestHelper.CreateTestMap(3, 3);
+                int Column(int step) => left ? 30 - step : 10 + step;
+                for (int x = 0; x < map.TilesWide; x++)
+                {
+                    int step = Math.Clamp(left ? 30 - x : x - 10, 0, Steps);
+                    for (int y = Foot - step; y < map.TilesHigh; y++)
+                        SetGround(map, x, y, y == Foot - step && step is > 0 and < Steps ? (left ? 1 : 0) : -1);
+                }
+                // Over the fifth step, with this many free tiles between them
+                int ceiling = Foot - 5 - room - 1;
+                for (int i = 0; i < width; i++) SetGround(map, Column(5 + i), ceiling);
+
+                float startX = Column(-3) * Global.TileSize + (left ? offset : -offset);
+                var player = new TestPlayer(new Vector2(startX, Foot * Global.TileSize - PlayerHeight));
+                string scenario = $"room {room}, width {width}, offset {offset:0.0}";
+                var keys = jumping ? new KeyboardState(key, Keys.Space) : new KeyboardState(key);
+                var time = new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1 / 60.0));
+                for (int step = 0; step < 120; step++)
+                {
+                    var before = player.GetPosition();
+                    // Lets go of the jump key now and then, or there is only one jump
+                    player.Update(time, map, jumping && step % 20 == 19 ? new KeyboardState(key) : keys);
+                    var moved = player.GetPosition() - before;
+                    // A jump rises 5 px at once, and then its speed
+                    if (moved.Y > -13f && Math.Abs(moved.X) < 6f && !IsInsideABlock(player, map)) continue;
+                    failures.Add($"{scenario}: {before} -> {player.GetPosition()} at step {step}");
+                    break;
+                }
+                if (failures.Count > 0 && failures[^1].StartsWith(scenario)) continue;
+
+                float stopped = player.GetPosition().X;
+                for (int step = 0; step < 60; step++) player.Update(time, map, new KeyboardState(left ? Keys.D : Keys.A));
+                if (Math.Abs(player.GetPosition().X - stopped) < 30f) failures.Add($"{scenario}: stuck at {player.GetPosition()}");
+            }
+            Assert.True(failures.Count == 0, $"{failures.Count}:\n{string.Join("\n", failures.Take(12))}");
+        }
+
         private static bool IsInsideABlock(Player player, Map.Map map)
         {
             var bounds = player.GetRectangle();

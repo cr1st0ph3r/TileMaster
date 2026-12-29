@@ -1745,5 +1745,18 @@
     "LightColorName": "Orange",
     "LightIntensity": 1.0,
     "Hardness": 10
+  },
+  {
+    "Id": 155,
+    "Name": "Void Arrow",
+    "Description": "Carved from the wood of the void, and trailed by its darkness. Now and then it sets enemies ablaze with void flames, which hurt more than fire.",
+    "TextureName": "VoidArrow",
+    "UIIcon": "UIVoidArrow",
+    "AmmoType": 2,
+    "IsAmmo": true,
+    "SticksToBlocks": true,
+    "WeaponDamage": 9,
+    "HitDebuff": { "Type": "VoidFlames", "Seconds": 3, "Chance": 0.05 },
+    "Trail": { "Colors": [ "Black", "Indigo" ], "Width": 8, "Seconds": 0.7, "Spacing": 1.5 }
   }
 ]

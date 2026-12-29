@@ -26,6 +26,8 @@ namespace TileMaster.Manager
         public event Action<Item> Shot;
         /// <summary>One of them hit a block, a mob or the player.</summary>
         public event Action<Projectile> Hit;
+        /// <summary>One of them moved in this step: where its middle was before, and where it is now, in world pixels. Also raised for the step in which it hits something.</summary>
+        public event Action<Projectile, Vector2, Vector2> Moved;
 
         /// <param name="mobs">Those that can be hit. The list can change afterwards.</param>
         public ProjectileManager(Map.Map map, Player player, IReadOnlyList<Mob> mobs)
@@ -65,7 +67,10 @@ namespace TileMaster.Manager
             for (int i = _projectiles.Count - 1; i >= 0; i--)
             {
                 var projectile = _projectiles[i];
+                Vector2 before = projectile.GetRectangle().Center.ToVector2();
                 projectile.Update(step, _map);
+                Vector2 now = projectile.GetRectangle().Center.ToVector2();
+                if (now != before) Moved?.Invoke(projectile, before, now);
                 if (projectile.CanBeCollected(_player, _map))
                 {
                     _map.pickups.Spawn(projectile.GetRectangle().Center.ToVector2(), projectile.AmmunitionItem, 1, _player);

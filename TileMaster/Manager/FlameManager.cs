@@ -3,15 +3,17 @@ using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using TileMaster.Entity.Enums;
+using TileMaster.Model;
 
 namespace TileMaster.Manager
 {
     /// <summary>The flames over the player and the mobs that burn. Only for show: <see cref="Entity.Entity"/> has what burning does.</summary>
     public class FlameManager
     {
-        /// <summary>The texture has these frames side by side.</summary>
+        /// <summary>The textures have these frames side by side.</summary>
         public const int Frames = 4;
         public const int FrameWidth = 9;
         public const int FrameHeight = 12;
@@ -34,11 +36,19 @@ namespace TileMaster.Manager
         /// <param name="Opacity">From 0 to 1.</param>
         public readonly record struct Flame(Vector2 Offset, int Frame, bool IsMirrored, float Opacity);
 
-        private readonly Texture2D _texture;
+        /// <summary>The flames of each fire. Empty when it runs without textures.</summary>
+        private readonly Dictionary<StatusEffect, Texture2D> _textures = new Dictionary<StatusEffect, Texture2D>();
         private double _time;
 
-        /// <param name="content">Where the texture is loaded from, or null to run without it.</param>
-        public FlameManager(ContentManager content) => _texture = content?.Load<Texture2D>("Particles/Flame");
+        /// <param name="content">Where the textures are loaded from, or null to run without them.</param>
+        public FlameManager(ContentManager content)
+        {
+            if (content == null) return;
+            foreach (var fire in Enum.GetValues<StatusEffect>().Where(effect => StatusEffectRules.For(effect).IsFire))
+            {
+                _textures[fire] = content.Load<Texture2D>($"Particles/{StatusEffectRules.For(fire).Flames}");
+            }
+        }
 
         public void Update(GameTime gameTime) => _time += gameTime.ElapsedGameTime.TotalSeconds;
 
@@ -84,19 +94,25 @@ namespace TileMaster.Manager
             }
         }
 
-        /// <summary>Draws the flames of an entity over it, if it burns.</summary>
+        /// <summary>Draws the flames of an entity over it, if it burns. Each fire has its own.</summary>
         public void Draw(SpriteBatch spriteBatch, Entity.Entity entity)
         {
-            if (_texture == null || !entity.IsBurning) return;
+            foreach (var fire in entity.Fires)
+            {
+                if (_textures.TryGetValue(fire, out var texture)) Draw(spriteBatch, entity, fire, texture);
+            }
+        }
 
+        private void Draw(SpriteBatch spriteBatch, Entity.Entity entity, StatusEffect fire, Texture2D texture)
+        {
             var body = entity.GetRectangle();
-            float strength = Math.Min(1f, entity.Effects[StatusEffect.Burning] / EndFadeSeconds);
-            foreach (var flame in GetFlames(body.Width, body.Height, RuntimeHelpers.GetHashCode(entity), _time))
+            float strength = Math.Min(1f, entity.Effects[fire] / EndFadeSeconds);
+            foreach (var flame in GetFlames(body.Width, body.Height, RuntimeHelpers.GetHashCode(entity) + (int)fire, _time))
             {
                 var source = new Rectangle(flame.Frame * FrameWidth, 0, FrameWidth, FrameHeight);
                 var effects = flame.IsMirrored ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
                 // Fire glows on its own, so it doesn't depend on the light there
-                spriteBatch.Draw(_texture, entity.DrawPosition + flame.Offset, source, Color.White * (flame.Opacity * strength), 0f, Vector2.Zero, 1f, effects, 0f);
+                spriteBatch.Draw(texture, entity.DrawPosition + flame.Offset, source, Color.White * (flame.Opacity * strength), 0f, Vector2.Zero, 1f, effects, 0f);
             }
         }
     }

@@ -95,13 +95,15 @@ namespace TileMaster.Test
             Assert.Equal(_player.MaxHealth, _player.Health);
         }
 
-        [Fact]
-        public void Burning_Takes4HealthPerSecond_WhateverTheArmor()
+        [Theory]
+        [InlineData(StatusEffect.Burning, 12)]
+        [InlineData(StatusEffect.VoidFlames, 24)]
+        public void Fire_TakesHealthEachSecond_WhateverTheArmor(StatusEffect fire, int lost)
         {
             _player.Equipment[1] = new InventoryItem(Get(Items.IronChestplate), 1);
-            _player.AddEffect(StatusEffect.Burning, 3f);
+            _player.AddEffect(fire, 3f);
             Run(3.1f);
-            Assert.Equal(_player.MaxHealth - 12, _player.Health);
+            Assert.Equal(_player.MaxHealth - lost, _player.Health);
         }
 
         [Fact]
@@ -119,12 +121,18 @@ namespace TileMaster.Test
             Assert.Equal(_player.MaxHealth - 18, _player.Health);
         }
 
-        [Fact]
-        public void Water_PutsOutTheFire()
+        [Theory]
+        [InlineData(StatusEffect.Burning)]
+        [InlineData(StatusEffect.VoidFlames)]
+        [InlineData(StatusEffect.Burning, StatusEffect.VoidFlames)]
+        public void Water_PutsOutTheFire(params StatusEffect[] fires)
         {
-            _player.AddEffect(StatusEffect.Burning, 3f);
             var mob = CreateMob(Mobs.Zombie);
-            mob.AddEffect(StatusEffect.Burning, 3f);
+            foreach (var fire in fires)
+            {
+                _player.AddEffect(fire, 3f);
+                mob.AddEffect(fire, 3f);
+            }
             Fill(lava: false);
 
             Run(0.05f);
@@ -174,14 +182,16 @@ namespace TileMaster.Test
         }
 
         [Theory]
-        [InlineData(false, false)]
-        [InlineData(true, true)]
-        public void Hits_DontSetFireInTheRain(bool roof, bool burns)
+        [InlineData(StatusEffect.Burning, false, false)]
+        [InlineData(StatusEffect.Burning, true, true)]
+        [InlineData(StatusEffect.VoidFlames, false, false)]
+        [InlineData(StatusEffect.VoidFlames, true, true)]
+        public void Hits_DontSetFireInTheRain(StatusEffect fire, bool roof, bool burns)
         {
             Shelter(roof, wall: false);
             _map.weather.Restore(Weather.Rainy, 100f);
             var mob = CreateMob(Mobs.Zombie);
-            new HitDebuff { Type = StatusEffect.Burning, Seconds = 3 }.Apply(mob, _map, new Random(1));
+            new HitDebuff { Type = fire, Seconds = 3 }.Apply(mob, _map, new Random(1));
             Assert.Equal(burns, mob.IsBurning);
         }
 
@@ -204,11 +214,12 @@ namespace TileMaster.Test
         }
 
         [Theory]
-        [InlineData(Items.FireArrow, 0.4, 0.6)]
-        [InlineData(Items.WoodenArrow, 0, 0)]
-        public void FireArrow_SetsHalfOfTheMobsItHitsOnFire(Items arrow, double min, double max)
+        [InlineData(Items.FireArrow, StatusEffect.Burning, 0.45, 0.55)]
+        [InlineData(Items.VoidArrow, StatusEffect.VoidFlames, 0.03, 0.07)]
+        [InlineData(Items.WoodenArrow, null, 0, 0)]
+        public void Arrows_SetSomeOfTheMobsTheyHitOnFire(Items arrow, StatusEffect? fire, double min, double max)
         {
-            const int Shots = 500;
+            const int Shots = 2000;
             var random = new Random(1);
             int burning = 0;
             for (int i = 0; i < Shots; i++)
@@ -221,7 +232,8 @@ namespace TileMaster.Test
                 Assert.True(mob.WasAttacked);
                 if (!mob.IsBurning) continue;
                 burning++;
-                Assert.Equal(3f, mob.Effects[StatusEffect.Burning]);
+                Assert.Equal(fire, Assert.Single(mob.Fires));
+                Assert.Equal(3f, mob.Effects[fire!.Value]);
             }
             Assert.InRange(burning / (double)Shots, min, max);
         }

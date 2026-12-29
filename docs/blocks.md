@@ -65,7 +65,7 @@ The wooden platform is made by hand: one piece of any [wood](#wood) gives two.
 
 ## Wood
 
-Each kind of tree gives its own wood. They are all worth the same: recipes ask for "Any Wood", and take them mixed (see [Recipes](items-and-crafting.md#recipes)). Only the blocks are made from one of them.
+Each kind of tree gives its own wood. They are all worth the same: recipes ask for "Any Wood", and take them mixed (see [Recipes](items-and-crafting.md#recipes)). Only the blocks, and the [void arrows](equipment-and-combat.md#ranged-weapons), are made from one of them.
 
 | Wood | Tree | Color |
 |---|---|---|
@@ -88,7 +88,7 @@ Solid blocks for building, one for each kind of [wood](#wood), made by hand: one
 
 ## Slopes
 
-The hammer turns every solid block that can be placed into a slope. Each blow gives the next of its four directions, and the fifth the full block again (`Map.HammerTile`, `Map.SetSlope`). A slope can't be changed while the player or a mob is in its tile, also standing on it, or they could get stuck. Grass and [moss](plants.md#moss) also grow on slopes, and leave them as they were when scraped off (`Map.SetTileKeepingSlope`). New worlds [also have slopes](world-generation.md#slopes), of any block that has them.
+The hammer turns every solid block that can be placed into a slope. Each blow gives the next of its four directions, and the fifth the full block again (`Map.HammerTile`, `Map.SetSlope`). A slope can't be changed while the player or a mob is in its tile, also standing on it, or they could get stuck. Grass and [moss](plants.md#moss) also grow on slopes, and leave them as they were when scraped off (`Map.SetTileKeepingSlope`). New worlds [also have slopes](world-generation.md#slopes), of any block that has them. Walking up a slope stops where the head has no room, like at a wall (`Player.IsCeilingInTheWay`).
 
 - **Slopes for another block**: every new solid block that can be placed needs them, or a test fails. If it is a pattern that must not turn, or stone lit from above, add it to `$blocks` in `Tools/GenerateSlopeSprites.ps1`, which cuts the four directions out of the block, and its four textures to `Data/TileMap.json`, like those of `StoneSlope`. Otherwise one texture is enough, named like its `TileType` plus `Slope` and filled at the right and bottom (/): the game turns it for the other three directions. With `Alt` there is one texture for each direction, each turned counterclockwise as many times as the game will turn it back.
 - **Sprites**: `Tools/GenerateSlopeSprites.ps1` draws the slopes of stone, granite, sandstone, ice, bricks, glass, ores, quartz and the stones of the void. Run it again after changing the texture of one of them. The scripts of the other blocks draw their own.

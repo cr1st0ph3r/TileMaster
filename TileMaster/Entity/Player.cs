@@ -849,6 +849,7 @@ namespace TileMaster.Entity
             if (newX != wantedX) velocity.X = 0f;
             Rectangle testRectX = new Rectangle((int)newX, (int)position.Y, HitboxWidth, HitboxHeight);
 
+            float previousX = position.X;
             bool ignoreCollisionX = false;
             if (IsRectCollidingWithMap(testRectX, map, out int hitTileX, out int hitTileY, findRightmost: velocity.X < 0))
             {
@@ -880,8 +881,14 @@ namespace TileMaster.Entity
                     // Use the same whole-pixel edges as the vertical step below, or the two steps disagree and the player shakes
                     float slopeRestY = SlopeCollisionHelper.GetSlopeRestPosition(hitTile, testRectX.Bottom, testRectX.Left, testRectX.Right);
 
+                    // No room for the head further up: stop here like at a wall. Inside the ceiling, the next fall would land on top of it
+                    if (IsCeilingInTheWay(map, testRectX, (int)(slopeRestY - HitboxHeight)))
+                    {
+                        newX = position.X;
+                        velocity.X = 0f;
+                    }
                     // Always push the player UP to prevent penetration
-                    if (slopeRestY < position.Y + HitboxHeight)
+                    else if (slopeRestY < position.Y + HitboxHeight)
                     {
                         position.Y = slopeRestY - HitboxHeight;
                     }
@@ -926,11 +933,20 @@ namespace TileMaster.Entity
                     {
                         // For slopes, adjust position to rest on the slope surface
                         float slopeRestY = SlopeCollisionHelper.GetSlopeRestPosition(hitTile, testRectY.Bottom, testRectY.Left, testRectY.Right);
-                        position.Y = slopeRestY - HitboxHeight;
+                        if (IsCeilingInTheWay(map, currentRect, (int)(slopeRestY - HitboxHeight)))
+                        {
+                            // The way here goes up to the next slope, where the head has no room
+                            position.X = previousX;
+                            velocity = Vector2.Zero;
+                        }
+                        else
+                        {
+                            position.Y = slopeRestY - HitboxHeight;
 
-                        // Adjust velocity for slope influence
-                        var adjustedVelocity = SlopeCollisionHelper.AdjustVelocityForSlope(hitTile, velocity.X, true);
-                        velocity.Y = adjustedVelocity.Y;
+                            // Adjust velocity for slope influence
+                            var adjustedVelocity = SlopeCollisionHelper.AdjustVelocityForSlope(hitTile, velocity.X, true);
+                            velocity.Y = adjustedVelocity.Y;
+                        }
                     }
                     else
                     {
@@ -948,7 +964,13 @@ namespace TileMaster.Entity
                     if (hitTile != null && hitTile.IsSlope)
                     {
                         int feetTileY = (int)((position.Y + HitboxHeight - 1) / Global.TileSize);
-                        if (hitTileY == feetTileY)
+                        if (IsCeilingInTheWay(map, currentRect, testRectY.Top))
+                        {
+                            // The slope at the feet hides the ceiling that the head hits
+                            position.Y = currentRect.Top / Global.TileSize * Global.TileSize;
+                            velocity.Y = 0f;
+                        }
+                        else if (hitTileY == feetTileY)
                         {
                             // If it's a slope at feet level, ignore it when moving up (we are climbing)
                             position.Y = newY;
@@ -1036,6 +1058,19 @@ namespace TileMaster.Entity
 
             UpdateAnimation(gameTime);
 
+        }
+
+        /// <summary>Whether raising the hitbox to this height would push the head into a block that it does not touch yet.</summary>
+        private static bool IsCeilingInTheWay(Map.Map map, Rectangle bounds, int raisedTop)
+        {
+            for (int y = Math.Max(raisedTop, 0) / Global.TileSize; y < bounds.Top / Global.TileSize; y++)
+            {
+                for (int x = bounds.Left / Global.TileSize; x <= (bounds.Right - 1) / Global.TileSize; x++)
+                {
+                    if (map.GetTileAt(x, y)?.IsOccupied == true) return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>Whether a foot is over a block or platform of the row, and none is over a slope in the row above it.</summary>
@@ -1167,6 +1202,7 @@ namespace TileMaster.Entity
             bool canJump = !hasJumped && !_waitForJumpRelease && (IsOnSolidBlock || IsInWater);
             if (keyboardState.IsKeyDown(Keys.Space) && canJump && !(keyboardState.IsKeyDown(Keys.S) && TryDropThroughPlatform(map)))
             {
+                var standing = new Rectangle((int)position.X, (int)position.Y, HitboxWidth, HitboxHeight);
                 // small positional tweak to avoid immediate collision
                 position.Y -= 5F;
 
@@ -1185,7 +1221,7 @@ namespace TileMaster.Entity
 
                 // Only when taking off. In the air Update stops the player at ceilings, and the nudge down
                 // would push the feet into the floor of a tunnel entered while jumping
-                if (!InputHelper.HandleJump(player, map))
+                if (!InputHelper.HandleJump(player, map) || IsCeilingInTheWay(map, standing, (int)position.Y))
                 {
                     // no room to jump: cancel upward motion and nudge down
                     velocity.Y = 0f;

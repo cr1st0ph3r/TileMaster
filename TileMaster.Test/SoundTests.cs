@@ -154,6 +154,7 @@ namespace TileMaster.Test
         [Theory]
         [InlineData(Items.WoodenBow, Items.WoodenArrow, Sound.BowShot)]
         [InlineData(Items.WoodenBow, Items.FireArrow, Sound.BowShot)]
+        [InlineData(Items.WoodenBow, Items.VoidArrow, Sound.BowShot)]
         [InlineData(Items.Slingshot, Items.Pebble, null)]
         public void Bow_SoundsOncePerShot_AndTheSlingshotDoesnt(Items weapon, Items ammo, Sound? expected)
         {
@@ -170,6 +171,8 @@ namespace TileMaster.Test
         [InlineData(Items.WoodenArrow, true, Sound.ArrowHit)]
         [InlineData(Items.FireArrow, false, Sound.ArrowHit)]
         [InlineData(Items.FireArrow, true, Sound.ArrowHit)]
+        [InlineData(Items.VoidArrow, false, Sound.ArrowHit)]
+        [InlineData(Items.VoidArrow, true, Sound.ArrowHit)]
         [InlineData(Items.Pebble, false, null)]
         public void Arrow_SoundsOnce_WhenItHitsABlockOrAMob(Items ammo, bool atMob, Sound? expected)
         {

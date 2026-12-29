@@ -105,12 +105,16 @@ The slingshot and the wooden bow shoot at the cursor, and use up one piece of am
 | Slingshot | Pebble | 5 |
 | Wooden Bow | Wooden Arrow | 6 + 2 |
 | Wooden Bow | Fire Arrow | 6 + 6 |
+| Wooden Bow | Void Arrow | 6 + 9 |
 
 Each fire arrow that hits a mob has a 50% chance to set it on fire for 3 seconds (see [Burning](#status-effects)).
+
+Void arrows are made at the crafting table, 5 from a [void wood](blocks.md#wood) and a stone. A shot with one deals 25% more damage than with a fire arrow, and has a 5% chance to give the mob [void flames](#status-effects) for 3 seconds. They leave a trail of dark particles on their path, and give no light.
 
 Ammunition with `SticksToBlocks`, like the arrows, stays in the block it hits for 30 seconds (`Projectile.StuckTime`). The player takes it back by coming near it (see [Picking up items](items-and-crafting.md#picking-up-items)); if the block is removed, it falls to the ground as an item. Stuck ammunition isn't saved. Ammunition that is also a light source, like the fire arrow, lights its surroundings in flight, while stuck, and in the hand (see [Light sources](items-and-crafting.md#light-sources)).
 
 - **New ammunition**: add an item with `"IsAmmo": true`, its `AmmoType` and its `WeaponDamage` to `Items.json`. Its texture must point right; the game turns it to where it flies. `HitDebuff` gives a status effect to the mobs it hits, like `{ "Type": "Burning", "Seconds": 3, "Chance": 0.5 }`. `Chance` is 1 when left out, and only effects with `DamagePerSecond` do something to mobs.
+- **Trails**: anything that flies as a `Projectile`, also what mobs throw, leaves particles on its path if its item has a `Trail`, like `{ "Colors": [ "Black", "Indigo" ], "Width": 8, "Seconds": 0.7, "Spacing": 1.5 }`: names of colors, how thick it is in pixels, how long the particles last, and the pixels of the path for each of them. They are as bright as the light where they are. `ProjectileManager.Moved` tells the path, and `TrailManager` shows the particles.
 - **Sprites**: `Tools/GenerateBowSprites.ps1` draws the bow, the arrows and their icons.
 - **Sounds**: `ProjectileManager.Shot` is raised by every shot of the player, and `Hit` when a projectile hits a block, a mob or the player. `SoundManager.GetShotSound` and `GetImpactSound` say what is heard. Everything that shoots arrows sounds like a bow, and arrows are heard where they hit; the other weapons and projectiles have no sound of their own yet.
 
@@ -188,8 +192,9 @@ Status effects help or hinder the player for a while. They are shown above the h
 - **Frozen**: the player turns blue, walks at half speed and jumps half as high, which is still enough to get onto a block. The hits of the ice slime give it for 4 seconds, and those of the frozen zombie for 3.
 - **Broken armor**: the player has half the defense, rounded down, also of that from sets and potions. The hits of the sand slime and the quartz guardian give it for 8 seconds. The hit that gives it still counts the whole defense. `Tools/GenerateBrokenArmorSprites.ps1` draws its icon.
 - **Burning**: who has it, the player or a mob, is covered in flames that give light, and loses 4 health per second. Armor doesn't help, but unlike a hit it doesn't stop other hits from hurting. [Lava](weather-and-liquids.md#lava) always gives it, for as long as it is touched and 3 seconds more; while in it, only the lava itself hurts. Fire arrows give it to mobs. It goes out, and can't start, when the middle of the body is under water or while rain falls on the body: a roof or a wall behind keeps the rain off, and snow doesn't count. Lava still hurts in the rain, and the lava ward potion keeps lava from giving it. `FlameManager` draws the flames, which fade in and out at random places of the body, more of them on larger ones, and `Tools/GenerateBurningSprites.ps1` their sprites and the icon.
+- **Void flames**: the same as burning, but purple, and they take 8 health per second. Water and rain put them out too. Void arrows give them to mobs. Who also burns loses health to both.
 - **Swiftness, Ironskin, Glow, Spelunker and Lava ward**: from [potions](#potions).
 - **Warm**: more health comes back each second. From being near a [campfire](items-and-crafting.md#campfire).
 - **Ores that glow**: those with `"IsOre": true` in `Tiles.json`. `OreGlow` has how bright they are, and the light fades over the last 5 tiles.
 - **Healing cooldown**: no potion that heals can be drunk.
-- **New effect**: add it to `StatusEffect`, and what it does to `StatusEffectRules`: any of the [bonuses](#bonuses), or something that only status effects do, like `DamagePerSecond`. Then give it with a `Potion` in `Items.json`, with `HitDebuff` in `Mobs.json` or on ammunition in `Items.json`, or with `Entity.AddEffect`.
+- **New effect**: add it to `StatusEffect`, and what it does to `StatusEffectRules`: any of the [bonuses](#bonuses), or something that only status effects do, like `DamagePerSecond`. With `Flames`, the name of a texture in `Particles/`, it is a fire: it shows those flames, and goes out when wet. Then give it with a `Potion` in `Items.json`, with `HitDebuff` in `Mobs.json` or on ammunition in `Items.json`, or with `Entity.AddEffect`.

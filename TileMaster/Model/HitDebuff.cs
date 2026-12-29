@@ -24,7 +24,7 @@ namespace TileMaster.Model
         /// <summary>Gives it to who was hit, if chance allows. Nothing catches fire while it is wet.</summary>
         public void Apply(Entity.Entity target, Map.Map map, Random random)
         {
-            if (Type == StatusEffect.Burning && target.IsTooWetToBurn(map)) return;
+            if (StatusEffectRules.For(Type).IsFire && target.IsTooWetToBurn(map)) return;
             if (Chance >= 1 || random.NextDouble() < Chance) target.AddEffect(Type, Seconds);
         }
     }

@@ -40,7 +40,7 @@ namespace TileMaster.UI
                 // It is added to that of the weapon
                 if (item.WeaponDamage > 0) stats.Add($"Damage: +{item.WeaponDamage}");
                 if (item.WeaponKnockback > 0) stats.Add($"Knockback: +{item.WeaponKnockback}");
-                if (item.HitDebuff is HitDebuff debuff) stats.Add($"{debuff.Type}: {Number(debuff.Chance * 100)}% chance, for {Number(debuff.Seconds)} s");
+                if (item.HitDebuff is HitDebuff debuff) stats.Add($"{BonusDetails.ToLine(ToWords(debuff.Type.ToString()))}: {Number(debuff.Chance * 100)}% chance, for {Number(debuff.Seconds)} s");
                 AddNames(stats, "Ammo for", items.Where(i => i.RequiresAmmo && i.RequiredAmmoType == item.AmmoType).Select(i => i.Name));
             }
 
@@ -99,6 +99,9 @@ namespace TileMaster.UI
             return item.IsTool ? "Tool" : "Material";
         }
 
+        /// <summary>A name like "VoidFlames" as "void flames".</summary>
+        private static string ToWords(string name) => Regex.Replace(name, "(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant();
+
         /// <summary>What an item worn there is called.</summary>
         public static string GetName(EquipmentType type) => type switch
         {
@@ -116,7 +119,7 @@ namespace TileMaster.UI
 
         private static string DescribeLight(Item item)
         {
-            string light = string.IsNullOrEmpty(item.LightColorName) ? "white" : Regex.Replace(item.LightColorName, "(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant();
+            string light = string.IsNullOrEmpty(item.LightColorName) ? "white" : ToWords(item.LightColorName);
             if (item.IsFlickeringLight) light += ", flickering";
             if (item.LightsOnlyWhenActive && !item.GivesWarmth) light += ", only while working";
             if (item.EquipmentType != null) light += ", only while worn";

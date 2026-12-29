@@ -2103,6 +2103,18 @@
 /processorParam:TextureFormat=Color
 /build:Items/Fire Arrow/FireArrow.png
 
+#begin Items/Void Arrow/VoidArrow.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Void Arrow/VoidArrow.png
+
 #begin Items/Pickaxe/Pickaxe.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -2584,6 +2596,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Particles/Flame.png
+
+#begin Particles/VoidFlame.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Particles/VoidFlame.png
 
 #begin Particles/ExplosionWater.png
 /importer:TextureImporter

@@ -407,7 +407,11 @@ public int Health { get; protected set; }
         public bool IsTooWetToBurn(Map.Map map) =>
             map.PutsOutFire(rectangle.Center) || map.IsRainedOn(new Point(rectangle.Center.X, rectangle.Top));
 
-        public bool IsBurning => _effects.ContainsKey(StatusEffect.Burning);
+        /// <summary>Those of its status effects that are fires.</summary>
+        public IEnumerable<StatusEffect> Fires => _effects.Keys.Where(effect => StatusEffectRules.For(effect).IsFire);
+
+        /// <summary>Whether it has any kind of fire on it.</summary>
+        public bool IsBurning => Fires.Any();
 
         /// <summary>Gives it a status effect. One it already has starts over, but never gets shorter.</summary>
         public void AddEffect(StatusEffect effect, float seconds)
@@ -427,7 +431,10 @@ public int Health { get; protected set; }
             }
 
             bool isInLava = IsBurntByLava(map);
-            if ((IsBurning || isInLava) && IsTooWetToBurn(map)) _effects.Remove(StatusEffect.Burning);
+            if ((IsBurning || isInLava) && IsTooWetToBurn(map))
+            {
+                foreach (var fire in Fires.ToList()) _effects.Remove(fire);
+            }
             // Starts over all the time, so it only runs out once it is out of the lava
             else if (isInLava) AddEffect(StatusEffect.Burning, LavaBurnSeconds);
 

@@ -74,6 +74,7 @@ namespace TileMaster
         private BombManager bombs;
         private ExplosionManager explosions;
         private FlameManager flames;
+        private TrailManager trails;
         private PlayerActions actions;
         private CommandManager commands;
         private AchievementManager achievements;
@@ -339,10 +340,15 @@ namespace TileMaster
                 if (SoundManager.GetImpactSound(projectile.AmmunitionItem) is Sound sound)
                     soundManager.PlayAt(sound, projectile.GetRectangle().Center.ToVector2(), player.GetRectangle().Center.ToVector2());
             };
+            projectiles.Moved += (projectile, from, to) =>
+            {
+                if (projectile.AmmunitionItem.Trail is Trail trail) trails.Add(trail, from, to);
+            };
             mobManager.Thrown += projectiles.Add;
             bombs = new BombManager(map, player, mobManager.Mobs);
             explosions = new ExplosionManager(Content);
             flames = new FlameManager(Content);
+            trails = new TrailManager();
             bombs.Exploded += (center, explosive) =>
             {
                 explosions.Add(center, explosive);
@@ -540,6 +546,8 @@ namespace TileMaster
             // Paused, or left the world
             if (_state != GameState.Running) return;
 
+            // Before the steps, which leave new particles that wait for their moment
+            trails.Update(gameTime);
             _clock.Add(gameTime.ElapsedGameTime);
             while (_clock.TryStep(out var step)) Simulate(step);
 
@@ -736,6 +744,7 @@ namespace TileMaster
                 leafManager.Draw(spriteBatch);
                 mobManager.Draw(spriteBatch, GetLight);
                 foreach (var mob in mobManager.Mobs) flames.Draw(spriteBatch, mob);
+                trails.Draw(spriteBatch, map.GetLightAt);
                 projectiles.Draw(spriteBatch, GetLight);
                 bombs.Draw(spriteBatch, GetLight);
                 map.pickups.Draw(spriteBatch, map, _clock.Alpha);

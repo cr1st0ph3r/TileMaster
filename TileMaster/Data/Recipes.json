@@ -133,6 +133,13 @@
     "OutputQuantity": 5
   },
   {
+    "Name": "Void Arrow",
+    "Station": "Crafting Table",
+    "Ingredients": { "Void Wood": 1, "Stone": 1 },
+    "Output": "Void Arrow",
+    "OutputQuantity": 5
+  },
+  {
     "Name": "Cactus Sword",
     "Station": "Crafting Table",
     "Ingredients": { "Cactus": 8 },

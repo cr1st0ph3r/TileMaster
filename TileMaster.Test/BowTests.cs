@@ -33,9 +33,17 @@ namespace TileMaster.Test
             Assert.True(Get(Items.FireArrow).WeaponDamage > Get(Items.WoodenArrow).WeaponDamage);
         }
 
+        [Fact]
+        public void VoidArrow_Deals25PercentMoreThanTheFireArrow_WithTheBow()
+        {
+            int bow = Get(Items.WoodenBow).WeaponDamage;
+            Assert.Equal(1.25 * (bow + Get(Items.FireArrow).WeaponDamage), bow + Get(Items.VoidArrow).WeaponDamage);
+        }
+
         [Theory]
         [InlineData(Items.WoodenArrow)]
         [InlineData(Items.FireArrow)]
+        [InlineData(Items.VoidArrow)]
         public void Bow_UsesArrows(Items arrow)
         {
             var bow = Get(Items.WoodenBow);
@@ -229,6 +237,7 @@ namespace TileMaster.Test
         [InlineData(Items.WoodenBow, 1, Items.Wood, 10)]
         [InlineData(Items.WoodenArrow, 5, Items.Wood, 1, Items.Stone, 1)]
         [InlineData(Items.FireArrow, 5, Items.WoodenArrow, 5, Items.Gel, 1)]
+        [InlineData(Items.VoidArrow, 5, Items.VoidWood, 1, Items.Stone, 1)]
         public void BowAndArrows_AreCraftedAtTheCraftingTable(Items output, int quantity, params object[] ingredients)
         {
             var crafting = new CraftingManager();

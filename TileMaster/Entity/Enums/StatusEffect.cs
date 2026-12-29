@@ -15,6 +15,8 @@ namespace TileMaster.Entity.Enums
         /// <summary>From lava and fire arrows. Goes out in water and in the rain.</summary>
         Burning = 8,
         /// <summary>From being near a campfire, see <see cref="Map.Map.IsNearWarmth"/>.</summary>
-        Warm = 9
+        Warm = 9,
+        /// <summary>From void arrows. The same as <see cref="Burning"/>, but hurts more.</summary>
+        VoidFlames = 10
     }
 }

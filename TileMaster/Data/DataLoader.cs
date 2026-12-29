@@ -133,7 +133,7 @@ namespace TileMaster.Data
         /// </summary>
         /// <exception cref="JsonException">The JSON is malformed, or has unknown or repeated properties.</exception>
         /// <exception cref="System.IO.InvalidDataException">
-        /// A variant is of an item that doesn't exist, or that is itself a variant, an item has bonuses that would do nothing, a book has no text, or an explosive has no power or fuse, or can't create what it says, or a glowstick doesn't last, or a debuff has invalid values or would do nothing.
+        /// A variant is of an item that doesn't exist, or that is itself a variant, an item has bonuses that would do nothing, a book has no text, or an explosive has no power or fuse, or can't create what it says, or a glowstick doesn't last, or a trail has invalid values, or a debuff has invalid values or would do nothing.
         /// </exception>
         public static List<Item> ParseItems(string json)
         {
@@ -161,6 +161,7 @@ namespace TileMaster.Data
                 if (item.Book != null && !item.Book.Any(paragraph => !string.IsNullOrWhiteSpace(paragraph))) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Book has no text.");
                 if (item.Explosive != null && !(item.Explosive.Power > 0 && item.Explosive.Fuse > 0)) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Power and the Fuse of its Explosive must be above 0.");
                 if (item.Glow != null && !(item.Glow.Seconds > 0)) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Seconds of its Glow must be above 0.");
+                if (item.Trail is { IsValid: false }) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": its Trail needs Colors with names of colors, and a Width, Seconds and Spacing above 0.");
                 if (item.HitDebuff != null)
                 {
                     if (!item.HitDebuff.IsValid) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Seconds of its HitDebuff must be above 0, and its Chance above 0 and up to 1.");

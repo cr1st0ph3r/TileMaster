@@ -85,6 +85,8 @@ namespace TileMaster.Entity
         public bool SticksToBlocks { get; set; }
         /// <summary>For ammunition: the status effect its hits give to mobs, or null. Only those that hurt over time do something to them.</summary>
         public HitDebuff HitDebuff { get; set; }
+        /// <summary>For what flies as a <see cref="Projectile"/>: the particles it leaves on its path, or null for none.</summary>
+        public Trail Trail { get; set; }
         /// <summary>
         /// Defines the type of ammunition this item is (if IsAmmo is true).
         /// </summary>

@@ -21,7 +21,7 @@ The logic of the game runs in steps of 1/60 s (`FixedStepClock`), whatever the f
 The rules of what the player does are not in `Game` either, which only reads the mouse and the keyboard, runs the steps, draws, and opens the windows. That way they can be tested without it:
 
 - **`PlayerActions`**: using the item in the hand (blocks, tools, potions, books, bombs), and what is placed in the world (chests, doors).
-- **`ProjectileManager`**: shooting, and what was shot.
+- **`ProjectileManager`**: shooting, and what was shot. `TrailManager` only shows the particles on its path.
 - **`BombManager`**: the bombs that were thrown, and what they do when they explode. `ExplosionManager` only shows it.
 - **`CommandManager`**: the typed commands.
 - **`MapCursor`**: the tile under the mouse, which `Game` works out each frame and hands to them.

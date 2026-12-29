@@ -20,6 +20,12 @@ namespace TileMaster.Model
         /// <summary>Health lost each second. Neither armor nor having just been hit helps.</summary>
         public int DamagePerSecond { get; private init; }
 
+        /// <summary>For fires: the name of the texture of the flames over who has it, see <see cref="Manager.FlameManager"/>. Null for the rest.</summary>
+        public string Flames { get; private init; }
+
+        /// <summary>Whether it is a fire, which water and rain put out.</summary>
+        public bool IsFire => Flames != null;
+
         /// <summary>Multiplies the colors of the player.</summary>
         public Color Tint { get; private init; } = Color.White;
 
@@ -41,9 +47,17 @@ namespace TileMaster.Model
             {
                 IsHarmful = true,
                 DamagePerSecond = 4,
+                Flames = "Flame",
                 Light = new Item { Name = "Flames", IsLightSource = true, IsFlickeringLight = true, LightColor = Color.Orange, LightIntensity = 0.8f }
             },
-            [StatusEffect.Warm] = new StatusEffectRules("UICampfire") { Regeneration = 2 }
+            [StatusEffect.Warm] = new StatusEffectRules("UICampfire") { Regeneration = 2 },
+            [StatusEffect.VoidFlames] = new StatusEffectRules("UIVoidFlames")
+            {
+                IsHarmful = true,
+                DamagePerSecond = 8,
+                Flames = "VoidFlame",
+                Light = new Item { Name = "Void Flames", IsLightSource = true, IsFlickeringLight = true, LightColor = Color.MediumPurple, LightIntensity = 0.8f }
+            }
         };
 
         public static StatusEffectRules For(StatusEffect effect) => Rules[effect];
