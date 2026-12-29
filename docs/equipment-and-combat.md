@@ -53,7 +53,7 @@ Items are normal, magical or rare (`Quality` in `Items.json`). Magical ones have
 
 The slime slayer is made at the crafting table from a wooden sword and 10 gel, from level 3.
 
-The rings are accessories, so up to three can be worn at once, also several of the same, which add up. They can't be made. Each chest of the caves has a 3% chance of having each of the magical ones, and the mobs leave them with a chance of 0.5% (`Tools/GenerateRingSprites.ps1` draws them):
+The rings are accessories, so up to three can be worn at once, also several of the same, which add up. The magical ones are made at the [jewelcrafting station](items-and-crafting.md#jewelcrafting), each with its own gemstone. They can also be found: each chest of the caves has a 3% chance of having each of the magical ones, and the mobs leave them with a chance of 0.5% (`Tools/GenerateRingSprites.ps1` draws them):
 
 | Mobs | Rings |
 |---|---|
@@ -64,7 +64,7 @@ The rings are accessories, so up to three can be worn at once, also several of t
 | Evil snowmen | Resilience |
 | The quartz guardian (1%) | Might, Resilience |
 
-The ring of the guardian only comes from the quartz guardian, with a chance of 2%.
+The ring of the guardian can't be made. It only comes from the quartz guardian, with a chance of 2%.
 
 - **New variant**: add an item to `Items.json` with an `Id`, a `Name`, `"VariantOf": "Wooden Sword"` and `"Quality": "Magical"`, and its id to `Items.cs`. Give it a recipe or a drop, because it doesn't take those of the other item. It takes everything else from that item, also its textures and icon, so only write what is different. A variant can't be of another variant.
 - **Attributes**: any of the [bonuses](#bonuses).

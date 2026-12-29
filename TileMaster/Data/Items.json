@@ -1677,5 +1677,54 @@
     "Glow": { "Seconds": 300, "Sticks": true },
     "LightColorName": "DodgerBlue",
     "LightIntensity": 1.0
+  },
+  {
+    "Id": 147,
+    "Name": "Jewelcrafting Station",
+    "TextureName": "JewelcraftingStation",
+    "UIIcon": "UIJewelcraftingStation",
+    "Description": "Place it to cut gemstones from quartz, and to set them in rings.",
+    "IsPlaceable": true,
+    "IsInteractive": true,
+    "InteractionType": 0,
+    "Width": 2,
+    "Height": 2,
+    "Hardness": 50
+  },
+  {
+    "Id": 148,
+    "Name": "Ruby",
+    "UIIcon": "UIRuby",
+    "Description": "A deep red stone, warm to the touch."
+  },
+  {
+    "Id": 149,
+    "Name": "Topaz",
+    "UIIcon": "UITopaz",
+    "Description": "An orange stone that seems to hold the light of a fire."
+  },
+  {
+    "Id": 150,
+    "Name": "Emerald",
+    "UIIcon": "UIEmerald",
+    "Description": "A clear green stone, like a leaf against the sun."
+  },
+  {
+    "Id": 151,
+    "Name": "Sapphire",
+    "UIIcon": "UISapphire",
+    "Description": "A blue stone, as hard as it is calm."
+  },
+  {
+    "Id": 152,
+    "Name": "Diamond",
+    "UIIcon": "UIDiamond",
+    "Description": "Clear quartz cut until nothing dull was left. It throws back every light."
+  },
+  {
+    "Id": 153,
+    "Name": "Onyx",
+    "UIIcon": "UIOnyx",
+    "Description": "A black stone. The light goes in, and does not come out."
   }
 ]

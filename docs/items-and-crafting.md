@@ -32,6 +32,24 @@ It starts with wood, which tree trunks drop: a crafting table is made by hand, a
 - **New crafting station**: add a placeable item with `"IsInteractive": true` and `"InteractionType": 0` to `Items.json`, and use its name as the `Station` of its recipes.
 - **Sprites**: `Tools/GenerateCraftingTableSprites.ps1` draws the crafting table and the wood, `Tools/GenerateAnvilSprites.ps1` the anvil, and `Tools/GenerateGelSprites.ps1` the gel.
 
+## Jewelcrafting
+
+The jewelcrafting station cuts gemstones from the quartz of the [geodes](biomes.md#geodes), and sets them in [magical rings](equipment-and-combat.md#magical-items). It is made at the crafting table from 10 wood, 4 bronze ingots and 3 glass, and some [buildings of the caves](world-generation.md#structures) have one.
+
+| Gemstone | Made from | Ring | With 3 ingots of |
+|---|---|---|---|
+| Ruby | 5 amethyst, 2 iron ore | Vigor | Bronze |
+| Topaz | 5 citrine, 2 tin ore | Might | Iron |
+| Emerald | 5 clear quartz, 2 copper ore | Swiftness | Bronze |
+| Sapphire | 5 clear quartz, 2 paleroot | Resilience | Iron |
+| Diamond | 15 clear quartz | Peace | Bronze |
+| Onyx | 5 amethyst, 5 granite | War | Iron |
+
+Gemstones can't be placed, and are only used for the rings.
+
+- **New gemstone**: add it to `Items`, `Items.json` and `Recipes.json`, and its colors and shape to `$gemstones` in the script. The ring that uses it should have a stone of the same color.
+- **Sprites**: `Tools/GenerateJewelcraftingSprites.ps1` draws the station and the gemstones.
+
 ## Stations
 
 Stations are placed items that make things over time, like the furnace: right-click it, put items in, and it works through them on its own, also while the window is closed or the player is far away. While it works it shows its fire and lights its surroundings. In its window, left click moves whole stacks and right click puts in one item or takes half. Mining a station gives back what is inside.

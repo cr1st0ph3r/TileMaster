@@ -149,5 +149,12 @@
         StickyRedGlowstick = 144,
         StickyGreenGlowstick = 145,
         StickyBlueGlowstick = 146,
+        JewelcraftingStation = 147,
+        Ruby = 148,
+        Topaz = 149,
+        Emerald = 150,
+        Sapphire = 151,
+        Diamond = 152,
+        Onyx = 153,
     }
 }

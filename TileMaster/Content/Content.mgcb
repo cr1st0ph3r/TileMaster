@@ -1251,6 +1251,18 @@
 /processorParam:TextureFormat=Color
 /build:Items/Alchemy Table/AlchemyTable.png
 
+#begin Items/Jewelcrafting Station/JewelcraftingStation.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Jewelcrafting Station/JewelcraftingStation.png
+
 #begin Items/Crafting Table/CraftingTable.png
 /importer:TextureImporter
 /processor:TextureProcessor

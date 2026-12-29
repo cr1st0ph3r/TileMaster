@@ -355,3 +355,6 @@
 			Bosses that get stuck, like under a roof or in a pit, now reappear 10 blocks higher or above the player, always on the screen. The giant slime never has more than 4 slimes to help it.
 			The player now gains speed little by little when walking, so a short press of a key is a small step. The full speed is about a quarter lower than before.
 			The player no longer hovers just above the ground after walking up a slope.
+			Add the jewelcrafting station, made at the crafting table from wood, bronze and glass. Some of the buildings in the caves of new worlds have one, among them the new workshop of the jeweler.
+			Add six gemstones, cut at the jewelcrafting station from the quartz of the geodes: ruby, topaz, emerald, sapphire, diamond and onyx.
+			The magical rings can now be made at the jewelcrafting station, each from its gemstone and bronze or iron ingots. The ring of the guardian can still only be found.

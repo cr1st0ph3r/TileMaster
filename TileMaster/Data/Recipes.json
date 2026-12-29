@@ -65,6 +65,12 @@
     "Output": "Alchemy Table"
   },
   {
+    "Name": "Jewelcrafting Station",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 10, "Bronze Ingot": 4, "Glass": 3 },
+    "Output": "Jewelcrafting Station"
+  },
+  {
     "Name": "Wooden Door",
     "Station": "Crafting Table",
     "Ingredients": { "Any Wood": 6 },
@@ -552,5 +558,77 @@
     "Name": "Sticky Blue Glowstick",
     "Ingredients": { "Blue Glowstick": 1, "Gel": 1 },
     "Output": "Sticky Blue Glowstick"
+  },
+  {
+    "Name": "Ruby",
+    "Station": "Jewelcrafting Station",
+    "Ingredients": { "Amethyst": 5, "Iron Ore": 2 },
+    "Output": "Ruby"
+  },
+  {
+    "Name": "Topaz",
+    "Station": "Jewelcrafting Station",
+    "Ingredients": { "Citrine": 5, "Tin Ore": 2 },
+    "Output": "Topaz"
+  },
+  {
+    "Name": "Emerald",
+    "Station": "Jewelcrafting Station",
+    "Ingredients": { "Quartz": 5, "Copper Ore": 2 },
+    "Output": "Emerald"
+  },
+  {
+    "Name": "Sapphire",
+    "Station": "Jewelcrafting Station",
+    "Ingredients": { "Quartz": 5, "Paleroot": 2 },
+    "Output": "Sapphire"
+  },
+  {
+    "Name": "Diamond",
+    "Station": "Jewelcrafting Station",
+    "Ingredients": { "Quartz": 15 },
+    "Output": "Diamond"
+  },
+  {
+    "Name": "Onyx",
+    "Station": "Jewelcrafting Station",
+    "Ingredients": { "Amethyst": 5, "Granite": 5 },
+    "Output": "Onyx"
+  },
+  {
+    "Name": "Ring of Vigor",
+    "Station": "Jewelcrafting Station",
+    "Ingredients": { "Bronze Ingot": 3, "Ruby": 1 },
+    "Output": "Ring of Vigor"
+  },
+  {
+    "Name": "Ring of Might",
+    "Station": "Jewelcrafting Station",
+    "Ingredients": { "Iron Ingot": 3, "Topaz": 1 },
+    "Output": "Ring of Might"
+  },
+  {
+    "Name": "Ring of Swiftness",
+    "Station": "Jewelcrafting Station",
+    "Ingredients": { "Bronze Ingot": 3, "Emerald": 1 },
+    "Output": "Ring of Swiftness"
+  },
+  {
+    "Name": "Ring of Resilience",
+    "Station": "Jewelcrafting Station",
+    "Ingredients": { "Iron Ingot": 3, "Sapphire": 1 },
+    "Output": "Ring of Resilience"
+  },
+  {
+    "Name": "Ring of Peace",
+    "Station": "Jewelcrafting Station",
+    "Ingredients": { "Bronze Ingot": 3, "Diamond": 1 },
+    "Output": "Ring of Peace"
+  },
+  {
+    "Name": "Ring of War",
+    "Station": "Jewelcrafting Station",
+    "Ingredients": { "Iron Ingot": 3, "Onyx": 1 },
+    "Output": "Ring of War"
   }
 ]

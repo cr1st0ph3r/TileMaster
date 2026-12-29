@@ -85,12 +85,32 @@ namespace TileMaster.Test
                 Assert.Contains(loot[0].ItemId, tier.OneOf.Select(item => item.ItemId));
                 Assert.All(loot.Skip(1), slot => Assert.Contains(slot.ItemId, tier.Items.Select(item => item.ItemId)));
 
-                foreach (char symbol in "FA")
+                foreach (char symbol in "FAJ")
                     if (structure.Rows.Any(row => row.Contains(symbol)))
                         Assert.Single(GetTiles(map, area), t => t.PlacedItem?.Id == (int)Structure.PlacedItems[symbol]);
             }
             for (int i = 0; i < built.Count; i++)
                 for (int j = 0; j < i; j++) Assert.False(built[i].Area.Intersects(built[j].Area));
+        }
+
+        [Fact]
+        public void EveryLayer_HasAJewelcraftingStation_ThatIsPlacedInBothDirections()
+        {
+            TestHelper.Initialize();
+            foreach (var layer in new[] { Layer.Caverns, Layer.Underground, Layer.Underworld })
+                Assert.Contains(Structure.Underground, plan => plan.Layers.Contains(layer) && plan.Rows.Any(row => row.Contains('J')));
+
+            foreach (var plan in Structure.Underground.Where(plan => plan.Rows.Any(row => row.Contains('J'))))
+            {
+                foreach (bool mirrored in new[] { false, true })
+                {
+                    var map = TestHelper.CreateTestMap(2, 1);
+                    var area = new Rectangle(20, 10, plan.Width, plan.Height);
+                    StructureGenerator.Build(map, plan, area.X, area.Y, new Random(1), mirrored);
+                    var station = Assert.Single(GetTiles(map, area), t => t.PlacedItem?.Id == (int)Items.JewelcraftingStation);
+                    Assert.Equal(area.Bottom - 3, station.Y);
+                }
+            }
         }
 
         [Fact]

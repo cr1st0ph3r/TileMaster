@@ -10,6 +10,7 @@ namespace TileMaster.Map
     /// #  block            R  block of the roof    =  wooden platform
     /// .  open, with a wall in the background      (space)  left as it was
     /// F  furnace          A  anvil                C  chest with items
+    /// J  jewelcrafting station
     /// </code>
     /// Items are marked at their top left tile, and need the last row, the floor, under them. The floor never wears down.
     /// Those of the caves have their entrance on the left, three tiles high and at the level of the floor. They can also be built mirrored.
@@ -27,6 +28,7 @@ namespace TileMaster.Map
         {
             ['F'] = Items.Furnace,
             ['A'] = Items.Anvil,
+            ['J'] = Items.JewelcraftingStation,
             ['C'] = Items.Chest
         };
 
@@ -114,6 +116,16 @@ namespace TileMaster.Map
                 ".......A.....#",
                 "##############"
             }, new[] { Layer.Underground, Layer.Underworld }),
+            new Structure("Jeweler", TileType.StoneBrick, TileType.StoneBrick, new[]
+            {
+                "#############",
+                "#...........#",
+                "#======.....#",
+                "............#",
+                "....J...C...#",
+                "............#",
+                "#############"
+            }, new[] { Layer.Caverns, Layer.Underground }),
             new Structure("Vault", TileType.ClayBrick, TileType.ClayBrick, new[]
             {
                 "###############",
@@ -122,7 +134,7 @@ namespace TileMaster.Map
                 "#====.....====#",
                 "#.............#",
                 "..............#",
-                "..........C...#",
+                "....J.....C...#",
                 "..............#",
                 "###############"
             }, new[] { Layer.Underworld })
