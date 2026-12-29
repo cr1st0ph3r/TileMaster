@@ -263,9 +263,10 @@ namespace TileMaster.Test
                 foreach (var layer in new[] { Layer.Caverns, Layer.Underground, Layer.Underworld })
                 {
                     var found = chests.Where(chest => map.GetLayer(chest.Y) == layer).ToList();
-                    Assert.InRange(found.Count, 3, 20);
+                    // The caverns of the underworld have some of their own besides those of the layer
+                    Assert.InRange(found.Count, 3, layer == Layer.Underworld ? 32 : 20);
                     Assert.Contains(found, chest => (TileType)map.GetBackgroundTileAt(chest.X, chest.Y).TileId
-                        is TileType.WoodenBlock or TileType.StoneBrick or TileType.ClayBrick or TileType.SandstoneBrick);
+                        is TileType.WoodenBlock or TileType.StoneBrick or TileType.ClayBrick or TileType.SandstoneBrick or TileType.BasaltBrick);
                 }
             }
             finally
