@@ -219,14 +219,20 @@ namespace TileMaster.Map
             return texture;
         }
 
-        /// <summary>Pixel work of <see cref="BuildAtlas"/>.</summary>
+        /// <summary>Pixel work of <see cref="BuildAtlas"/>. The width and height are powers of two.</summary>
         public static Color[] ComposeFullAtlas(Color[] source, int sourceWidth, int sourceHeight, out int width, out int height)
         {
             var result = ComposeAtlas(source, sourceWidth, sourceHeight, out width, out height);
             result = TreeAutotile.ComposeAtlas(result, width, height, out height);
             result = MossAutotile.ComposeAtlas(result, width, height, out height);
             result = CactusAutotile.ComposeAtlas(result, width, height, out height);
-            return BlendAutotile.ComposeAtlas(result, width, height, out height);
+            result = BlendAutotile.ComposeAtlas(result, width, height, out height);
+
+            // Empty rows at the end. With another height the texture coordinates are rounded, and when the camera is half a pixel
+            // off, blocks show a row of the tile next to theirs in the atlas: lines between all of them, for a frame
+            height = (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)height);
+            System.Array.Resize(ref result, width * height);
+            return result;
         }
 
         /// <summary>

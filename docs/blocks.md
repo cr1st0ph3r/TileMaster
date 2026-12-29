@@ -59,6 +59,8 @@ The Alt key turns on a mode in which the pickaxe chooses the block, so the playe
 
 Where two natural materials meet, the softer one spills over the edge of the harder one: void dirt over void stone, void stone over snow, snow over sand, sand over sandstone, sandstone over mud, mud over dirt, dirt over clay, clay over ice, ice over stone, and stone over granite, also that of the void. Iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
 
+The finished atlas (`GrassAutotile.ComposeFullAtlas`) is padded with empty rows so that its height is a power of two, like its width. With other sizes, lines flash between the blocks when the camera moves.
+
 - **Blend another block**: give it a rank in `BlendAutotile.CreateRanks`. The ones above granite also need their texture in `Textures`, in the same order.
 
 ## Background

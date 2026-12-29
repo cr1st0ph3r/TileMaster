@@ -362,3 +362,4 @@
 			Add the void arrow, made from void wood and stone. It hurts 25% more than the fire arrow and leaves a trail of dark particles. It has a 5% chance to set the enemy on void flames, which are like fire but hurt twice as much.
 			The player no longer gets on top of a ceiling by walking up a slope towards it. The head stops below it.
 			Add automatic block selection, switched with the Alt key. The pickaxe then mines the nearest block in the way of the player, towards the side the cursor is at, and a frame shows which one is next.
+			Fix white lines that flashed between the blocks for a moment when moving up or down.

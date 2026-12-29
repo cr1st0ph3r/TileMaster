@@ -172,5 +172,16 @@ namespace TileMaster.Test
             Assert.InRange(width, Width, MaxTextureSize);
             Assert.InRange(height, Height, MaxTextureSize);
         }
+
+        [Fact]
+        public void Atlas_HasSizesThatArePowersOfTwo_SoBlocksDontShowTheirNeighboursInIt()
+        {
+            const int Width = 96;
+            int Height = Global.AtlasMap.Values.Max(data => data.Rectangle.Bottom);
+            var pixels = GrassAutotile.ComposeFullAtlas(new Color[Width * Height], Width, Height, out int width, out int height);
+            Assert.True(System.Numerics.BitOperations.IsPow2(width), $"width {width}");
+            Assert.True(System.Numerics.BitOperations.IsPow2(height), $"height {height}");
+            Assert.Equal(width * height, pixels.Length);
+        }
     }
 }
