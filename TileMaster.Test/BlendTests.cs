@@ -129,7 +129,8 @@ namespace TileMaster.Test
         [Fact]
         public void Edge_CoversOnlyTheSideOfTheOtherMaterial()
         {
-            const int width = 400, height = 912;
+            const int width = 400;
+            int height = Global.AtlasMap.Values.Max(data => data.Rectangle.Bottom);
             Fill(TileType.Dirt);
             for (int x = X - 3; x <= X + 3; x++) Set(x, Y - 1, TileType.Sand);
             _map.UpdateModifiedTiles();
@@ -151,7 +152,8 @@ namespace TileMaster.Test
         [Fact]
         public void StoneOverGranite_CoversTheWholeFacesThatCrossTheSide()
         {
-            const int width = 400, height = 912;
+            const int width = 400;
+            int height = Global.AtlasMap.Values.Max(data => data.Rectangle.Bottom);
             Fill(TileType.Granite);
             for (int x = X - 3; x <= X + 3; x++) Set(x, Y - 1, TileType.Stone);
             _map.UpdateModifiedTiles();

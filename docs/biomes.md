@@ -28,7 +28,7 @@ The landscape behind it is also its own, with snowy mountains, snowfields and pi
 
 At night, and while it [snows](weather-and-liquids.md#weather), the frozen zombie appears here besides the normal one. It is slower but tougher, its hits [freeze](equipment-and-combat.md#status-effects) the player, and it leaves snow and ice.
 
-The evil snowman appears at the same times, but only about a third as often. It is stronger than any zombie but that of [the void](#the-void): 90 health, 22 attack and 5 defense. From 5 to 22 tiles away it stops to throw snowballs at the player, each doing 12 damage, and in between it keeps coming. Up close it hits on contact, which also freezes. It always leaves 3 to 6 snow, and 15% of the time a frozen core, a material that no recipe uses yet.
+The evil snowman appears at the same times, but only about a third as often. It is stronger than any zombie but those of [the void](#the-void) and [the underworld](#the-underworld): 90 health, 22 attack and 5 defense. From 5 to 22 tiles away it stops to throw snowballs at the player, each doing 12 damage, and in between it keeps coming. Up close it hits on contact, which also freezes. It always leaves 3 to 6 snow, and 15% of the time a frozen core, a material that no recipe uses yet.
 
 - **Sprites**: `Tools/GenerateTundraSprites.ps1` draws the snow, its slope, the ice and their icons, `Tools/GenerateFrozenZombieSprites.ps1` the zombie, and `Tools/GenerateEvilSnowmanSprites.ps1` the snowman, its snowball and the frozen core.
 
@@ -75,6 +75,40 @@ No mob from elsewhere appears here, only three of its own, which drop more ore t
 They appear at any time of the day, as it is always dark enough, and don't leave at dawn. The zombie breaks doors twice as fast as the others.
 
 - **Sprites**: `Tools/GenerateVoidSprites.ps1` draws the blocks and the ore, their icons, the plants and the zombie, `Tools/GenerateMetalGearSprites.ps1` the ingot, `Tools/GenerateSlimeSprites.ps1` the slime, `Tools/GenerateCaveBatSprites.ps1` the bat, and `Tools/GenerateWoodenBlockSprites.ps1` the wood. `GrassAutotile` recolors the grass and `TreeAutotile` draws the trees when the game starts.
+
+## The underworld
+
+At the very bottom of every new world lie the caverns of the underworld: a row of huge open spaces of ash and fire, one for each 256 tiles of its width, so 6 in a small world and 12 in a big one. Together they are almost as wide as the map, but there is always rock between them, so to go from one to the next the player has to climb back to the caves or dig (`UnderworldPass`, `UnderworldCavern`). Three tunnels lead down into each (`TunnelPass.LinkUnderworld`). Worlds made before it was added have none.
+
+Don't confuse the two meanings of the word in the code: `Layer.Underworld` is the depths, all the rows below the underground, and `Biome.Underworld` only these caverns.
+
+Nothing else is down there: the void, the geodes and the other caverns stay above it (`UnderworldPass.MaxReach`), and there is no water. The hollows of the floor are lakes of lava (`UnderworldLakePass`). The background is open, with a frame of ash, and the last rows of the map (`Global.EmberRows`) glow in it like embers, so the caverns are never quite dark (`TileShadeManager`).
+
+| Block | Hardness | Where |
+| --- | --- | --- |
+| Ash | 50 | The floor |
+| Basalt | 120, twice as much as stone and more | The rock around the caverns |
+| Basalt brick | 100 | The buildings, or a basalt in the furnace |
+| Trunk of an ash tree | 400 | |
+
+Recipes that need stone don't take basalt. Ash grass covers the ash. It shines a faint orange, and like void grass it doesn't mind [lava](weather-and-liquids.md#lava), and even grows below it. The ash trees are charred, with embers instead of leaves (`TreeShape.Burning`, `WorldDecorator.PlantAshTrees`). They give ash [wood](blocks.md#wood), and a tree seed planted on ash grass grows into one.
+
+The keep, the temple and the spire, of basalt brick, stand on the dry floor. Each has a chest with the loot of the depths (see [Structures](world-generation.md#structures)).
+
+No mob from elsewhere appears here, only three of its own, also in the light:
+
+| Mob | Id | Health | Attack | Defense | Speed |
+|---|---|---|---|---|---|
+| Lava slime | 23 | 80 | 20 | 6 | 160 |
+| Lava zombie | 24 | 100 | 25 | 8 | 105 |
+| Lava bat | 25 | 40 | 15 | 3 | 200 |
+
+They are the strongest of their kind after those of the void. Their hits can set the player on [fire](equipment-and-combat.md#status-effects). Lava does nothing to them (`ImmuneToLava` in `Mobs.json`), nor does burning, so fire arrows only do the damage of the shot. The slime hops across lava as the others do on water. They leave coal, ash, basalt, ash wood and ores.
+
+`BiomeFinder` tells the biome from the ash behind the place or the most common block around it. The caverns are taller than it looks, so where there is only air around, the ground below decides.
+
+- **Sprites**: `Tools/GenerateUnderworldSprites.ps1` draws the blocks, their icons, the plants and the zombie, `Tools/GenerateSlimeSprites.ps1` the slime, `Tools/GenerateCaveBatSprites.ps1` the bat, `Tools/GenerateWoodenBlockSprites.ps1` the wood, and `Tools/GenerateSlopeSprites.ps1`, run after them, the slopes of the basalt.
+- **Music**: it has none yet, and is as silent as the rest of the depths. To give it some, add it to `SoundManager.GetAmbience`.
 
 ## Geodes
 

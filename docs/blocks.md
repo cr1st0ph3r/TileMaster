@@ -20,10 +20,12 @@ Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which brea
 | --- | --- | --- |
 | 1 | up to 20 | Leaves, plants, torches and lanterns |
 | 2 | up to 40 | Dirt, clay, mud, sand, snow, glass, wooden blocks and platforms, cactus, roof tiles, mud bricks, fungal stems |
-| 3 | up to 60 | Stone, ice, sandstone, clay bricks, copper ore, tree trunks, stations and chests, void dirt |
+| 3 | up to 60 | Stone, ice, sandstone, clay bricks, copper ore, tree trunks, stations and chests, void dirt, ash |
 | 4 | up to 80 | Granite, stone and sandstone bricks, ipe trunks, quartz of any color |
-| 5 | up to 100 | Void stone, leaves of the void trees |
+| 5 | up to 100 | Void stone, basalt bricks, leaves of the void and ash trees |
+| 6 | up to 120 | Basalt |
 | 7 | up to 140 | Void granite |
+| 20 | up to 400 | Trunks of the ash trees |
 | 25 | up to 500 | Trunks of the void trees |
 
 Grass and moss take one more, which scrapes them off. Placed items have their `Hardness` in `Items.json`.
@@ -42,7 +44,7 @@ The rule is `RequiredToolPower` in `Tiles.json`, the least `ToolPower` that can 
 [Bombs](equipment-and-combat.md#bombs) break blocks too: the hardness says how far they dig, and `RequiredToolPower` which ores withstand them.
 
 - **Require a pickaxe for another block**: set its `RequiredToolPower` to the `ToolPower` of the weakest one.
-- **Sounds**: `Map.BlockHit` is raised by every blow to a block, and `SoundManager.GetHitSound` says what is heard. Dirt, void dirt, clay, mud and their grass share the `dig_dirt` files; the other blocks have no sound yet.
+- **Sounds**: `Map.BlockHit` is raised by every blow to a block, and `SoundManager.GetHitSound` says what is heard. Dirt, void dirt, ash, clay, mud and their grass share the `dig_dirt` files; the other blocks have no sound yet.
 
 ## Automatic selection
 
@@ -57,7 +59,7 @@ The Alt key turns on a mode in which the pickaxe chooses the block, so the playe
 
 ## Blended edges
 
-Where two natural materials meet, the softer one spills over the edge of the harder one: void dirt over void stone, void stone over snow, snow over sand, sand over sandstone, sandstone over mud, mud over dirt, dirt over clay, clay over ice, ice over stone, and stone over granite, also that of the void. Iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
+Where two natural materials meet, the softer one spills over the edge of the harder one: ash over basalt, basalt over void dirt, void dirt over void stone, void stone over snow, snow over sand, sand over sandstone, sandstone over mud, mud over dirt, dirt over clay, clay over ice, ice over stone, and stone over granite, also that of the void. Iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
 
 The finished atlas (`GrassAutotile.ComposeFullAtlas`) is padded with empty rows so that its height is a power of two, like its width. With other sizes, lines flash between the blocks when the camera moves.
 
@@ -99,6 +101,7 @@ Each kind of tree gives its own wood. They are all worth the same: recipes ask f
 | Ipe wood | the ipes, of any color | The lightest |
 | Void wood | the dead trees of [the void](biomes.md#the-void) | Almost black, with a hint of purple |
 | Quartz wood | the crystal trees of [the geodes](biomes.md#geodes) | Pale lilac, almost white |
+| Ash wood | the burning trees of [the underworld](biomes.md#the-underworld) | Charred, with a reddish glow |
 
 Pines and palms from before they had their own wood still give the common one; those that grow from now on give theirs.
 
@@ -115,7 +118,7 @@ Solid blocks for building, one for each kind of [wood](#wood), made by hand: one
 The hammer turns every solid block that can be placed into a slope. Each blow gives the next of its four directions, and the fifth the full block again (`Map.HammerTile`, `Map.SetSlope`). A slope can't be changed while the player or a mob is in its tile, also standing on it, or they could get stuck. Grass and [moss](plants.md#moss) also grow on slopes, and leave them as they were when scraped off (`Map.SetTileKeepingSlope`). New worlds [also have slopes](world-generation.md#slopes), of any block that has them. Walking up a slope stops where the head has no room, like at a wall (`Player.IsCeilingInTheWay`).
 
 - **Slopes for another block**: every new solid block that can be placed needs them, or a test fails. If it is a pattern that must not turn, or stone lit from above, add it to `$blocks` in `Tools/GenerateSlopeSprites.ps1`, which cuts the four directions out of the block, and its four textures to `Data/TileMap.json`, like those of `StoneSlope`. Otherwise one texture is enough, named like its `TileType` plus `Slope` and filled at the right and bottom (/): the game turns it for the other three directions. With `Alt` there is one texture for each direction, each turned counterclockwise as many times as the game will turn it back.
-- **Sprites**: `Tools/GenerateSlopeSprites.ps1` draws the slopes of stone, granite, sandstone, ice, bricks, glass, ores, quartz and the stones of the void. Run it again after changing the texture of one of them. The scripts of the other blocks draw their own.
+- **Sprites**: `Tools/GenerateSlopeSprites.ps1` draws the slopes of stone, granite, sandstone, ice, bricks, glass, ores, quartz, basalt and the stones of the void. Run it again after changing the texture of one of them. The scripts of the other blocks draw their own.
 
 ## Doors
 

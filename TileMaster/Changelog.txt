@@ -368,3 +368,9 @@
 			Add coal, made in the furnace from wood of any kind. Bombs now also need one.
 			Trees that are felled while the player carries shears now also drop their leaves.
 			Add a button to the crafting window that makes a recipe as often as the ingredients allow. It stops when the inventory is full.
+			Add the underworld: huge caverns of ash and fire at the very bottom of new worlds, with rock between one and the next. Tunnels lead down into each. They have lakes of lava, and glow like embers.
+			Add ash and basalt, and basalt brick, made in the furnace.
+			Add ash grass, which lava doesn't harm, and ash trees, with their own wood and wooden blocks. A tree seed planted on ash grass grows into one.
+			Add the lava slime, the lava zombie and the lava bat. They only appear in the underworld, lava doesn't hurt them, and their hits can set the player on fire.
+			Add three buildings of basalt brick to the underworld, each with a chest.
+			The Explorer achievement now also needs a visit to the underworld, and Slime Time and Zombie Slayer the lava slime and the lava zombie.

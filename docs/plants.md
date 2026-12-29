@@ -4,11 +4,11 @@ Everything that grows: grass, trees, moss and wild plants.
 
 ## Grass
 
-There are three kinds, each on its own soil, and none turns into another: common grass on dirt, [fungal grass](biomes.md#fungal-caves) on mud and void grass on [void dirt](biomes.md#the-void). The rules are in `GrassManager`, whose summary has them in full; `GrassAutotile` decides how a tile looks.
+There are four kinds, each on its own soil, and none turns into another: common grass on dirt, [fungal grass](biomes.md#fungal-caves) on mud, void grass on [void dirt](biomes.md#the-void) and ash grass on [ash](biomes.md#the-underworld). The rules are in `GrassManager`, whose summary has them in full; `GrassAutotile` decides how a tile looks.
 
 - **Spreading**: soil turns to grass by chance when its top or a side touches air and there is grass of its kind among its 8 neighbors. Fungal grass also counts the bottom, so it covers ceilings. Grass moves at most one tile per tick.
 - **Dying**: grass covered on all those sides, by blocks or by water, turns back to its soil. A side in a chunk that is not loaded never kills it.
-- **Lava**: kills grass close to it, and keeps it from coming back. It does nothing to void grass.
+- **Lava**: kills grass close to it, and keeps it from coming back. It does nothing to void grass nor ash grass.
 - **Tall grass**: grows on full blocks of grass with air above, not on slopes, and goes away with the grass below it.
 
 The chances and distances are `SpreadChance`, `TallGrassChance` and `LavaRange`. When the ticks happen, also for chunks that were not loaded, is in [Plants growing](#plants-growing).
@@ -21,7 +21,7 @@ The chances and distances are `SpreadChance`, `TallGrassChance` and `LavaRange`.
 
 Mining the base of a trunk, or the ground under it, brings down the whole tree; mining higher up brings down what is above. Wide trunks stand until both halves are cut. Each piece of trunk gives 1 to 3 of the [wood](blocks.md#wood) of its tree and has a 10% chance of a tree seed (see `TreeTrunk` in `Tiles.json`); leaves give nothing without [shears](#shears). `TreeFelling` decides what falls.
 
-A tree seed used on flat grass, void grass, sand or snow becomes a sapling, which `SaplingManager` turns into a tree after 5 to 10 minutes of play (`MinGrowTime`, `MaxGrowTime`), also while the player is far away. On sand the tree is a palm, and on snow a pine covered in snow (`TreeSpecies.SnowyPine`), and in [the void](biomes.md#the-void) a dead tree. Fungal and [crystal trees](biomes.md#geodes) have their own seeds and ground. Without enough room it waits. Mining a sapling gives the seed back.
+A tree seed used on flat grass, void grass, ash grass, sand or snow becomes a sapling, which `SaplingManager` turns into a tree after 5 to 10 minutes of play (`MinGrowTime`, `MaxGrowTime`), also while the player is far away. On sand the tree is a palm, and on snow a pine covered in snow (`TreeSpecies.SnowyPine`), in [the void](biomes.md#the-void) a dead tree and on ash grass a [burning one](biomes.md#the-underworld). Fungal and [crystal trees](biomes.md#geodes) have their own seeds and ground. Without enough room it waits. Mining a sapling gives the seed back.
 
 Some of the trees on grass are ipes (`WorldDecorator.IpeChance`), of the genus Handroanthus: yellow (*H. albus*), pink (*H. heptaphyllus*), purple (*H. impetiginosus*) and white (*H. roseoalbus*). They are always in bloom. Each blossom has a 3% chance of the seed of its color, whether it is mined on its own or comes down with the tree; the trunks give ipe wood but no seeds. Ipe seeds are planted like tree seeds, but only on grass, and always grow into an ipe of the same color.
 
