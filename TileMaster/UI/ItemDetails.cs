@@ -40,6 +40,7 @@ namespace TileMaster.UI
                 // It is added to that of the weapon
                 if (item.WeaponDamage > 0) stats.Add($"Damage: +{item.WeaponDamage}");
                 if (item.WeaponKnockback > 0) stats.Add($"Knockback: +{item.WeaponKnockback}");
+                if (item.HitDebuff is HitDebuff debuff) stats.Add($"{debuff.Type}: {Number(debuff.Chance * 100)}% chance, for {Number(debuff.Seconds)} s");
                 AddNames(stats, "Ammo for", items.Where(i => i.RequiresAmmo && i.RequiredAmmoType == item.AmmoType).Select(i => i.Name));
             }
 

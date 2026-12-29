@@ -15,7 +15,7 @@ namespace TileMaster.UI
         private const int Gap = 4;
         // As wide as the mob, within these limits
         private const int MinWidth = 26;
-        private const int MaxWidth = 48;
+        private const int MaxWidth = 112;
 
         private static readonly Color BackColor = new Color(20, 20, 20);
         private static readonly Color HealthyColor = new Color(60, 200, 70);

@@ -83,6 +83,8 @@ namespace TileMaster.Entity
         /// For ammunition: whether it stays for a while in the block it hits (e.g., arrows), instead of disappearing.
         /// </summary>
         public bool SticksToBlocks { get; set; }
+        /// <summary>For ammunition: the status effect its hits give to mobs, or null. Only those that hurt over time do something to them.</summary>
+        public HitDebuff HitDebuff { get; set; }
         /// <summary>
         /// Defines the type of ammunition this item is (if IsAmmo is true).
         /// </summary>

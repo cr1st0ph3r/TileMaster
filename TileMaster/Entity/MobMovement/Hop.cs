@@ -14,6 +14,14 @@ namespace TileMaster.Entity.MobMovement
         private float hopTimer = 0f; // Timer for hop interval
         private readonly float hopInterval; // Seconds from the start of a hop to the next
         private bool isHopping = false; // Whether the mob is currently hopping
+        private float hopStartX;
+        private bool hitSomething; // Whether a block, or the side of water, was in the way of this hop
+
+        /// <summary>A hop that something stopped and that got less far than this (pixels) was in vain.</summary>
+        private static float MinHopDistance => 4 * Global.TileSize;
+
+        /// <summary>How many hops were in vain, because of a wall or a ceiling. Each one that wasn't takes one away. In the open there are none, wherever the target goes.</summary>
+        public int HopsInVain { get; set; }
 
         public Hop(float hopInterval = 0.8f)
         {
@@ -50,6 +58,8 @@ namespace TileMaster.Entity.MobMovement
                     mob.Jump();
                     isHopping = true;
                     hopTimer = 0f;
+                    hopStartX = mob.GetPosition().X;
+                    hitSomething = false;
                 }
             }
             else
@@ -63,6 +73,8 @@ namespace TileMaster.Entity.MobMovement
             if (mob.IsOnSolidBlock && isHopping)
             {
                 isHopping = false;
+                bool wasInVain = hitSomething && System.Math.Abs(mob.GetPosition().X - hopStartX) < MinHopDistance;
+                HopsInVain = System.Math.Max(0, HopsInVain + (wasInVain ? 1 : -1));
             }
 
             // 1.5 Check Ground (Prevent floating over pits)
@@ -95,6 +107,7 @@ namespace TileMaster.Entity.MobMovement
                     mob.SetPosition(new Vector2((hitTileX + 1) * Global.TileSize, position.Y));
                 }
                 // Obstacles need no jump of their own: the next hop goes over them
+                hitSomething = true;
                 mob.velocity.X = 0f;
             }
             else if (!isUnderwater && map.IsTouchingWater(testRectX, out int waterTop))
@@ -108,6 +121,7 @@ namespace TileMaster.Entity.MobMovement
                 else
                 {
                     mob.velocity.X = 0f;
+                    hitSomething = true;
                 }
             }
             else
@@ -140,6 +154,7 @@ namespace TileMaster.Entity.MobMovement
                 else if (mob.velocity.Y < 0)
                 {
                     // Head bump
+                    hitSomething = true;
                     mob.SetPosition(new Vector2(position.X, (hitTileY + 1) * Global.TileSize));
                 }
                 mob.velocity.Y = 0f;

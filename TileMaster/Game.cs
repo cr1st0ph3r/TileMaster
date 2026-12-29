@@ -73,6 +73,7 @@ namespace TileMaster
         private ProjectileManager projectiles;
         private BombManager bombs;
         private ExplosionManager explosions;
+        private FlameManager flames;
         private PlayerActions actions;
         private CommandManager commands;
         private AchievementManager achievements;
@@ -329,9 +330,19 @@ namespace TileMaster
             mobManager.SoundMade += (mob, sound) => soundManager.PlayAt(sound, mob.GetRectangle().Center.ToVector2(), player.GetRectangle().Center.ToVector2());
             mobManager.MobDamaged += ShowDamage;
             projectiles = new ProjectileManager(map, player, mobManager.Mobs);
+            projectiles.Shot += weapon =>
+            {
+                if (SoundManager.GetShotSound(weapon) is Sound sound) soundManager.Play(sound);
+            };
+            projectiles.Hit += projectile =>
+            {
+                if (SoundManager.GetImpactSound(projectile.AmmunitionItem) is Sound sound)
+                    soundManager.PlayAt(sound, projectile.GetRectangle().Center.ToVector2(), player.GetRectangle().Center.ToVector2());
+            };
             mobManager.Thrown += projectiles.Add;
             bombs = new BombManager(map, player, mobManager.Mobs);
             explosions = new ExplosionManager(Content);
+            flames = new FlameManager(Content);
             bombs.Exploded += (center, explosive) =>
             {
                 explosions.Add(center, explosive);
@@ -547,6 +558,7 @@ namespace TileMaster
             fogManager.Update(gameTime);
             leafManager.Update(gameTime, camera.VisibleArea);
             explosions.Update(gameTime);
+            flames.Update(gameTime);
             //update background
             backgroundManager.Update(gameTime, playerBiome);
             float elapsed = (float)gameTime.ElapsedGameTime.TotalMilliseconds;
@@ -723,6 +735,7 @@ namespace TileMaster
 
                 leafManager.Draw(spriteBatch);
                 mobManager.Draw(spriteBatch, GetLight);
+                foreach (var mob in mobManager.Mobs) flames.Draw(spriteBatch, mob);
                 projectiles.Draw(spriteBatch, GetLight);
                 bombs.Draw(spriteBatch, GetLight);
                 map.pickups.Draw(spriteBatch, map, _clock.Alpha);
@@ -731,6 +744,7 @@ namespace TileMaster
                 if (drawMap)
                 {
                     player.Draw(spriteBatch, GetLight(player));
+                    flames.Draw(spriteBatch, player);
                 }
                 explosions.Draw(spriteBatch, map.GetLightAt);
                 rainManager.Draw(spriteBatch, map.weather.Sunlight);

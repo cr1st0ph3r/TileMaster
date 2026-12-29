@@ -30,11 +30,16 @@ namespace TileMaster.Entity
         /// <summary>Those of who shot it at that moment, of the weapon and of the ammunition.</summary>
         public Bonuses Bonuses { get; init; } = new Bonuses();
         public float Knockback { get; set; }
+        /// <summary>Decides whether a hit gives the <see cref="Item.HitDebuff"/> of its item.</summary>
+        public Random Random { get; init; } = Random.Shared;
         /// <summary>The mobs it can hit. The list can change while it flies.</summary>
         public IReadOnlyList<Mob> Targets { get; init; } = Array.Empty<Mob>();
 
         /// <summary>The player it can hit, for those thrown by mobs, or null.</summary>
         public Player TargetPlayer { get; init; }
+
+        /// <summary>It hit a block, a mob or the player. Not raised when it only flew too far.</summary>
+        public event Action Hit;
 
         private float _stuckTimeLeft;
         /// <summary>Where the hitbox would be one step further, inside the block that holds it.</summary>
@@ -116,14 +121,16 @@ namespace TileMaster.Entity
                     {
                         IsActive = false;
                     }
+                    Hit?.Invoke();
                     return;
                 }
 
                 position = next;
                 rectangle = nextRectangle;
-                if (TryHitMob() || TryHitPlayer())
+                if (TryHitMob(map) || TryHitPlayer())
                 {
                     IsActive = false;
+                    Hit?.Invoke();
                     return;
                 }
             }
@@ -174,7 +181,7 @@ namespace TileMaster.Entity
             return direction * Knockback * 150f; // Scaling knockback
         }
 
-        private bool TryHitMob()
+        private bool TryHitMob(Map.Map map)
         {
             foreach (var mob in Targets)
             {
@@ -182,6 +189,7 @@ namespace TileMaster.Entity
                 {
                     int damage = Damage + Bonuses.GetBonusDamage(mob);
                     mob.TakeDamage(damage, GetKnockback(mob));
+                    AmmunitionItem.HitDebuff?.Apply(mob, map, Random);
                     return true;
                 }
             }

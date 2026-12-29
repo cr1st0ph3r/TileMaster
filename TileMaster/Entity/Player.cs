@@ -50,13 +50,6 @@ namespace TileMaster.Entity
         // Health is a whole number: the fraction recovered so far waits here
         private float _recoveredHealth;
 
-        private readonly Dictionary<StatusEffect, float> _effects = new Dictionary<StatusEffect, float>();
-
-        /// <summary>The status effects of the player, with the seconds left of each. They are not saved.</summary>
-        public IReadOnlyDictionary<StatusEffect, float> Effects => _effects;
-
-        private IEnumerable<StatusEffectRules> EffectRules => _effects.Keys.Select(StatusEffectRules.For);
-
         // The character is narrower than its 32x48 sprite frame. The hitbox spans the feet of the idle pose (pixels 7-24)
         // and is centered in the frame, so it also fits when the sprite is flipped. Position is the hitbox's top-left corner.
         private const int SpriteFrameWidth = 32;
@@ -143,9 +136,6 @@ namespace TileMaster.Entity
         public int EffectDefense => EffectRules.Sum(effect => effect.Defense);
 
         protected override bool IsImmuneToLava => ActiveBonuses.StopsLava;
-
-        public override IEnumerable<LightSource> GetLights() =>
-            base.GetLights().Concat(EffectRules.Where(effect => effect.Light != null).Select(effect => CreateLight(effect.Light)));
 
         /// <summary>What makes the ores around the player glow, or null if nothing does.</summary>
         public OreGlow? GetOreGlow()
@@ -278,23 +268,25 @@ namespace TileMaster.Entity
         private void LoseHealth(int damage, Vector2 knockback)
         {
             _immunityTimer = HurtImmunityDuration;
+            LoseHealthWithoutImmunity(damage, knockback);
+        }
+
+        private void LoseHealthWithoutImmunity(int damage, Vector2 knockback)
+        {
             _regenerationDelayTimer = RegenerationDelay;
             _recoveredHealth = 0f;
             base.TakeDamage(damage, knockback);
             Hurt?.Invoke();
         }
 
+        /// <summary>Without the immunity of a hit, or burning would protect the player from everything else.</summary>
+        protected override void HurtByEffects(int damage) => LoseHealthWithoutImmunity(damage, Vector2.Zero);
+
         public override void ApplyKnockback(Vector2 knockback)
         {
             // Replaces the speed: running into a mob would cancel most of the push
             velocity = knockback;
             _canCutJump = false;
-        }
-
-        /// <summary>Gives a status effect to the player. One they already have starts over, but never gets shorter.</summary>
-        public void AddEffect(StatusEffect effect, float seconds)
-        {
-            _effects[effect] = Math.Max(seconds, _effects.GetValueOrDefault(effect));
         }
 
         /// <summary>Drinks a potion, unless it would be wasted. The caller takes it from the inventory.</summary>
@@ -305,7 +297,7 @@ namespace TileMaster.Entity
             if (Health <= 0) return false;
             if (potion.Heals > 0)
             {
-                if (_effects.TryGetValue(StatusEffect.HealingCooldown, out float left))
+                if (Effects.TryGetValue(StatusEffect.HealingCooldown, out float left))
                     problem = $"You can't drink another healing potion for {(int)MathF.Ceiling(left)} s.";
                 else if (Health >= MaxHealth)
                     problem = "You are already at full health.";
@@ -318,16 +310,6 @@ namespace TileMaster.Entity
             Records.PotionsDrunk++;
             Drank?.Invoke();
             return true;
-        }
-
-        private void UpdateEffects(float dt)
-        {
-            if (_effects.Count == 0) return;
-            foreach (var effect in _effects.Keys.ToList())
-            {
-                _effects[effect] -= dt;
-                if (_effects[effect] <= 0) _effects.Remove(effect);
-            }
         }
 
         // From the tiles the player is in, like cobwebs
@@ -380,7 +362,7 @@ namespace TileMaster.Entity
             hasJumped = false;
             _canCutJump = false;
             _immunityTimer = 0f;
-            _effects.Clear();
+            ClearEffects();
             _swing.Cancel();
             Teleport(spawnPoint);
         }
@@ -726,7 +708,7 @@ namespace TileMaster.Entity
 
             _immunityTimer = Math.Max(0f, _immunityTimer - dt);
             Regenerate(dt);
-            UpdateEffects(dt);
+            UpdateEffects(dt, map);
             // The time it is immune after each hit sets the pace
             int damage = GetDamageFromTiles(map);
             if (damage > 0) TakeDamage(damage, Vector2.Zero);

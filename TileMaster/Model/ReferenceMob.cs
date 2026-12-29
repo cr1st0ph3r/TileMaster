@@ -50,9 +50,13 @@ namespace TileMaster.Model
         /// <summary>Played when it lands from a fall, see <see cref="Entity.Entity.MinFallHeight"/>, or null for none.</summary>
         public Sound? FallSound { get; set; }
         /// <summary>What it does to the player with each hit besides the damage, or null for nothing.</summary>
-        public MobDebuff HitDebuff { get; set; }
+        public HitDebuff HitDebuff { get; set; }
         /// <summary>What it throws at the player from a distance, or null when it only hits on contact.</summary>
         public MobThrow Throw { get; set; }
+        /// <summary>Whether it is a boss: no other mob appears on its own while it is alive, and it never leaves the player alone. See <see cref="Manager.MobManager.IsBossAlive"/>.</summary>
+        public bool IsBoss { get; set; }
+        /// <summary>The mobs it calls to help it, or null when it fights alone.</summary>
+        public MobSummon Summon { get; set; }
         /// <summary>When it appears on its own, or null when it never does. Needs the hitbox size.</summary>
         public MobSpawnRule Spawn { get; set; }
         /// <summary>What some of them carry, or null when they never carry anything.</summary>

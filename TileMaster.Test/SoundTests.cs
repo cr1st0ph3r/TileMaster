@@ -49,7 +49,7 @@ namespace TileMaster.Test
         public void EverySlime_SoundsOncePerHop()
         {
             var slimes = Global.ReferenceMobs.Where(mob => mob.Name.EndsWith("Slime")).ToList();
-            Assert.Equal(9, slimes.Count);
+            Assert.Equal(10, slimes.Count);
             foreach (var slime in slimes)
             {
                 var map = CreateMap();
@@ -61,7 +61,7 @@ namespace TileMaster.Test
                 mob.Target.SetPosition(new Vector2(180 * Tile, GroundRow * Tile));
 
                 int hops = 0;
-                for (int i = 0; i < 60 * 8; i++)
+                for (int i = 0; i < 60 * 12; i++)
                 {
                     float before = mob.velocity.Y;
                     mob.Update(Frame(1 / 60f), map);
@@ -147,6 +147,60 @@ namespace TileMaster.Test
                 player.Swing(item, Vector2.Zero);
                 Assert.Equal(new Sound?[] { IsSword(item) ? Sound.SwordSwing : null }, sounds);
             }
+        }
+
+        private static Entity.Item GetItem(Items item) => Global.ReferenceItems.Single(i => i.Id == (int)item);
+
+        [Theory]
+        [InlineData(Items.WoodenBow, Items.WoodenArrow, Sound.BowShot)]
+        [InlineData(Items.WoodenBow, Items.FireArrow, Sound.BowShot)]
+        [InlineData(Items.Slingshot, Items.Pebble, null)]
+        public void Bow_SoundsOncePerShot_AndTheSlingshotDoesnt(Items weapon, Items ammo, Sound? expected)
+        {
+            var projectiles = new ProjectileManager(CreateMap(), new Player(), new List<Mob>());
+            var sounds = new List<Sound?>();
+            projectiles.Shot += shot => sounds.Add(SoundManager.GetShotSound(shot));
+
+            projectiles.Shoot(GetItem(weapon), GetItem(ammo), new Vector2(500, 0));
+            Assert.Equal(new[] { expected }, sounds);
+        }
+
+        [Theory]
+        [InlineData(Items.WoodenArrow, false, Sound.ArrowHit)]
+        [InlineData(Items.WoodenArrow, true, Sound.ArrowHit)]
+        [InlineData(Items.FireArrow, false, Sound.ArrowHit)]
+        [InlineData(Items.FireArrow, true, Sound.ArrowHit)]
+        [InlineData(Items.Pebble, false, null)]
+        public void Arrow_SoundsOnce_WhenItHitsABlockOrAMob(Items ammo, bool atMob, Sound? expected)
+        {
+            var map = CreateMap();
+            var mobs = new MobManager(map, null, null);
+            var zombie = mobs.Spawn(Global.ReferenceMobs[(int)Mobs.Zombie], new Vector2(30 * Tile, GroundRow * Tile - 48));
+            var projectiles = new ProjectileManager(map, new Player(), mobs.Mobs);
+            var sounds = new List<Sound?>();
+            projectiles.Hit += hit => sounds.Add(SoundManager.GetImpactSound(hit.AmmunitionItem));
+
+            var velocity = atMob ? new Vector2(600, 0) : new Vector2(0, 600);
+            var start = new Vector2(27 * Tile, zombie.GetRectangle().Center.Y);
+            projectiles.Add(new Projectile(GetItem(ammo), start, velocity, 1600, 1, 0) { Targets = mobs.Mobs });
+            // Also while it is stuck
+            for (int i = 0; i < 60; i++) projectiles.Update(Frame(1 / 60f));
+
+            Assert.Equal(new[] { expected }, sounds);
+            Assert.Equal(atMob, zombie.WasAttacked);
+        }
+
+        [Fact]
+        public void Arrow_ThatHitsNothing_IsSilent()
+        {
+            var projectiles = new ProjectileManager(CreateMap(), new Player(), new List<Mob>());
+            int hits = 0;
+            projectiles.Hit += _ => hits++;
+            projectiles.Add(new Projectile(GetItem(Items.WoodenArrow), new Vector2(27 * Tile, 20 * Tile), new Vector2(600, 0), 100, 1, 0));
+            for (int i = 0; i < 60; i++) projectiles.Update(Frame(1 / 60f));
+
+            Assert.Empty(projectiles.Projectiles);
+            Assert.Equal(0, hits);
         }
 
         [Theory]

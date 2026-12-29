@@ -22,6 +22,11 @@ namespace TileMaster.Manager
 
         public IReadOnlyList<Projectile> Projectiles => _projectiles;
 
+        /// <summary>The player shot this weapon. Not raised for what mobs throw.</summary>
+        public event Action<Item> Shot;
+        /// <summary>One of them hit a block, a mob or the player.</summary>
+        public event Action<Projectile> Hit;
+
         /// <param name="mobs">Those that can be hit. The list can change afterwards.</param>
         public ProjectileManager(Map.Map map, Player player, IReadOnlyList<Mob> mobs)
         {
@@ -43,12 +48,17 @@ namespace TileMaster.Manager
             float maxDistance = weapon.RangedDistance * Global.TileSize;
             if (maxDistance <= 0) maxDistance = DefaultDistance;
 
-            _projectiles.Add(new Projectile(ammo, start, direction * weapon.RangedVelocity * VelocityScale, maxDistance,
+            Add(new Projectile(ammo, start, direction * weapon.RangedVelocity * VelocityScale, maxDistance,
                 weapon.WeaponDamage + ammo.WeaponDamage, weapon.WeaponKnockback + ammo.WeaponKnockback) { Targets = _mobs, Bonuses = _player.GetAttackBonuses(weapon, ammo) });
+            Shot?.Invoke(weapon);
         }
 
         /// <summary>Adds one that is already flying, like those thrown by mobs.</summary>
-        public void Add(Projectile projectile) => _projectiles.Add(projectile);
+        public void Add(Projectile projectile)
+        {
+            projectile.Hit += () => Hit?.Invoke(projectile);
+            _projectiles.Add(projectile);
+        }
 
         public void Update(GameTime step)
         {

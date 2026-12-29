@@ -5,7 +5,7 @@ using TileMaster.Entity.Enums;
 
 namespace TileMaster.Model
 {
-    /// <summary>What a status effect does to the player while it lasts. Without anything else it does nothing on its own.</summary>
+    /// <summary>What a status effect does to the player while it lasts. Mobs only get the light and the damage. Without anything else it does nothing on its own.</summary>
     /// <param name="icon">Name of the file of its icon, see <see cref="UI.ItemIcons"/>.</param>
     public sealed class StatusEffectRules(string icon) : Bonuses
     {
@@ -14,8 +14,11 @@ namespace TileMaster.Model
         /// <summary>Whether it is bad for the player, a debuff.</summary>
         public bool IsHarmful { get; private init; }
 
-        /// <summary>The light that the player gives off, as an item with only that, or null for none.</summary>
+        /// <summary>The light that who has it gives off, as an item with only that, or null for none.</summary>
         public Item Light { get; private init; }
+
+        /// <summary>Health lost each second. Neither armor nor having just been hit helps.</summary>
+        public int DamagePerSecond { get; private init; }
 
         /// <summary>Multiplies the colors of the player.</summary>
         public Color Tint { get; private init; } = Color.White;
@@ -33,7 +36,13 @@ namespace TileMaster.Model
             [StatusEffect.LavaWard] = new StatusEffectRules("UILavaWardPotion") { StopsLava = true },
             [StatusEffect.Spelunker] = new StatusEffectRules("UISpelunkerPotion") { OreGlowRadius = 20 },
             [StatusEffect.HealingCooldown] = new StatusEffectRules("UIHealingCooldown") { IsHarmful = true },
-            [StatusEffect.BrokenArmor] = new StatusEffectRules("UIBrokenArmor") { IsHarmful = true, DefenseFactor = 0.5f }
+            [StatusEffect.BrokenArmor] = new StatusEffectRules("UIBrokenArmor") { IsHarmful = true, DefenseFactor = 0.5f },
+            [StatusEffect.Burning] = new StatusEffectRules("UIBurning")
+            {
+                IsHarmful = true,
+                DamagePerSecond = 4,
+                Light = new Item { Name = "Flames", IsLightSource = true, IsFlickeringLight = true, LightColor = Color.Orange, LightIntensity = 0.8f }
+            }
         };
 
         public static StatusEffectRules For(StatusEffect effect) => Rules[effect];

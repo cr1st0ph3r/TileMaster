@@ -31,6 +31,36 @@
 /processorParam:Quality=Best
 /build:Audio/age_reached.wav
 
+#begin Audio/arrow_hit_1.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/arrow_hit_1.ogg
+
+#begin Audio/arrow_hit_2.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/arrow_hit_2.ogg
+
+#begin Audio/arrow_hit_3.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/arrow_hit_3.ogg
+
+#begin Audio/arrow_hit_4.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/arrow_hit_4.ogg
+
+#begin Audio/bow_usage.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/bow_usage.ogg
+
 #begin Audio/button_click.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor
@@ -282,6 +312,42 @@
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Audio/zombie_hurt_3.ogg
+
+#begin Entities/Giant Slime/Damage.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Giant Slime/Damage.png
+
+#begin Entities/Giant Slime/Giant Slime.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Giant Slime/Giant Slime.png
+
+#begin Entities/Giant Slime/Walk.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Giant Slime/Walk.png
 
 #begin Entities/Green Slime/Damage.png
 /importer:TextureImporter
@@ -2470,6 +2536,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Particles/Explosion.png
+
+#begin Particles/Flame.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Particles/Flame.png
 
 #begin Particles/ExplosionWater.png
 /importer:TextureImporter

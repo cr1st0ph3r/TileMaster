@@ -62,7 +62,7 @@ namespace TileMaster.Test
         [Fact]
         public void IsTheRarestEnemy_AndTheStrongestOutsideTheVoid()
         {
-            foreach (var other in _all.Where(m => m.Id != _guardian.Id && m.MobType == MobType.Enemy))
+            foreach (var other in _all.Where(m => m.Id != _guardian.Id && m.MobType == MobType.Enemy && !m.IsBoss))
             {
                 Assert.True(_guardian.Spawn.Chance <= other.Spawn.Chance, other.Name);
                 if (other.Spawn.Biome == Biome.Void) continue;

@@ -347,3 +347,9 @@
 			Torches now go out underwater, placed or in the hand of the player or a zombie, and burn again out of the water. Lanterns, fungus lamps and the mining helmet still work there.
 			Add red, green and blue glowsticks. They are thrown like bombs, light up the place where they land, also underwater, and disappear after 5 minutes. With gel they become sticky, and stay on the first surface they touch.
 29-12-2026 Picking up many of the same item in a row now shows one text that counts them, instead of one text for each.
+			Lava now sets the player and mobs on fire. They burn while they are in it and for 3 seconds more, and lose health even with armor. Flames flare up all over them. Water and rain put out the fire.
+			Fire arrows have a 50% chance to set the enemy they hit on fire for 3 seconds.
+			The bow now makes a sound when it shoots, and so do arrows when they hit a block or an enemy.
+			Add the first boss, the giant slime: four times as large as a green slime, with four times the health, and it jumps four times as high. It calls other slimes to help it.
+			While a boss is alive no other enemies or critters appear, until it or the player is defeated. Running away from it does not help. It does not appear on its own yet.
+			Bosses that get stuck, like under a roof or in a pit, now reappear 10 blocks higher or above the player, always on the screen. The giant slime never has more than 4 slimes to help it.

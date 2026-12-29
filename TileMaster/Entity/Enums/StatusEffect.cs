@@ -1,6 +1,6 @@
 namespace TileMaster.Entity.Enums
 {
-    /// <summary>What helps or hinders the player for a while. What each one does is in <see cref="Model.StatusEffectRules"/>.</summary>
+    /// <summary>What helps or hinders the player for a while. Mobs only suffer those that hurt over time, like <see cref="Burning"/>. What each one does is in <see cref="Model.StatusEffectRules"/>.</summary>
     public enum StatusEffect
     {
         Frozen = 0,
@@ -11,6 +11,8 @@ namespace TileMaster.Entity.Enums
         /// <summary>The time after a healing potion in which no other can be drunk.</summary>
         HealingCooldown = 5,
         Spelunker = 6,
-        BrokenArmor = 7
+        BrokenArmor = 7,
+        /// <summary>From lava and fire arrows. Goes out in water and in the rain.</summary>
+        Burning = 8
     }
 }

@@ -1542,6 +1542,9 @@ namespace TileMaster.Map
         public bool PutsOutFire(Point position) =>
             IsUnderwater(position.ToVector2()) && !GetTileAt(position.X / Global.TileSize, position.Y / Global.TileSize).IsLava;
 
+        /// <summary>Whether rain falls on a position in world pixels: nothing solid is above it, and no wall behind it. Snow doesn't count.</summary>
+        public bool IsRainedOn(Point position) => weather.IsRaining && RainManager.IsUnderOpenSky(this, position.ToVector2());
+
         /// <summary>Whether an area reaches into water. Lava doesn't count.</summary>
         /// <param name="area">In world pixels.</param>
         /// <param name="surface">Top of the highest water in the tiles of the area, in world pixels. It may go on above them.</param>

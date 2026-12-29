@@ -52,7 +52,9 @@ namespace TileMaster.Manager
             [Sound.Drink] = new Definition(new[] { "consume" }, 1f, 0.08f),
             [Sound.LevelUp] = new Definition(new[] { "level_up" }, 0.5f, 0f),
             [Sound.Explosion] = new Definition(new[] { "explosion" }, 0.8f, 0.12f),
-            [Sound.MenuClick] = new Definition(new[] { "button_click" }, 0.6f, 0.05f)
+            [Sound.MenuClick] = new Definition(new[] { "button_click" }, 0.6f, 0.05f),
+            [Sound.BowShot] = new Definition(new[] { "bow_usage" }, 0.8f, 0.08f),
+            [Sound.ArrowHit] = new Definition(new[] { "arrow_hit_1", "arrow_hit_2", "arrow_hit_3", "arrow_hit_4" }, 0.2f, 0.08f)
         };
 
         /// <summary>Seconds the background of a place takes to fade in or out.</summary>
@@ -174,6 +176,12 @@ namespace TileMaster.Manager
 
         /// <summary>What is heard with each swing of an item, or null for those that are silent. All the swords sound the same.</summary>
         public static Sound? GetSwingSound(Item item) => item.ToolAction == ToolAction.MeleeWeapon ? Sound.SwordSwing : null;
+
+        /// <summary>What is heard with each shot of a weapon, or null for those that are silent. Everything that shoots arrows sounds like a bow.</summary>
+        public static Sound? GetShotSound(Item weapon) => weapon.RequiredAmmoType == AmmoType.Arrow ? Sound.BowShot : null;
+
+        /// <summary>What is heard when a projectile hits a block or someone, or null for those that are silent.</summary>
+        public static Sound? GetImpactSound(Item ammo) => ammo.AmmoType == AmmoType.Arrow ? Sound.ArrowHit : null;
 
         /// <summary>Plays a sound made at a place in the world, in world pixels, as heard by the player.</summary>
         public void PlayAt(Sound sound, Vector2 source, Vector2 listener)

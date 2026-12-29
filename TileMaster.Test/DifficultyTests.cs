@@ -60,7 +60,7 @@ namespace TileMaster.Test
             player.SetPosition(new Vector2(200, 200));
             var reference = CreateReference();
             reference.AttackPower = 14;
-            reference.HitDebuff = new MobDebuff { Type = StatusEffect.Frozen, Seconds = 4 };
+            reference.HitDebuff = new HitDebuff { Type = StatusEffect.Frozen, Seconds = 4 };
             var mobs = new MobManager(TestHelper.CreateTestMap(), player, null) { Difficulty = difficulty };
             mobs.Spawn(reference, player.GetPosition());
 

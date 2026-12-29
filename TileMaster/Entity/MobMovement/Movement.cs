@@ -50,7 +50,7 @@ namespace TileMaster.Entity.MobMovement
             }
 
             Vector2 position = mob.GetPosition();
-            float distance = mob.Target.GetPosition().X - position.X;
+            float distance = GetDistanceToTarget(mob);
             int chaseDirection = Math.Abs(distance) <= TargetTolerance ? 0 : Math.Sign(distance);
 
             // Leaving, breaking a door and hitting the target are not being stuck
@@ -89,6 +89,10 @@ namespace TileMaster.Entity.MobMovement
             return chaseDirection;
         }
 
+        /// <summary>Horizontal pixels from the middle of the mob to that of its target, negative to the left. From their corners, large mobs would stop beside it.</summary>
+        private static float GetDistanceToTarget(Mob mob) =>
+            mob.Target.GetPosition().X + mob.Target.GetRectangle().Width / 2f - mob.GetPosition().X - mob.GetRectangle().Width / 2f;
+
         private void StopDetour()
         {
             _detourDirection = 0;
@@ -101,7 +105,7 @@ namespace TileMaster.Entity.MobMovement
         {
             // A target in the air may still land on the same platform
             bool isTargetNear = mob.Target != null && mob.Target.IsOnSolidBlock
-                && Math.Abs(mob.Target.GetPosition().X - mob.GetPosition().X) < VerticalChaseDistance;
+                && Math.Abs(GetDistanceToTarget(mob)) < VerticalChaseDistance;
             mob.IgnorePlatformsAbove = isTargetNear ? mob.Target.GetRectangle().Bottom : 0f;
         }
 

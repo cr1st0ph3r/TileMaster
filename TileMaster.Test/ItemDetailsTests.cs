@@ -21,7 +21,7 @@ namespace TileMaster.Test
         [InlineData(Items.Pebble, "Ammunition", "Ammo for: Slingshot")]
         [InlineData(Items.WoodenBow, "Ranged weapon", "Damage: 6", "Knockback: 2", "Range: up to 100 blocks", "Ammo: Wooden Arrow, Fire Arrow", "Use time: 0.8 s")]
         [InlineData(Items.WoodenArrow, "Ammunition", "Damage: +2", "Ammo for: Wooden Bow", "Used to make: Fire Arrow")]
-        [InlineData(Items.FireArrow, "Ammunition", "Damage: +6", "Ammo for: Wooden Bow", "Light: orange, flickering")]
+        [InlineData(Items.FireArrow, "Ammunition", "Damage: +6", "Burning: 50% chance, for 3 s", "Ammo for: Wooden Bow", "Light: orange, flickering")]
         [InlineData(Items.Pickaxe, "Tool", "Mining power: 20", "Use time: 0.25 s")]
         [InlineData(Items.Hammer, "Tool", "Use time: 1 s")]
         [InlineData(Items.Dirt, "Block", "Hardness: 30", "Used to make: Dirt Bomb")]

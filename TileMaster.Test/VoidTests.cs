@@ -439,7 +439,7 @@ namespace TileMaster.Test
             TestHelper.Initialize();
             var all = DataLoader.LoadMobs(Global.ReferenceItems);
             var mob = all[(int)type];
-            Assert.All(all.Where(other => other != mob && other.Name.EndsWith(kind)), other =>
+            Assert.All(all.Where(other => other != mob && !other.IsBoss && other.Name.EndsWith(kind)), other =>
             {
                 Assert.True(mob.Health >= other.Health * 2, other.Name);
                 Assert.True(mob.AttackPower > other.AttackPower * 1.5f, other.Name);

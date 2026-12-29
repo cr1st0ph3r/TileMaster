@@ -54,7 +54,7 @@ Achievements are things to accomplish, once in each world. They give nothing but
 | Something Special | Getting a [magical item](equipment-and-combat.md#magical-items), also a rare one |
 | Jack of All Trades | Making 25 different items by hand or at the crafting stations |
 | Prospector | Carrying every kind of ore at once |
-| Slime Time | Defeating one of each type of slime |
+| Slime Time | Defeating one of each type of slime, without the [giant one](mobs.md#bosses) |
 | Zombie Slayer | Defeating one of each type of zombie |
 | Meltdown | Defeating an evil snowman |
 | Monster Hunter | Defeating 100 enemies |
@@ -65,5 +65,5 @@ Achievements are things to accomplish, once in each world. They give nothing but
 
 Like for experience, enemies that only lava or cacti hurt don't count. An unlocked achievement stays so, also after taking off the armor. In worlds from before there were achievements, what the player has and their level count right away, but what they did before was not written down.
 
-- **New achievement**: add it to `Achievement.All`, with its progress and its goal. `AchievementManager` compares them twice per second. New slimes, zombies, ores and biomes become part of the goals on their own.
+- **New achievement**: add it to `Achievement.All`, with its progress and its goal. `AchievementManager` compares them twice per second. New slimes, zombies, ores and biomes become part of the goals on their own, but not bosses.
 - **What the player has done** is in `Player.Records` (`PlayerRecords`), which is saved with the player. Add there what a new achievement has to count.

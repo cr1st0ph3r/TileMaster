@@ -133,7 +133,7 @@ namespace TileMaster.Data
         /// </summary>
         /// <exception cref="JsonException">The JSON is malformed, or has unknown or repeated properties.</exception>
         /// <exception cref="System.IO.InvalidDataException">
-        /// A variant is of an item that doesn't exist, or that is itself a variant, an item has bonuses that would do nothing, a book has no text, or an explosive has no power or fuse, or can't create what it says, or a glowstick doesn't last.
+        /// A variant is of an item that doesn't exist, or that is itself a variant, an item has bonuses that would do nothing, a book has no text, or an explosive has no power or fuse, or can't create what it says, or a glowstick doesn't last, or a debuff has invalid values or would do nothing.
         /// </exception>
         public static List<Item> ParseItems(string json)
         {
@@ -161,6 +161,11 @@ namespace TileMaster.Data
                 if (item.Book != null && !item.Book.Any(paragraph => !string.IsNullOrWhiteSpace(paragraph))) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Book has no text.");
                 if (item.Explosive != null && !(item.Explosive.Power > 0 && item.Explosive.Fuse > 0)) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Power and the Fuse of its Explosive must be above 0.");
                 if (item.Glow != null && !(item.Glow.Seconds > 0)) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Seconds of its Glow must be above 0.");
+                if (item.HitDebuff != null)
+                {
+                    if (!item.HitDebuff.IsValid) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Seconds of its HitDebuff must be above 0, and its Chance above 0 and up to 1.");
+                    if (!item.IsAmmo || StatusEffectRules.For(item.HitDebuff.Type).DamagePerSecond == 0) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": its HitDebuff would do nothing, because it is not ammunition or the effect doesn't hurt mobs.");
+                }
                 if (item.Explosive?.Creates is TileType created && (item.Explosive.Amount <= 0 || (created != TileType.Water && !Global.ReferenceTiles[(int)created].IsSolid)))
                 {
                     throw new System.IO.InvalidDataException($"Item \"{item.Name}\": its Explosive must create water or a solid block, and an Amount above 0.");
@@ -286,7 +291,7 @@ namespace TileMaster.Data
         /// Reads mobs from JSON, finding the ids of the items they drop.
         /// </summary>
         /// <exception cref="JsonException">The JSON is malformed, or has missing, unknown or repeated properties.</exception>
-        /// <exception cref="System.IO.InvalidDataException">A drop, debuff, throw or spawn rule is not valid, e.g. it refers to an item that doesn't exist.</exception>
+        /// <exception cref="System.IO.InvalidDataException">A drop, debuff, throw, summon or spawn rule is not valid, e.g. it refers to an item that doesn't exist.</exception>
         public static List<ReferenceMob> ParseMobs(string json, IReadOnlyList<Item> items)
         {
             // Strict, so that a typo is reported instead of being ignored
@@ -296,7 +301,7 @@ namespace TileMaster.Data
 
             foreach (var mob in mobs)
             {
-                if (mob.HitDebuff != null && !(mob.HitDebuff.Seconds > 0)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the Seconds of HitDebuff must be above 0.");
+                if (mob.HitDebuff is { IsValid: false }) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the Seconds of HitDebuff must be above 0, and its Chance above 0 and up to 1.");
                 if (mob.Throw is MobThrow thrown)
                 {
                     Exception InvalidThrow(string problem) => new System.IO.InvalidDataException($"Mob \"{mob.Name}\", Throw: {problem}");
@@ -305,6 +310,17 @@ namespace TileMaster.Data
                     if (!(thrown.Speed > 0)) throw InvalidThrow("Speed must be above 0.");
                     if (!(thrown.Interval > 0)) throw InvalidThrow("Interval must be above 0.");
                     if (!(thrown.MinDistance >= 0 && thrown.MaxDistance > thrown.MinDistance)) throw InvalidThrow("MaxDistance must be above MinDistance, and neither below 0.");
+                }
+                if (mob.Summon is MobSummon summon)
+                {
+                    Exception InvalidSummon(string problem) => new System.IO.InvalidDataException($"Mob \"{mob.Name}\", Summon: {problem}");
+
+                    if (summon.Mobs.Count == 0) throw InvalidSummon("Mobs can't be empty.");
+                    if (!(summon.Interval > 0)) throw InvalidSummon("Interval must be above 0.");
+                    if (summon.Min < 1 || summon.Max < summon.Min) throw InvalidSummon("Min must be at least 1, and Max can't be less than Min.");
+                    if (summon.MaxAlive < 1) throw InvalidSummon("MaxAlive must be at least 1.");
+                    summon.References = summon.Mobs.Select(name => mobs.FirstOrDefault(m => m.Name == name) ?? throw InvalidSummon($"there is no mob \"{name}\".")).ToList();
+                    if (summon.References.Any(m => m.IsBoss)) throw InvalidSummon("a boss can't be called.");
                 }
                 if (mob.Spawn != null && !(mob.Spawn.RoostChance >= 0 && mob.Spawn.RoostChance <= 1)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": RoostChance must be from 0 to 1.");
                 if (mob.Spawn?.RoostChance > 0 && !mob.Flies) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": only mobs that fly can have a RoostChance.");

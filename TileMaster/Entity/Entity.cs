@@ -4,6 +4,7 @@ using TileMaster.Helper;
 using TileMaster.Manager;
 using System.Collections.Generic;
 using System.Linq;
+using TileMaster.Entity.Enums;
 using TileMaster.Model;
 
 namespace TileMaster.Entity
@@ -299,13 +300,17 @@ public int Health { get; protected set; }
         /// <summary>What it wears. Light sources among it light the way, whatever is in its hand.</summary>
         protected virtual IEnumerable<Item> WornItems => Enumerable.Empty<Item>();
 
-        /// <summary>The lights of the held item and of the worn ones.</summary>
+        /// <summary>The lights of the held item, of the worn ones and of the status effects.</summary>
         public virtual IEnumerable<LightSource> GetLights()
         {
             if (GetLight() is LightSource held) yield return held;
             foreach (var item in WornItems)
             {
                 if (item.IsLightSource) yield return CreateLight(item);
+            }
+            foreach (var effect in EffectRules)
+            {
+                if (effect.Light != null) yield return CreateLight(effect.Light);
             }
         }
 
@@ -376,9 +381,74 @@ public int Health { get; protected set; }
 
         /// <summary>What it loses for where it is: burnt by lava, or hurt by tiles like cactus. 0 if nothing hurts.</summary>
         protected int GetDamageFromTiles(Map.Map map) =>
-            !IsImmuneToLava && map.IsTouchingLava(GetRectangle()) ? LavaDamage
+            IsBurntByLava(map) ? LavaDamage
             : IsImmuneToContactDamage ? 0
             : map.GetContactDamage(GetRectangle());
+
+        private bool IsBurntByLava(Map.Map map) => !IsImmuneToLava && map.IsTouchingLava(GetRectangle());
+
+        /// <summary>Seconds that it goes on burning after it leaves the lava.</summary>
+        public const float LavaBurnSeconds = 3f;
+
+        /// <summary>Seconds between the losses of health from status effects.</summary>
+        private const float EffectDamageInterval = 1f;
+
+        // The first loss comes after half the interval, so the last one is never cut off by the end of the effect
+        private float _effectDamageTimer = EffectDamageInterval / 2f;
+
+        private readonly Dictionary<StatusEffect, float> _effects = new Dictionary<StatusEffect, float>();
+
+        /// <summary>Its status effects, with the seconds left of each. They are not saved.</summary>
+        public IReadOnlyDictionary<StatusEffect, float> Effects => _effects;
+
+        protected IEnumerable<StatusEffectRules> EffectRules => _effects.Keys.Select(StatusEffectRules.For);
+
+        /// <summary>Whether water or rain puts out its flames, and keeps it from catching fire.</summary>
+        public bool IsTooWetToBurn(Map.Map map) =>
+            map.PutsOutFire(rectangle.Center) || map.IsRainedOn(new Point(rectangle.Center.X, rectangle.Top));
+
+        public bool IsBurning => _effects.ContainsKey(StatusEffect.Burning);
+
+        /// <summary>Gives it a status effect. One it already has starts over, but never gets shorter.</summary>
+        public void AddEffect(StatusEffect effect, float seconds)
+        {
+            _effects[effect] = System.Math.Max(seconds, _effects.GetValueOrDefault(effect));
+        }
+
+        protected void ClearEffects() => _effects.Clear();
+
+        /// <summary>Call in each step: ends the effects whose time is over, sets it on fire in lava, and hurts it for those that do.</summary>
+        protected void UpdateEffects(float dt, Map.Map map)
+        {
+            foreach (var effect in _effects.Keys.ToList())
+            {
+                _effects[effect] -= dt;
+                if (_effects[effect] <= 0) _effects.Remove(effect);
+            }
+
+            bool isInLava = IsBurntByLava(map);
+            if ((IsBurning || isInLava) && IsTooWetToBurn(map)) _effects.Remove(StatusEffect.Burning);
+            // Starts over all the time, so it only runs out once it is out of the lava
+            else if (isInLava) AddEffect(StatusEffect.Burning, LavaBurnSeconds);
+
+            // The lava itself already hurts, and much more
+            int damage = isInLava ? 0 : EffectRules.Sum(effect => effect.DamagePerSecond);
+            if (damage == 0)
+            {
+                _effectDamageTimer = EffectDamageInterval / 2f;
+                return;
+            }
+            _effectDamageTimer -= dt;
+            if (_effectDamageTimer > 0) return;
+            _effectDamageTimer += EffectDamageInterval;
+            // Armor doesn't help
+            if (Health > 0) HurtByEffects(damage + Defense);
+        }
+
+        /// <summary>Takes the damage of its status effects.</summary>
+        protected virtual void HurtByEffects(int damage)
+        {
+        }
 
         /// <summary>Raised each time it loses health, with how much.</summary>
         public event System.Action<Entity, int> Damaged;

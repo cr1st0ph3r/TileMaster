@@ -67,7 +67,8 @@ namespace TileMaster.Model
 
         private static IEnumerable<ReferenceMob> Enemies => Global.ReferenceMobs.Where(mob => mob.MobType == MobType.Enemy);
 
-        private static IEnumerable<ReferenceMob> OfFamily(MobFamily family) => Global.ReferenceMobs.Where(mob => mob.Family == family);
+        // Without the bosses, which are not just one more type
+        private static IEnumerable<ReferenceMob> OfFamily(MobFamily family) => Global.ReferenceMobs.Where(mob => mob.Family == family && !mob.IsBoss);
 
         private static bool IsOre(Item item) => item.IsTile && Global.ReferenceTiles[item.TileId].IsOre;
     }

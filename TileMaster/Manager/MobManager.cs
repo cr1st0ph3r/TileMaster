@@ -51,6 +51,24 @@ namespace TileMaster.Manager
         /// </summary>
         public const float MaxOffScreenTime = 15f;
 
+        /// <summary>Seconds a boss can be off-screen before it comes back to the player. Longer than its jumps, which can go above the screen.</summary>
+        public const float BossReturnTime = 5f;
+
+        /// <summary>Seconds after which a boss that neither gets anywhere nor touches the player is stuck, like under a roof or in a pit. Only if blocks stop it, see <see cref="BossStuckHops"/>.</summary>
+        public const float BossStuckTime = 5f;
+
+        /// <summary>How many hops of a boss have to be in vain for it to be stuck, see <see cref="Hop.HopsInVain"/>.</summary>
+        private const int BossStuckHops = 2;
+
+        /// <summary>How far (tiles) a boss has to get to not be stuck. More than mobs go back and forth when they can't reach the player.</summary>
+        private const int BossProgressTiles = Movement.MaxDetourTiles + 2;
+
+        /// <summary>How far (tiles) above the place where it was stuck a boss reappears.</summary>
+        public const int BossEscapeTiles = 10;
+
+        /// <summary>How fast the mobs that another one calls jump out of it to the sides, in pixels per second.</summary>
+        private const float SummonedSpeed = 150f;
+
         /// <summary>Time without spawns after loading or respawning, for the chunks and the lighting to be ready.</summary>
         private const float InitialSpawnDelay = 5f;
 
@@ -68,6 +86,9 @@ namespace TileMaster.Manager
         private bool wasDaylight;
 
         public IReadOnlyList<Mob> Mobs => mobs;
+
+        /// <summary>Whether there is a boss. Until it is defeated, or the player is, no other mob appears on its own: only those it calls.</summary>
+        public bool IsBossAlive => mobs.Exists(mob => mob.IsBoss);
 
         /// <summary>Changes how often enemies appear, how hard they hit and what they leave. Can change at any time.</summary>
         public Difficulty Difficulty { get; set; } = Difficulty.Normal;
@@ -161,6 +182,12 @@ namespace TileMaster.Manager
                     map.Notify($"{mob.Name} defeated", Color.OrangeRed, 1.7f);
                     continue;
                 }
+                if (mob.IsBoss && IsOutsidePersistenceArea(mob, persistenceArea))
+                {
+                    // It waits there, where the map may not be loaded, until there is a place for it near the player
+                    mob.OffScreenTime = BossReturnTime;
+                    continue;
+                }
                 // Despawn any mob that wandered too far from the screen (also catches mobs that left the map)
                 if (IsOutsidePersistenceArea(mob, persistenceArea))
                 {
@@ -174,7 +201,7 @@ namespace TileMaster.Manager
                 mob.OffScreenTime = mob.IsRoosting || mob.GetRectangle().Intersects(screen) ? 0f : mob.OffScreenTime + (float)gameTime.ElapsedGameTime.TotalSeconds;
                 if (mob.MobType == MobType.Enemy)
                 {
-                    if (mob.OffScreenTime > (mob.IsRetreating ? 0f : MaxOffScreenTime))
+                    if (!mob.IsBoss && mob.OffScreenTime > (mob.IsRetreating ? 0f : MaxOffScreenTime))
                     {
                         mobs.RemoveAt(i);
                         continue;
@@ -182,18 +209,144 @@ namespace TileMaster.Manager
                     if (!mob.IsRetreating) mob.Target = player;
                 }
                 mob.Update(gameTime, map);
+                if (mob.IsBoss) FreeStuckBoss(mob, (float)gameTime.ElapsedGameTime.TotalSeconds, visibleArea);
                 HitDoor(mob, (float)gameTime.ElapsedGameTime.TotalSeconds);
                 HurtPlayerOnContact(mob);
                 ThrowAtPlayer(mob, (float)gameTime.ElapsedGameTime.TotalSeconds);
+                CallForHelp(mob, (float)gameTime.ElapsedGameTime.TotalSeconds);
             }
 
             spawnTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             if (spawnTimer <= 0)
             {
                 spawnTimer = SpawnInterval;
-                SpawnMobs(visibleArea, persistenceArea);
+                if (IsBossAlive) BringBackBosses(visibleArea);
+                else SpawnMobs(visibleArea, persistenceArea);
             }
             return drops;
+        }
+
+        /// <summary>Puts the bosses that the player left behind above them again, so running away doesn't end the fight.</summary>
+        private void BringBackBosses(Rectangle visibleArea)
+        {
+            foreach (var mob in mobs)
+            {
+                if (!mob.IsBoss || mob.OffScreenTime < BossReturnTime) continue;
+                // It may not fit anywhere, like around a narrow cave. Then it tries again later
+                if (TryFindPlaceAbovePlayer(mob, visibleArea, out Vector2 position)) Reappear(mob, position);
+            }
+        }
+
+        /// <summary>
+        /// Looks for the closest place to the player, on the screen and up to <see cref="BossEscapeTiles"/> above them, where a boss fits.
+        /// Those with nothing between them and the player come first.
+        /// </summary>
+        private bool TryFindPlaceAbovePlayer(Mob boss, Rectangle visibleArea, out Vector2 position)
+        {
+            const int MinTilesAbove = 4;
+            Rectangle target = player.GetRectangle();
+            Rectangle size = boss.GetRectangle();
+            foreach (bool needsSight in new[] { true, false })
+            {
+                for (int column = 0; column * Global.TileSize <= visibleArea.Width; column++)
+                {
+                    foreach (int side in column == 0 ? new[] { 1 } : new[] { 1, -1 })
+                    {
+                        for (int row = BossEscapeTiles; row >= MinTilesAbove; row--)
+                        {
+                            var bounds = new Rectangle(target.Center.X - size.Width / 2 + side * column * Global.TileSize,
+                                target.Top - row * Global.TileSize - size.Height, size.Width, size.Height);
+                            // Its top can be above the screen, because it falls into view
+                            if (bounds.Left < Math.Max(0, visibleArea.Left) || bounds.Right > visibleArea.Right || bounds.Top < 0 || bounds.Bottom <= visibleArea.Top) continue;
+                            if (!IsFreeAndDark(bounds, 1f) || needsSight && !CanSeePlayer(bounds.Center.ToVector2())) continue;
+
+                            position = new Vector2(bounds.X, bounds.Y);
+                            return true;
+                        }
+                    }
+                }
+            }
+            position = Vector2.Zero;
+            return false;
+        }
+
+        private static void Reappear(Mob boss, Vector2 position)
+        {
+            boss.Teleport(position);
+            boss.velocity = Vector2.Zero;
+            boss.OffScreenTime = 0f;
+            boss.ProgressPosition = null;
+            boss.TimeWithoutProgress = 0f;
+            if (boss.Movement is Hop hop) hop.HopsInVain = 0;
+        }
+
+        /// <summary>
+        /// Lets a boss that is stuck reappear above where it was, so it can't be trapped and shot from a distance. If it doesn't fit there,
+        /// or it fell back to where it was stuck before, it reappears above the player instead.
+        /// </summary>
+        private void FreeStuckBoss(Mob boss, float dt, Rectangle visibleArea)
+        {
+            if (boss.Movement is not Hop hop) return;
+
+            float progressDistance = BossProgressTiles * Global.TileSize;
+            Vector2 position = boss.GetPosition();
+            boss.TimeWithoutProgress += dt;
+
+            // Only where it stands counts: jumping in place is no progress
+            bool gotSomewhere = boss.IsOnSolidBlock && (boss.ProgressPosition is not Vector2 last || Vector2.Distance(last, position) >= progressDistance);
+            bool touchesPlayer = boss.GetRectangle().Intersects(player.GetRectangle());
+            if (gotSomewhere) boss.ProgressPosition = position;
+            if (gotSomewhere || touchesPlayer)
+            {
+                boss.TimeWithoutProgress = 0f;
+                hop.HopsInVain = 0;
+                // It got away from there, so the next time is a new one
+                if (touchesPlayer || boss.StuckPosition is Vector2 old && Vector2.Distance(old, position) >= progressDistance) boss.StuckPosition = null;
+            }
+            // Around a player who dodges it, it doesn't get far either, but nothing is in its way
+            if (boss.TimeWithoutProgress < BossStuckTime || hop.HopsInVain < BossStuckHops) return;
+
+            // Where it stood, because it may be high in a jump now
+            Vector2 stuckAt = boss.ProgressPosition ?? position;
+            bool isStuckAgain = boss.StuckPosition is Vector2 before && Vector2.Distance(before, stuckAt) < progressDistance;
+            boss.StuckPosition = stuckAt;
+
+            Rectangle above = boss.GetRectangle();
+            above.Y -= BossEscapeTiles * Global.TileSize;
+            if (!isStuckAgain && above.Top >= 0 && IsFreeAndDark(above, 1f)) Reappear(boss, new Vector2(position.X, above.Y));
+            else if (TryFindPlaceAbovePlayer(boss, visibleArea, out Vector2 place)) Reappear(boss, place);
+            // Without a place for it, it tries again after a while
+            else boss.TimeWithoutProgress = 0f;
+        }
+
+        /// <summary>Lets a mob with a <see cref="ReferenceMob.Summon"/> rule call others now and then, while it stands on the screen. They jump out of it to both sides.</summary>
+        private void CallForHelp(Mob mob, float dt)
+        {
+            if (mob.Summon == null || mob.Health < 1) return;
+
+            if (mob.SummonCooldown > 0) mob.SummonCooldown -= dt;
+            if (mob.SummonCooldown > 0 || !mob.IsOnSolidBlock || mob.OffScreenTime > 0) return;
+
+            mob.SummonCooldown = mob.Summon.Interval;
+            // Also counts those of other bosses, and those left by a defeated one
+            int limit = Math.Min(mob.Summon.MaxAlive, Rules.GetEnemyLimit(mob.Summon.MaxAlive));
+            int room = limit - mobs.FindAll(other => other.SummonedBy != null).Count;
+            int count = Math.Min(room, random.Next(mob.Summon.Min, mob.Summon.Max + 1));
+            if (count <= 0) return;
+
+            Rectangle bounds = mob.GetRectangle();
+            for (int i = 0; i < count; i++)
+            {
+                var reference = mob.Summon.References[random.Next(mob.Summon.References.Count)];
+                // Inside of it, where there are no blocks
+                float side = (i + 0.5f) / count; // from 0 to 1
+                var position = new Vector2(bounds.Left + (bounds.Width - reference.HitboxWidth) * side, bounds.Center.Y - reference.HitboxHeight / 2);
+                var helper = Spawn(reference, position, level: PickLevel(reference, position));
+                helper.SummonedBy = mob;
+                helper.Jump();
+                helper.velocity.X = (side * 2f - 1f) * SummonedSpeed;
+            }
+            map.Notify($"{mob.Name} calls for help!", Color.OrangeRed, 1.7f);
         }
 
         /// <summary>Adds the item the mob carries, and those of its <see cref="Mob.Drops"/> that chance and the age of the player allow.</summary>
@@ -315,7 +468,7 @@ namespace TileMaster.Manager
 
             int direction = playerBounds.Center.X < mobBounds.Center.X ? -1 : 1;
             player.TakeDamage(damage, new Vector2(ContactKnockback.X * direction, ContactKnockback.Y));
-            if (mob.HitDebuff != null) player.AddEffect(mob.HitDebuff.Type, mob.HitDebuff.Seconds);
+            mob.HitDebuff?.Apply(player, map, random);
             // A hit always does at least 1, so not without the bonus
             int returned = player.ActiveBonuses.AttackerDamage;
             if (returned > 0) mob.TakeDamage(returned, Vector2.Zero);
@@ -335,7 +488,7 @@ namespace TileMaster.Manager
             if (!mob.CanThrow || damage <= 0 || mob.IsRetreating || !mob.IsOnSolidBlock || mob.OffScreenTime > 0 || player.Health <= 0) return;
 
             float distance = Vector2.Distance(GetThrowStart(mob), player.GetRectangle().Center.ToVector2()) / Global.TileSize;
-            if (distance < mob.Throw.MinDistance || distance > mob.Throw.MaxDistance || !CanSeePlayer(mob)) return;
+            if (distance < mob.Throw.MinDistance || distance > mob.Throw.MaxDistance || !CanSeePlayer(GetThrowStart(mob))) return;
 
             mob.StartThrow(player);
         }
@@ -359,10 +512,9 @@ namespace TileMaster.Manager
             return new Projectile(mob.ThrownItem, start, velocity, maxDistance, damage, mob.Throw.Knockback) { TargetPlayer = player };
         }
 
-        /// <summary>Whether no block is on the straight line from the mob to the player.</summary>
-        private bool CanSeePlayer(Mob mob)
+        /// <summary>Whether no block is on the straight line from a place, in world pixels, to the player.</summary>
+        private bool CanSeePlayer(Vector2 start)
         {
-            Vector2 start = GetThrowStart(mob);
             Vector2 way = player.GetRectangle().Center.ToVector2() - start;
             int steps = (int)MathF.Ceiling(way.Length() / (Global.TileSize / 2f));
             for (int i = 0; i <= steps; i++)

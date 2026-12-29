@@ -1,4 +1,4 @@
-# Generates the sprites of the slime variants, by swapping the colors of the blue slime.
+# Generates the sprites of the slime variants, by swapping the colors of the blue slime, and the giant slime, which is the green one enlarged.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateSlimeSprites.ps1
 #
 # Reads Entities\Slime\{Slime,Walk,Damage}.png and writes the same three for each variant, to
@@ -65,4 +65,23 @@ foreach ($name in $variants.Keys) {
         $result.Dispose()
         $source.Dispose()
     }
+}
+
+# The giant slime: each pixel of the green one becomes a square
+$scale = 4
+$dir = Join-Path $EntitiesDir 'Giant Slime'
+New-Item -ItemType Directory -Force $dir | Out-Null
+foreach ($sprite in 'Green Slime', 'Walk', 'Damage') {
+    $source = [System.Drawing.Bitmap]::new((Join-Path $EntitiesDir "Green Slime\$sprite.png"))
+    $result = [System.Drawing.Bitmap]::new($source.Width * $scale, $source.Height * $scale)
+    for ($y = 0; $y -lt $result.Height; $y++) {
+        for ($x = 0; $x -lt $result.Width; $x++) {
+            $result.SetPixel($x, $y, $source.GetPixel([Math]::Floor($x / $scale), [Math]::Floor($y / $scale)))
+        }
+    }
+    $file = if ($sprite -eq 'Green Slime') { 'Giant Slime' } else { $sprite }
+    $path = Join-Path $dir "$file.png"
+    if (-not (Test-SameImage $result $path)) { $result.Save($path) }
+    $result.Dispose()
+    $source.Dispose()
 }

@@ -751,5 +751,43 @@
       { "Item": "Ring of Might", "Chance": 0.005 },
       { "Item": "Ring of War", "Chance": 0.005 }
     ]
+  },
+  {
+    "Id": 22,
+    "Name": "Giant Slime",
+    "Family": "Slime",
+    "IsBoss": true,
+    "Movement": "Hop",
+    "MoveSpeed": 130,
+    "JumpVelocity": 700,
+    "HopInterval": 2.2,
+    "JumpSound": "SlimeJump",
+    "IdleFrames": 4,
+    "WalkFrames": 4,
+    "WalkFrameSpeed": 0.35,
+    "DamageFrames": 1,
+    "HitboxWidth": 112,
+    "HitboxHeight": 80,
+    "MobType": 0,
+    "Health": 140,
+    "AttackPower": 10,
+    "Defense": 2,
+    "Summon": {
+      "Mobs": [ "Slime", "Green Slime", "Sand Slime", "Ice Slime" ],
+      "Interval": 8,
+      "Min": 2,
+      "Max": 3,
+      "MaxAlive": 4
+    },
+    "Drops": [
+      { "Item": "Gel", "Min": 10, "Max": 15 },
+      { "Item": "Pebble", "Min": 5, "Max": 10 },
+      { "Item": "Tree Seed", "Min": 2, "Max": 4 },
+      { "Item": "Copper Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
+      { "Item": "Tin Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
+      { "Item": "Iron Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
+      { "Item": "Ring of Vigor", "Chance": 0.01 },
+      { "Item": "Ring of Peace", "Chance": 0.01 }
+    ]
   }
 ]

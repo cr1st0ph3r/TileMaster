@@ -66,8 +66,8 @@ namespace TileMaster.Entity
         /// <summary>Seconds until it can hit a door again. Kept by <see cref="MobManager"/>.</summary>
         public float DoorCooldown { get; set; }
 
-        /// <summary>What it gives to the player with each hit, or null.</summary>
-        public MobDebuff HitDebuff { get; private set; }
+        /// <summary>What its hits give to the player, or null.</summary>
+        public HitDebuff HitDebuff { get; private set; }
 
         /// <summary>See <see cref="ReferenceMob.Throw"/>.</summary>
         public MobThrow Throw { get; private set; }
@@ -89,6 +89,25 @@ namespace TileMaster.Entity
         public bool IsThrowing => _windUpLeft > 0;
 
         public bool CanThrow => Throw != null && !IsThrowing && _throwCooldown <= 0;
+
+        /// <summary>See <see cref="ReferenceMob.IsBoss"/>.</summary>
+        public bool IsBoss { get; private set; }
+
+        /// <summary>Where a boss last stood after getting somewhere, and the seconds since then. Kept by <see cref="MobManager"/>.</summary>
+        public Vector2? ProgressPosition { get; set; }
+        public float TimeWithoutProgress { get; set; }
+
+        /// <summary>Where a boss was the last time it was stuck, or null. Kept by <see cref="MobManager"/>.</summary>
+        public Vector2? StuckPosition { get; set; }
+
+        /// <summary>See <see cref="ReferenceMob.Summon"/>.</summary>
+        public MobSummon Summon { get; private set; }
+
+        /// <summary>Seconds until it can call for help again. Kept by <see cref="MobManager"/>.</summary>
+        public float SummonCooldown { get; set; }
+
+        /// <summary>The mob that called this one to help it, or null.</summary>
+        public Mob SummonedBy { get; set; }
 
         private Item _wornItem;
 
@@ -140,6 +159,9 @@ namespace TileMaster.Entity
                 ThrowPower = LevelRules.GetMobAttack(Throw.Damage, level);
                 ThrownItem = new Item { Name = Throw.Name, Texture = content?.Load<Texture2D>($"Entities/{reference.Name}/{Throw.Name}") };
             }
+            IsBoss = reference.IsBoss;
+            Summon = reference.Summon;
+            SummonCooldown = Summon?.Interval ?? 0f;
             _wornItem = reference.WornItem == null ? null : Global.ReferenceItems[reference.WornItemId];
             if (reference.HeldItem != null) _hand = new Vector2(reference.HeldItem.HandX, reference.HeldItem.HandY);
             MoveSpeed = reference.MoveSpeed;
@@ -200,6 +222,7 @@ namespace TileMaster.Entity
             base.Update(gameTime, map);
             TrackFall(map);
             UpdateHeldLight(map);
+            UpdateEffects((float)gameTime.ElapsedGameTime.TotalSeconds, map);
             HurtByTiles(gameTime, map);
             UpdateIdleSound(gameTime);
             // It may still slide while it throws to the other side
@@ -263,6 +286,8 @@ namespace TileMaster.Entity
             _tileDamageTimer = TileDamageInterval;
             LoseHealth(damage, Vector2.Zero);
         }
+
+        protected override void HurtByEffects(int damage) => LoseHealth(damage, Vector2.Zero);
 
         private void UpdateAnimation(GameTime gameTime)
         {

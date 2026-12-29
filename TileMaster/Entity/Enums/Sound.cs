@@ -19,6 +19,8 @@ namespace TileMaster.Entity.Enums
         Drink,
         LevelUp,
         Explosion,
-        MenuClick
+        MenuClick,
+        BowShot,
+        ArrowHit
     }
 }
