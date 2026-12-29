@@ -198,7 +198,7 @@ namespace TileMaster.Test
             {
                 var player = new TestPlayer(start, floor);
                 Run(player, 60, 0.1f);
-                for (int i = 0; i < 60; i++)
+                for (int i = 0; i < 90; i++)
                 {
                     Run(player, 60, 0f, key);
                     AssertStandsOn(floor, player);
@@ -220,9 +220,9 @@ namespace TileMaster.Test
 
             var player = new TestPlayer(Column - 4, GroundRow);
             Run(player, fps, 0.1f);
-            Run(player, fps, 0.6f, Keys.D);
+            Run(player, fps, 0.8f, Keys.D);
             AssertStandsOn(GroundRow - 1, player);
-            Run(player, fps, 0.8f, Keys.A);
+            Run(player, fps, 1.1f, Keys.A);
             Run(player, fps, 0.5f);
             AssertStandsOn(GroundRow, player);
         }

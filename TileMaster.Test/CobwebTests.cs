@@ -62,12 +62,12 @@ namespace TileMaster.Test
         [Fact]
         public void Player_WalksAtHalfSpeedInside_AndAtFullSpeedOnceOut()
         {
-            float normal = Walk(CreatePlayer(), CreateGround(), 30);
+            float normal = Walk(CreatePlayer(), CreateGround(), 60);
 
             var map = CreateGround();
             Fill(map, TileType.Cobweb, 0, GroundY - 3, 30, GroundY - 1);
             var player = CreatePlayer();
-            float slowed = Walk(player, map, 30);
+            float slowed = Walk(player, map, 60);
             Assert.True(normal > 100f, $"walked only {normal}");
             Assert.InRange(slowed / normal, 0.45f, 0.55f);
             Assert.Equal(0.5f, player.SpeedFactor);

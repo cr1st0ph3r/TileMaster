@@ -45,7 +45,7 @@ Items are normal, magical or rare (`Quality` in `Items.json`). Magical ones have
 | Slime Slayer | Wooden Sword | +5 damage against slimes |
 | Ring of Vigor | | +1 health per second while health comes back |
 | Ring of Might | | +1 damage with any weapon |
-| Ring of Swiftness | | +1 walking speed, in tiles per second (about 5%) |
+| Ring of Swiftness | | +1 walking speed, in tiles per second (about 7%) |
 | Ring of Resilience | | +1 defense |
 | Ring of Peace | | Enemies appear 10% less often |
 | Ring of War | | Enemies appear 10% more often |
@@ -91,6 +91,10 @@ Items (`Items.json`), item sets (`ItemSets.json`) and [status effects](#status-e
 What is worn gives its bonuses while it is worn, a set while it is complete, and a weapon while it is in the hand. Those of ammunition only count for its own hits, so it can only have `BonusDamage`. A shot keeps the bonuses that the player had when shooting. An item with a bonus that would do nothing, like a material, is reported when the game starts, and so are unknown properties.
 
 - **New kind of bonus**: add a property to `Bonuses`, say in `Bonuses.Combine` what several do together, describe it in `BonusDetails`, and use it where it matters from `Player.ActiveBonuses`. Then it works everywhere, and shows in the details of the items and in the stats of the player. The tests fail if it is not combined or described.
+
+## Walking
+
+The player gains speed little by little, so a short press of a key is a small step, and slides a little after letting go. Turning around brakes at the same time. Full speed (`Player.WalkSpeed`) is almost 14 tiles per second, and takes a third of a second to reach (`Player.SecondsToFullSpeed`). It is kept low on purpose, to leave room for items that make the player faster, with the bonuses `Speed` and `SpeedFactor`. These also raise how fast speed is gained, so the time to full speed stays the same.
 
 ## Ranged weapons
 

@@ -305,7 +305,7 @@ namespace TileMaster.Test
             float startX = (key == Keys.D ? 6 : 19) * Global.TileSize;
             var player = new TestPlayer(new Vector2(startX, GroundRow * Global.TileSize - PlayerHeight));
 
-            Walk(player, map, key, 0.75f, fps); // 225px, the hill is 80px wide
+            Walk(player, map, key, 1f, fps); // about 220px, the hill is 80px wide
 
             float x = player.GetPosition().X;
             if (key == Keys.D) Assert.True(x > 15 * Global.TileSize, $"Stuck at X {x}");

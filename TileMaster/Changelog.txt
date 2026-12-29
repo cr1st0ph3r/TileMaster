@@ -353,3 +353,5 @@
 			Add the first boss, the giant slime: four times as large as a green slime, with four times the health, and it jumps four times as high. It calls other slimes to help it.
 			While a boss is alive no other enemies or critters appear, until it or the player is defeated. Running away from it does not help. It does not appear on its own yet.
 			Bosses that get stuck, like under a roof or in a pit, now reappear 10 blocks higher or above the player, always on the screen. The giant slime never has more than 4 slimes to help it.
+			The player now gains speed little by little when walking, so a short press of a key is a small step. The full speed is about a quarter lower than before.
+			The player no longer hovers just above the ground after walking up a slope.

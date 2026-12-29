@@ -113,7 +113,7 @@ namespace TileMaster.Test
             Run(player, 60, 2f);
 
             float before = player.GetPosition().X;
-            Run(player, 60, 0.3f, x > 300 ? Keys.A : Keys.D);
+            Run(player, 60, 0.5f, x > 300 ? Keys.A : Keys.D);
             Assert.True(Math.Abs(player.GetPosition().X - before) > 30);
         }
     }

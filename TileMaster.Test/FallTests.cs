@@ -168,7 +168,7 @@ namespace TileMaster.Test
             for (int x = 5; x < 10; x++) _map.SetTile(_map.GetTileAt(x, 30), (int)TileType.Dirt);
             _player.Teleport(new Vector2(6 * Tile, 30 * Tile - PlayerHeight));
             Run(0.2f, fps);
-            Run(2f, fps, Keys.D);
+            Run(2.7f, fps, Keys.D);
 
             Assert.True(_player.GetPosition().Y > 50 * Tile, $"only got to {_player.GetPosition()}");
             Assert.Equal(0, _falls);

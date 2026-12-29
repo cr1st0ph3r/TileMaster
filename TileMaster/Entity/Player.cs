@@ -243,8 +243,9 @@ namespace TileMaster.Entity
                 .Max(item => item.Age) ?? Age.Copper;
 
         public Player()
-        {   //the height of the player in blocks
-            this.Height = 3;
+        {
+            this.MoveSpeed = WalkSpeed;
+            this.Height = 3; //the height of the player in blocks
             this.MaxHealth = BaseHealth;
             this.Health = MaxHealth;
         }
@@ -311,6 +312,21 @@ namespace TileMaster.Entity
             Drank?.Invoke();
             return true;
         }
+
+        /// <summary>Walking speed without bonuses, in pixels per second. Leaves room for items that make the player faster.</summary>
+        public const float WalkSpeed = 220f;
+
+        /// <summary>Seconds of walking to get from standing to full speed, so a short press only moves the player a little.</summary>
+        public const float SecondsToFullSpeed = 0.35f;
+
+        /// <summary>The part of the walking speed that is left in water.</summary>
+        private const float WaterSpeedFactor = 0.9f;
+
+        // Whether the player walked or swam to a side in this step
+        private bool _isWalking;
+
+        // The side of the wall the player pushed against in the last step: 1 is right, -1 left, 0 none
+        private int _pushedWallSide;
 
         // From the tiles the player is in, like cobwebs
         private float _tileSpeedFactor = 1f;
@@ -753,6 +769,8 @@ namespace TileMaster.Entity
             // compute current grid indices from current position (needed by InputHelper)
             UpdateGridPosition(map);
 
+            _isWalking = false;
+
             // process input first (decides velocity / intent)
             if (!InterruptInput)
             {
@@ -792,7 +810,8 @@ namespace TileMaster.Entity
 
                 // Drag: 10% every 1/60 s, whatever the frame rate
                 float drag = MathF.Pow(0.9f, dt * 60f);
-                velocity.X *= drag;
+                // Walk already counts the water, and drag would eat up what it gains each step
+                if (!_isWalking) velocity.X *= drag;
                 // not while leaping out, or the player could not get onto the shore
                 if (IsHeadUnderwater || velocity.Y > 0) velocity.Y *= drag;
             }
@@ -836,6 +855,7 @@ namespace TileMaster.Entity
                     else if (velocity.X < 0)
                         position.X = (hitTileX + 1) * Global.TileSize;
 
+                    if (_isWalking) _pushedWallSide = Math.Sign(velocity.X);
                     velocity.X = 0f;
                 }
                 else
@@ -973,6 +993,14 @@ namespace TileMaster.Entity
                     float delta = tileTop - bottom;
 
                     const float snapTolerance = 3f;
+                    // Just above the ground, like after the push at the top of a slope. The player counts as supported there, so gravity would not finish the way
+                    float gap = tileTop + Global.TileSize - bottom;
+                    if (gap <= snapTolerance && HasFlatGround(map, tileBelowIdx + 1))
+                    {
+                        tileTop += Global.TileSize;
+                        delta = gap;
+                    }
+
                     if (Math.Abs(delta) <= snapTolerance)
                     {
                         position.Y = tileTop - rectangle.Height;
@@ -992,6 +1020,19 @@ namespace TileMaster.Entity
 
             UpdateAnimation(gameTime);
 
+        }
+
+        /// <summary>Whether a foot is over a block or platform of the row, and none is over a slope in the row above it.</summary>
+        private bool HasFlatGround(Map.Map map, int row)
+        {
+            bool found = false;
+            for (int x = rectangle.Left / Global.TileSize; x <= (rectangle.Right - 1) / Global.TileSize; x++)
+            {
+                if (map.GetTileAt(x, row - 1)?.IsSlope == true) return false;
+                var tile = map.GetTileAt(x, row);
+                found |= tile != null && (PlatformHelper.Supports(tile, this) || tile.IsOccupied && !tile.IsSlope);
+            }
+            return found;
         }
 
         private void UpdateStationaryState(GameTime gameTime, Map.Map map)
@@ -1031,8 +1072,29 @@ namespace TileMaster.Entity
                 _animationManager.Play(_animations["Idle"]);
 
             // The steps are as fast as the player
-            _animationManager.Update(SpeedFactor == 1f ? gameTime : new GameTime(gameTime.TotalGameTime, gameTime.ElapsedGameTime * SpeedFactor));
+            float pace = _animationManager.CurrentAnimation == _animations["Walk"] ? Math.Abs(velocity.X) / MoveSpeed : SpeedFactor;
+            _animationManager.Update(pace == 1f ? gameTime : new GameTime(gameTime.TotalGameTime, gameTime.ElapsedGameTime * pace));
             _animationManager.Position = position - SpriteOffset;
+        }
+
+        /// <summary>Gains speed to a side little by little, up to the walking speed. Turning around also brakes.</summary>
+        private void Walk(int direction, float dt)
+        {
+            _isWalking = true;
+            float topSpeed = MoveSpeed * SpeedFactor * (IsInWater ? WaterSpeedFactor : 1f);
+            float speed = velocity.X * direction; // negative while still moving the other way
+
+            // Collisions use whole pixels. In the air, less than one in this step would miss the opening of a tunnel on the way past it
+            if (!IsOnSolidBlock && _pushedWallSide == direction && speed >= 0f) speed = Math.Max(speed, Math.Min(topSpeed, 1f / dt));
+
+            // Faster than it can walk, like after a hit or when entering a cobweb
+            if (speed > topSpeed) speed = Math.Max(topSpeed, speed - Friction * dt);
+            else
+            {
+                if (speed < 0f) speed = Math.Min(0f, speed + Friction * dt);
+                speed = Math.Min(topSpeed, speed + topSpeed / SecondsToFullSpeed * dt);
+            }
+            velocity.X = speed * direction;
         }
 
         // linear momentum left/right (friction)
@@ -1055,19 +1117,27 @@ namespace TileMaster.Entity
         {
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
+            int wallSide = 0;
+
             // move right
             if (InputHelper.HandleMovingRight(player, map, keyboardState))
             {
-                velocity.X = MoveSpeed * SpeedFactor;
+                Walk(1, dt);
             }
 
             // move left
             else if (InputHelper.HandleMovingLeft(player, map, keyboardState))
             {
-                velocity.X = -MoveSpeed * SpeedFactor;
+                Walk(-1, dt);
             }
-
-            ApplyFriction(dt);
+            else
+            {
+                ApplyFriction(dt);
+                // With a key held it only gets here when there is a wall
+                if (keyboardState.IsKeyDown(Keys.D)) wallSide = 1;
+                else if (keyboardState.IsKeyDown(Keys.A)) wallSide = -1;
+            }
+            _pushedWallSide = wallSide;
 
             if (velocity.Y >= 0f || IsInWater) _canCutJump = false;
             if (_canCutJump && keyboardState.IsKeyUp(Keys.Space))

@@ -29,7 +29,6 @@ namespace TileMaster.Test
                     animations.Add(name, new Animation(null, 1));
                 typeof(Player).GetField("_animations", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(this, animations);
                 _animationManager = new AnimationManager(animations["Idle"]);
-                InterruptInput = true; // the tests give the keys themselves
                 SetPosition(start);
             }
 
@@ -61,8 +60,7 @@ namespace TileMaster.Test
             var time = new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1.0 / framesPerSecond));
             for (int frame = 0; frame < seconds * framesPerSecond; frame++)
             {
-                player.Input(time, player, map, new KeyboardState(keys));
-                player.Update(time, map);
+                player.Update(time, map, new KeyboardState(keys));
             }
         }
 
