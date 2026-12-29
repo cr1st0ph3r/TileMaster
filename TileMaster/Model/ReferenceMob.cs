@@ -31,6 +31,8 @@ namespace TileMaster.Model
         public int DoorDamage { get; set; }
         /// <summary>Whether tiles that hurt when touched, like cactus, do nothing to it. Lava still burns it.</summary>
         public bool ImmuneToContactDamage { get; set; }
+        /// <summary>Whether lava does nothing to it, and it can't be set on fire. Slimes also hop across it like they do on water.</summary>
+        public bool ImmuneToLava { get; set; }
         public MobType MobType { get; set; }
         /// <summary>What kind of mob it is, for the items that do more damage to some. Null if it is of none.</summary>
         public MobFamily? Family { get; set; }

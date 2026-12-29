@@ -119,7 +119,15 @@ namespace TileMaster.Map
             [TileType.AmethystCrystal] = new Color(196, 142, 244),
             [TileType.CitrineCrystal] = new Color(250, 206, 104),
             [TileType.CrystalSapling] = new Color(214, 222, 242),
-            [TileType.QuartzWoodBlock] = new Color(178, 174, 204)
+            [TileType.QuartzWoodBlock] = new Color(178, 174, 204),
+            [TileType.Ash] = new Color(92, 80, 76),
+            [TileType.Basalt] = new Color(56, 48, 52),
+            [TileType.AshGrass] = new Color(206, 84, 32),
+            [TileType.TallAshGrass] = new Color(232, 128, 52),
+            [TileType.AshTrunk] = new Color(66, 46, 42),
+            [TileType.AshLeaf] = new Color(222, 96, 34),
+            [TileType.AshWoodBlock] = new Color(118, 107, 103),
+            [TileType.BasaltBrick] = new Color(96, 44, 36)
         };
 
         /// <summary>The color of every possible cell.</summary>

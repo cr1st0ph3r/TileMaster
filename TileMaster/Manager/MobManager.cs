@@ -611,7 +611,7 @@ namespace TileMaster.Manager
             return false;
         }
 
-        /// <summary>Whether a mob belongs to the biome of a tile, or to that of the player if its rule says so. Those without a biome belong everywhere but in the void, which only has its own.</summary>
+        /// <summary>Whether a mob belongs to the biome of a tile, or to that of the player if its rule says so. Those without a biome belong everywhere but in the void and the underworld, which only have their own.</summary>
         private bool IsAtHome(ReferenceMob reference, int x, int y)
         {
             if (reference.Spawn.UsesPlayerBiome && player != null)
@@ -620,7 +620,7 @@ namespace TileMaster.Manager
                 (x, y) = ((int)place.X / Global.TileSize, (int)place.Y / Global.TileSize);
             }
             var biome = Map.BiomeFinder.GetBiome(map, x, y);
-            return reference.Spawn.Biome is Biome home ? biome == home : biome != Biome.Void;
+            return reference.Spawn.Biome is Biome home ? biome == home : biome is not (Biome.Void or Biome.Underworld);
         }
 
         /// <summary>Whether a mob fits in <paramref name="bounds"/> (world pixels), standing on a block, out of the water and of cacti, and in the dark.</summary>

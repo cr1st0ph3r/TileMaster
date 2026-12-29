@@ -45,6 +45,9 @@ namespace TileMaster.Manager
         /// <summary>The light lava gives, from every tile that has some.</summary>
         private static readonly Vector3 LavaLight = new Vector3(1f, 0.5f, 0.15f);
 
+        /// <summary>The light of the fires behind the caverns at the bottom of the map, see <see cref="Global.EmberRows"/>.</summary>
+        private static readonly Vector3 EmberLight = new Vector3(0.72f, 0.4f, 0.22f);
+
         private readonly Map.Map map;
 
         // State used by the main thread to decide when to run a pass
@@ -194,6 +197,7 @@ namespace TileMaster.Manager
             // 0. Snapshot the region once so the passes below don't repeat tile lookups
             for (int ly = 0; ly < h; ly++)
             {
+                bool isNearEmbers = ry + ly >= map.TilesHigh - Global.EmberRows && map.GetLayer(ry + ly) == Layer.Underworld;
                 for (int lx = 0; lx < w; lx++)
                 {
                     int i = ly * w + lx;
@@ -225,6 +229,11 @@ namespace TileMaster.Manager
                             if (RaiseTo(ref light[i], glow)) lightQueue.Enqueue(i);
                             if (RaiseTo(ref backgroundLight[i], glow)) backgroundLightQueue.Enqueue(i);
                         }
+                    }
+                    if (isNearEmbers && !solid[i] && bgTile is { TileId: (int)TileType.Air })
+                    {
+                        if (RaiseTo(ref light[i], EmberLight)) lightQueue.Enqueue(i);
+                        if (RaiseTo(ref backgroundLight[i], EmberLight)) backgroundLightQueue.Enqueue(i);
                     }
                     if (tile?.PlacedItem != null && tile.PlacedItem.IsLightSource)
                     {

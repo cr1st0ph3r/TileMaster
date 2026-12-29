@@ -24,6 +24,9 @@
         QuartzSlime = 19,
         QuartzGuardian = 20,
         RaincoatZombie = 21,
-        GiantSlime = 22
+        GiantSlime = 22,
+        LavaSlime = 23,
+        LavaZombie = 24,
+        LavaBat = 25
     }
 }

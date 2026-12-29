@@ -20,8 +20,8 @@ namespace TileMaster.Model
         /// <summary>The highest layer where it can appear, or null for all of them. It also appears in those below.</summary>
         public Layer? TopLayer { get; set; }
 
-        /// <summary>The only biome where it can appear, or null for anywhere. The fungal one and the geodes are only in the caves, the void is in both, and the others only on the surface layer.
-        /// Mobs without one don't appear in the void.</summary>
+        /// <summary>The only biome where it can appear, or null for anywhere. The fungal one, the geodes and the underworld are only in the caves, the void is in both, and the others only on the surface layer.
+        /// Mobs without one don't appear in the void, nor in the underworld.</summary>
         public Biome? Biome { get; set; }
 
         /// <summary>Whether it only appears while it rains where the player is, with or without fog. Snow doesn't count.</summary>

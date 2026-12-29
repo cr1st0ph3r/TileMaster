@@ -95,6 +95,14 @@
         CitrineCrystal = 89,
         CrystalSapling = 90,
         QuartzWoodBlock = 91,
-        Rope = 92
+        Rope = 92,
+        Ash = 93,
+        Basalt = 94,
+        AshGrass = 95,
+        TallAshGrass = 96,
+        AshTrunk = 97,
+        AshLeaf = 98,
+        AshWoodBlock = 99,
+        BasaltBrick = 100
     }
 }

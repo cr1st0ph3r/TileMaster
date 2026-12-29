@@ -11,6 +11,8 @@ namespace TileMaster.Entity.Enums
         /// <summary>The dark and barren ground of the void. The only one both on the surface and underground.</summary>
         Void = 4,
         /// <summary>The inside of a geode, of any color. Only underground.</summary>
-        Geode = 5
+        Geode = 5,
+        /// <summary>The caverns of ash and fire at the very bottom of the world. Not the same as <see cref="Layer.Underworld"/>, which is all of the depths.</summary>
+        Underworld = 6
     }
 }

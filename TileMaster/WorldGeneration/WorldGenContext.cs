@@ -53,6 +53,8 @@ namespace TileMaster.WorldGeneration
         public List<Cavern> Caverns { get; } = new List<Cavern>();
         /// <summary>The huge chambers in the middle of the fungal biome, which also covers part of the caves around them. They are in <see cref="Caverns"/> too.</summary>
         public List<Cavern> FungalCaverns { get; } = new List<Cavern>();
+        /// <summary>The caverns of the underworld, from left to right. They are not in <see cref="Caverns"/>.</summary>
+        public List<UnderworldCavern> UnderworldCaverns { get; } = new List<UnderworldCavern>();
         /// <summary>None of the caves open them, nor the rock right around them, see <see cref="Carve"/>.</summary>
         public List<Geode> Geodes { get; } = new List<Geode>();
         /// <summary>Middle of each sealed air pocket with moss.</summary>

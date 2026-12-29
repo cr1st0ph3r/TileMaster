@@ -1031,5 +1031,94 @@
     "IsClimbable": true,
     "Color": "White",
     "Hardness": 10
+  },
+  {
+    "Id": 93,
+    "Name": "Ash",
+    "TextureName": "Ash",
+    "TileId": 93,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 50
+  },
+  {
+    "Id": 94,
+    "Name": "Basalt",
+    "TextureName": "Basalt",
+    "TileId": 94,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 120
+  },
+  {
+    "Id": 95,
+    "Name": "AshGrass",
+    "TextureName": "Ash",
+    "LightColorName": "OrangeRed",
+    "LightIntensity": 0.7,
+    "TileId": 95,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 50
+  },
+  {
+    "Id": 96,
+    "Name": "TallAshGrass",
+    "TextureName": "TallAshGrass",
+    "LightColorName": "OrangeRed",
+    "LightIntensity": 0.7,
+    "TileId": 96,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 10
+  },
+  {
+    "Id": 97,
+    "Name": "AshTrunk",
+    "TextureName": "TreeTrunk",
+    "DropItem": "Ash Wood",
+    "DropMin": 1,
+    "DropMax": 3,
+    "BonusDropItem": "Tree Seed",
+    "BonusDropChance": 0.1,
+    "TileId": 97,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 400
+  },
+  {
+    "Id": 98,
+    "Name": "AshLeaf",
+    "TextureName": "TreeLeaf",
+    "TileId": 98,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 100
+  },
+  {
+    "Id": 99,
+    "Name": "AshWoodBlock",
+    "TextureName": "AshWoodBlock",
+    "TileId": 99,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 30
+  },
+  {
+    "Id": 100,
+    "Name": "BasaltBrick",
+    "TextureName": "BasaltBrick",
+    "TileId": 100,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 100
   }
 ]

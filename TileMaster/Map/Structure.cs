@@ -139,5 +139,68 @@ namespace TileMaster.Map
                 "###############"
             }, new[] { Layer.Underworld })
         };
+
+        /// <summary>
+        /// Those that stand on the floor of the caverns of the underworld, in the open. They have a chest like those of the caves, but no
+        /// given entrance: time opened enough holes in them.
+        /// </summary>
+        public static readonly Structure[] Underworld =
+        {
+            new Structure("Keep", TileType.BasaltBrick, TileType.BasaltBrick, new[]
+            {
+                "# # #         # # #",
+                "#####         #####",
+                "#...#         #...#",
+                "#...#         #...#",
+                "#...# # # # # #...#",
+                "#...###########...#",
+                "#===...........===#",
+                "#.................#",
+                "#.................#",
+                "#....=========....#",
+                "#.................#",
+                "..................#",
+                "............C.....#",
+                "..................#",
+                "###################"
+            }, new[] { Layer.Underworld }),
+            new Structure("Temple", TileType.BasaltBrick, TileType.BasaltBrick, new[]
+            {
+                "         RRR         ",
+                "      RRRRRRRRR      ",
+                "   RRRRRRRRRRRRRRR   ",
+                " RRRRRRRRRRRRRRRRRRR ",
+                "  #...#.......#...#  ",
+                "  #...#.......#...#  ",
+                "  #...#.......#...#  ",
+                "  #...#.......#...#  ",
+                "  #...#..C....#...#  ",
+                "  #...#.......#...#  ",
+                " ################### ",
+                "#####################"
+            }, new[] { Layer.Underworld }),
+            new Structure("Spire", TileType.BasaltBrick, TileType.BasaltBrick, new[]
+            {
+                "    #    ",
+                "   ###   ",
+                "  #...#  ",
+                "  #...#  ",
+                "  #...#  ",
+                "  #===#  ",
+                " #.....# ",
+                " #.....# ",
+                " #.....# ",
+                " #=====# ",
+                "#.......#",
+                "#.......#",
+                "#.......#",
+                "#=======#",
+                "#.......#",
+                "........#",
+                "....C...#",
+                "........#",
+                "#########"
+            }, new[] { Layer.Underworld })
+        };
     }
 }

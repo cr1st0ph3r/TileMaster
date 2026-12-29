@@ -33,6 +33,9 @@ namespace TileMaster.Map
         /// <summary>The dead trees of the void, which the common trees become on its ground. They share the sapling and the seeds.</summary>
         public static readonly TreeSpecies Void = new TreeSpecies(TileType.VoidTrunk, TileType.VoidLeaf, TileType.Sapling);
 
+        /// <summary>The burning trees of the underworld, which the common trees become on its ground. They share the sapling and the seeds.</summary>
+        public static readonly TreeSpecies Ash = new TreeSpecies(TileType.AshTrunk, TileType.AshLeaf, TileType.Sapling);
+
         /// <summary>
         /// The ipes, trees of the genus Handroanthus, which lose their leaves to bloom: H. albus (yellow),
         /// H. heptaphyllus (pink), H. impetiginosus (purple) and H. roseoalbus (white). They only grow on grass.
@@ -80,12 +83,12 @@ namespace TileMaster.Map
         public static bool IsTrunk(int? tileId) => 
             tileId == (int)TileType.TreeTrunk || tileId == (int)TileType.BorealTrunk || tileId == (int)TileType.PalmTrunk ||
             tileId == (int)TileType.IpeTrunk || tileId == (int)TileType.FungalTrunk || tileId == (int)TileType.VoidTrunk ||
-            tileId == (int)TileType.CrystalTrunk;
+            tileId == (int)TileType.CrystalTrunk || tileId == (int)TileType.AshTrunk;
 
         /// <summary>Whether a tile is part of a crown: leaves, blossoms, crystals or the cap of a mushroom.</summary>
         public static bool IsLeaf(int? tileId) =>
             tileId == (int)TileType.TreeLeaf || tileId == (int)TileType.SnowyPineLeaf || tileId == (int)TileType.FungalCap ||
-            tileId == (int)TileType.VoidLeaf || (tileId >= (int)TileType.QuartzCrystal && tileId <= (int)TileType.CitrineCrystal) ||
+            tileId == (int)TileType.VoidLeaf || tileId == (int)TileType.AshLeaf || (tileId >= (int)TileType.QuartzCrystal && tileId <= (int)TileType.CitrineCrystal) ||
             (tileId >= (int)TileType.YellowIpeBlossom && tileId <= (int)TileType.WhiteIpeBlossom);
 
         /// <summary>Whether a tile is one of the leaves that shears cut. Blossoms count, but not the caps of mushrooms, nor crystals.</summary>
@@ -97,11 +100,12 @@ namespace TileMaster.Map
         /// <summary>Whether the foot of a grown tree can stand on a block, including the bare soil that grass left.</summary>
         public bool StandsOn(int soilId) => IsCrystal ? Geode.IsQuartz(soilId) : this == Fungal
             ? (TileType)soilId is TileType.Mud or TileType.FungalGrass
-            : (TileType)soilId is TileType.Dirt or TileType.DirtWithGrass or TileType.Sand or TileType.Snow or TileType.VoidDirt or TileType.VoidGrass;
+            : (TileType)soilId is TileType.Dirt or TileType.DirtWithGrass or TileType.Sand or TileType.Snow or TileType.VoidDirt or TileType.VoidGrass
+                or TileType.Ash or TileType.AshGrass;
 
-        /// <summary>Whether the sapling can be planted on a block. Only the common trees have kinds that grow on sand, on snow and in the void.</summary>
+        /// <summary>Whether the sapling can be planted on a block. Only the common trees have kinds that grow on sand, on snow, in the void and in the underworld.</summary>
         public bool GrowsOn(int soilId) => IsCrystal ? Geode.IsQuartz(soilId) : this == Fungal
             ? soilId == (int)TileType.FungalGrass
-            : soilId == (int)TileType.DirtWithGrass || (this == Common && (TileType)soilId is TileType.Sand or TileType.Snow or TileType.VoidGrass);
+            : soilId == (int)TileType.DirtWithGrass || (this == Common && (TileType)soilId is TileType.Sand or TileType.Snow or TileType.VoidGrass or TileType.AshGrass);
     }
 }

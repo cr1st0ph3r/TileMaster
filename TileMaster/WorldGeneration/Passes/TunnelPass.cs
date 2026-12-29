@@ -25,6 +25,26 @@ namespace TileMaster.WorldGeneration.Passes
                 float maxRadius = 2.5f + 1.7f * random.NextSingle();
                 Brush.Tunnel(context, a.X, a.Y, b.X, b.Y, 1.7f, maxRadius, random.Next(), context.Carve);
             }
+            LinkUnderworld(context, random);
+        }
+
+        /// <summary>
+        /// Digs three ways down into each cavern of the underworld, from the caverns closest to them: one to the floor at each end,
+        /// and one through the ceiling.
+        /// </summary>
+        private static void LinkUnderworld(WorldGenContext context, Random random)
+        {
+            if (context.Caverns.Count == 0) return;
+
+            foreach (var target in context.UnderworldCaverns)
+            {
+                float middle = target.CenterX + (random.NextSingle() - 0.5f) * target.Width / 2;
+                foreach (var (x, y) in new[] { (target.Left + 6f, target.CenterY), (middle, target.Top + 8f), (target.Right - 6f, target.CenterY) })
+                {
+                    var from = context.Caverns.MinBy(cavern => Distance(cavern.X, cavern.Y, x, y));
+                    Brush.Tunnel(context, from.X, from.Y, x, y, 1.7f, 3f, random.Next(), context.Carve);
+                }
+            }
         }
 
         public static float Distance(float x1, float y1, float x2, float y2)

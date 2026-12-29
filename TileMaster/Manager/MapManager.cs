@@ -359,10 +359,13 @@ namespace TileMaster.Manager
             reportProgress?.Invoke("Building structures");
             var random = new System.Random(seed);
             var reserved = StructureGenerator.GetReservedColumns(StructureGenerator.Generate(map, random), map.TilesWide);
-            var buildings = StructureGenerator.GetReservedAreas(StructureGenerator.GenerateUnderground(map, random, chunk =>
+            void AddMissingBackground(Chunk chunk)
             {
                 if (chunk.BackgroundTiles == null) AddBackground(chunk, world);
-            }));
+            }
+            var underground = StructureGenerator.GenerateUnderground(map, random, AddMissingBackground);
+            StructureGenerator.GenerateUnderworld(map, random, world.UnderworldCaverns.Select(cavern => cavern.Bounds), underground, AddMissingBackground);
+            var buildings = StructureGenerator.GetReservedAreas(underground);
 
             reportProgress?.Invoke("Planting trees");
             WorldDecorator.PlantTrees(map, random, reserved);
@@ -371,6 +374,7 @@ namespace TileMaster.Manager
             WorldDecorator.PlantVoid(map, random, reserved);
             WorldDecorator.PlantFungalTrees(map, random);
             WorldDecorator.PlantCrystalTrees(map, random);
+            WorldDecorator.PlantAshTrees(map, random, buildings);
 
             // After the trees, which need full blocks under them
             reportProgress?.Invoke("Smoothing slopes");

@@ -106,6 +106,36 @@ namespace TileMaster.Map
             return feet.Count;
         }
 
+        /// <summary>The least distance between the burning trees, sideways and up and down.</summary>
+        private const int AshTreeGapX = 9;
+        private const int AshTreeGapY = 6;
+
+        /// <summary>
+        /// Plants burning trees on the ash grass of the underworld.
+        /// Must be called at the same time as <see cref="PlantTrees"/>.
+        /// </summary>
+        /// <param name="reserved">Areas that stay clear, with buildings.</param>
+        /// <returns>The number of trees planted.</returns>
+        public static int PlantAshTrees(Map map, Random random, IReadOnlyList<Rectangle> reserved)
+        {
+            var feet = new List<(int X, int Y)>();
+            for (int y = map.TilesHigh / 2; y < map.TilesHigh; y++)
+            {
+                for (int x = 0; x < map.TilesWide; x++)
+                {
+                    if (map.GetTileAt(x, y)?.TileId != (int)TileType.AshGrass) continue;
+                    if (map.GetTileAt(x, y - 1) is not CollisionTile foot || foot.TileId != (int)TileType.Air || foot.Water > 0) continue;
+                    if (reserved.Any(area => x >= area.Left - AshTreeGapX && x < area.Right + AshTreeGapX && y >= area.Top && y <= area.Bottom)) continue;
+
+                    // Some of the places stay empty, or they would be in rows
+                    if (random.Next(5) != 0) continue;
+                    if (feet.Exists(other => Math.Abs(other.X - x) < AshTreeGapX && Math.Abs(other.Y - y) < AshTreeGapY)) continue;
+                    if (FeatureGenerator.PlantTree(map, x, y - 1, random)) feet.Add((x, y));
+                }
+            }
+            return feet.Count;
+        }
+
         /// <summary>The least distance between crystal trees, sideways and up and down.</summary>
         private const int CrystalTreeGapX = 11;
         private const int CrystalTreeGapY = 4;
@@ -148,7 +178,8 @@ namespace TileMaster.Map
         public static int HangCobwebs(Map map, Random random)
         {
             // Not from slopes, which are open towards the corner
-            bool IsWall(int x, int y) => IsFullBlock(map, x, y);
+            // They would burn in the underworld
+            bool IsWall(int x, int y) => IsFullBlock(map, x, y) && (TileType)map.GetTileAt(x, y).TileId is not (TileType.Ash or TileType.AshGrass or TileType.Basalt or TileType.BasaltBrick);
 
             int hung = 0;
             for (int y = 1; y < map.TilesHigh; y++)
@@ -550,9 +581,10 @@ namespace TileMaster.Map
                        // They are made of stone, and would be in the way of the fungal trees
                        tile.TileId != (int)TileType.Mud &&
                        tile.TileId != (int)TileType.FungalGrass &&
-                       // Nor do stones of another color belong in the geodes and the void
+                       // Nor do stones of another color belong in the geodes, the void and the underworld
                        !WorldGeneration.Geode.IsQuartz(tile.TileId) &&
-                       (TileType)tile.TileId is not (TileType.VoidDirt or TileType.VoidStone or TileType.VoidGranite or TileType.VoidOre or TileType.VoidGrass);
+                       (TileType)tile.TileId is not (TileType.VoidDirt or TileType.VoidStone or TileType.VoidGranite or TileType.VoidOre or TileType.VoidGrass
+                           or TileType.Ash or TileType.Basalt or TileType.AshGrass);
             }
             return false; // Out of bounds is not solid for attachment purposes usually
         }

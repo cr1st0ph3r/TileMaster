@@ -47,6 +47,7 @@ namespace TileMaster.Map
             // Of both, in the desert and in the caves
             new DecorationKind { Type = TileType.Bones, Grounds = new[] { TileType.Sand, TileType.Sandstone }, Layers = Everywhere, Chance = 0.07 },
             new DecorationKind { Type = TileType.Bones, Grounds = new[] { TileType.Stone, TileType.Dirt, TileType.Granite }, Layers = Caves, Chance = 0.02 },
+            new DecorationKind { Type = TileType.Bones, Grounds = new[] { TileType.Ash, TileType.AshGrass, TileType.Basalt }, Layers = new[] { Layer.Underworld }, Chance = 0.05 },
             new DecorationKind { Type = TileType.GraniteRubble, Grounds = new[] { TileType.Granite }, Layers = Everywhere, Chance = 0.16 },
             new DecorationKind { Type = TileType.Rubble, Grounds = new[] { TileType.Stone, TileType.Dirt }, Layers = Everywhere, Chance = 0.13 }
         };

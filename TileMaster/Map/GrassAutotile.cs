@@ -27,7 +27,7 @@ namespace TileMaster.Map
         private const int KeysPerRow = 25;
 
         /// <summary>The soils of each kind of grass, in the order of their tiles in the atlas.</summary>
-        private static readonly TileType[] Soils = { TileType.Dirt, TileType.Mud, TileType.VoidDirt };
+        private static readonly TileType[] Soils = { TileType.Dirt, TileType.Mud, TileType.VoidDirt, TileType.Ash };
 
         /// <summary>
         /// Width of the composed atlas in pixels. It is wide so that it doesn't get taller than 4096 pixels, the most that
@@ -55,7 +55,7 @@ namespace TileMaster.Map
         private static readonly Point[] Diagonal = { new Point(-1, -1), new Point(1, -1), new Point(1, 1), new Point(-1, 1) };
 
         /// <summary>
-        /// Whether the tile's look is handled by the autotiler: plain dirt, mud, void dirt and grass blocks, not slopes.
+        /// Whether the tile's look is handled by the autotiler: plain dirt, mud, void dirt, ash and grass blocks, not slopes.
         /// </summary>
         public static bool Handles(Tile tile)
         {
@@ -82,7 +82,7 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Computes the autotile key of a dirt, mud, void dirt or grass tile from the current map state.
+        /// Computes the autotile key of a dirt, mud, void dirt, ash or grass tile from the current map state.
         /// </summary>
         public static int ComputeKey(Map map, Tile tile)
         {
@@ -313,6 +313,8 @@ namespace TileMaster.Map
                 case TileType.Mud: colors = (new Color(16, 84, 78), new Color(58, 190, 132), new Color(196, 255, 206)); break;
                 // The same as in Tools/GenerateVoidSprites.ps1, which draws its slope and its tall grass
                 case TileType.VoidDirt: colors = (new Color(22, 12, 40), new Color(74, 44, 122), new Color(178, 122, 246)); break;
+                // The same as in Tools/GenerateUnderworldSprites.ps1
+                case TileType.Ash: colors = (new Color(92, 22, 14), new Color(206, 74, 24), new Color(255, 196, 84)); break;
                 default: return pixel;
             }
             float light = pixel.G / 255f;

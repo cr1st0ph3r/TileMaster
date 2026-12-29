@@ -16,7 +16,7 @@ namespace TileMaster.Test
         private const int GroundY = 45;
         private const int X = 48;
 
-        private static readonly Items[] Woods = { Items.Wood, Items.BorealWood, Items.PalmWood, Items.IpeWood, Items.VoidWood, Items.QuartzWood };
+        private static readonly Items[] Woods = { Items.Wood, Items.BorealWood, Items.PalmWood, Items.IpeWood, Items.VoidWood, Items.QuartzWood, Items.AshWood };
 
         private readonly Map.Map _map = TestHelper.CreateTestMap(3, 2);
         private readonly CraftingManager _crafting = new CraftingManager();
@@ -37,6 +37,7 @@ namespace TileMaster.Test
         [InlineData(TileType.DirtWithGrass, true, Items.IpeWood)]
         [InlineData(TileType.VoidGrass, false, Items.VoidWood)]
         [InlineData(TileType.Amethyst, false, Items.QuartzWood)]
+        [InlineData(TileType.AshGrass, false, Items.AshWood)]
         public void EachTree_OnlyGivesItsOwnWood(TileType soil, bool isIpe, Items wood)
         {
             for (int x = 0; x < _map.TilesWide; x++)
@@ -67,7 +68,7 @@ namespace TileMaster.Test
         [MemberData(nameof(EveryWood))]
         public void AnyWood_MakesEverythingButTheBlocksOfOthers_AndVoidArrows(Items wood)
         {
-            var blocks = new[] { Items.WoodenBlock, Items.BorealWoodBlock, Items.PalmWoodBlock, Items.IpeWoodBlock, Items.VoidWoodBlock, Items.QuartzWoodBlock };
+            var blocks = new[] { Items.WoodenBlock, Items.BorealWoodBlock, Items.PalmWoodBlock, Items.IpeWoodBlock, Items.VoidWoodBlock, Items.QuartzWoodBlock, Items.AshWoodBlock };
             var recipes = _crafting.Recipes.Where(r => r.Ingredients.Any(i => Woods.Any(w => i.Accepts((int)w)))).ToList();
             Assert.True(recipes.Count > 15);
 
@@ -121,6 +122,7 @@ namespace TileMaster.Test
         [InlineData(Items.PalmWood, Items.PalmWoodBlock)]
         [InlineData(Items.IpeWood, Items.IpeWoodBlock)]
         [InlineData(Items.QuartzWood, Items.QuartzWoodBlock)]
+        [InlineData(Items.AshWood, Items.AshWoodBlock)]
         public void Block_IsMadeFromItsWood_HasSlopes_AndGivesItselfBack(Items wood, Items block)
         {
             _player.AddItem(Get(wood), 1);

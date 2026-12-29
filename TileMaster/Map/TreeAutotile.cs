@@ -49,11 +49,11 @@ namespace TileMaster.Map
         private const int LeafTileCount = LeafKeyCount * LeafVariants * LeafShades;
 
         // The tiles of each trunk come first in the atlas, and then those of each kind of leaves, in this order
-        private static readonly TileType[] Trunks = { TileType.TreeTrunk, TileType.BorealTrunk, TileType.PalmTrunk, TileType.IpeTrunk, TileType.FungalTrunk, TileType.VoidTrunk, TileType.CrystalTrunk };
+        private static readonly TileType[] Trunks = { TileType.TreeTrunk, TileType.BorealTrunk, TileType.PalmTrunk, TileType.IpeTrunk, TileType.FungalTrunk, TileType.VoidTrunk, TileType.CrystalTrunk, TileType.AshTrunk };
         private static readonly TileType[] LeafTypes =
         {
             TileType.TreeLeaf, TileType.YellowIpeBlossom, TileType.PinkIpeBlossom, TileType.PurpleIpeBlossom, TileType.WhiteIpeBlossom,
-            TileType.SnowyPineLeaf, TileType.FungalCap, TileType.VoidLeaf
+            TileType.SnowyPineLeaf, TileType.FungalCap, TileType.VoidLeaf, TileType.AshLeaf
         };
         /// <summary>After the leaves. They have a single shade, to save room in the atlas.</summary>
         private static readonly TileType[] CrystalTypes = { TileType.QuartzCrystal, TileType.AmethystCrystal, TileType.CitrineCrystal };
@@ -259,6 +259,7 @@ namespace TileMaster.Map
                     TileType.FungalTrunk => new Color(198, 202, 178),
                     TileType.VoidTrunk => new Color(52, 42, 70),
                     TileType.CrystalTrunk => new Color(164, 160, 194),
+                    TileType.AshTrunk => new Color(78, 58, 54),
                     _ => Average(ReadTile(source, width, "TreeTrunk1"))
                 };
                 for (int key = 0; key < WoodKeyCount; key++) Write(GetWoodRectangle(trunk, key), DrawWood(key, bark));
@@ -623,6 +624,7 @@ namespace TileMaster.Map
                 case TileType.WhiteIpeBlossom: colors = (new Color(112, 104, 134), new Color(222, 214, 226), new Color(255, 253, 248)); break;
                 case TileType.FungalCap: colors = (new Color(10, 58, 66), new Color(36, 158, 134), new Color(206, 255, 214)); break;
                 case TileType.VoidLeaf: colors = (new Color(14, 8, 26), new Color(46, 28, 74), new Color(104, 66, 150)); break;
+                case TileType.AshLeaf: colors = (new Color(106, 26, 14), new Color(226, 88, 26), new Color(255, 206, 92)); break;
                 case TileType.QuartzCrystal: colors = (new Color(112, 126, 172), new Color(204, 217, 240), new Color(255, 255, 255)); break;
                 case TileType.AmethystCrystal: colors = (new Color(74, 34, 126), new Color(164, 104, 222), new Color(242, 222, 255)); break;
                 case TileType.CitrineCrystal: colors = (new Color(142, 78, 16), new Color(238, 172, 54), new Color(255, 246, 200)); break;

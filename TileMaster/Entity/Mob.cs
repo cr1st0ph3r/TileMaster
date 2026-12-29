@@ -24,6 +24,7 @@ namespace TileMaster.Entity
         private const float TileDamageInterval = 0.7f;
         private float _tileDamageTimer;
         private bool _immuneToContactDamage;
+        private bool _immuneToLava;
         private int _hitboxWidth;
         private int _hitboxHeight;
         // From the corner of the hitbox to the corner of the sprite. The hitbox is centered at the bottom of the sprite
@@ -133,6 +134,16 @@ namespace TileMaster.Entity
         protected override bool HasHitbox => _hitboxWidth > 0;
         protected override bool IsFacingLeft => _facingLeft;
         protected override bool IsImmuneToContactDamage => _immuneToContactDamage;
+        protected override bool IsImmuneToLava => _immuneToLava;
+
+        /// <summary>See <see cref="ReferenceMob.ImmuneToLava"/>.</summary>
+        public bool LivesInLava => _immuneToLava;
+
+        public override void AddEffect(StatusEffect effect, float seconds)
+        {
+            if (_immuneToLava && effect == StatusEffect.Burning) return;
+            base.AddEffect(effect, seconds);
+        }
 
         /// <param name="content">Where the sprites are loaded from, or null to run without graphics.</param>
         /// <param name="level">Makes it stronger than its reference, which has the values of level 1.</param>
@@ -181,6 +192,7 @@ namespace TileMaster.Entity
             AttackPower = LevelRules.GetMobAttack(reference.AttackPower, level);
             Defense = reference.Defense;
             _immuneToContactDamage = reference.ImmuneToContactDamage;
+            _immuneToLava = reference.ImmuneToLava;
             Movement = reference.Movement switch
             {
                 "Hop" => new Hop(reference.HopInterval),

@@ -32,6 +32,12 @@ namespace TileMaster
         public const int OpenSkyDepth = 120;
 
         /// <summary>
+        /// Rows above the bottom of the map where the fires in the distance light the caves that have no background wall.
+        /// The caverns of the underworld are all within them.
+        /// </summary>
+        public const int EmberRows = 100;
+
+        /// <summary>
         /// Defines where the rock is allowed to spawn (world generation)
         /// </summary>
         public static readonly int RockLevel = (int)(Map.WorldSize.Small.Height * ChunkSize * 0.4);

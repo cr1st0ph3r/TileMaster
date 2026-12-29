@@ -12,6 +12,8 @@ namespace TileMaster.WorldGeneration.Passes
         private const int TilesPerPool = 2500;
         /// <summary>Anything smaller looks more like a leak than a lake.</summary>
         private const int MinSize = 12;
+        /// <summary>Tiles around the caverns of the underworld without water.</summary>
+        private const int WetMargin = 15;
 
         public void Apply(WorldGenContext context, Random random)
         {
@@ -40,7 +42,11 @@ namespace TileMaster.WorldGeneration.Passes
             if (context.Geodes.Exists(geode => geode.Contains(x, y))) return; // they have their own
 
             var lake = Lake.FindDeepest(context, x, y, maxDepth, maxSize);
-            if (lake != null && lake.Tiles.Count >= MinSize) lake.Fill(context);
+            if (lake == null || lake.Tiles.Count < MinSize) return;
+            // Water that ran down into the underworld would be gone at once
+            var (lowestX, lowestY) = lake.Tiles[0];
+            if (context.UnderworldCaverns.Exists(cavern => cavern.Contains(lowestX, lowestY, WetMargin))) return;
+            lake.Fill(context);
         }
     }
 }

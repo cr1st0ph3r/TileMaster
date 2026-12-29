@@ -3,7 +3,7 @@ using TileMaster.Helper;
 
 namespace TileMaster.Entity.MobMovement
 {
-    /// <summary>Hops towards the target. Water is solid for it: it lands on the surface and hops across, but never goes under.</summary>
+    /// <summary>Hops towards the target. Water is solid for it: it lands on the surface and hops across, but never goes under. So is lava for those that it does not harm.</summary>
     public class Hop : Movement
     {
         /// <summary>Steps in the water up to this high (pixels) don't stop it: the surface is uneven while it flows.</summary>
@@ -110,7 +110,7 @@ namespace TileMaster.Entity.MobMovement
                 hitSomething = true;
                 mob.velocity.X = 0f;
             }
-            else if (!isUnderwater && map.IsTouchingWater(testRectX, out int waterTop))
+            else if (!isUnderwater && map.IsTouchingWater(testRectX, out int waterTop, mob.LivesInLava))
             {
                 // The side of the water: over it if it is low, or else it is a wall
                 testRectX.Y = waterTop - rectangle.Height;
@@ -174,7 +174,7 @@ namespace TileMaster.Entity.MobMovement
         private static bool FloatUp(Mob mob, Map.Map map, float dt)
         {
             Rectangle bounds = mob.GetRectangle();
-            if (!map.IsTouchingWater(bounds, out int surface)) return false;
+            if (!map.IsTouchingWater(bounds, out int surface, mob.LivesInLava)) return false;
 
             Vector2 position = mob.GetPosition();
             float restY = surface - bounds.Height;
@@ -184,14 +184,14 @@ namespace TileMaster.Entity.MobMovement
             if (mob.IsRectCollidingWithMap(bounds, map, out _, out _)) return true;
 
             mob.SetPosition(new Vector2(position.X, newY));
-            return map.IsTouchingWater(bounds, out _);
+            return map.IsTouchingWater(bounds, out _, mob.LivesInLava);
         }
 
         /// <summary>Whether the feet of the mob are right on the surface.</summary>
         private static bool IsOnWater(Mob mob, Map.Map map)
         {
             Rectangle bounds = mob.GetRectangle();
-            return map.IsTouchingWater(new Rectangle(bounds.X, bounds.Bottom, bounds.Width, 1), out _);
+            return map.IsTouchingWater(new Rectangle(bounds.X, bounds.Bottom, bounds.Width, 1), out _, mob.LivesInLava);
         }
 
         /// <summary>Looks for water between the feet of a falling mob and where they would be after the move.</summary>
@@ -200,7 +200,7 @@ namespace TileMaster.Entity.MobMovement
             surface = 0;
             Rectangle bounds = mob.GetRectangle();
             return mob.velocity.Y > 0 && newBottom > bounds.Bottom
-                && map.IsTouchingWater(new Rectangle(bounds.X, bounds.Bottom, bounds.Width, newBottom - bounds.Bottom), out surface);
+                && map.IsTouchingWater(new Rectangle(bounds.X, bounds.Bottom, bounds.Width, newBottom - bounds.Bottom), out surface, mob.LivesInLava);
         }
 
         private static void Rest(Mob mob, float dt)

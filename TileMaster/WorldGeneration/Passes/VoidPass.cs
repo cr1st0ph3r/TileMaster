@@ -29,8 +29,8 @@ namespace TileMaster.WorldGeneration.Passes
         /// <summary>Depth, as a fraction of the width, and the least of it.</summary>
         private const float RelativeDepth = 1.4f;
         private const int MinDepth = 300;
-        /// <summary>Rows left below it.</summary>
-        private const int BottomDistance = 50;
+        /// <summary>Rows left below it, for the underworld.</summary>
+        private const int BottomDistance = UnderworldPass.MaxReach + 5;
 
         /// <summary>How far the sides stray from a straight line, in tiles.</summary>
         private const float Roughness = 10;

@@ -48,6 +48,9 @@ namespace TileMaster.Map
         /// <summary>Random places tried for each building of the caves before giving up on it.</summary>
         private const int UndergroundAttempts = 1000;
 
+        /// <summary>Columns of the caverns of the underworld for each building, on average.</summary>
+        private const int ColumnsPerUnderworldStructure = 110;
+
         /// <summary>How far down from a random place in a cave its floor can be.</summary>
         private const int MaxDrop = 40;
 
@@ -186,17 +189,83 @@ namespace TileMaster.Map
                     var plan = plans[(first + i) % plans.Length];
                     if (FindCavePlace(map, random, plan, layer, rows[0], rows[^1], built) is not var (area, mirrored)) continue;
 
-                    if (addBackground != null)
-                    {
-                        for (int chunkY = area.Top / Global.ChunkSize; chunkY <= (area.Bottom - 1) / Global.ChunkSize; chunkY++)
-                            for (int chunkX = area.Left / Global.ChunkSize; chunkX <= (area.Right - 1) / Global.ChunkSize; chunkX++)
-                                addBackground(map.Chunks[chunkY * map.ChunksPerRow + chunkX]);
-                    }
+                    AddBackgrounds(map, area, addBackground);
                     Build(map, plan, area.X, area.Y, random, mirrored);
                     built.Add((plan, area));
                 }
             }
             return built;
+        }
+
+        /// <summary>
+        /// Builds structures with chests on the floor of the caverns of the underworld, some in each of them.
+        /// Must be called at the same time as <see cref="GenerateUnderground"/>.
+        /// </summary>
+        /// <param name="caverns">The areas of the caverns.</param>
+        /// <param name="built">What was built before. Those of the underworld are added to it.</param>
+        public static void GenerateUnderworld(Map map, Random random, IEnumerable<Rectangle> caverns, List<(Structure Structure, Rectangle Area)> built, Action<Chunk> addBackground = null)
+        {
+            int turn = random.Next(Structure.Underworld.Length);
+            foreach (var cavern in caverns)
+            {
+                for (int i = Math.Max(1, cavern.Width / ColumnsPerUnderworldStructure); i > 0; i--)
+                {
+                    var plan = Structure.Underworld[turn++ % Structure.Underworld.Length];
+                    if (FindUnderworldPlace(map, random, plan, cavern, built) is not Rectangle area) continue;
+
+                    AddBackgrounds(map, area, addBackground);
+                    Build(map, plan, area.X, area.Y, random);
+                    built.Add((plan, area));
+                }
+            }
+        }
+
+        /// <summary>Looks for a stretch of floor that is dry and even enough, and with room over it. Its lowest parts are filled up.</summary>
+        private static Rectangle? FindUnderworldPlace(Map map, Random random, Structure structure, Rectangle cavern, List<(Structure Structure, Rectangle Area)> built)
+        {
+            for (int attempt = 0; attempt < UndergroundAttempts; attempt++)
+            {
+                int left = random.Next(cavern.Left, Math.Max(cavern.Left + 1, cavern.Right - structure.Width)), highest = int.MaxValue, lowest = 0;
+                bool isGood = true;
+                for (int x = left; x < left + structure.Width && isGood; x++)
+                {
+                    // From the middle down, so it is not over the ceiling
+                    int y = cavern.Center.Y;
+                    while (y < cavern.Bottom + MaxFoundation && map.GetTileAt(x, y) is { IsSolid: false, Water: 0 }) y++;
+                    isGood = map.GetTileAt(x, y) is { IsSolid: true };
+                    highest = Math.Min(highest, y);
+                    lowest = Math.Max(lowest, y);
+                }
+                if (!isGood || lowest - highest > MaxFoundation) continue;
+
+                var area = new Rectangle(left, highest - structure.Height + 1, structure.Width, structure.Height);
+                var surroundings = area;
+                surroundings.Inflate(UndergroundDistanceX, UndergroundDistanceY);
+                if (built.Exists(other => other.Area.Intersects(surroundings))) continue;
+                if (IsClear(map, area)) return area;
+            }
+            return null;
+        }
+
+        /// <summary>Whether there is nothing in an area but its last row, and one more row over it.</summary>
+        private static bool IsClear(Map map, Rectangle area)
+        {
+            for (int x = area.Left; x < area.Right; x++)
+            {
+                for (int y = area.Top - 1; y < area.Bottom - 1; y++)
+                {
+                    if (map.GetTileAt(x, y) is not { IsSolid: false, Water: 0, PlacedItem: null }) return false;
+                }
+            }
+            return true;
+        }
+
+        private static void AddBackgrounds(Map map, Rectangle area, Action<Chunk> addBackground)
+        {
+            if (addBackground == null) return;
+            for (int chunkY = area.Top / Global.ChunkSize; chunkY <= (area.Bottom - 1) / Global.ChunkSize; chunkY++)
+                for (int chunkX = area.Left / Global.ChunkSize; chunkX <= (area.Right - 1) / Global.ChunkSize; chunkX++)
+                    addBackground(map.Chunks[chunkY * map.ChunksPerRow + chunkX]);
         }
 
         /// <summary>Looks for a place in a layer where the entrance of a structure is at the floor of a cave. The rest can be in the rock.</summary>
@@ -262,8 +331,9 @@ namespace TileMaster.Map
             int middle = left + structure.Width / 2;
             var ground = (TileType?)map.GetTileAt(middle, structure.IsUnderground ? floor + 1 : WorldDecorator.FindSurface(map, middle))?.TileId;
             bool onSand = ground == TileType.Sand || (structure.IsUnderground && ground == TileType.Sandstone);
-            var block = onSand ? TileType.SandstoneBrick : structure.Block;
-            var roof = onSand ? TileType.SandstoneBrick : structure.Roof;
+            bool onAsh = ground is TileType.Ash or TileType.AshGrass or TileType.Basalt;
+            var block = onSand ? TileType.SandstoneBrick : onAsh ? TileType.BasaltBrick : structure.Block;
+            var roof = onSand ? TileType.SandstoneBrick : onAsh ? TileType.BasaltBrick : structure.Roof;
 
             var blocks = new Dictionary<Point, TileType>();
             var walls = new HashSet<Point>();

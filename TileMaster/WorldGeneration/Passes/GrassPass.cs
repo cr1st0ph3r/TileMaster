@@ -3,7 +3,7 @@ using TileMaster.Entity.Enums;
 
 namespace TileMaster.WorldGeneration.Passes
 {
-    /// <summary>Plants grass on the dirt that faces the sky, except under water, and on the dirt of the void also under lava.</summary>
+    /// <summary>Plants grass on the dirt that faces the sky, except under water, and on the dirt of the void also under lava. The ash of the underworld gets its own everywhere.</summary>
     public class GrassPass : IWorldGenPass
     {
         public string Name => "Planting grass";
@@ -22,6 +22,17 @@ namespace TileMaster.WorldGeneration.Passes
                 bool isDry = context.Water[x, y - 1] == 0;
                 if (context.Tiles[x, y] == (int)TileType.Dirt && isDry) context.Tiles[x, y] = (int)TileType.DirtWithGrass;
                 if (context.Tiles[x, y] == (int)TileType.VoidDirt && (isDry || context.Lava[x, y - 1])) context.Tiles[x, y] = (int)TileType.VoidGrass;
+            }
+
+            foreach (var cavern in context.UnderworldCaverns)
+            {
+                for (int x = cavern.Left; x <= cavern.Right; x++)
+                {
+                    for (int y = cavern.Top; y <= cavern.Bottom + 1; y++)
+                    {
+                        if (context.Tiles[x, y] == (int)TileType.Ash && context.Tiles[x, y - 1] == (int)TileType.Air) context.Tiles[x, y] = (int)TileType.AshGrass;
+                    }
+                }
             }
         }
     }

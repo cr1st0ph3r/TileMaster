@@ -19,7 +19,7 @@ namespace TileMaster.Map
     public static class BlendAutotile
     {
         /// <summary>The materials that spill, from the weakest to the strongest. Each one covers those before it, and granite.</summary>
-        private static readonly string[] Textures = { "Stone1", "Ice1", "Clay1", "Dirt1", "Mud1", "Sandstone1", "Sand1", "Snow1", "VoidStone1", "VoidDirt1" };
+        private static readonly string[] Textures = { "Stone1", "Ice1", "Clay1", "Dirt1", "Mud1", "Sandstone1", "Sand1", "Snow1", "VoidStone1", "VoidDirt1", "Basalt1", "Ash1" };
 
         // Key: bits 0-3 sides with the other material (up, right, down, left), bits 4-7 diagonals (up-right, down-right,
         // down-left, up-left). A diagonal is only set when both sides next to it are not.
@@ -77,6 +77,9 @@ namespace TileMaster.Map
             // The void creeps over everything around it
             ranks[(int)TileType.VoidStone] = ranks[(int)TileType.VoidOre] = 10;
             ranks[(int)TileType.VoidDirt] = ranks[(int)TileType.VoidGrass] = 11;
+            // And so does the underworld
+            ranks[(int)TileType.Basalt] = 12;
+            ranks[(int)TileType.Ash] = ranks[(int)TileType.AshGrass] = 13;
             return ranks;
         }
 

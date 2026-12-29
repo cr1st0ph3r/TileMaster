@@ -62,9 +62,9 @@ namespace TileMaster.Test
         }
 
         [Fact]
-        public void IsStrongerThanAnyZombieOutsideTheVoid_AndRarer()
+        public void IsStrongerThanAnyZombieOutsideTheVoidAndTheUnderworld_AndRarer()
         {
-            foreach (var zombie in DataLoader.LoadMobs(Global.ReferenceItems).Where(m => m.Family == MobFamily.Zombie && m.Spawn.Biome != Biome.Void))
+            foreach (var zombie in DataLoader.LoadMobs(Global.ReferenceItems).Where(m => m.Family == MobFamily.Zombie && m.Spawn.Biome is not (Biome.Void or Biome.Underworld)))
             {
                 Assert.True(_reference.Health > zombie.Health, zombie.Name);
                 Assert.True(_reference.AttackPower > zombie.AttackPower, zombie.Name);

@@ -415,7 +415,7 @@ public int Health { get; protected set; }
         public bool IsBurning => Fires.Any();
 
         /// <summary>Gives it a status effect. One it already has starts over, but never gets shorter.</summary>
-        public void AddEffect(StatusEffect effect, float seconds)
+        public virtual void AddEffect(StatusEffect effect, float seconds)
         {
             _effects[effect] = System.Math.Max(seconds, _effects.GetValueOrDefault(effect));
         }

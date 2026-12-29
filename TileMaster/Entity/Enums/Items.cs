@@ -162,5 +162,10 @@
         Rope = 157,
         Shears = 158,
         Coal = 159,
+        Ash = 160,
+        Basalt = 161,
+        AshWood = 162,
+        AshWoodBlock = 163,
+        BasaltBrick = 164,
     }
 }

@@ -24,10 +24,10 @@ namespace TileMaster.Map
         /// <summary>The least fungal grass around a place that makes it the fungal biome. Mud alone is found anywhere.</summary>
         public const int MinFungalGrass = 10;
 
-        /// <summary>The same as <see cref="GetBiome"/>, but null in the caves, also in the fungal biome and the geodes.</summary>
+        /// <summary>The same as <see cref="GetBiome"/>, but null in the caves, also in the fungal biome, the geodes and the underworld.</summary>
         public static Biome? GetSurfaceBiome(Map map, int x, int y) => map.GetLayer(y) == Layer.Surface ? GetBiome(map, x, y) : null;
 
-        /// <returns>The biome, or null in the sky and where nothing tells of one. The fungal one and the geodes are only below the surface layer, the void anywhere under the sky, and the others only on the surface layer.</returns>
+        /// <returns>The biome, or null in the sky and where nothing tells of one. The fungal one, the geodes and the underworld are only below the surface layer, the void anywhere under the sky, and the others only on the surface layer.</returns>
         public static Biome? GetBiome(Map map, int x, int y)
         {
             var layer = map.GetLayer(y);
@@ -36,6 +36,7 @@ namespace TileMaster.Map
             var wall = isCave ? GetMostWalls(map, x, y) : null;
             if (wall == TileType.Quartz) return Biome.Geode;
             if (wall == TileType.VoidDirt) return Biome.Void;
+            if (wall == TileType.Ash) return Biome.Underworld;
 
             var counts = new Dictionary<TileType, int>();
             var mostCommon = TileType.Air;
@@ -62,6 +63,8 @@ namespace TileMaster.Map
             }
 
             if (mostCommon == TileType.VoidDirt) return Biome.Void;
+            // Its caverns are so tall that there may be nothing around: then the ground below tells
+            if (isCave && (mostCommon == TileType.Air ? GetGroundBelow(map, x, y + Below) : mostCommon) == TileType.Ash) return Biome.Underworld;
             if (isCave && mostCommon == TileType.Quartz) return Biome.Geode;
             if (isCave) return (wall == TileType.Mud || mostCommon == TileType.Mud) && fungalGrass >= MinFungalGrass ? Biome.Fungal : null;
             return mostCommon switch
@@ -71,6 +74,16 @@ namespace TileMaster.Map
                 TileType.Snow => Biome.TundraForest,
                 _ => null
             };
+        }
+
+        /// <summary>The kind of the first block below a place, or air if there is none before the chunks that are not loaded.</summary>
+        private static TileType GetGroundBelow(Map map, int x, int y)
+        {
+            for (var tile = map.GetTileAt(x, y); tile != null; tile = map.GetTileAt(x, ++y))
+            {
+                if (tile.IsOccupied) return GetGround((TileType)tile.TileId);
+            }
+            return TileType.Air;
         }
 
         /// <summary>What more than half of the background right behind a place is made of, or null if nothing is.</summary>
@@ -94,7 +107,7 @@ namespace TileMaster.Map
             return null;
         }
 
-        /// <summary>Counts grass as the dirt or mud it grows on, sandstone and ice as the sand and snow they are found in, and all the blocks of the void and the colors of quartz as one.</summary>
+        /// <summary>Counts grass as the dirt or mud it grows on, sandstone and ice as the sand and snow they are found in, and all the blocks of the void, those of the underworld and the colors of quartz as one.</summary>
         private static TileType GetGround(TileType tile) => tile switch
         {
             TileType.DirtWithGrass => TileType.Dirt,
@@ -102,6 +115,7 @@ namespace TileMaster.Map
             TileType.Sandstone => TileType.Sand,
             TileType.Ice => TileType.Snow,
             TileType.VoidGrass or TileType.VoidStone or TileType.VoidGranite or TileType.VoidOre => TileType.VoidDirt,
+            TileType.AshGrass or TileType.Basalt or TileType.BasaltBrick => TileType.Ash,
             TileType.Amethyst or TileType.Citrine => TileType.Quartz,
             _ => tile
         };

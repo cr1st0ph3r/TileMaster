@@ -27,6 +27,8 @@ namespace TileMaster.Map
         Mushroom,
         /// <summary>Crooked trunk with bare branches, and only a few clumps of leaves left at the ends of some. The shape of the trees of the void.</summary>
         Dead,
+        /// <summary>Crooked trunk that splits into two limbs, each with a ragged crown like a flame. The shape of the trees of the underworld.</summary>
+        Burning,
         /// <summary>Straight trunk with a tall pointed crystal on top, and smaller ones on side branches. The shape of the trees of the geodes.</summary>
         Crystal
     }
@@ -78,6 +80,7 @@ namespace TileMaster.Map
                 case TreeShape.Ipe: tree.BuildIpe(); break;
                 case TreeShape.Mushroom: tree.BuildMushroom(); break;
                 case TreeShape.Dead: tree.BuildDead(); break;
+                case TreeShape.Burning: tree.BuildBurning(); break;
                 case TreeShape.Crystal: tree.BuildCrystal(); break;
                 default: tree.BuildOak(); break;
             }
@@ -261,6 +264,24 @@ namespace TileMaster.Map
                 side = -side;
                 Branch(Clearance - 1 + i * 2, side, random.Next(2, 5), random.Next(1, 3), 0, 0);
             }
+        }
+
+        private void BuildBurning()
+        {
+            int side = RandomSide();
+            var fork = Limb(new Point(0, 0), side * random.Next(0, 2), random.Next(4, 6));
+            var high = Limb(fork, -side * random.Next(1, 4), random.Next(4, 7));
+            var low = Limb(fork, side * random.Next(3, 6), random.Next(2, 4));
+
+            // Taller than wide, with a smaller tongue on top
+            foreach (var (tip, size) in new[] { (high, 1.0), (low, 0.75) })
+            {
+                double radius = Range(2.3, 3.1) * size;
+                Crown(tip, radius, radius * Range(1.1, 1.4));
+                Crown(new Point(tip.X + RandomSide(), tip.Y - (int)(radius * 1.3)), radius * 0.6, radius * 0.9);
+            }
+
+            if (random.Next(2) == 0) Branch(Clearance - 1, -side, random.Next(2, 4), 1, 0, 0);
         }
 
         private void BuildCrystal()

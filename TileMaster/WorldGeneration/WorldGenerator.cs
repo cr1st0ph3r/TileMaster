@@ -24,6 +24,7 @@ namespace TileMaster.WorldGeneration
             // caves, drawn on WorldGenContext.Caves
             new FungalChamberPass(), // before the caverns, which leave it room
             new GeodeSitePass(), // the same, and the tunnels go around them
+            new UnderworldPass(), // the same, and it takes all the soils of the bottom
             new CavernPass(),
             new TunnelPass(),
             new FissurePass(),
@@ -35,6 +36,7 @@ namespace TileMaster.WorldGeneration
 
             // water and lava, which need finished caves to know where they would run to
             new SurfaceLakePass(),
+            new UnderworldLakePass(),
             new LavaLakePass(), // before the water, which takes what is left of the depths
             new CaveLakePass(),
             new VoidLakePass(), // before the beds, which lava has none of

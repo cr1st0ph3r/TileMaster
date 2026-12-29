@@ -1795,5 +1795,57 @@
     "Name": "Coal",
     "UIIcon": "UICoal",
     "Description": "Wood that was burned in the furnace. It gives bombs their blast."
+  },
+  {
+    "Id": 160,
+    "Name": "Ash",
+    "TextureName": "UIAsh",
+    "UIIcon": "UIAsh",
+    "Description": "What is left of everything that fell into the underworld. Ash grass burns over it without an end.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 93,
+    "UseTime": 200
+  },
+  {
+    "Id": 161,
+    "Name": "Basalt",
+    "TextureName": "UIBasalt",
+    "UIIcon": "UIBasalt",
+    "Description": "Lava that turned to stone. Some of it still glows between the cracks.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 94,
+    "UseTime": 200
+  },
+  {
+    "Id": 162,
+    "Name": "Ash Wood",
+    "TextureName": "AshWood",
+    "UIIcon": "UIAshWood",
+    "Description": "Dropped by the burning trees of the underworld. Charred outside, but the wood is as good as any other for crafting.",
+    "MaterialGroup": "Any Wood"
+  },
+  {
+    "Id": 163,
+    "Name": "Ash Wood Block",
+    "TextureName": "UIAshWoodBlock",
+    "UIIcon": "UIAshWoodBlock",
+    "Description": "Gray planks from the trees of the underworld. The fire is done with them.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 99,
+    "UseTime": 200
+  },
+  {
+    "Id": 164,
+    "Name": "Basalt Brick",
+    "TextureName": "UIBasaltBrick",
+    "UIIcon": "UIBasaltBrick",
+    "Description": "Basalt baked in a furnace. Its joints never cool down.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 100,
+    "UseTime": 200
   }
 ]
