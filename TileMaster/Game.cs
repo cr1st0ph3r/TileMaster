@@ -65,6 +65,8 @@ namespace TileMaster
         private const float AutosaveTime = 2 * 60 * 1000;
         private float _autosaveTimer = AutosaveTime;
         private readonly MobHealthBar _mobHealthBar = new MobHealthBar();
+        private readonly BlockHighlight _blockHighlight = new BlockHighlight();
+        private readonly AltTap _altTap = new AltTap();
         /// <summary>The landscape behind the menu. Apart from the one of the world, which is replaced each time one is entered.</summary>
         private BackgroundManager _menuBackground;
         private float _menuCameraX;
@@ -770,6 +772,11 @@ namespace TileMaster
                     spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, camera.Transform);
                 }
 
+                if (drawMap && _state == GameState.Running && !_desktop.IsMouseOverGUI
+                    && actions.GetAutoSelected(_cursor, _mainPanel.SelectedItem) is MapCursor selected)
+                {
+                    _blockHighlight.Draw(spriteBatch, selected.Grid);
+                }
                 _mobHealthBar.Draw(spriteBatch, mobManager.Mobs);
                 DamageNumberManager.Draw(spriteBatch, _debugFont);
 
@@ -897,6 +904,8 @@ namespace TileMaster
         private void HandleKeyboardEvents()
         {
             KeyboardState currentKeyboardState = Keyboard.GetState();
+
+            if (_altTap.Update(currentKeyboardState, IsActive && !player.InterruptInput)) actions.ToggleAutoSelect();
 
             // Also while a command is being typed, which it cancels
             if (IsActive && _state == GameState.Running && currentKeyboardState.IsKeyDown(Keys.Escape) && _lastKeyboardState.IsKeyUp(Keys.Escape))

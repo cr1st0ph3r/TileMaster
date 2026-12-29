@@ -112,6 +112,7 @@ The game features standard platformer controls:
 - **Items in slots**: Left click selects or moves the item, right click uses it: reads a book, drinks a potion or puts on armor, in the inventory, the action bar or a chest. In the window of a station, right click moves a part of the stack
 - **Crafting**: C key, for recipes that need no station
 - **Background mode**: B key, or the button next to the action bar
+- **Automatic block selection**: Alt key. The pickaxe mines the nearest block in the way, towards the side the cursor is at (see [Mining](docs/blocks.md#automatic-selection))
 - **World map**: M key. Shows the explored parts of the world
 - **Debug Menu**: F1 key
 - **Mouse**: Look around and interact with tiles/items. While the cursor carries an item taken from a slot, clicking the world uses that one instead of the selected one

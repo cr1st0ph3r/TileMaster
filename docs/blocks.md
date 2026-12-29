@@ -44,6 +44,17 @@ The rule is `RequiredToolPower` in `Tiles.json`, the least `ToolPower` that can 
 - **Require a pickaxe for another block**: set its `RequiredToolPower` to the `ToolPower` of the weakest one.
 - **Sounds**: `Map.BlockHit` is raised by every blow to a block, and `SoundManager.GetHitSound` says what is heard. Dirt, void dirt, clay, mud and their grass share the `dig_dirt` files; the other blocks have no sound yet.
 
+## Automatic selection
+
+The Alt key turns on a mode in which the pickaxe chooses the block, so the player doesn't have to point at each one. The cursor only tells the direction, from any distance: left, right, up or down of the player, and in the corners the side it is further away from. A frame shows the block that is next.
+
+- **To the sides** it opens a tunnel of three rows, from the feet up. **Up and down** it opens a shaft as wide as the player, normally two columns.
+- The nearest block goes first, and among those at the same distance the one closest to the cursor. Only those within [reach](#reach) count.
+- Trees, plants, platforms and placed items are never chosen, nor ores that need a better pickaxe: it goes on with what is behind them. With no block to choose, the pickaxe works on the tile under the cursor, as always.
+- Other items are not affected. The mode is off when a world is entered.
+
+`BlockSelector` chooses the block and `PlayerActions.GetAutoSelected` says when it is used. Alt counts when it is released (`AltTap`), so Alt + Tab doesn't switch the mode.
+
 ## Blended edges
 
 Where two natural materials meet, the softer one spills over the edge of the harder one: void dirt over void stone, void stone over snow, snow over sand, sand over sandstone, sandstone over mud, mud over dirt, dirt over clay, clay over ice, ice over stone, and stone over granite, also that of the void. Iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.

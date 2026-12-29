@@ -5,6 +5,7 @@ using System.Linq;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
+using TileMaster.Helper;
 using TileMaster.Map;
 
 namespace TileMaster.Manager
@@ -35,6 +36,27 @@ namespace TileMaster.Manager
             _bombs = bombs;
         }
 
+        /// <summary>Whether the pickaxe chooses the block to mine by itself, see <see cref="GetAutoSelected"/>.</summary>
+        public bool IsAutoSelecting { get; private set; }
+
+        public void ToggleAutoSelect()
+        {
+            IsAutoSelecting = !IsAutoSelecting;
+            Hint(IsAutoSelecting ? "Automatic block selection on" : "Automatic block selection off");
+        }
+
+        /// <summary>The block that would be mined instead of the one under the cursor.</summary>
+        /// <param name="selectedSlot">The selected slot of the action bar.</param>
+        /// <returns>Null if the tile under the cursor is used: the mode is off, no pickaxe is in use, or no block is in the way.</returns>
+        public MapCursor? GetAutoSelected(MapCursor cursor, int selectedSlot)
+        {
+            if (!IsAutoSelecting) return null;
+
+            var item = _player.GetItemInSlot(_player.GetSlotInUse(selectedSlot))?.Item;
+            bool isPickaxe = item is { IsTool: true, IsTile: false, IsPlaceable: false, ToolAction: ToolAction.MineBlock };
+            return isPickaxe ? BlockSelector.Find(_map, _player, cursor, item) : null;
+        }
+
         /// <summary>Uses the item at the cursor or else the selected one, if it is ready.</summary>
         /// <param name="selectedSlot">The selected slot of the action bar.</param>
         /// <param name="onBackground">Whether blocks and the hammer work on the background.</param>
@@ -48,6 +70,7 @@ namespace TileMaster.Manager
             int slotIndex = _player.GetSlotInUse(selectedSlot);
             var item = _player.GetItemInSlot(slotIndex)?.Item;
             if (item == null || _player.UseCooldown > 0) return false;
+            cursor = GetAutoSelected(cursor, selectedSlot) ?? cursor;
 
             try
             {
