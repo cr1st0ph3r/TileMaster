@@ -346,3 +346,4 @@
 			The buttons of the menus now click when they are pressed.
 			Torches now go out underwater, placed or in the hand of the player or a zombie, and burn again out of the water. Lanterns, fungus lamps and the mining helmet still work there.
 			Add red, green and blue glowsticks. They are thrown like bombs, light up the place where they land, also underwater, and disappear after 5 minutes. With gel they become sticky, and stay on the first surface they touch.
+29-12-2026 Picking up many of the same item in a row now shows one text that counts them, instead of one text for each.

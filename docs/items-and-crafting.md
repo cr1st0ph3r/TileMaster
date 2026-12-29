@@ -44,6 +44,8 @@ Stations are placed items that make things over time, like the furnace: right-cl
 
 What mined blocks, felled trees and defeated mobs leave falls to the ground and stays there. Once the player is within 2 tiles of it (`PickupManager.PickupRange`, counted from the hitbox) and has room for it, it flies to the inventory. It joins the stacks of the same item in the action bar or the inventory first, and only then takes an empty slot. Items on the ground are saved with the player.
 
+A text over the player says what was picked up and how many. While it is still visible, more of the same item are added to its number instead of showing another text (`DamageNumberManager.AddItem`).
+
 ## Light sources
 
 Any placeable item with `"IsLightSource": true` in `Items.json` lights its surroundings. `LightColorName` is the name of an XNA color, `LightIntensity` goes up to 1 (full brightness) and `IsFlickeringLight` makes it flicker. A tile only shows the colors that are in the light: the orange of the torch has no blue in it, so caves look dull. The lantern is the upgrade: steady, white and at full brightness. It is made at the anvil from stone bricks and granite, which is only found in the rock layers.

@@ -13,6 +13,10 @@ namespace TileMaster.Misc
         public float MaxLifeTime { get; private set; }
         /// <summary>Whether it moves up to make room for newer labels, instead of being drawn under them.</summary>
         public bool IsLabel { get; set; }
+        /// <summary>The item that the label is about, or null if it is about something else.</summary>
+        public string ItemName { get; set; }
+        /// <summary>How many of the item the label counts.</summary>
+        public int Quantity { get; set; }
 
         public DamageNumber(Vector2 position, string text, Color color, float lifeTime)
         {

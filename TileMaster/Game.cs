@@ -608,7 +608,7 @@ namespace TileMaster
             {
                 using (_timings.Measure(TimedPart.UnloadChunks)) map.mapManager.UpdateChunks(player.GetPosition());
                 lastPlayerChunk = player.OnChunk;
-                LogMessage($"Updated chunks around chunk {player.OnChunk}", Color.LightGreen);
+                //LogMessage($"Updated chunks around chunk {player.OnChunk}", Color.LightGreen);
             }
 
             // Where the player really is. For drawing, it is moved again after the steps
@@ -968,7 +968,7 @@ namespace TileMaster
         private void ShowPickup(Player player, Item item, int quantity)
         {
             soundManager.Play(Sound.ItemPickup);
-            DamageNumberManager.Add(GetPlaceOverPlayer(), $"{item.Name} ({quantity})", CommonComponents.GetNameColor(item.Quality));
+            DamageNumberManager.AddItem(GetPlaceOverPlayer(), item.Name, quantity, CommonComponents.GetNameColor(item.Quality));
         }
 
         /// <summary>Where the texts about what the player gets appear.</summary>

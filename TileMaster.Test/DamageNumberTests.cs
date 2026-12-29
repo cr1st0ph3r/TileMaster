@@ -42,6 +42,52 @@ namespace TileMaster.Test
             }
         }
 
+        private void AddItem(string name, int quantity = 1) =>
+            _manager.AddItem(new Vector2(50f, 100f), name, quantity, Color.White);
+
+        [Fact]
+        public void SameItemInRapidSuccession_IsCountedInOneLabel()
+        {
+            // Longer in total than a label lasts
+            for (int i = 0; i < 20; i++)
+            {
+                AddItem("Stone");
+                Update(0.2);
+            }
+            AddItem("Stone", 5);
+
+            var label = Assert.Single(_manager.Labels);
+            Assert.Equal("Stone (25)", label.Text);
+            Assert.Equal(100f, label.Position.Y);
+            Assert.Equal(label.MaxLifeTime, label.LifeTime);
+        }
+
+        [Fact]
+        public void SameItem_AfterItsLabelIsGone_IsCountedFromTheStart()
+        {
+            AddItem("Stone", 3);
+            Update(1.3);
+            AddItem("Stone");
+
+            Assert.Equal("Stone (1)", Assert.Single(_manager.Labels).Text);
+        }
+
+        [Fact]
+        public void MixedItems_HaveALabelEach_AndKeepTheirOrder()
+        {
+            for (int i = 1; i <= 20; i++)
+            {
+                AddItem("Stone");
+                Update(0.05);
+                AddItem("Dirt");
+
+                Assert.Equal(2, _manager.Labels.Count);
+                Assert.Equal(100f, GetY($"Dirt ({i})"));
+                Assert.InRange(GetY($"Stone ({i})"), 0f, 100f - DamageNumberManager.LabelSpacing + 0.01f);
+                Update(0.05);
+            }
+        }
+
         [Fact]
         public void LabelsWithRoom_AreNotMoved()
         {
