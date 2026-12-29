@@ -137,28 +137,40 @@ namespace TileMaster.UI
                 details.Widgets.Add(CreateIngredientWidget(ingredient));
             }
 
-            var craftButton = new Button
+            var buttons = new VerticalStackPanel
             {
-                Content = new Label { Text = "Craft" },
-                Enabled = _craftingManager.CanCraft(_player, recipe),
-                Width = 80,
+                Spacing = 4,
                 VerticalAlignment = VerticalAlignment.Center
             };
-
-            craftButton.Click += (s, a) =>
-            {
-                if (_craftingManager.Craft(_player, recipe))
-                {
-                    _game.LogMessage($"Crafted {recipe.Name}!", Color.Green, 1.7f);
-                    RefreshRecipes(); // Refresh to update button states (Enabled/Disabled)
-                }
-            };
+            buttons.Widgets.Add(CreateCraftButton("Craft", recipe, () => _craftingManager.Craft(_player, recipe) ? 1 : 0));
+            buttons.Widgets.Add(CreateCraftButton("Craft all", recipe, () => _craftingManager.CraftAll(_player, recipe)));
 
             panel.Widgets.Add(icon);
             panel.Widgets.Add(details);
-            panel.Widgets.Add(craftButton);
+            panel.Widgets.Add(buttons);
 
             return panel;
+        }
+
+        /// <param name="craft">Makes the recipe, and returns how many times it did.</param>
+        private Button CreateCraftButton(string text, Recipe recipe, Func<int> craft)
+        {
+            var button = new Button
+            {
+                Content = new Label { Text = text, HorizontalAlignment = HorizontalAlignment.Center },
+                Enabled = _craftingManager.CanCraft(_player, recipe),
+                Width = 80
+            };
+            button.Click += (s, a) =>
+            {
+                int times = craft();
+                if (times == 0) return;
+
+                int quantity = times * recipe.OutputQuantity;
+                _game.LogMessage(times > 1 ? $"Crafted {quantity} {recipe.Name}!" : $"Crafted {recipe.Name}!", Color.Green, 1.7f);
+                RefreshRecipes(); // Refresh to update button states (Enabled/Disabled)
+            };
+            return button;
         }
 
         private static Color GetRequirementColor(bool isMet) => isMet ? Color.LightGreen : Color.LightCoral;

@@ -51,8 +51,27 @@ namespace TileMaster.Manager
         /// <summary>Raised when what was crafted does not fit in the inventory, with how many of it are left.</summary>
         public event Action<Player, Item, int> NoRoom;
 
-        public bool Craft(Player player, Recipe recipe)
+        public bool Craft(Player player, Recipe recipe) => Craft(player, recipe, out _);
+
+        /// <summary>
+        /// Makes a recipe as often as the ingredients allow. It stops once something doesn't fit in the inventory, so at
+        /// most what one craft gives ends up on the ground.
+        /// </summary>
+        /// <returns>How many times it was made.</returns>
+        public int CraftAll(Player player, Recipe recipe)
         {
+            // Counted before, so a recipe that gives back one of its ingredients also comes to an end
+            int possible = recipe.Ingredients.Min(ingredient => GetOwnedQuantity(player, ingredient) / ingredient.Quantity);
+            int made = 0;
+            bool allFit = true;
+            while (made < possible && allFit && Craft(player, recipe, out allFit)) made++;
+            return made;
+        }
+
+        /// <param name="allFit">Whether there was room in the inventory for everything it gave.</param>
+        private bool Craft(Player player, Recipe recipe, out bool allFit)
+        {
+            allFit = true;
             if (!CanCraft(player, recipe))
                 return false;
 
@@ -66,7 +85,7 @@ namespace TileMaster.Manager
                     if (used > 0)
                     {
                         player.ConsumeItem(itemId, used);
-                        GiveBackBuckets(player, itemId, used);
+                        allFit &= GiveBackBuckets(player, itemId, used);
                     }
                     left -= used;
                 }
@@ -76,8 +95,7 @@ namespace TileMaster.Manager
             var itemRef = Global.ReferenceItems.FirstOrDefault(i => i.Id == recipe.OutputItemId);
             if (itemRef != null)
             {
-                int noRoom = player.AddItem(itemRef, recipe.OutputQuantity);
-                if (noRoom > 0) NoRoom?.Invoke(player, itemRef, noRoom);
+                allFit &= Give(player, itemRef, recipe.OutputQuantity);
                 player.Records.Crafted.Add(itemRef.Id);
                 if (itemRef.Age is Age age) player.ReachAge(age);
             }
@@ -86,13 +104,21 @@ namespace TileMaster.Manager
         }
 
         /// <summary>Only the liquid of a full bucket is used up.</summary>
-        private void GiveBackBuckets(Player player, int usedId, int quantity)
+        /// <returns>Whether there was room for the empty ones.</returns>
+        private bool GiveBackBuckets(Player player, int usedId, int quantity)
         {
-            if (Global.ReferenceItems.First(i => i.Id == usedId).BucketLiquid == LiquidType.None) return;
+            if (Global.ReferenceItems.First(i => i.Id == usedId).BucketLiquid == LiquidType.None) return true;
 
             var empty = Global.ReferenceItems.First(i => i.ToolAction == ToolAction.Bucket && i.BucketLiquid == LiquidType.None);
-            int noRoom = player.AddItem(empty, quantity);
-            if (noRoom > 0) NoRoom?.Invoke(player, empty, noRoom);
+            return Give(player, empty, quantity);
+        }
+
+        /// <returns>Whether there was room for all of them.</returns>
+        private bool Give(Player player, Item item, int quantity)
+        {
+            int noRoom = player.AddItem(item, quantity);
+            if (noRoom > 0) NoRoom?.Invoke(player, item, noRoom);
+            return noRoom <= 0;
         }
 
         /// <summary>How many items the player carries that can be used as an ingredient.</summary>

@@ -161,5 +161,6 @@
         Leaves = 156,
         Rope = 157,
         Shears = 158,
+        Coal = 159,
     }
 }

@@ -19,18 +19,23 @@ The chances and distances are `SpreadChance`, `TallGrassChance` and `LavaRange`.
 
 ## Trees
 
-Mining the base of a trunk, or the ground under it, brings down the whole tree; mining higher up brings down what is above. Wide trunks stand until both halves are cut. Each piece of trunk gives 1 to 3 of the [wood](blocks.md#wood) of its tree and has a 10% chance of a tree seed (see `TreeTrunk` in `Tiles.json`); leaves give nothing, unless they are cut with shears. `TreeFelling` decides what falls.
+Mining the base of a trunk, or the ground under it, brings down the whole tree; mining higher up brings down what is above. Wide trunks stand until both halves are cut. Each piece of trunk gives 1 to 3 of the [wood](blocks.md#wood) of its tree and has a 10% chance of a tree seed (see `TreeTrunk` in `Tiles.json`); leaves give nothing without [shears](#shears). `TreeFelling` decides what falls.
 
 A tree seed used on flat grass, void grass, sand or snow becomes a sapling, which `SaplingManager` turns into a tree after 5 to 10 minutes of play (`MinGrowTime`, `MaxGrowTime`), also while the player is far away. On sand the tree is a palm, and on snow a pine covered in snow (`TreeSpecies.SnowyPine`), and in [the void](biomes.md#the-void) a dead tree. Fungal and [crystal trees](biomes.md#geodes) have their own seeds and ground. Without enough room it waits. Mining a sapling gives the seed back.
 
 Some of the trees on grass are ipes (`WorldDecorator.IpeChance`), of the genus Handroanthus: yellow (*H. albus*), pink (*H. heptaphyllus*), purple (*H. impetiginosus*) and white (*H. roseoalbus*). They are always in bloom. Each blossom has a 3% chance of the seed of its color, whether it is mined on its own or comes down with the tree; the trunks give ipe wood but no seeds. Ipe seeds are planted like tree seeds, but only on grass, and always grow into an ipe of the same color.
 
-Shears, made at the anvil from 2 copper ingots and a wood, cut leaves one by one and keep them, for [ropes](blocks.md#ropes). They work on every tree but mushrooms and crystals, and blossoms can also give their seed. Those of the void take several cuts. Leaves don't grow back, and those of a tree that is felled are lost, so cut them first. `TreeSpecies.IsFoliage` says what shears cut.
-
 Now and then a leaf comes off the underside of a crown, or a petal off that of an ipe, and sways down to the ground, where it soon fades (`LeafManager`, `DropChance`). It is only for show. Fungal and crystal trees drop none.
 
 - **Sprites**: `Tools/GenerateTreeSeedSprites.ps1` draws the seed and the sapling, and `Tools/GenerateIpeSprites.ps1` those of the ipes. `TreeAutotile` draws the trees when the game starts.
 - **New ipe color**: add its blossom and sapling to `TileType`, `Data/Tiles.json` and `ImageHelper.MapColors`, its seed to `Items` and `Data/Items.json`, and the sapling to the atlas and `Data/TileMap.json`. Then add it to `TreeSpecies.Ipes`, `TreeSpecies.IsLeaf`, `LeafManager.GetColor`, and `TreeAutotile.LeafTypes` and `GetPalette`.
+
+### Shears
+
+Shears, made at the anvil from 2 copper ingots and a wood, give leaves, for [ropes](blocks.md#ropes). They work on every tree but mushrooms and crystals (`TreeSpecies.IsFoliage`), in two ways:
+
+- **In the hand** they cut leaves one by one. Blossoms can also give their seed, and leaves of the void take several cuts. Leaves don't grow back.
+- **Anywhere in the action bar or the inventory** they make every tree the player fells drop its leaves too, one for each tile of them (`keepsLeaves` in `Map.PerformActionOnTile`). Without them, and when a bomb brings the tree down, those leaves are lost. Mining a single leaf with another tool gives nothing either way.
 
 ## Moss
 

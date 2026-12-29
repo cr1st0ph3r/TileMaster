@@ -329,6 +329,26 @@ namespace TileMaster.Test
             Assert.Equal(0, CountOnGround(Items.Leaves));
         }
 
+        [Theory]
+        [InlineData(TileType.TreeTrunk, TileType.TreeLeaf, true, 6)]
+        [InlineData(TileType.VoidTrunk, TileType.VoidLeaf, true, 6)]
+        [InlineData(TileType.TreeTrunk, TileType.TreeLeaf, false, 0)]
+        [InlineData(TileType.FungalTrunk, TileType.FungalCap, true, 0)]
+        public void FelledTree_GivesItsLeaves_IfThePlayerCarriesShears(TileType trunk, TileType leaf, bool hasShears, int leaves)
+        {
+            const int foot = Column + 2; // next to the player
+            for (int y = Floor - 5; y < Floor; y++) Set(foot, y, trunk);
+            for (int x = foot - 1; x <= foot + 1; x++)
+                for (int y = Floor - 7; y <= Floor - 6; y++) Set(x, y, leaf);
+            PutFeetAt(Floor);
+            if (hasShears) _player.Inventory[5] = new InventoryItem(Get(Items.Shears), 1);
+
+            for (int i = 0; i < 50 && At(foot, Floor - 1) != TileType.Air; i++) Use(Items.VoidPickaxe, foot, Floor - 1, 1);
+
+            Assert.Equal(TileType.Air, At(foot, Floor - 6));
+            Assert.Equal(leaves, CountOnGround(Items.Leaves));
+        }
+
         [Fact]
         public void Recipes_AreFromLeavesByHand_AndFromCopperAtTheAnvil()
         {

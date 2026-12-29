@@ -2,6 +2,7 @@ using Newtonsoft.Json;
 using TileMaster.Data;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
+using TileMaster.Entity.Tiles;
 using TileMaster.Manager;
 using TileMaster.Model;
 using Xunit;
@@ -131,6 +132,69 @@ namespace TileMaster.Test
         public void Parse_RejectsMissingUnknownAndRepeatedProperties(string recipe)
         {
             Assert.ThrowsAny<JsonException>(() => Parse($"[{recipe}]"));
+        }
+
+        [Fact]
+        public void Coal_IsMadeFromAnyWoodInTheFurnace_AndUsedForBombs()
+        {
+            var recipes = new CraftingManager().Recipes;
+            var furnace = new ProcessingStation("Furnace", 2);
+            furnace.Inputs[0] = new InventoryItem(Global.ReferenceItems[(int)Items.Wood], 2);
+            furnace.Inputs[1] = new InventoryItem(Global.ReferenceItems[(int)Items.PalmWood], 1);
+
+            furnace.Update(60, recipes);
+
+            Assert.Equal((int)Items.Coal, furnace.Outputs[0].ItemId);
+            Assert.Equal(3, furnace.Outputs[0].Quantity);
+            Assert.Contains(recipes.Single(r => r.OutputItemId == (int)Items.Bomb).Ingredients, i => i.Accepts((int)Items.Coal));
+        }
+
+        [Fact]
+        public void CraftAll_UsesUpTheIngredients()
+        {
+            var crafting = new CraftingManager();
+            var recipe = Assert.Single(Parse("""[{ "Name": "Test", "Ingredients": { "Stone": 3, "Any Wood": 1 }, "Output": "Torch", "OutputQuantity": 2 }]"""));
+            var player = new Player();
+            player.AddItem(Global.ReferenceItems[(int)Items.Stone], 14);
+            player.AddItem(Global.ReferenceItems[(int)Items.Wood], 3);
+            player.AddItem(Global.ReferenceItems[(int)Items.PalmWood], 3);
+
+            Assert.Equal(4, crafting.CraftAll(player, recipe));
+
+            Assert.Equal(8, crafting.GetTotalItemQuantity(player, (int)Items.Torch));
+            Assert.Equal(2, crafting.GetTotalItemQuantity(player, (int)Items.Stone));
+            Assert.Equal(2, crafting.GetOwnedQuantity(player, recipe.Ingredients[1]));
+            Assert.Equal(0, crafting.CraftAll(player, new Recipe("Locked", 0, 1) { RequiredLevel = 30, Ingredients = recipe.Ingredients }));
+        }
+
+        [Fact]
+        public void CraftAll_Ends_WhenTheRecipeGivesBackItsIngredient()
+        {
+            var crafting = new CraftingManager();
+            var recipe = Assert.Single(Parse("""[{ "Name": "Test", "Ingredients": { "Stone": 1 }, "Output": "Stone" }]"""));
+            var player = new Player();
+            player.AddItem(Global.ReferenceItems[(int)Items.Stone], 5);
+
+            Assert.Equal(5, crafting.CraftAll(player, recipe));
+        }
+
+        [Fact]
+        public void CraftAll_StopsWhenTheInventoryIsFull()
+        {
+            var crafting = new CraftingManager();
+            int dropped = 0;
+            crafting.NoRoom += (_, _, left) => dropped += left;
+            var recipe = Assert.Single(Parse("""[{ "Name": "Test", "Ingredients": { "Stone": 1 }, "Output": "Torch", "OutputQuantity": 4 }]"""));
+            var player = new Player();
+            var stone = Global.ReferenceItems[(int)Items.Stone];
+            player.AddItem(Global.ReferenceItems[(int)Items.Torch], Global.ReferenceItems[(int)Items.Torch].StackSize - 6);
+            player.AddItem(stone, player.GetRoomFor(stone));
+            int before = crafting.GetTotalItemQuantity(player, stone.Id);
+
+            Assert.Equal(2, crafting.CraftAll(player, recipe)); // room for 6 of the 8
+
+            Assert.Equal(2, dropped);
+            Assert.Equal(before - 2, crafting.GetTotalItemQuantity(player, stone.Id));
         }
 
         [Fact]

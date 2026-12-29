@@ -943,7 +943,8 @@ namespace TileMaster.Map
         /// rest of the tree are returned by the next <see cref="UpdateModifiedTiles"/>.
         /// </returns>
         /// <param name="spilled">Receives what was inside a removed station, like a furnace.</param>
-        public List<Item> PerformActionOnTile(int chunkId, int globalId, ToolAction action, Item tool = null, List<InventoryItem> spilled = null)
+        /// <param name="keepsLeaves">Whether a tree that comes down also gives its leaves, as if they were cut with shears.</param>
+        public List<Item> PerformActionOnTile(int chunkId, int globalId, ToolAction action, Item tool = null, List<InventoryItem> spilled = null, bool keepsLeaves = false)
         {
             var droppedItems = new List<Item>();
             var targetTile = GetTileByGlobalId(globalId);
@@ -1006,7 +1007,7 @@ namespace TileMaster.Map
                     masterTile.MiningProgress = 0;
                 }
 
-                RemoveBlock(targetTile, masterTile, droppedItems, spilled);
+                RemoveBlock(targetTile, masterTile, droppedItems, spilled, keepsLeaves);
             }
             else if (action == ToolAction.CutLeaves)
             {
@@ -1039,7 +1040,8 @@ namespace TileMaster.Map
         /// <param name="masterTile">The top left tile of the item, or the tile itself.</param>
         /// <param name="droppedItems">Receives what it gives, repeated if it gives several.</param>
         /// <param name="spilled">Receives what was inside a station, like a furnace.</param>
-        private void RemoveBlock(CollisionTile targetTile, CollisionTile masterTile, List<Item> droppedItems, List<InventoryItem> spilled)
+        /// <param name="keepsLeaves">Whether a tree that comes down also gives its leaves.</param>
+        private void RemoveBlock(CollisionTile targetTile, CollisionTile masterTile, List<Item> droppedItems, List<InventoryItem> spilled, bool keepsLeaves = false)
         {
             int minedId = targetTile.TileId;
 
@@ -1093,7 +1095,7 @@ namespace TileMaster.Map
                 }
                 targetTile.MiningProgress = 0;
                 SetTileAsAir(targetTile);
-                DropUnsupported(targetTile, minedId);
+                DropUnsupported(targetTile, minedId, keepsLeaves);
             }
         }
 
@@ -1116,7 +1118,8 @@ namespace TileMaster.Map
 
         /// <summary>Brings down the tree, sapling, plant or decoration that stood on, or was held by, a block that was mined.</summary>
         /// <param name="minedId">What the tile was before.</param>
-        private void DropUnsupported(CollisionTile mined, int minedId)
+        /// <param name="keepsLeaves">Whether the leaves of the tree drop too, those that shears cut.</param>
+        private void DropUnsupported(CollisionTile mined, int minedId, bool keepsLeaves = false)
         {
             bool wasPlant = TreeFelling.IsStem(minedId);
             if (!wasPlant && !Global.ReferenceTiles[minedId].IsSolid) return;
@@ -1129,6 +1132,7 @@ namespace TileMaster.Map
             foreach (var tile in unsupported)
             {
                 foreach (var (item, quantity) in RollDrops(tile.TileId)) _fallen.Add((item, quantity, new Point(tile.X, tile.Y)));
+                if (keepsLeaves && TreeSpecies.IsFoliage(tile.TileId)) _fallen.Add((Global.ReferenceItems[(int)Items.Leaves], 1, new Point(tile.X, tile.Y)));
                 SetTileAsAir(tile);
             }
         }

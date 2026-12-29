@@ -1245,7 +1245,7 @@
       "You can not make a hammer. Look for the workshop, an abandoned building on the surface: there is one in the chest, next to a furnace and an anvil that you can use.",
       "METAL\nLook for copper ore in the rocks among the dirt, not far below the surface. The furnace, made from 20 stone, smelts 2 ore into an ingot. The anvil, also from 20 stone, turns ingots into weapons, armor and pickaxes.",
       "Deeper down there is tin, to make bronze with copper, and then iron. The deeper you go the stronger the enemies are, so get better gear first.",
-      "THE WAY BACK UP\nBefore you go down, make shears at the anvil and cut the leaves of some trees: 2 make a rope. Hang it from a ceiling or a platform, and use more on it to make it longer.",
+      "THE WAY BACK UP\nBefore you go down, make shears at the anvil and carry them while you take down some trees, which then leave their leaves too: 2 make a rope. Hang it from a ceiling or a platform, and use more on it to make it longer.",
       "STAYING ALIVE\nWear your armor: open the inventory and right-click a piece to put it on. Keep away from lava and cacti. Defeating enemies gives experience, and each level gives you more health. Good luck!"
     ]
   },
@@ -1780,7 +1780,7 @@
   {
     "Id": 158,
     "Name": "Shears",
-    "Description": "Cuts the leaves of trees, and keeps them.",
+    "Description": "Cuts the leaves of trees, and keeps them. Trees that are felled while you carry it leave theirs too.",
     "TextureName": "Shears",
     "StackSize": 1,
     "UIIcon": "UIShears",
@@ -1789,5 +1789,11 @@
     "UseTime": 150,
     "SwingTime": 150,
     "ToolPower": 20
+  },
+  {
+    "Id": 159,
+    "Name": "Coal",
+    "UIIcon": "UICoal",
+    "Description": "Wood that was burned in the furnace. It gives bombs their blast."
   }
 ]

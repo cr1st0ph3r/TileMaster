@@ -367,7 +367,8 @@ namespace TileMaster.Manager
                 _player.Swing(item, cursor.TileCenter);
 
                 var spilled = new List<InventoryItem>();
-                var dropped = _map.PerformActionOnTile(cursor.ChunkId, cursor.TileId, item.ToolAction, item, spilled);
+                bool hasShears = _player.OwnedItems.Any(owned => owned.ToolAction == ToolAction.CutLeaves);
+                var dropped = _map.PerformActionOnTile(cursor.ChunkId, cursor.TileId, item.ToolAction, item, spilled, hasShears);
                 foreach (var stack in spilled) _map.pickups.Spawn(cursor.TileCenter, stack.Item, stack.Quantity, _player);
                 Drop(cursor, dropped);
             }

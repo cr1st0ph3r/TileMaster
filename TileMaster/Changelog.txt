@@ -365,3 +365,6 @@
 			Fix white lines that flashed between the blocks for a moment when moving up or down.
 			Add ropes, made by hand from 2 leaves. They hang from a ceiling, a trunk or a platform, and get longer with each one that is used on them. W and S climb them, and space jumps off. Mining a rope brings down all that hangs from there.
 			Add shears, made at the anvil from 2 copper ingots and a wood. They cut the leaves of trees and keep them. Other tools still get nothing from leaves.
+			Add coal, made in the furnace from wood of any kind. Bombs now also need one.
+			Trees that are felled while the player carries shears now also drop their leaves.
+			Add a button to the crafting window that makes a recipe as often as the ingredients allow. It stops when the inventory is full.

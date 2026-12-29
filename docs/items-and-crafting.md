@@ -25,6 +25,8 @@ Recipes are defined in `Data/Recipes.json`. Items and stations are written with 
 - `Time` is the seconds each craft takes. Stations that work over time (`"InteractionType": 2`) need it; the others ignore it.
 - `Level` is the [level](progression.md#levels) the player needs, 1 if left out. The window shows the recipe before, with "Needs level 5" in red. Stations that work over time can't have it, because they work without the player.
 
+The crafting window has two buttons for each recipe: "Craft" makes it once, and "Craft all" as often as the ingredients allow (`CraftingManager.CraftAll`). It stops when the inventory is full, so that at most what one craft gives falls to the ground.
+
 A mistake, like an item that doesn't exist, stops the game at startup with a message that says which recipe is wrong.
 
 It starts with wood, which tree trunks drop: a crafting table is made by hand, and so are torches, from wood and the gel that slimes drop; the furnace and the anvil at the crafting table, the bow and its arrows also at the crafting table, and the swords of metal at the anvil. The wooden sword and [armor](equipment-and-combat.md#equipment) are also made there, from wood alone, to face the first slimes. Cactus dyes torches green by hand, and makes the cactus sword at the crafting table: weaker than the others, but faster. A tile drops the item that places it, unless `DropItem` in `Tiles.json` names another one. `DropMin` and `DropMax` say how many, and `BonusDropItem` with `BonusDropChance` adds another item now and then.
@@ -54,9 +56,11 @@ Gemstones can't be placed, and are only used for the rings.
 
 Stations are placed items that make things over time, like the furnace: right-click it, put items in, and it works through them on its own, also while the window is closed or the player is far away. While it works it shows its fire and lights its surroundings. In its window, left click moves whole stacks and right click puts in one item or takes half. Mining a station gives back what is inside.
 
+Besides bricks, glass and ingots, the furnace makes coal: one from each wood of any kind. It is an ingredient of [bombs](equipment-and-combat.md#bombs).
+
 - **New recipe**: add it to `Recipes.json` with the `Station` and a `Time` in seconds (see [Recipes](#recipes)). It can have several ingredients if the station has enough input slots.
 - **New station**: add an item with `"InteractionType": 2` to `Items.json`. `ActiveTextureName` is drawn over it while it works, and `LightsOnlyWhenActive` ties its light to that. `ProcessingStation` takes the number of input and output slots; every station has two inputs (`StationManager.InputSlots`) and one output.
-- **Sprites**: `Tools/GenerateFurnaceSprites.ps1` draws the furnace, its fire and the stone brick.
+- **Sprites**: `Tools/GenerateFurnaceSprites.ps1` draws the furnace, its fire and the stone brick, and `Tools/GenerateCoalSprites.ps1` the coal.
 
 ## Picking up items
 

@@ -137,7 +137,7 @@ What breaks drops its items as if it was mined, with the grass and moss at once.
 
 It also hurts mobs and the player, up to 60 next to it and less where less of the force gets, and throws them away. Defense helps, and so does a wall in between.
 
-Bombs are made at the anvil, 3 from an iron ingot and 2 gel. One more gel makes one sticky, by hand.
+Bombs are made at the anvil, 3 from an iron ingot, a [coal](items-and-crafting.md#stations) and 2 gel. One more gel makes one sticky, by hand.
 
 ### Bombs that create
 

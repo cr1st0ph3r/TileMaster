@@ -470,6 +470,13 @@
     "Time": 3
   },
   {
+    "Name": "Coal",
+    "Station": "Furnace",
+    "Ingredients": { "Any Wood": 1 },
+    "Output": "Coal",
+    "Time": 1
+  },
+  {
     "Name": "Void Helmet",
     "Station": "Anvil",
     "Ingredients": { "Void Ingot": 4 },
@@ -514,7 +521,7 @@
   {
     "Name": "Bomb",
     "Station": "Anvil",
-    "Ingredients": { "Iron Ingot": 1, "Gel": 2 },
+    "Ingredients": { "Iron Ingot": 1, "Coal": 1, "Gel": 2 },
     "Output": "Bomb",
     "OutputQuantity": 3
   },
