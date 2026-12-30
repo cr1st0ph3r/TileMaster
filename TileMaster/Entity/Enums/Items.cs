@@ -171,5 +171,14 @@
         FireTome = 166,
         IceTome = 167,
         ManaPotion = 168,
+        EnchantingTable = 169,
+        ScrollOfWard = 170,
+        ScrollOfThorns = 171,
+        ScrollOfSwiftness = 172,
+        ScrollOfLeaping = 173,
+        ScrollOfThrift = 174,
+        ScrollOfMeditation = 175,
+        ScrollOfEmbers = 176,
+        ScrollOfSiphon = 177,
     }
 }

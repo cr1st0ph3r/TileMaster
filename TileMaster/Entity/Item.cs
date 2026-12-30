@@ -212,6 +212,9 @@ namespace TileMaster.Entity
         /// <summary>Where the player can wear the item, or null if it can't be worn. A worn light source lights the way, but does nothing in the hand.</summary>
         public EquipmentType? EquipmentType { get; set; }
 
+        /// <summary>For scrolls: what it enchants gear with at an enchanting table, or null if it is not one. What gear is enchanted with is in its <see cref="Tiles.InventoryItem"/>.</summary>
+        public Enchantment? Enchantment { get; set; }
+
         /// <summary>What drinking it does, or null if it can't be drunk.</summary>
         public Potion Potion { get; set; }
 

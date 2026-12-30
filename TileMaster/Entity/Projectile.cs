@@ -38,6 +38,9 @@ namespace TileMaster.Entity
         /// <summary>The mobs it can hit. The list can change while it flies.</summary>
         public IReadOnlyList<Mob> Targets { get; init; } = Array.Empty<Mob>();
 
+        /// <summary>The player who shot it, or null. The rest of what the hits of their attacks do is up to them, see <see cref="Player.FinishHit"/>.</summary>
+        public Player Shooter { get; init; }
+
         /// <summary>The player it can hit, for those thrown by mobs, or null.</summary>
         public Player TargetPlayer { get; init; }
 
@@ -194,7 +197,9 @@ namespace TileMaster.Entity
                 if (rectangle.Intersects(mob.GetRectangle()))
                 {
                     int damage = Bonuses.GetDamage(Damage, Style, mob);
+                    bool wasAlive = mob.Health > 0;
                     mob.TakeDamage(damage, GetKnockback(mob));
+                    Shooter?.FinishHit(mob, wasAlive, Bonuses, map, Random);
                     AmmunitionItem.HitDebuff?.Apply(mob, map, Random);
                     return true;
                 }

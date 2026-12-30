@@ -39,12 +39,14 @@ namespace TileMaster.Manager
         }
 
         /// <summary>Shoots from the player towards a place, in pixels. Uses up nothing.</summary>
-        public void Shoot(Item weapon, Item ammo, Vector2 target) => Launch(weapon, ammo, target, weapon.WeaponDamage + ammo.WeaponDamage,
-            weapon.WeaponKnockback + ammo.WeaponKnockback, CombatStyle.Ranged, _player.GetAttackBonuses(weapon, ammo));
+        /// <param name="enchantment">That of the weapon, or null.</param>
+        public void Shoot(Item weapon, Item ammo, Vector2 target, Enchantment? enchantment = null) => Launch(weapon, ammo, target, weapon.WeaponDamage + ammo.WeaponDamage,
+            weapon.WeaponKnockback + ammo.WeaponKnockback, CombatStyle.Ranged, _player.GetAttackBonuses(weapon, ammo, enchantment));
 
         /// <summary>Casts the spell of a book from the player towards a place, in pixels. Uses up nothing.</summary>
-        public void Cast(Item book, Vector2 target) =>
-            Launch(book, book, target, book.WeaponDamage, book.WeaponKnockback, CombatStyle.Magic, _player.GetAttackBonuses(book));
+        /// <param name="enchantment">That of the book, or null.</param>
+        public void Cast(Item book, Vector2 target, Enchantment? enchantment = null) =>
+            Launch(book, book, target, book.WeaponDamage, book.WeaponKnockback, CombatStyle.Magic, _player.GetAttackBonuses(book, enchantment: enchantment));
 
         /// <param name="flying">What is seen in flight, and whose trail and debuff it has.</param>
         private void Launch(Item weapon, Item flying, Vector2 target, int damage, int knockback, CombatStyle style, Bonuses bonuses)
@@ -60,7 +62,7 @@ namespace TileMaster.Manager
             if (maxDistance <= 0) maxDistance = DefaultDistance;
 
             Add(new Projectile(flying, start, direction * weapon.RangedVelocity * VelocityScale, maxDistance, damage, knockback)
-                { Targets = _mobs, Style = style, Bonuses = bonuses });
+                { Shooter = _player, Targets = _mobs, Style = style, Bonuses = bonuses });
             Shot?.Invoke(weapon);
         }
 

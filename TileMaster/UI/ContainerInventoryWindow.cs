@@ -165,39 +165,7 @@ namespace TileMaster.UI
                 return;
             }
 
-            var inventory = butt.SourceInventory;
-            int index = butt.Index;
-
-            var heldItem = _player.CursorItem;
-            var slotItem = inventory.ContainsKey(index) ? inventory[index] : null;
-
-            if (heldItem == null && slotItem != null)
-            {
-                _player.CursorItem = slotItem;
-                inventory[index] = null;
-            }
-            else if (heldItem != null)
-            {
-                if (slotItem == null)
-                {
-                    inventory[index] = heldItem;
-                    _player.CursorItem = null;
-                }
-                else
-                {
-                    if (heldItem.ItemId == slotItem.ItemId)
-                    {
-                        slotItem.Quantity += heldItem.Quantity;
-                        _player.CursorItem = null;
-                    }
-                    else
-                    {
-                        inventory[index] = heldItem;
-                        _player.CursorItem = slotItem;
-                    }
-                }
-            }
-
+            new ItemSlot(_player, butt.SourceInventory, butt.Index).MoveStack();
             butt.RefreshSlot();
         }
 

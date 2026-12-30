@@ -380,3 +380,8 @@
 			Each level now gives a skill point. From level 3 on, the K key opens three trees of skills to spend them on: melee, ranged and magic. Existing characters have the points of all their levels.
 			The basic survival book now also explains magic and skills.
 			Each spell now has its own sound when it is cast, and another one where it hits.
+			Add enchanting: the enchanting table, made at the crafting table from wood, amethyst and iron, uses scrolls to enchant chestpieces, boots, gloves and weapons. Each piece has one enchantment, and a new one replaces it.
+			Add six scrolls that are made at the enchanting table from gemstones: ward, thorns, swiftness, leaping, and thrift and meditation, which give a point of these skills.
+			Add the scrolls of embers and siphon for weapons, which are only found in deep chests and on the quartz guardian. Embers sets enemies on fire, and siphon gives mana for each one that is defeated.
+			The basic survival book now also explains enchanting.
+			Fix clicking a piece of gear onto another one of the same kind, which put both in one stack.

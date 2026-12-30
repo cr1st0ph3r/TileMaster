@@ -109,43 +109,7 @@ namespace TileMaster.UI
             var butt = sender as ItemButton;
             if (butt == null || QuickMove?.Invoke(butt) == true) return;
 
-            var inventory = butt.SourceInventory;
-            int index = butt.Index;
-
-            var heldItem = _player.CursorItem;
-            var slotItem = inventory.ContainsKey(index) ? inventory[index] : null;
-
-            if (heldItem == null && slotItem != null)
-            {
-                // Pick up item
-                _player.CursorItem = slotItem;
-                inventory[index] = null;
-            }
-            else if (heldItem != null)
-            {
-                if (slotItem == null)
-                {
-                    // Drop item into empty slot
-                    inventory[index] = heldItem;
-                    _player.CursorItem = null;
-                }
-                else
-                {
-                    // Item Swap or Stacking
-                    if (heldItem.ItemId == slotItem.ItemId)
-                    {
-                        slotItem.Quantity += heldItem.Quantity;
-                        _player.CursorItem = null;
-                    }
-                    else
-                    {
-                        // Swap
-                        inventory[index] = heldItem;
-                        _player.CursorItem = slotItem;
-                    }
-                }
-            }
-
+            new ItemSlot(_player, butt.SourceInventory, butt.Index).MoveStack();
             butt.RefreshSlot();
         }
         #endregion

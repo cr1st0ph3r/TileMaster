@@ -70,7 +70,8 @@ namespace TileMaster.Manager
         public bool UseItem(MapCursor cursor, int selectedSlot, bool onBackground, bool isClick)
         {
             int slotIndex = _player.GetSlotInUse(selectedSlot);
-            var item = _player.GetItemInSlot(slotIndex)?.Item;
+            var inUse = _player.GetItemInSlot(slotIndex);
+            var item = inUse?.Item;
             if (item == null || _player.UseCooldown > 0) return false;
             cursor = GetAutoSelected(cursor, selectedSlot) ?? cursor;
 
@@ -110,7 +111,7 @@ namespace TileMaster.Manager
                 }
                 else if (item.IsTool)
                 {
-                    if (item.ToolAction != ToolAction.Bucket) UseTool(cursor, item);
+                    if (item.ToolAction != ToolAction.Bucket) UseTool(cursor, item, inUse.Enchantment);
                     // Once per click, or holding the button would fill and empty it over and over
                     else if (isClick) UseBucket(cursor, item, slotIndex);
                 }
@@ -188,6 +189,7 @@ namespace TileMaster.Manager
                 case InteractionType.Crafting:
                 case InteractionType.Container:
                 case InteractionType.Processing:
+                case InteractionType.Enchanting:
                     return tile;
                 case InteractionType.Door:
                     if (!_map.ToggleDoor(tile)) Hint("Something is in the way of the door.");
@@ -202,11 +204,28 @@ namespace TileMaster.Manager
         public void ReturnCursorItem()
         {
             var held = _player.CursorItem;
-            if (held == null) return;
-
             _player.CursorItem = null;
-            int left = _player.AddItem(held.Item, held.Quantity);
-            if (left > 0) DropAtPlayer(held.Item, left);
+            Return(held);
+        }
+
+        /// <summary>Puts what is in the enchanting table back in the inventory, or on the ground if it is full.</summary>
+        public void ReturnEnchantingItems()
+        {
+            var slots = _player.Enchanting.Slots;
+            foreach (int slot in slots.Keys.ToList())
+            {
+                var stack = slots[slot];
+                slots[slot] = null;
+                Return(stack);
+            }
+        }
+
+        private void Return(InventoryItem stack)
+        {
+            if (stack == null) return;
+
+            int left = _player.AddItem(stack.Item, stack.Quantity, stack.Enchantment);
+            if (left > 0) DropAtPlayer(stack.Item, left, stack.Enchantment);
         }
 
         private void PlaceBackgroundTile(MapCursor cursor, Item item, int slotIndex)
@@ -340,7 +359,7 @@ namespace TileMaster.Manager
             _player.UseCooldown = bucket.UseTime;
         }
 
-        private void UseTool(MapCursor cursor, Item item)
+        private void UseTool(MapCursor cursor, Item item, Enchantment? enchantment)
         {
             if (item.ToolAction == ToolAction.RangedWeapon)
             {
@@ -354,7 +373,7 @@ namespace TileMaster.Manager
                     }
                     ammo = ammoStack.Item;
                 }
-                _projectiles.Shoot(item, ammo, cursor.Position);
+                _projectiles.Shoot(item, ammo, cursor.Position, enchantment);
                 if (item.RequiresAmmo && !SavesAmmo()) _player.ConsumeAmmo(item.RequiredAmmoType);
             }
             else if (item.ToolAction == ToolAction.CastSpell)
@@ -364,12 +383,12 @@ namespace TileMaster.Manager
                     _map.Notify("Not enough mana!", Color.Red, HintTime);
                     return;
                 }
-                _projectiles.Cast(item, cursor.Position);
+                _projectiles.Cast(item, cursor.Position, enchantment);
             }
             else if (item.ToolAction == ToolAction.MeleeWeapon)
             {
                 // The damage is dealt during the swing, see Player.HitMobs
-                _player.Swing(item, cursor.Position);
+                _player.Swing(item, cursor.Position, enchantment);
             }
             else
             {
@@ -380,7 +399,7 @@ namespace TileMaster.Manager
                 var spilled = new List<InventoryItem>();
                 bool hasShears = _player.OwnedItems.Any(owned => owned.ToolAction == ToolAction.CutLeaves);
                 var dropped = _map.PerformActionOnTile(cursor.ChunkId, cursor.TileId, item.ToolAction, item, spilled, hasShears);
-                foreach (var stack in spilled) _map.pickups.Spawn(cursor.TileCenter, stack.Item, stack.Quantity, _player);
+                foreach (var stack in spilled) _map.pickups.Spawn(cursor.TileCenter, stack.Item, stack.Quantity, _player, stack.Enchantment);
                 Drop(cursor, dropped);
             }
             _player.UseCooldown = item.UseTime;
@@ -398,8 +417,8 @@ namespace TileMaster.Manager
             foreach (var drop in items.GroupBy(i => i)) _map.pickups.Spawn(cursor.TileCenter, drop.Key, drop.Count(), _player);
         }
 
-        private void DropAtPlayer(Item item, int quantity) =>
-            _map.pickups.Spawn(_player.GetRectangle().Center.ToVector2(), item, quantity, _player);
+        private void DropAtPlayer(Item item, int quantity, Enchantment? enchantment = null) =>
+            _map.pickups.Spawn(_player.GetRectangle().Center.ToVector2(), item, quantity, _player, enchantment);
 
         /// <summary>Whether the player is close enough to change or use a tile. If not, a message says so.</summary>
         private bool CheckReach(Point tile)

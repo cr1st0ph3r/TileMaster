@@ -40,6 +40,8 @@ namespace TileMaster.Test
             [nameof(Bonuses.RangedDamageFactor)] = new() { RangedDamageFactor = 1.5f },
             [nameof(Bonuses.MagicDamage)] = new() { MagicDamage = 2 },
             [nameof(Bonuses.MagicDamageFactor)] = new() { MagicDamageFactor = 1.5f },
+            [nameof(Bonuses.BurnChance)] = new() { BurnChance = 0.2f },
+            [nameof(Bonuses.ManaPerKill)] = new() { ManaPerKill = 5 },
             [nameof(Bonuses.AmmoSaving)] = new() { AmmoSaving = 0.2f },
             [nameof(Bonuses.Mana)] = new() { Mana = 20 },
             [nameof(Bonuses.ManaRegeneration)] = new() { ManaRegeneration = 2 },

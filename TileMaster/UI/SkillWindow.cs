@@ -30,7 +30,7 @@ namespace TileMaster.UI
         private readonly Dictionary<Skill, SkillBox> _boxes = new Dictionary<Skill, SkillBox>();
         private Player _player;
         // What is shown, to change it only when that does
-        private (int Level, int Points) _shown;
+        private (int Level, int Points, string Boosts) _shown;
 
         /// <param name="Line">What joins it to the skill above, or null for the first one of the tree.</param>
         private sealed record SkillBox(Button Button, Label Name, Label Points, Label Hint, Panel Line);
@@ -128,15 +128,17 @@ namespace TileMaster.UI
         /// <summary>Call every frame.</summary>
         public void Update(Player player)
         {
-            if (!Visible || (_player == player && _shown == (player.Level, player.SkillPoints))) return;
+            if (!Visible || (_player == player && _shown == GetState(player))) return;
 
             _player = player;
             Refresh();
         }
 
+        private static (int, int, string) GetState(Player player) => (player.Level, player.SkillPoints, string.Join(",", player.SkillBoosts));
+
         private void Refresh()
         {
-            _shown = (_player.Level, _player.SkillPoints);
+            _shown = GetState(_player);
             _pointsLabel.Text = _player.SkillPoints > 0 ? $"{DescribePoints(_player.SkillPoints)} to spend" : "Each level gives a skill point";
             _pointsLabel.TextColor = _player.SkillPoints > 0 ? Color.Gold : Color.White;
             foreach (var (style, label) in _treeLabels) label.Text = $"{style} ({_player.GetSpentPoints(style)})";
@@ -151,7 +153,8 @@ namespace TileMaster.UI
             bool canLearn = _player.CanLearn(skill);
 
             box.Name.TextColor = points > 0 ? Color.Gold : isUnlocked ? Color.White : Color.Gray;
-            box.Points.Text = $"{points} / {rules.MaxPoints}";
+            int boosts = _player.SkillBoosts.Count(boosted => boosted == skill);
+            box.Points.Text = $"{points} / {rules.MaxPoints}{(boosts > 0 ? $" (+{boosts} from gear)" : "")}";
             box.Points.TextColor = isUnlocked ? Color.White : Color.Gray;
             string hint = GetHint(_player, skill);
             box.Hint.Text = hint ?? string.Empty;

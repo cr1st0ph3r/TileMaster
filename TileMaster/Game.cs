@@ -442,6 +442,7 @@ namespace TileMaster
             };
             _mainPanel = new MainPanel(this);
             _mainPanel.SlotUsed += (slots, index) => actions.UseFromSlot(slots, index);
+            _mainPanel.EnchantingClosed += () => actions.ReturnEnchantingItems();
 
             _desktop.Root = _mainPanel;
 
@@ -586,7 +587,9 @@ namespace TileMaster
             _mainPanel.UpdateItemInfo(current_mouse, CraftingManager.Recipes);
 
             // The item at the cursor or else the selected one is in the hand of the player, and lights the way if it is a torch or a lantern
-            player.HeldItem = player.GetItemInSlot(player.GetSlotInUse(_mainPanel.SelectedItem))?.Item;
+            var inUse = player.GetItemInSlot(player.GetSlotInUse(_mainPanel.SelectedItem));
+            player.HeldItem = inUse?.Item;
+            player.HeldEnchantment = inUse?.Enchantment;
             var carriedLights = mobManager.GetLights();
             carriedLights.AddRange(player.GetLights());
             carriedLights.AddRange(projectiles.GetLights());
@@ -672,10 +675,10 @@ namespace TileMaster
             map.water.Update(step);
             map.falling.Update(step);
             map.saplings.Update(step.ElapsedGameTime.TotalSeconds);
-            foreach (var (item, quantity, tile) in map.UpdateModifiedTiles())
+            foreach (var (item, quantity, tile, enchantment) in map.UpdateModifiedTiles())
             {
                 // Felled trees and torches whose block was removed drop as items, like mined blocks
-                map.pickups.Spawn(new Vector2((tile.X + 0.5f) * Global.TileSize, (tile.Y + 0.5f) * Global.TileSize), item, quantity, player);
+                map.pickups.Spawn(new Vector2((tile.X + 0.5f) * Global.TileSize, (tile.Y + 0.5f) * Global.TileSize), item, quantity, player, enchantment);
             }
             map.pickups.Update(step, map);
             achievements.Update((float)step.ElapsedGameTime.TotalSeconds);
@@ -897,6 +900,12 @@ namespace TileMaster
                 var container = tile.ContainerId.HasValue ? map.containers.GetContainer(tile.ContainerId.Value) : null;
                 if (container != null) _mainPanel.BuildAndDisplayContainerInventory(player, map.containers, container, item.Name, position);
             }
+            else if (item.InteractionType == InteractionType.Enchanting)
+            {
+                // The scrolls are also made there
+                _mainPanel.BuildAndDisplayCraftingWindow(player, CraftingManager, item.Name, position);
+                _mainPanel.ShowEnchanting(player, position);
+            }
             else if (item.InteractionType == InteractionType.Processing)
             {
                 var station = map.stations.Get(tile.ContainerId);
@@ -996,6 +1005,7 @@ namespace TileMaster
             _saving.Wait();
             // It would not be saved otherwise
             actions.ReturnCursorItem();
+            actions.ReturnEnchantingItems();
             map.mapManager.SaveMap(player);
         }
         #endregion

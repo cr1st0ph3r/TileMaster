@@ -697,5 +697,47 @@
     "Station": "Alchemy Table",
     "Ingredients": { "Glass Bottle": 1, "Sunpetal": 1, "Paleroot": 1 },
     "Output": "Mana Potion"
+  },
+  {
+    "Name": "Enchanting Table",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 10, "Amethyst": 5, "Iron Ingot": 2 },
+    "Output": "Enchanting Table"
+  },
+  {
+    "Name": "Scroll of Ward",
+    "Station": "Enchanting Table",
+    "Ingredients": { "Any Wood": 2, "Sapphire": 1, "Iron Ingot": 3 },
+    "Output": "Scroll of Ward"
+  },
+  {
+    "Name": "Scroll of Thorns",
+    "Station": "Enchanting Table",
+    "Ingredients": { "Any Wood": 2, "Onyx": 1, "Cactus": 10 },
+    "Output": "Scroll of Thorns"
+  },
+  {
+    "Name": "Scroll of Swiftness",
+    "Station": "Enchanting Table",
+    "Ingredients": { "Any Wood": 2, "Emerald": 1, "Sunpetal": 3 },
+    "Output": "Scroll of Swiftness"
+  },
+  {
+    "Name": "Scroll of Leaping",
+    "Station": "Enchanting Table",
+    "Ingredients": { "Any Wood": 2, "Ruby": 1, "Gel": 10 },
+    "Output": "Scroll of Leaping"
+  },
+  {
+    "Name": "Scroll of Thrift",
+    "Station": "Enchanting Table",
+    "Ingredients": { "Any Wood": 2, "Topaz": 1, "Wooden Arrow": 20 },
+    "Output": "Scroll of Thrift"
+  },
+  {
+    "Name": "Scroll of Meditation",
+    "Station": "Enchanting Table",
+    "Ingredients": { "Any Wood": 2, "Diamond": 1, "Paleroot": 3 },
+    "Output": "Scroll of Meditation"
   }
 ]

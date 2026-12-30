@@ -70,7 +70,9 @@
       { "Item": "Ring of Swiftness", "Chance": 0.03 },
       { "Item": "Ring of Resilience", "Chance": 0.03 },
       { "Item": "Ring of Peace", "Chance": 0.03 },
-      { "Item": "Ring of War", "Chance": 0.03 }
+      { "Item": "Ring of War", "Chance": 0.03 },
+      { "Item": "Scroll of Embers", "Chance": 0.08 },
+      { "Item": "Scroll of Siphon", "Chance": 0.08 }
     ]
   },
   {
@@ -100,7 +102,9 @@
       { "Item": "Ring of Swiftness", "Chance": 0.03 },
       { "Item": "Ring of Resilience", "Chance": 0.03 },
       { "Item": "Ring of Peace", "Chance": 0.03 },
-      { "Item": "Ring of War", "Chance": 0.03 }
+      { "Item": "Ring of War", "Chance": 0.03 },
+      { "Item": "Scroll of Embers", "Chance": 0.15 },
+      { "Item": "Scroll of Siphon", "Chance": 0.15 }
     ]
   }
 ]

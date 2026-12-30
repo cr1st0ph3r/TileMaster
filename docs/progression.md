@@ -51,7 +51,7 @@ Each level after the first gives a skill point. From level 3 on (`SkillRules.Unl
 | 3 points | Thick Skin (3): +1 defense | Thrift (3): 10% chance to save ammunition | Meditation (3): +20 mana, +1 mana per second |
 | 6 points | Battle Fury (3): +10% damage | Deadeye (3): +10% damage | Spell Mastery (3): +10% damage |
 
-In brackets is how many points each takes, and what follows is for each point. All together take 33, and level 30 gives 29, so nobody masters everything. Points can't be taken back.
+In brackets is how many points each takes, and what follows is for each point. All together take 33, and level 30 gives 29, so nobody masters everything. Points can't be taken back. Gloves can be [enchanted](equipment-and-combat.md#enchanting) to give one more point of some skills, which the window shows apart.
 
 - **New skill**: add it to `Skill`, and to `SkillRules` in the order of its tree, with any of the [bonuses](equipment-and-combat.md#bonuses) for each point. A tree with more than three needs a higher `WindowLayout.SkillsHeight`.
 - **Saves**: only the points spent on each skill are saved, by its name in `Skill`; those left follow from the level. Worlds from before there were skills have all of them left to spend.

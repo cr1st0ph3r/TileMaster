@@ -46,6 +46,15 @@ namespace TileMaster.Model
         /// <summary>Multiplies the whole damage of spells.</summary>
         public float MagicDamageFactor { get; init; } = 1f;
 
+        /// <summary>How likely each hit of a weapon is to set the mob on fire for <see cref="BurnSeconds"/>, from 0 to 1.</summary>
+        public float BurnChance { get; init; }
+
+        /// <summary>How long <see cref="BurnChance"/> makes mobs burn.</summary>
+        public const float BurnSeconds = 3f;
+
+        /// <summary>How much mana comes back for each enemy that a hit of a weapon defeats.</summary>
+        public int ManaPerKill { get; init; }
+
         /// <summary>How likely a shot is to not use up its ammunition, from 0 to 1.</summary>
         public float AmmoSaving { get; init; }
 
@@ -111,6 +120,8 @@ namespace TileMaster.Model
                 RangedDamageFactor = all.Aggregate(1f, (factor, b) => factor * b.RangedDamageFactor),
                 MagicDamage = all.Sum(b => b.MagicDamage),
                 MagicDamageFactor = all.Aggregate(1f, (factor, b) => factor * b.MagicDamageFactor),
+                BurnChance = all.Sum(b => b.BurnChance),
+                ManaPerKill = all.Sum(b => b.ManaPerKill),
                 AmmoSaving = all.Sum(b => b.AmmoSaving),
                 Mana = all.Sum(b => b.Mana),
                 ManaRegeneration = all.Sum(b => b.ManaRegeneration),

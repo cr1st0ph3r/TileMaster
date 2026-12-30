@@ -20,8 +20,11 @@ namespace TileMaster.UI
         public static ItemButton Hovered => _hovered is { Desktop: not null, IsMouseInside: true } ? _hovered : null;
 
         /// <summary>The item in the slot, or null if it is empty.</summary>
-        public Entity.Item Item =>
-            SourceInventory != null && SourceInventory.TryGetValue(Index, out var stack) && stack?.Quantity > 0 ? stack.Item : null;
+        public Entity.Item Item => Stack?.Item;
+
+        /// <summary>The stack in the slot, or null if it is empty.</summary>
+        public InventoryItem Stack =>
+            SourceInventory != null && SourceInventory.TryGetValue(Index, out var stack) && stack?.Quantity > 0 ? stack : null;
 
         public ItemButton()
         {
@@ -61,6 +64,7 @@ namespace TileMaster.UI
                     if (label != null)
                     {
                         label.Text = invItem.Quantity.ToString();
+                        label.TextColor = invItem.Enchantment == null ? Microsoft.Xna.Framework.Color.White : CommonComponents.EnchantedColor;
                         label.Visible = true;
                     }
                 }

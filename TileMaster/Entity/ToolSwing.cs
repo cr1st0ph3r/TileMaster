@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using TileMaster.Entity.Enums;
 
 namespace TileMaster.Entity
 {
@@ -40,6 +41,7 @@ namespace TileMaster.Entity
         // A use during the swing asks for another one, but only counts while it is recent:
         // tools can be used several times per swing, and a single click must not swing twice
         private Item _nextItem;
+        private Enchantment? _nextEnchantment;
         private bool _nextFacingLeft;
         private float _nextTimer;
 
@@ -47,6 +49,8 @@ namespace TileMaster.Entity
         public event Action<Item> Started;
 
         public Item Item { get; private set; }
+        /// <summary>That of the item when it was used, or null.</summary>
+        public Enchantment? Enchantment { get; private set; }
         public bool FacingLeft { get; private set; }
         public bool IsActive => Item != null;
 
@@ -100,19 +104,20 @@ namespace TileMaster.Entity
         }
 
         /// <summary>Called on every use of the item. A swing in progress is finished first.</summary>
-        public void Use(Item item, bool facingLeft)
+        public void Use(Item item, bool facingLeft, Enchantment? enchantment = null)
         {
             if (item == null || item.SwingTime <= 0) return;
 
             if (IsActive && _elapsed < _duration)
             {
                 _nextItem = item;
+                _nextEnchantment = enchantment;
                 _nextFacingLeft = facingLeft;
                 _nextTimer = item.UseTime / 1000f;
                 return;
             }
 
-            Start(item, facingLeft);
+            Start(item, facingLeft, enchantment);
         }
 
         public void Cancel()
@@ -129,7 +134,7 @@ namespace TileMaster.Entity
             if (_elapsed >= _duration)
             {
                 if (_nextItem != null)
-                    Start(_nextItem, _nextFacingLeft);
+                    Start(_nextItem, _nextFacingLeft, _nextEnchantment);
                 else
                     Cancel();
                 return;
@@ -141,9 +146,10 @@ namespace TileMaster.Entity
             if (_nextTimer <= 0f) _nextItem = null;
         }
 
-        private void Start(Item item, bool facingLeft)
+        private void Start(Item item, bool facingLeft, Enchantment? enchantment)
         {
             Item = item;
+            Enchantment = enchantment;
             FacingLeft = facingLeft;
             _elapsed = 0f;
             _previousAngle = StartAngle;

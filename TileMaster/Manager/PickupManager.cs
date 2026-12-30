@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TileMaster.Entity;
+using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Helper;
 using TileMaster.UI;
@@ -33,6 +34,7 @@ namespace TileMaster.Manager
             public Player Target;
             public Item ItemRef;
             public int Quantity;
+            public Enchantment? Enchantment;
             /// <summary>Towards the player, or down while on the ground.</summary>
             public float Speed;
             public bool IsOnGround;
@@ -48,7 +50,8 @@ namespace TileMaster.Manager
         /// <summary>Raised when an item falls to the ground on its way because there is no room left for it.</summary>
         public event Action<Item> InventoryFull;
 
-        public void Spawn(Vector2 startPos, Item item, int quantity, Player target)
+        /// <param name="enchantment">That of the item, or null.</param>
+        public void Spawn(Vector2 startPos, Item item, int quantity, Player target, Enchantment? enchantment = null)
         {
             bool isNear = IsNear(target, GetBounds(startPos));
             lock (_lock)
@@ -60,6 +63,7 @@ namespace TileMaster.Manager
                     Target = target,
                     ItemRef = item,
                     Quantity = quantity,
+                    Enchantment = enchantment,
                     Speed = isNear ? InitialSpeed : 0f,
                     IsOnGround = !isNear
                 });
@@ -71,7 +75,7 @@ namespace TileMaster.Manager
         {
             lock (_lock)
             {
-                return _pickups.Select(p => new GroundItem { X = p.Position.X, Y = p.Position.Y, Stack = new InventoryItem(p.ItemRef, p.Quantity) }).ToList();
+                return _pickups.Select(p => new GroundItem { X = p.Position.X, Y = p.Position.Y, Stack = new InventoryItem(p.ItemRef, p.Quantity) { Enchantment = p.Enchantment } }).ToList();
             }
         }
 
@@ -89,6 +93,7 @@ namespace TileMaster.Manager
                     Target = target,
                     ItemRef = i.Stack.Item,
                     Quantity = i.Stack.Quantity,
+                    Enchantment = i.Stack.Enchantment,
                     IsOnGround = true
                 }));
             }
@@ -228,7 +233,7 @@ namespace TileMaster.Manager
         private void OnPickup(PickupEntity pickup)
         {
             // What doesn't fit falls to the ground on the next update
-            int left = pickup.Target.AddItem(pickup.ItemRef, pickup.Quantity);
+            int left = pickup.Target.AddItem(pickup.ItemRef, pickup.Quantity, pickup.Enchantment);
             int added = pickup.Quantity - left;
             pickup.Quantity = left;
             PickedUp?.Invoke(pickup.Target, pickup.ItemRef, added);

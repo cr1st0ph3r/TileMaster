@@ -1248,6 +1248,7 @@
       "THE WAY BACK UP\nBefore you go down, make shears at the anvil and carry them while you take down some trees, which then leave their leaves too: 2 make a rope. Hang it from a ceiling or a platform, and use more on it to make it longer.",
       "MAGIC\nThe crafting table also makes tomes, which cast a spell at the cursor when you use them. Spells need no ammunition, but use up mana, the blue bar. It comes back with time, or at once with a potion.",
       "SKILLS\nEach level gives you a skill point. From level 3, press K to spend them on melee, ranged or magic.",
+      "ENCHANTING\nThe crystals of geodes make an enchanting table. Write scrolls there and use them on your chestpiece, boots, gloves or weapon. Each piece holds one enchantment, and a new one replaces it.",
       "STAYING ALIVE\nWear your armor: open the inventory and right-click a piece to put it on. Keep away from lava and cacti. Defeating enemies gives experience, and each level gives you more health. Good luck!"
     ]
   },
@@ -1928,5 +1929,82 @@
     "Potion": {
       "Mana": 50
     }
+  },
+  {
+    "Id": 169,
+    "Name": "Enchanting Table",
+    "TextureName": "EnchantingTable",
+    "UIIcon": "UIEnchantingTable",
+    "Description": "Place it to write enchantment scrolls, and to use them on your gear.",
+    "IsPlaceable": true,
+    "IsInteractive": true,
+    "InteractionType": 4,
+    "Width": 2,
+    "Height": 2,
+    "Hardness": 50
+  },
+  {
+    "Id": 170,
+    "Name": "Scroll of Ward",
+    "UIIcon": "UIScrollOfWard",
+    "Description": "Runes that turn blows aside, for the chest.",
+    "StackSize": 20,
+    "Enchantment": "Ward"
+  },
+  {
+    "Id": 171,
+    "Name": "Scroll of Thorns",
+    "UIIcon": "UIScrollOfThorns",
+    "Description": "It pricks the fingers. Imagine wearing it on the chest.",
+    "StackSize": 20,
+    "Enchantment": "Thorns"
+  },
+  {
+    "Id": 172,
+    "Name": "Scroll of Swiftness",
+    "UIIcon": "UIScrollOfSwiftness",
+    "Description": "The letters never stand still. Neither will your boots.",
+    "StackSize": 20,
+    "Enchantment": "Swiftness"
+  },
+  {
+    "Id": 173,
+    "Name": "Scroll of Leaping",
+    "UIIcon": "UIScrollOfLeaping",
+    "Description": "It smells of slime, and makes boots spring.",
+    "StackSize": 20,
+    "Enchantment": "Leaping"
+  },
+  {
+    "Id": 174,
+    "Name": "Scroll of Thrift",
+    "UIIcon": "UIScrollOfThrift",
+    "Description": "It teaches gloves to let go of an arrow without losing it.",
+    "StackSize": 20,
+    "Enchantment": "Thrift"
+  },
+  {
+    "Id": 175,
+    "Name": "Scroll of Meditation",
+    "UIIcon": "UIScrollOfMeditation",
+    "Description": "Reading it calms the hands, and the mind follows.",
+    "StackSize": 20,
+    "Enchantment": "Meditation"
+  },
+  {
+    "Id": 176,
+    "Name": "Scroll of Embers",
+    "UIIcon": "UIScrollOfEmbers",
+    "Description": "Still warm. The weapon that takes it leaves fire in the wounds.",
+    "StackSize": 20,
+    "Enchantment": "Embers"
+  },
+  {
+    "Id": 177,
+    "Name": "Scroll of Siphon",
+    "UIIcon": "UIScrollOfSiphon",
+    "Description": "It drinks what the defeated leave behind, and gives it to who holds the weapon.",
+    "StackSize": 20,
+    "Enchantment": "Siphon"
   }
 ]

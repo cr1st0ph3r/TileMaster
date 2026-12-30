@@ -82,11 +82,11 @@ namespace TileMaster.Manager
             if (player != null)
             {
                 groundItems = map.pickups.GetItems();
-                // The cursor is not saved, so what it carries is saved as if it had been dropped
-                if (player.CursorItem != null)
+                // The cursor and the enchanting table are not saved, so what they hold is saved as if it had been dropped
+                var center = player.GetRectangle().Center;
+                foreach (var stack in player.Enchanting.Slots.Values.Append(player.CursorItem))
                 {
-                    var center = player.GetRectangle().Center;
-                    groundItems.Add(new GroundItem { X = center.X, Y = center.Y, Stack = player.CursorItem });
+                    if (stack != null) groundItems.Add(new GroundItem { X = center.X, Y = center.Y, Stack = stack });
                 }
             }
             return SaveDataManager.CreateSnapshot(worldData, new Dictionary<int, byte[]>(_unsavedChunks), map, player, groundItems);

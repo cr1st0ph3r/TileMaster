@@ -255,7 +255,7 @@ namespace TileMaster.Data
                 {
                     var station = Find(data.Station);
                     bool worksOverTime = station.IsInteractive && station.InteractionType == InteractionType.Processing;
-                    if (!worksOverTime && !(station.IsInteractive && station.InteractionType == InteractionType.Crafting))
+                    if (!worksOverTime && !(station.IsInteractive && station.InteractionType is InteractionType.Crafting or InteractionType.Enchanting))
                     {
                         throw Invalid($"\"{data.Station}\" is not a station.");
                     }

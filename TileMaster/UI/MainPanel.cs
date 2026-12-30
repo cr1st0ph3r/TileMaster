@@ -26,6 +26,7 @@ namespace TileMaster.UI
         private CraftingWindow _craftingWindow;
         private ContainerInventoryWindow _containerInventoryWindow;
         private readonly StationWindow _stationWindow = new StationWindow();
+        private readonly EnchantingWindow _enchantingWindow = new EnchantingWindow();
         private readonly BookWindow _bookWindow = new BookWindow();
         private readonly SkillWindow _skillWindow = new SkillWindow();
         /// <summary>Where the placed item is that each window was opened from.</summary>
@@ -35,6 +36,8 @@ namespace TileMaster.UI
         private Player _player;
         /// <summary>Raised by a right click on an item, with the slots it is in and which one it is.</summary>
         public event Action<Dictionary<int, InventoryItem>, int> SlotUsed;
+        /// <summary>Raised when the window of an enchanting table closes, for whatever reason. What is in it has to go back to the player.</summary>
+        public event Action EnchantingClosed;
         public Panel ActionBarPanel;
         private const int ActionBarSlots = 10;
         public int SelectedItem = 0;
@@ -75,6 +78,8 @@ namespace TileMaster.UI
             {
                 _debugButton.IsPressed = false;
             };
+
+            _enchantingWindow.Closed += (s, a) => EnchantingClosed?.Invoke();
 
             inventoryWindow = new PlayerInventoryWindow();
             _craftingWindow = new CraftingWindow(game);
@@ -233,10 +238,22 @@ namespace TileMaster.UI
             if (_stationWindow.IsShowing(station)) return;
 
             if (_stationWindow.Visible) _stationWindow.Close();
+            if (_enchantingWindow.Visible) _enchantingWindow.Close();
             _itemPositions[_stationWindow] = itemPosition;
             _stationWindow.Build(player, stations, station, title);
             _stationWindow.Show(Desktop, WindowLayout.Station(Global.WindowWidth, Global.WindowHeight));
         }
+        /// <summary>Opens the window that enchants gear, in the place of that of a station.</summary>
+        public void ShowEnchanting(Player player, Point itemPosition)
+        {
+            _itemPositions[_enchantingWindow] = itemPosition;
+            if (_enchantingWindow.Visible) return;
+
+            if (_stationWindow.Visible) _stationWindow.Close();
+            _enchantingWindow.Build(player);
+            _enchantingWindow.Show(Desktop, WindowLayout.Station(Global.WindowWidth, Global.WindowHeight));
+        }
+
         /// <summary>Updates the inventory and the windows of placed items, and closes those the player walked away from. Call every frame.</summary>
         public void UpdateItemWindows(MouseState mouse, MouseState previousMouse, Player player)
         {
@@ -247,6 +264,7 @@ namespace TileMaster.UI
             inventoryWindow.Update();
             _equipmentWindow.Update();
             _stationWindow.Update(mouse, previousMouse);
+            if (_enchantingWindow.Visible) _enchantingWindow.Update();
             _containerInventoryWindow.Update();
             _craftingWindow.Update();
             UpdateStats(player);
@@ -281,9 +299,10 @@ namespace TileMaster.UI
             if (!Desktop.Widgets.Contains(_itemInfoPanel)) Desktop.Widgets.Add(_itemInfoPanel);
 
             // An item in the hand is drawn at the cursor, where the panel would be
-            var item = _player.CursorItem == null ? ItemButton.Hovered?.Item ?? _craftingWindow.HoveredItem : null;
+            var stack = _player.CursorItem == null ? ItemButton.Hovered?.Stack : null;
+            var item = _player.CursorItem == null ? stack?.Item ?? _craftingWindow.HoveredItem : null;
             var viewport = MyraEnvironment.GraphicsDevice.Viewport;
-            _itemInfoPanel.Update(item, recipes, mouse.Position, new Point(viewport.Width, viewport.Height));
+            _itemInfoPanel.Update(item, recipes, mouse.Position, new Point(viewport.Width, viewport.Height), stack?.Enchantment);
         }
 
         public void UpdateState(GameState state)
@@ -426,7 +445,7 @@ namespace TileMaster.UI
         public bool CloseAll()
         {
             bool anyOpen = _openInventoryButton.IsPressed || _debugButton.IsPressed || _craftingWindow.Visible
-                || _containerInventoryWindow.Visible || _stationWindow.Visible || _bookWindow.Visible || _skillWindow.Visible || CommandBox.Visible || _worldMapPanel.Visible;
+                || _containerInventoryWindow.Visible || _stationWindow.Visible || _enchantingWindow.Visible || _bookWindow.Visible || _skillWindow.Visible || CommandBox.Visible || _worldMapPanel.Visible;
 
             // The windows of these two follow their buttons
             _openInventoryButton.IsPressed = false;
@@ -435,6 +454,7 @@ namespace TileMaster.UI
             if (_craftingWindow.Visible) _craftingWindow.Close();
             if (_containerInventoryWindow.Visible) _containerInventoryWindow.Close();
             if (_stationWindow.Visible) _stationWindow.Close();
+            if (_enchantingWindow.Visible) _enchantingWindow.Close();
             if (_bookWindow.Visible) _bookWindow.Close();
             if (_skillWindow.Visible) _skillWindow.Close();
             CloseWorldMap();
@@ -562,39 +582,7 @@ namespace TileMaster.UI
             var butt = sender as ItemButton;
             if (butt == null || _containerInventoryWindow.TryQuickStore(butt)) return;
 
-            var inventory = butt.SourceInventory;
-            int index = butt.Index;
-
-            var heldItem = _player.CursorItem;
-            var slotItem = inventory.ContainsKey(index) ? inventory[index] : null;
-
-            if (heldItem == null && slotItem != null)
-            {
-                _player.CursorItem = slotItem;
-                inventory[index] = null;
-            }
-            else if (heldItem != null)
-            {
-                if (slotItem == null)
-                {
-                    inventory[index] = heldItem;
-                    _player.CursorItem = null;
-                }
-                else
-                {
-                    if (heldItem.ItemId == slotItem.ItemId)
-                    {
-                        slotItem.Quantity += heldItem.Quantity;
-                        _player.CursorItem = null;
-                    }
-                    else
-                    {
-                        inventory[index] = heldItem;
-                        _player.CursorItem = slotItem;
-                    }
-                }
-            }
-
+            new ItemSlot(_player, butt.SourceInventory, butt.Index).MoveStack();
             butt.RefreshSlot();
         }
 

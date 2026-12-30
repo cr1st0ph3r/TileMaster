@@ -47,7 +47,7 @@ The jewelcrafting station cuts gemstones from the quartz of the [geodes](biomes.
 | Diamond | 15 clear quartz | Peace | Bronze |
 | Onyx | 5 amethyst, 5 granite | War | Iron |
 
-Gemstones can't be placed, and are only used for the rings.
+Gemstones can't be placed. They are used for the rings, and for the scrolls of the [enchanting table](equipment-and-combat.md#enchanting).
 
 - **New gemstone**: add it to `Items`, `Items.json` and `Recipes.json`, and its colors and shape to `$gemstones` in the script. The ring that uses it should have a stone of the same color.
 - **Sprites**: `Tools/GenerateJewelcraftingSprites.ps1` draws the station and the gemstones.
@@ -61,6 +61,8 @@ Besides bricks, glass and ingots, the furnace makes coal: one from each wood of 
 - **New recipe**: add it to `Recipes.json` with the `Station` and a `Time` in seconds (see [Recipes](#recipes)). It can have several ingredients if the station has enough input slots.
 - **New station**: add an item with `"InteractionType": 2` to `Items.json`. `ActiveTextureName` is drawn over it while it works, and `LightsOnlyWhenActive` ties its light to that. `ProcessingStation` takes the number of input and output slots; every station has two inputs (`StationManager.InputSlots`) and one output.
 - **Sprites**: `Tools/GenerateFurnaceSprites.ps1` draws the furnace, its fire and the stone brick, and `Tools/GenerateCoalSprites.ps1` the coal.
+
+The [enchanting table](equipment-and-combat.md#enchanting) (`"InteractionType": 4`) is a crafting station with a second window.
 
 ## Picking up items
 

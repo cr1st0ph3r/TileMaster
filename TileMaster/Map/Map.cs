@@ -52,7 +52,7 @@ namespace TileMaster.Map
         private int _grownTiles;
 
         // What came down with felled trees, or was blown up, since the last UpdateModifiedTiles
-        private readonly List<(Item Item, int Quantity, Point Tile)> _fallen = new List<(Item Item, int Quantity, Point Tile)>();
+        private readonly List<FallenItem> _fallen = new List<FallenItem>();
 
         private static readonly Point[] _sides = { new Point(0, -1), new Point(0, 1), new Point(-1, 0), new Point(1, 0) };
 
@@ -421,7 +421,7 @@ namespace TileMaster.Map
 
             foreach (var drops in rope.SelectMany(tile => RollDrops(tile.TileId)).GroupBy(drop => drop.Item).ToList())
             {
-                _fallen.Add((drops.Key, drops.Sum(drop => drop.Quantity), new Point(rope[0].X, rope[0].Y)));
+                _fallen.Add(new FallenItem(drops.Key, drops.Sum(drop => drop.Quantity), new Point(rope[0].X, rope[0].Y)));
             }
             // From the bottom up, or each piece would bring down the next one again
             for (int i = rope.Count - 1; i >= 0; i--) SetTileAsAir(rope[i]);
@@ -878,8 +878,8 @@ namespace TileMaster.Map
                 var dropped = new List<Item>();
                 var spilled = new List<InventoryItem>();
                 RemoveBlock(tile, master, dropped, spilled);
-                foreach (var drop in dropped.GroupBy(item => item)) _fallen.Add((drop.Key, drop.Count(), position));
-                foreach (var stack in spilled) _fallen.Add((stack.Item, stack.Quantity, position));
+                foreach (var drop in dropped.GroupBy(item => item)) _fallen.Add(new FallenItem(drop.Key, drop.Count(), position));
+                foreach (var stack in spilled) _fallen.Add(new FallenItem(stack.Item, stack.Quantity, position, stack.Enchantment));
             }
         }
 
@@ -932,7 +932,7 @@ namespace TileMaster.Map
                 }
             }
 
-            if (!isWater && left > 0) _fallen.Add((Global.ReferenceItems.First(item => item.IsTile && item.TileId == tileId), left, start));
+            if (!isWater && left > 0) _fallen.Add(new FallenItem(Global.ReferenceItems.First(item => item.IsTile && item.TileId == tileId), left, start));
         }
 
         /// <summary>
@@ -1131,8 +1131,8 @@ namespace TileMaster.Map
 
             foreach (var tile in unsupported)
             {
-                foreach (var (item, quantity) in RollDrops(tile.TileId)) _fallen.Add((item, quantity, new Point(tile.X, tile.Y)));
-                if (keepsLeaves && TreeSpecies.IsFoliage(tile.TileId)) _fallen.Add((Global.ReferenceItems[(int)Items.Leaves], 1, new Point(tile.X, tile.Y)));
+                foreach (var (item, quantity) in RollDrops(tile.TileId)) _fallen.Add(new FallenItem(item, quantity, new Point(tile.X, tile.Y)));
+                if (keepsLeaves && TreeSpecies.IsFoliage(tile.TileId)) _fallen.Add(new FallenItem(Global.ReferenceItems[(int)Items.Leaves], 1, new Point(tile.X, tile.Y)));
                 SetTileAsAir(tile);
             }
         }
@@ -1145,8 +1145,8 @@ namespace TileMaster.Map
         internal void DropBlock(CollisionTile tile, CollisionTile below)
         {
             var position = new Point(below.X, below.Y);
-            if (below.PlacedItem != null) _fallen.Add((ClearPlacedItem(below), 1, position));
-            foreach (var (item, quantity) in RollDrops(below.TileId)) _fallen.Add((item, quantity, position));
+            if (below.PlacedItem != null) _fallen.Add(new FallenItem(ClearPlacedItem(below), 1, position));
+            foreach (var (item, quantity) in RollDrops(below.TileId)) _fallen.Add(new FallenItem(item, quantity, position));
 
             int blockId = tile.TileId;
             int liquid = below.Water;
@@ -1203,7 +1203,7 @@ namespace TileMaster.Map
             if (above != null && GrassManager.IsTallGrass(above.TileId)) SetTileAsAir(above);
             if (PlantSpecies.IsPlant(above?.TileId))
             {
-                foreach (var (item, quantity) in RollDrops(above.TileId)) _fallen.Add((item, quantity, new Point(above.X, above.Y)));
+                foreach (var (item, quantity) in RollDrops(above.TileId)) _fallen.Add(new FallenItem(item, quantity, new Point(above.X, above.Y)));
                 SetTileAsAir(above);
             }
 
@@ -1350,7 +1350,7 @@ namespace TileMaster.Map
             BlockHit?.Invoke(hitId, new Point(wall.X, wall.Y));
 
             var fallen = TakeUnsupportedItem(front);
-            if (fallen != null) _fallen.Add((fallen, 1, new Point(wall.X, wall.Y)));
+            if (fallen != null) _fallen.Add(new FallenItem(fallen, 1, new Point(wall.X, wall.Y)));
             return droppedItems;
         }
 
@@ -1728,9 +1728,9 @@ namespace TileMaster.Map
         /// handled and the internal list of modified tiles is reset. This method should be called before performing
         /// operations that require the tile state to be up to date.</remarks>
         /// <returns>The items that fell because what held them is gone, like torches and felled trees, with the tile each one was on.</returns>
-        public List<(Item Item, int Quantity, Point Tile)> UpdateModifiedTiles()
+        public List<FallenItem> UpdateModifiedTiles()
         {
-            var fallen = new List<(Item Item, int Quantity, Point Tile)>(_fallen);
+            var fallen = new List<FallenItem>(_fallen);
             _fallen.Clear();
             if (ModifiedTiles.Count > 0)
             {
@@ -1748,7 +1748,7 @@ namespace TileMaster.Map
                 {
                     var position = new Point(tile.X + side.X, tile.Y + side.Y);
                     var item = TakeUnsupportedItem(GetTileAt(position.X, position.Y));
-                    if (item != null) fallen.Add((item, 1, position));
+                    if (item != null) fallen.Add(new FallenItem(item, 1, position));
                 }
             }
             ModifiedTiles.Clear();

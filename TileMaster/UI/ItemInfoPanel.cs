@@ -5,6 +5,7 @@ using Myra.Graphics2D.UI;
 using System;
 using System.Collections.Generic;
 using TileMaster.Entity;
+using TileMaster.Entity.Enums;
 using TileMaster.Model;
 
 namespace TileMaster.UI
@@ -17,6 +18,7 @@ namespace TileMaster.UI
         private const int CursorOffset = 18;
 
         private Item _item;
+        private Enchantment? _enchantment;
 
         public ItemInfoPanel()
         {
@@ -36,15 +38,17 @@ namespace TileMaster.UI
         public override bool InputFallsThrough(Point localPos) => true;
 
         /// <summary>Shows the item next to the cursor, or hides the panel if there is none. Call every frame.</summary>
-        public void Update(Item item, IReadOnlyList<Recipe> recipes, Point cursor, Point screenSize)
+        /// <param name="enchantment">What it is enchanted with, or null.</param>
+        public void Update(Item item, IReadOnlyList<Recipe> recipes, Point cursor, Point screenSize, Enchantment? enchantment = null)
         {
             Visible = item != null;
             if (item == null) return;
 
-            if (_item != item)
+            if (_item != item || _enchantment != enchantment)
             {
                 _item = item;
-                Build(item, ItemDetails.For(item, Global.ReferenceItems, recipes));
+                _enchantment = enchantment;
+                Build(item, ItemDetails.For(item, Global.ReferenceItems, recipes, enchantment));
             }
 
             var size = Measure(screenSize);
@@ -65,7 +69,7 @@ namespace TileMaster.UI
             Widgets.Clear();
 
             var names = new VerticalStackPanel();
-            names.Widgets.Add(new Label { Text = details.Name, TextColor = CommonComponents.GetNameColor(item.Quality) });
+            names.Widgets.Add(new Label { Text = details.Name, TextColor = _enchantment == null ? CommonComponents.GetNameColor(item.Quality) : CommonComponents.EnchantedColor });
             names.Widgets.Add(new Label { Text = details.Kind, TextColor = CommonComponents.BorderColor });
 
             var header = new HorizontalStackPanel { Spacing = 10 };

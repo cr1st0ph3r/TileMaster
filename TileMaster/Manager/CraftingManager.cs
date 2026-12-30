@@ -124,18 +124,18 @@ namespace TileMaster.Manager
         /// <summary>How many items the player carries that can be used as an ingredient.</summary>
         public int GetOwnedQuantity(Player player, Ingredient ingredient) => ingredient.ItemIds.Sum(id => GetTotalItemQuantity(player, id));
 
-        /// <summary>How many of an item the player carries, in the action bar and the inventory.</summary>
+        /// <summary>How many of an item the player carries, in the action bar and the inventory. Without enchanted gear, which is no ingredient.</summary>
         public int GetTotalItemQuantity(Player player, int itemId)
         {
             int total = 0;
             foreach (var item in player.ActionBar.Values)
             {
-                if (item != null && item.Item != null && item.Item.Id == itemId)
+                if (item != null && item.Item != null && item.Item.Id == itemId && item.Enchantment == null)
                     total += item.Quantity;
             }
             foreach (var item in player.Inventory.Values)
             {
-                if (item != null && item.Item != null && item.Item.Id == itemId)
+                if (item != null && item.Item != null && item.Item.Id == itemId && item.Enchantment == null)
                     total += item.Quantity;
             }
             return total;

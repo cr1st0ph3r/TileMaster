@@ -713,7 +713,9 @@
       { "Item": "Iron Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
       { "Item": "Ring of Resilience", "Chance": 0.01 },
       { "Item": "Ring of Might", "Chance": 0.01 },
-      { "Item": "Ring of the Guardian", "Chance": 0.02 }
+      { "Item": "Ring of the Guardian", "Chance": 0.02 },
+      { "Item": "Scroll of Embers", "Chance": 0.1 },
+      { "Item": "Scroll of Siphon", "Chance": 0.1 }
     ]
   },
   {

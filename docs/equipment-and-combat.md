@@ -1,6 +1,6 @@
 # Equipment and combat
 
-What the player wears, shoots, casts, throws and drinks, and the bonuses it gives.
+What the player wears, enchants, shoots, casts, throws and drinks, and the bonuses it gives.
 
 ## Equipment
 
@@ -8,7 +8,7 @@ The equipment window ("Gear") opens and closes with the inventory (E key). It ha
 
 The `Defense` of everything worn adds up, and is taken from the damage of each hit, also from lava and cacti. A hit always does at least 1. The details of the item show it.
 
-The panel below the inventory sums up the stats of the player (`PlayerStats`). "6 (4 + 2) defense" is the total, then what the pieces, the complete sets, the [skills](progression.md#skills) and the potions give, without those that give nothing. While something multiplies the defense, like [broken armor](#status-effects), the total is what is left, and a line below says by how much it changes. The other [bonuses](#bonuses), also those of the weapon in the hand, only show when something gives them. The panel scrolls if they don't fit. An open chest takes the place of the panel.
+The panel below the inventory sums up the stats of the player (`PlayerStats`). "6 (4 + 2) defense" is the total, then what the pieces with their [enchantments](#enchanting), the complete sets, the [skills](progression.md#skills) and the potions give, without those that give nothing. While something multiplies the defense, like [broken armor](#status-effects), the total is what is left, and a line below says by how much it changes. The other [bonuses](#bonuses), also those of the weapon in the hand, only show when something gives them. The panel scrolls if they don't fit. An open chest takes the place of the panel.
 
 Armor is made at the anvil from ingots of copper, bronze, iron or the void, 20 for the whole set:
 
@@ -69,9 +69,36 @@ The ring of the guardian can't be made. It only comes from the quartz guardian, 
 - **New variant**: add an item to `Items.json` with an `Id`, a `Name`, `"VariantOf": "Wooden Sword"` and `"Quality": "Magical"`, and its id to `Items.cs`. Give it a recipe or a drop, because it doesn't take those of the other item. It takes everything else from that item, also its textures and icon, so only write what is different. A variant can't be of another variant.
 - **Attributes**: any of the [bonuses](#bonuses).
 
+## Enchanting
+
+Enchanting is how gear gets special: a scroll gives a chestpiece, boots, gloves or a weapon an enchantment, at the enchanting table. Each piece has only one. A new one replaces it, and the old one is lost. It never fails. Rings, helmets, leggings and tools can't be enchanted.
+
+| Scroll | For | What it does | Made from 2 wood and |
+|---|---|---|---|
+| Ward | Chestpieces | +2 defense | 1 sapphire, 3 iron ingots |
+| Thorns | Chestpieces | Attackers take 3 damage | 1 onyx, 10 cactus |
+| Swiftness | Boots | 10% faster walking | 1 emerald, 3 sunpetal |
+| Leaping | Boots | 25% higher jumps | 1 ruby, 10 gel |
+| Thrift | Gloves | 1 more point of the [skill](progression.md#skills) Thrift | 1 topaz, 20 wooden arrows |
+| Meditation | Gloves | 1 more point of the skill Meditation | 1 diamond, 3 paleroot |
+| Embers | Weapons | Hits have a 30% chance to give [burning](#status-effects) for 3 seconds | Only found |
+| Siphon | Weapons | 10 mana for each enemy that a hit defeats | Only found |
+
+The table is made at the crafting table from 10 wood, 5 amethyst and 2 iron ingots. A right click on it opens two windows: the recipes of the scrolls, and below them one with a slot for the gear, one for the scroll and a line that says what will happen. What is left in the slots goes back to the player when that window closes. The scrolls that can't be made are in the chests of the underground (8% for each) and the underworld (15%), and the quartz guardian leaves each with a chance of 10%.
+
+- Those of armor work while it is worn, and those of weapons for the attacks with them, also if another one is in the hand when the shot hits. Siphon doesn't count critters, nor enemies that burn to death or die from thorns.
+- The point of a skill is a gift: it works without having learned the skill or reached its level, goes over its maximum, and doesn't count for the tree.
+- The name of enchanted gear is violet in its details, and so is its number in the slots.
+- Enchanted gear is never used up as an ingredient.
+
+What gear is enchanted with is in its `InventoryItem`, not in the `Item`, which all of the same kind share. So code that moves items has to pass on `Enchantment` with the item and the quantity, or it is lost. It is saved with the name in `Enchantment`.
+
+- **New enchantment**: add it to `Enchantment`, and to `EnchantmentRules` with its slot and any of the [bonuses](#bonuses) or a `Skill`. Then add its scroll to `Items.json`, with its name in `Enchantment`, and to `Items.cs`, and give it a recipe with the `Station` "Enchanting Table", a drop or a place in the chests.
+- **Sprites**: `Tools/GenerateEnchantingSprites.ps1` draws the table and the scrolls. A new one needs a line in `$scrolls`.
+
 ## Bonuses
 
-Items (`Items.json`), item sets (`ItemSets.json`), [skills](progression.md#skills) (`SkillRules`) and [status effects](#status-effects) (`StatusEffectRules`) share the same bonuses, in the class `Bonuses`. Each kind works in any of them:
+Items (`Items.json`), item sets (`ItemSets.json`), [skills](progression.md#skills) (`SkillRules`), [enchantments](#enchanting) (`EnchantmentRules`) and [status effects](#status-effects) (`StatusEffectRules`) share the same bonuses, in the class `Bonuses`. Each kind works in any of them:
 
 | Property | What it does | Together |
 |---|---|---|
@@ -82,6 +109,8 @@ Items (`Items.json`), item sets (`ItemSets.json`), [skills](progression.md#skill
 | `BonusDamage` | More damage to a family of mobs, like `{ "Slime": 5 }`, before their defense is taken from it. The families are in `MobFamily`, and the `Family` of each mob in `Mobs.json` | Adds up |
 | `MeleeDamage`, `RangedDamage`, `MagicDamage` | The same as `Damage`, but only with weapons of that style (`Item.Style`) | Adds up |
 | `MeleeDamageFactor`, `RangedDamageFactor`, `MagicDamageFactor` | Multiplies the whole damage with weapons of that style, after everything that is added | Multiplies |
+| `BurnChance` | How likely each hit of a weapon is to give [burning](#status-effects) for 3 seconds, from 0 to 1 | Adds up |
+| `ManaPerKill` | Mana for each enemy that a hit of a weapon defeats | Adds up |
 | `AmmoSaving` | How likely a shot is to not use up its ammunition, from 0 to 1 | Adds up |
 | `Mana` | The player can have more [mana](#magic) | Adds up |
 | `ManaRegeneration` | More mana comes back each second | Adds up |

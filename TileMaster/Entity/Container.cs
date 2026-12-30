@@ -29,7 +29,7 @@ namespace TileMaster.Entity
 
             foreach (bool useEmpty in new[] { false, true })
             {
-                stack.Quantity = Player.AddTo(Items, Items.Count, stack.Item, stack.Quantity, useEmpty);
+                stack.Quantity = Player.AddTo(Items, Items.Count, stack.Item, stack.Quantity, useEmpty, enchantment: stack.Enchantment);
             }
             if (stack.Quantity <= 0) source[index] = null;
         }

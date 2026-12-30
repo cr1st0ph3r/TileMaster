@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TileMaster.Entity.Enums;
 using TileMaster.Model;
 
 namespace TileMaster.UI
@@ -21,6 +22,8 @@ namespace TileMaster.UI
             {
                 foreach (var (family, damage) in bonuses.BonusDamage) yield return $"{damage:+0;-0} damage against {family.ToString().ToLowerInvariant()}s";
             }
+            if (bonuses.BurnChance > 0) yield return $"{MathF.Round(bonuses.BurnChance * 100f)}% chance to set enemies on fire for {Bonuses.BurnSeconds} s";
+            if (bonuses.ManaPerKill != 0) yield return $"{bonuses.ManaPerKill:+0;-0} mana for each defeated enemy";
             if (bonuses.AttackerDamage > 0) yield return $"attackers take {bonuses.AttackerDamage} damage";
             if (GetChange(bonuses.DefenseFactor) is int defense and not 0) yield return $"{defense:+0;-0}% defense";
             if (bonuses.Regeneration != 0) yield return $"{bonuses.Regeneration:+0;-0} health per second";
@@ -33,6 +36,21 @@ namespace TileMaster.UI
             if (bonuses.StopsLava) yield return "immune to lava";
             if (bonuses.OreGlowRadius > 0) yield return $"ores glow up to {bonuses.OreGlowRadius} tiles away";
             if (GetChange(bonuses.SpawnRateFactor) is int spawnRate and not 0) yield return $"{spawnRate:+0;-0}% enemy spawn rate";
+        }
+
+        /// <summary>The name of an enchantment and what it does, e.g. "Ward: +2 defense".</summary>
+        public static string Describe(Enchantment enchantment)
+        {
+            var rules = EnchantmentRules.For(enchantment);
+            var phrases = new List<string>();
+            if (rules.Defense != 0) phrases.Add($"{rules.Defense:+0;-0} defense");
+            phrases.AddRange(Describe((Bonuses)rules));
+            if (rules.Skill is Skill skill)
+            {
+                var skillRules = SkillRules.For(skill);
+                phrases.Add($"+1 point of the skill {skillRules.Name} ({string.Join(", ", SkillWindow.Describe(skillRules)).ToLowerInvariant()})");
+            }
+            return $"{rules.Name}: {string.Join(", ", phrases)}";
         }
 
         /// <summary>A phrase as a line of its own.</summary>

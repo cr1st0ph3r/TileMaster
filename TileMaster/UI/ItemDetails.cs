@@ -16,7 +16,8 @@ namespace TileMaster.UI
     {
         /// <param name="items">Every item, to find which ammunition goes with which weapon.</param>
         /// <param name="recipes">Every recipe, to find what the item is used for.</param>
-        public static ItemDetails For(Item item, IReadOnlyList<Item> items, IReadOnlyList<Recipe> recipes)
+        /// <param name="enchantment">What this one is enchanted with, or null.</param>
+        public static ItemDetails For(Item item, IReadOnlyList<Item> items, IReadOnlyList<Recipe> recipes, Enchantment? enchantment = null)
         {
             var stats = new List<string>();
 
@@ -51,6 +52,12 @@ namespace TileMaster.UI
             if (item.IsPlaceable && (item.Width > 1 || item.Height > 1)) stats.Add($"Size: {item.Width} x {item.Height} blocks");
             if (item.Defense > 0) stats.Add($"Defense: {item.Defense}");
             stats.AddRange(BonusDetails.Describe(item).Select(BonusDetails.ToLine));
+            if (enchantment != null) stats.Add($"Enchanted with {BonusDetails.Describe(enchantment.Value)}");
+            if (item.Enchantment is Enchantment scroll)
+            {
+                stats.Add(BonusDetails.Describe(scroll));
+                stats.Add($"For: {GetGearName(EnchantmentRules.For(scroll).Slot)}");
+            }
             foreach (var set in Global.ItemSets.Where(s => s.ItemIds.Contains(item.Id)))
             {
                 string condition = $"with all {set.ItemIds.Count} pieces";
@@ -97,6 +104,7 @@ namespace TileMaster.UI
             if (item.IsAmmo) return "Ammunition";
             if (item.Potion != null) return "Potion";
             if (item.Book != null) return "Book";
+            if (item.Enchantment != null) return "Enchantment scroll";
             if (item.Explosive != null) return "Explosive";
             if (item.Glow != null) return "Glowstick";
             if (item.IsContainer) return "Container";
@@ -123,6 +131,14 @@ namespace TileMaster.UI
             EquipmentType.Feet => "Boots",
             EquipmentType.Hands => "Gloves",
             _ => "Accessory",
+        };
+
+        /// <summary>What the gear that is worn there is called, or weapons for null.</summary>
+        public static string GetGearName(EquipmentType? slot) => slot switch
+        {
+            null => "weapons",
+            EquipmentType.Chest => "chestpieces",
+            _ => GetName(slot.Value).ToLowerInvariant()
         };
 
         private static bool IsBlock(Item item) => item.IsTile && Global.ReferenceTiles[item.TileId].IsSolid;

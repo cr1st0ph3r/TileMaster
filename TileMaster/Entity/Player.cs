@@ -102,19 +102,56 @@ namespace TileMaster.Entity
         /// <summary>What the player has done in this world, with the achievements.</summary>
         public PlayerRecords Records { get; set; } = new PlayerRecords();
 
+        /// <summary>What the item in the hand is enchanted with, or null. Set it together with <see cref="Entity.HeldItem"/>.</summary>
+        public Enchantment? HeldEnchantment { get; set; }
+
+        /// <summary>What an open enchanting table holds.</summary>
+        public EnchantingTable Enchanting { get; } = new EnchantingTable();
+
+        /// <summary>The enchantments of what the player wears.</summary>
+        private IEnumerable<EnchantmentRules> WornEnchantments => Equipment.Values
+            .Where(stack => stack?.Item != null && stack.Enchantment != null).Select(stack => EnchantmentRules.For(stack.Enchantment.Value));
+
+        /// <summary>The skills that what the player wears gives a point of, once for each point. They are not in <see cref="Skills"/>.</summary>
+        public IEnumerable<Skill> SkillBoosts => WornEnchantments.Where(rules => rules.Skill != null).Select(rules => rules.Skill.Value);
+
         /// <summary>The weapon in the hand, or null. What is worn does nothing there.</summary>
         private Item HeldWeapon => HeldItem is { IsWeapon: true, EquipmentType: null } ? HeldItem : null;
 
-        /// <summary>What the player has whatever is in the hand: from each worn item, the complete sets, the skills and the status effects.</summary>
-        private IEnumerable<Bonuses> LastingBonuses => WornItems.Concat<Bonuses>(CompleteSets).Concat(SkillBonuses).Concat(EffectRules);
+        /// <summary>What the player has whatever is in the hand: from each worn item and its enchantment, the complete sets, the skills and the status effects.</summary>
+        private IEnumerable<Bonuses> LastingBonuses => WornItems.Concat<Bonuses>(WornEnchantments).Concat(CompleteSets).Concat(SkillBonuses).Concat(EffectRules);
 
         /// <summary>Everything that helps or hinders the player now, together. Also that of the weapon in the hand.</summary>
-        public Bonuses ActiveBonuses => Bonuses.Combine(HeldWeapon == null ? LastingBonuses : LastingBonuses.Append(HeldWeapon));
+        public Bonuses ActiveBonuses => Bonuses.Combine(HeldWeapon == null ? LastingBonuses : LastingBonuses.Concat(GetWeaponBonuses(HeldWeapon, HeldEnchantment)));
 
         /// <summary>What counts for an attack with a weapon, which may not be in the hand anymore when it hits.</summary>
         /// <param name="ammo">What the weapon shoots, or null.</param>
-        public Bonuses GetAttackBonuses(Item weapon, Item ammo = null) =>
-            Bonuses.Combine(LastingBonuses.Append(weapon).Concat(ammo == null ? Enumerable.Empty<Bonuses>() : new[] { ammo }));
+        /// <param name="enchantment">That of the weapon, or null.</param>
+        public Bonuses GetAttackBonuses(Item weapon, Item ammo = null, Enchantment? enchantment = null) =>
+            Bonuses.Combine(LastingBonuses.Concat(GetWeaponBonuses(weapon, enchantment)).Concat(ammo == null ? Enumerable.Empty<Bonuses>() : new[] { ammo }));
+
+        private static IEnumerable<Bonuses> GetWeaponBonuses(Item weapon, Enchantment? enchantment)
+        {
+            yield return weapon;
+            if (enchantment != null) yield return EnchantmentRules.For(enchantment.Value);
+        }
+
+        /// <summary>What the hit of an attack does besides its damage: it can set the mob on fire, and gives mana if it defeated it.</summary>
+        /// <param name="wasAlive">Whether the mob was alive before the hit. One that is already defeated gives nothing again.</param>
+        /// <param name="bonuses">Those of the attack, see <see cref="GetAttackBonuses"/>.</param>
+        public void FinishHit(Mob mob, bool wasAlive, Bonuses bonuses, Map.Map map, Random random)
+        {
+            if (!wasAlive) return;
+
+            if (mob.Health > 0)
+            {
+                if (bonuses.BurnChance > 0f) new HitDebuff { Type = StatusEffect.Burning, Seconds = Bonuses.BurnSeconds, Chance = bonuses.BurnChance }.Apply(mob, map, random);
+            }
+            else if (mob.MobType != MobType.Critter)
+            {
+                Mana = Math.Max(Mana, Math.Min(MaxMana, Mana + bonuses.ManaPerKill));
+            }
+        }
 
         /// <summary>The defense of everything the player wears, with the bonus of the complete sets, and of the skills and the status effects. Rounded down after <see cref="Bonuses.DefenseFactor"/>.</summary>
         public override int Defense
@@ -126,8 +163,9 @@ namespace TileMaster.Entity
             }
         }
 
-        /// <summary>The part of <see cref="Defense"/> that each item gives on its own, before <see cref="Bonuses.DefenseFactor"/>.</summary>
-        public int ItemDefense => WornItems.Sum(item => item.Defense) + (HeldWeapon?.Defense ?? 0);
+        /// <summary>The part of <see cref="Defense"/> that each item gives on its own with its enchantment, before <see cref="Bonuses.DefenseFactor"/>.</summary>
+        public int ItemDefense => WornItems.Sum(item => item.Defense) + WornEnchantments.Sum(rules => rules.Defense)
+            + (HeldWeapon == null ? 0 : GetWeaponBonuses(HeldWeapon, HeldEnchantment).Sum(bonuses => bonuses.Defense));
 
         /// <summary>The part of <see cref="Defense"/> from the bonus of the complete sets, before <see cref="Bonuses.DefenseFactor"/>.</summary>
         public int SetDefense => CompleteSets.Sum(set => set.Defense);
@@ -214,8 +252,9 @@ namespace TileMaster.Entity
         /// <summary>The points spent on each skill. Those without any are left out.</summary>
         public IReadOnlyDictionary<Skill, int> Skills => _skills;
 
-        /// <summary>The bonuses of the skills, once for each point.</summary>
-        private IEnumerable<SkillRules> SkillBonuses => _skills.SelectMany(skill => Enumerable.Repeat(SkillRules.For(skill.Key), skill.Value));
+        /// <summary>The bonuses of the skills, once for each point, also those of <see cref="SkillBoosts"/>.</summary>
+        private IEnumerable<SkillRules> SkillBonuses => _skills.SelectMany(skill => Enumerable.Repeat(SkillRules.For(skill.Key), skill.Value))
+            .Concat(SkillBoosts.Select(SkillRules.For));
 
         /// <summary>Whether points can already be spent.</summary>
         public bool HasSkillTrees => Level >= SkillRules.UnlockLevel;
@@ -536,18 +575,20 @@ namespace TileMaster.Entity
         }
 
         /// <summary>Plays the swing animation of the item, if it has one, towards a point in world pixels.</summary>
-        public void Swing(Item item, Vector2 target)
+        /// <param name="enchantment">That of the item, or null.</param>
+        public void Swing(Item item, Vector2 target, Enchantment? enchantment = null)
         {
-            _swing.Use(item, target.X < position.X + HitboxWidth / 2f);
+            _swing.Use(item, target.X < position.X + HitboxWidth / 2f, enchantment);
         }
 
         /// <summary>While a melee weapon is swung, hurts the mobs it touches. Each swing hits a mob only once.</summary>
-        public void HitMobs(IEnumerable<Mob> mobs, Map.Map map)
+        /// <param name="random">Decides what is left to chance, or null for any.</param>
+        public void HitMobs(IEnumerable<Mob> mobs, Map.Map map, Random random = null)
         {
             if (!_swing.IsActive || _swing.Item.ToolAction != ToolAction.MeleeWeapon) return;
 
             var weapon = _swing.Item;
-            var bonuses = GetAttackBonuses(weapon);
+            var bonuses = GetAttackBonuses(weapon, enchantment: _swing.Enchantment);
             foreach (var mob in mobs)
             {
                 if (mob.Health <= 0 || !_swing.TryHit(mob, GetShoulderPosition(_swing.FacingLeft), map)) continue;
@@ -555,6 +596,7 @@ namespace TileMaster.Entity
                 // Away from the player with a slight upward pop, like projectiles
                 var knockback = Vector2.Normalize(new Vector2(_swing.FacingLeft ? -1f : 1f, -0.4f));
                 mob.TakeDamage(bonuses.GetDamage(weapon.WeaponDamage, CombatStyle.Melee, mob), knockback * weapon.WeaponKnockback * 150f);
+                FinishHit(mob, true, bonuses, map, random ?? Random.Shared);
             }
         }
 
@@ -617,15 +659,16 @@ namespace TileMaster.Entity
         }
 
         /// <summary>Adds an item to the stacks the player already has, then to empty slots. The action bar goes before the inventory in both.</summary>
+        /// <param name="enchantment">That of the item, or null.</param>
         /// <returns>How many didn't fit.</returns>
-        public int AddItem(Item itemRef, int quantity)
+        public int AddItem(Item itemRef, int quantity, Enchantment? enchantment = null)
         {
             if (itemRef == null) return 0;
 
             foreach (bool useEmpty in new[] { false, true })
             {
-                quantity = AddTo(ActionBar, ActionBarSlots, itemRef, quantity, useEmpty, i => OnInventoryChanged?.Invoke(i, true));
-                quantity = AddTo(Inventory, InventorySlots, itemRef, quantity, useEmpty, i => OnInventoryChanged?.Invoke(i, false));
+                quantity = AddTo(ActionBar, ActionBarSlots, itemRef, quantity, useEmpty, i => OnInventoryChanged?.Invoke(i, true), enchantment);
+                quantity = AddTo(Inventory, InventorySlots, itemRef, quantity, useEmpty, i => OnInventoryChanged?.Invoke(i, false), enchantment);
             }
             return quantity;
         }
@@ -642,7 +685,7 @@ namespace TileMaster.Entity
             var stack = container.Items.GetValueOrDefault(index);
             if (stack?.Item == null) return;
 
-            stack.Quantity = AddItem(stack.Item, stack.Quantity);
+            stack.Quantity = AddItem(stack.Item, stack.Quantity, stack.Enchantment);
             if (stack.Quantity <= 0) container.Items[index] = null;
         }
 
@@ -663,19 +706,20 @@ namespace TileMaster.Entity
 
         /// <summary>Adds an item either to the empty slots or to the existing stacks of it.</summary>
         /// <param name="onChanged">Called with the index of each slot that changes.</param>
+        /// <param name="enchantment">That of the item, or null. Only the same ones go together.</param>
         /// <returns>How many didn't fit.</returns>
-        internal static int AddTo(Dictionary<int, InventoryItem> slots, int count, Item item, int quantity, bool useEmpty, Action<int> onChanged = null)
+        internal static int AddTo(Dictionary<int, InventoryItem> slots, int count, Item item, int quantity, bool useEmpty, Action<int> onChanged = null, Enchantment? enchantment = null)
         {
             for (int i = 0; i < count && quantity > 0; i++)
             {
                 var slot = slots.GetValueOrDefault(i);
                 bool isEmpty = slot?.Item == null;
-                if (isEmpty != useEmpty || (!isEmpty && slot.Item.Id != item.Id)) continue;
+                if (isEmpty != useEmpty || (!isEmpty && (slot.Item.Id != item.Id || slot.Enchantment != enchantment))) continue;
 
                 int toAdd = Math.Min(item.StackSize - (isEmpty ? 0 : slot.Quantity), quantity);
                 if (toAdd <= 0) continue;
 
-                if (isEmpty) slots[i] = new InventoryItem(item, toAdd);
+                if (isEmpty) slots[i] = new InventoryItem(item, toAdd) { Enchantment = enchantment };
                 else slot.Quantity += toAdd;
                 quantity -= toAdd;
                 onChanged?.Invoke(i);
@@ -683,6 +727,7 @@ namespace TileMaster.Entity
             return quantity;
         }
 
+        /// <summary>Uses up an ingredient. Enchanted gear is never one, or it could be lost by accident.</summary>
         public void ConsumeItem(int itemId, int quantity)
         {
             int remaining = quantity;
@@ -690,7 +735,7 @@ namespace TileMaster.Entity
             foreach (var kvp in ActionBar)
             {
                 var item = kvp.Value;
-                if (item != null && item.Item != null && item.Item.Id == itemId)
+                if (item != null && item.Item != null && item.Item.Id == itemId && item.Enchantment == null)
                 {
                     int toConsume = Math.Min(remaining, item.Quantity);
                     item.Quantity -= toConsume;
@@ -704,7 +749,7 @@ namespace TileMaster.Entity
             foreach (var kvp in Inventory)
             {
                 var item = kvp.Value;
-                if (item != null && item.Item != null && item.Item.Id == itemId)
+                if (item != null && item.Item != null && item.Item.Id == itemId && item.Enchantment == null)
                 {
                     int toConsume = Math.Min(remaining, item.Quantity);
                     item.Quantity -= toConsume;
