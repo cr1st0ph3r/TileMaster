@@ -385,3 +385,4 @@
 			Add the scrolls of embers and siphon for weapons, which are only found in deep chests and on the quartz guardian. Embers sets enemies on fire, and siphon gives mana for each one that is defeated.
 			The basic survival book now also explains enchanting.
 			Fix clicking a piece of gear onto another one of the same kind, which put both in one stack.
+			Stalactites and stalagmites now break when the block they grow from is removed, instead of floating.

@@ -35,6 +35,10 @@ Worlds made before a building or its furniture was added don't get it.
 - **New furniture**: give the item a letter in `Structure.PlacedItems`, and write it in the plans where its top left tile goes.
 - **New structure**: draw its plan in `Structure` and add it to `Structure.Common`, to `Structure.Underground` with its layers, or to `Structure.Underworld`. `StructureGenerator` chooses the places, wears the buildings down and fills the chest (`_loot`).
 
+## Stalactites and stalagmites
+
+They grow in the caves, from the ceiling and the floor, in the rock of the block that holds them: granite, or stone for all others (`SpikeAutotile`). They give nothing. When that block is mined, blown up or falls they go away with it, and so they do when the hammer makes a slope of it that is not flat on their side (`Map.RemoveLooseSpikes`). Those left floating in worlds from before this rule stay until they are mined.
+
 ## Decorations
 
 Rocks, bones, crystals and the like lie on the ground of new worlds only to be looked at (`WorldDecorator.ScatterDecorations`). Nothing collides with them, and they give nothing. One blow breaks a whole one, and it also goes away when the ground under any part of it is mined or made a slope, or when a block or an item is placed there.

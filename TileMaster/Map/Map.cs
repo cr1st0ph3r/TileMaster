@@ -1116,7 +1116,17 @@ namespace TileMaster.Map
             }
         }
 
-        /// <summary>Brings down the tree, sapling, plant or decoration that stood on, or was held by, a block that was mined.</summary>
+        /// <summary>Removes the stalagmite above a block and the stalactite below it, if it no longer holds them. They give nothing.</summary>
+        private void RemoveLooseSpikes(Tile root)
+        {
+            foreach (int rootSide in new[] { -1, 1 })
+            {
+                var spike = GetTileAt(root.X, root.Y - rootSide);
+                if (SpikeAutotile.GetRootSide(spike?.TileId) == rootSide && !SpikeAutotile.CanHold(root, rootSide)) SetTileAsAir(spike);
+            }
+        }
+
+        /// <summary>Brings down the tree, sapling, plant, decoration, stalactite or stalagmite that stood on, or was held by, a block that was mined.</summary>
         /// <param name="minedId">What the tile was before.</param>
         /// <param name="keepsLeaves">Whether the leaves of the tree drop too, those that shears cut.</param>
         private void DropUnsupported(CollisionTile mined, int minedId, bool keepsLeaves = false)
@@ -1124,6 +1134,7 @@ namespace TileMaster.Map
             bool wasPlant = TreeFelling.IsStem(minedId);
             if (!wasPlant && !Global.ReferenceTiles[minedId].IsSolid) return;
 
+            RemoveLooseSpikes(mined);
             var unsupported = TreeFelling.FindFalling(this, new Point(mined.X, mined.Y), minedId);
             var above = GetTileAt(mined.X, mined.Y - 1);
             DecorationKind.Remove(this, above);
@@ -1180,6 +1191,7 @@ namespace TileMaster.Map
         /// <summary>
         /// Turns a full block into a slope, a slope into the next one, and the last slope back into a full block.
         /// Blocks without a slope texture don't change. Tall grass and decorations over the block are removed, or they would float, and a plant drops what it gives.
+        /// So are the stalactite or stalagmite on a side that is no longer flat.
         /// </summary>
         public void HammerTile(Tile targetTile)
         {
@@ -1206,6 +1218,7 @@ namespace TileMaster.Map
                 foreach (var (item, quantity) in RollDrops(above.TileId)) _fallen.Add(new FallenItem(item, quantity, new Point(above.X, above.Y)));
                 SetTileAsAir(above);
             }
+            RemoveLooseSpikes(targetTile);
 
             var chunk = GetChunk(targetTile.ChunkId);
             if (chunk != null)

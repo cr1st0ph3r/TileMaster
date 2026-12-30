@@ -431,8 +431,8 @@ namespace TileMaster.Map
                 for (int y = area.Top; y < area.Bottom; y++)
                 {
                     var tile = map.GetTileAt(x, y);
-                    int root = (TileType?)tile?.TileId switch { TileType.Stalactite => y - 1, TileType.Stalagmite => y + 1, _ => -1 };
-                    if (root >= 0 && map.GetTileAt(x, root)?.IsSolid != true) map.SetTileAsAir(tile);
+                    int rootSide = SpikeAutotile.GetRootSide(tile?.TileId);
+                    if (rootSide != 0 && !SpikeAutotile.CanHold(map.GetTileAt(x, y + rootSide), rootSide)) map.SetTileAsAir(tile);
                 }
             }
         }
