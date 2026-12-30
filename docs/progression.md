@@ -1,6 +1,6 @@
 # Progression
 
-Ages, levels and achievements.
+Ages, levels, skills and achievements.
 
 ## Ages
 
@@ -22,7 +22,7 @@ The age is in `Player.Age` and is saved with the player, so each world has its o
 
 ## Levels
 
-The player starts at level 1 and gains experience by defeating enemies, up to level 30. Each level gives 3 health. The level is at the left of the health bar, with the experience towards the next one in a line below, and in the stats under the inventory.
+The player starts at level 1 and gains experience by defeating enemies, up to level 30. Each level gives 3 health and a [skill point](#skills). The level is at the left of the health bar, with the experience towards the next one in a line below, and in the stats under the inventory.
 
 Enemies have levels too, which the player is not shown. A new one is at most 1 level away from the player, but always within the range of its layer, so the surface gets safer with time and going deep early is dangerous:
 
@@ -40,6 +40,22 @@ On hard they are 1 to 3 levels higher than that. The values in `Mobs.json` are t
 - **Sound**: `Player.LevelReached` plays `level_up`, once even if several levels are gained together.
 - **Balance**: all the numbers are in `LevelRules`, and what hard adds in `DifficultyRules`.
 - **Testing**: the command `set level 10` changes the level of the player. `add mob` picks the level of the mobs as when they appear on their own.
+
+## Skills
+
+Each level after the first gives a skill point. From level 3 on (`SkillRules.UnlockLevel`) the K key, or the button at the top of the screen, opens the skills, where a click spends a point. Points from before are kept until then. There is a tree for each way to fight, and further down it takes some points spent in the same tree:
+
+| Needs | Melee | Ranged | Magic |
+|---|---|---|---|
+| | Sharp Edge (5): +1 damage | Steady Aim (5): +1 damage | Arcane Power (5): +1 damage |
+| 3 points | Thick Skin (3): +1 defense | Thrift (3): 10% chance to save ammunition | Meditation (3): +20 mana, +1 mana per second |
+| 6 points | Battle Fury (3): +10% damage | Deadeye (3): +10% damage | Spell Mastery (3): +10% damage |
+
+In brackets is how many points each takes, and what follows is for each point. All together take 33, and level 30 gives 29, so nobody masters everything. Points can't be taken back.
+
+- **New skill**: add it to `Skill`, and to `SkillRules` in the order of its tree, with any of the [bonuses](equipment-and-combat.md#bonuses) for each point. A tree with more than three needs a higher `WindowLayout.SkillsHeight`.
+- **Saves**: only the points spent on each skill are saved, by its name in `Skill`; those left follow from the level. Worlds from before there were skills have all of them left to spend.
+- **Testing**: `set level` gives the points of that level. If it is too low for those already spent, they are all given back.
 
 ## Achievements
 

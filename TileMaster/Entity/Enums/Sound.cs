@@ -21,6 +21,12 @@ namespace TileMaster.Entity.Enums
         Explosion,
         MenuClick,
         BowShot,
-        ArrowHit
+        ArrowHit,
+        ArcaneCast,
+        ArcaneHit,
+        FireCast,
+        FireHit,
+        IceCast,
+        IceHit
     }
 }

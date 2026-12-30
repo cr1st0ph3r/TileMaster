@@ -241,7 +241,7 @@ namespace TileMaster.Test
         [Theory]
         [InlineData("\"IsAmmo\": true, \"HitDebuff\": { \"Type\": \"Burning\", \"Seconds\": 0 }")]
         [InlineData("\"IsAmmo\": true, \"HitDebuff\": { \"Type\": \"Burning\", \"Seconds\": 3, \"Chance\": 1.5 }")]
-        [InlineData("\"IsAmmo\": true, \"HitDebuff\": { \"Type\": \"Frozen\", \"Seconds\": 3 }")]
+        [InlineData("\"IsAmmo\": true, \"HitDebuff\": { \"Type\": \"BrokenArmor\", \"Seconds\": 3 }")]
         [InlineData("\"IsWeapon\": true, \"HitDebuff\": { \"Type\": \"Burning\", \"Seconds\": 3 }")]
         public void DebuffsThatWouldDoNothing_AreReported(string properties)
         {

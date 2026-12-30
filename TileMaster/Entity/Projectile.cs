@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using TileMaster.Entity.Enums;
 using TileMaster.Helper;
 using TileMaster.Manager;
 using TileMaster.Model;
@@ -27,6 +28,8 @@ namespace TileMaster.Entity
         public float MaxDistance { get; private set; }
         /// <summary>What it does to any mob. What <see cref="Bonuses"/> has for the mob is added to it.</summary>
         public int Damage { get; set; }
+        /// <summary>Which of the <see cref="Bonuses"/> count for it.</summary>
+        public CombatStyle Style { get; init; } = CombatStyle.Ranged;
         /// <summary>Those of who shot it at that moment, of the weapon and of the ammunition.</summary>
         public Bonuses Bonuses { get; init; } = new Bonuses();
         public float Knockback { get; set; }
@@ -66,10 +69,13 @@ namespace TileMaster.Entity
             return new Rectangle((int)position.X, (int)position.Y, size, size);
         }
 
-        /// <summary>The light it gives, or null when its item is not a light source.</summary>
+        /// <summary>Spells shine on their own. Their book is not a light source, or it would shine in the hand.</summary>
+        private bool Shines => AmmunitionItem.IsLightSource || AmmunitionItem.ManaCost > 0;
+
+        /// <summary>The light it gives, or null when it doesn't shine.</summary>
         public override LightSource? GetLight()
         {
-            if (!IsActive || !AmmunitionItem.IsLightSource) return null;
+            if (!IsActive || !Shines) return null;
             return new LightSource(rectangle.Center.X / Global.TileSize, rectangle.Center.Y / Global.TileSize, AmmunitionItem);
         }
 
@@ -187,7 +193,7 @@ namespace TileMaster.Entity
             {
                 if (rectangle.Intersects(mob.GetRectangle()))
                 {
-                    int damage = Damage + Bonuses.GetBonusDamage(mob);
+                    int damage = Bonuses.GetDamage(Damage, Style, mob);
                     mob.TakeDamage(damage, GetKnockback(mob));
                     AmmunitionItem.HitDebuff?.Apply(mob, map, Random);
                     return true;
@@ -225,7 +231,7 @@ namespace TileMaster.Entity
             if (Texture != null)
             {
                 // Lights glow on their own, like the placed ones
-                if (AmmunitionItem.IsLightSource) light = Color.White;
+                if (Shines) light = Color.White;
                 if (IsStuck) light *= MathHelper.Clamp(_stuckTimeLeft / FadeTime, 0f, 1f);
 
                 // The texture points right: its right end is the one inside the block

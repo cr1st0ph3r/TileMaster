@@ -11,6 +11,12 @@ namespace TileMaster.UI
         public static IEnumerable<string> Describe(Bonuses bonuses)
         {
             if (bonuses.Damage != 0) yield return $"{bonuses.Damage:+0;-0} damage";
+            if (bonuses.MeleeDamage != 0) yield return $"{bonuses.MeleeDamage:+0;-0} melee damage";
+            if (GetChange(bonuses.MeleeDamageFactor) is int melee and not 0) yield return $"{melee:+0;-0}% melee damage";
+            if (bonuses.RangedDamage != 0) yield return $"{bonuses.RangedDamage:+0;-0} ranged damage";
+            if (GetChange(bonuses.RangedDamageFactor) is int ranged and not 0) yield return $"{ranged:+0;-0}% ranged damage";
+            if (bonuses.MagicDamage != 0) yield return $"{bonuses.MagicDamage:+0;-0} magic damage";
+            if (GetChange(bonuses.MagicDamageFactor) is int magic and not 0) yield return $"{magic:+0;-0}% magic damage";
             if (bonuses.BonusDamage != null)
             {
                 foreach (var (family, damage) in bonuses.BonusDamage) yield return $"{damage:+0;-0} damage against {family.ToString().ToLowerInvariant()}s";
@@ -18,6 +24,9 @@ namespace TileMaster.UI
             if (bonuses.AttackerDamage > 0) yield return $"attackers take {bonuses.AttackerDamage} damage";
             if (GetChange(bonuses.DefenseFactor) is int defense and not 0) yield return $"{defense:+0;-0}% defense";
             if (bonuses.Regeneration != 0) yield return $"{bonuses.Regeneration:+0;-0} health per second";
+            if (bonuses.Mana != 0) yield return $"{bonuses.Mana:+0;-0} mana";
+            if (bonuses.ManaRegeneration != 0) yield return $"{bonuses.ManaRegeneration:+0;-0} mana per second";
+            if (bonuses.AmmoSaving > 0) yield return $"{MathF.Round(bonuses.AmmoSaving * 100f)}% chance to save ammunition";
             if (bonuses.Speed != 0) yield return $"{bonuses.Speed:+0;-0} walking speed";
             if (GetChange(bonuses.SpeedFactor) is int speed and not 0) yield return $"{speed:+0;-0}% walking speed";
             if (GetChange(bonuses.JumpHeightFactor) is int jump and not 0) yield return $"{jump:+0;-0}% jump height";

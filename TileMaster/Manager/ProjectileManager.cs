@@ -3,11 +3,12 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using TileMaster.Entity;
+using TileMaster.Entity.Enums;
 using TileMaster.Model;
 
 namespace TileMaster.Manager
 {
-    /// <summary>The arrows, snowballs and the like that are flying, or stuck in a block.</summary>
+    /// <summary>The arrows, spells, snowballs and the like that are flying, or stuck in a block.</summary>
     public class ProjectileManager
     {
         /// <summary>Pixels per second for each point of <see cref="Item.RangedVelocity"/>.</summary>
@@ -22,7 +23,7 @@ namespace TileMaster.Manager
 
         public IReadOnlyList<Projectile> Projectiles => _projectiles;
 
-        /// <summary>The player shot this weapon. Not raised for what mobs throw.</summary>
+        /// <summary>The player shot this weapon, or cast the spell of this book. Not raised for what mobs throw.</summary>
         public event Action<Item> Shot;
         /// <summary>One of them hit a block, a mob or the player.</summary>
         public event Action<Projectile> Hit;
@@ -38,7 +39,15 @@ namespace TileMaster.Manager
         }
 
         /// <summary>Shoots from the player towards a place, in pixels. Uses up nothing.</summary>
-        public void Shoot(Item weapon, Item ammo, Vector2 target)
+        public void Shoot(Item weapon, Item ammo, Vector2 target) => Launch(weapon, ammo, target, weapon.WeaponDamage + ammo.WeaponDamage,
+            weapon.WeaponKnockback + ammo.WeaponKnockback, CombatStyle.Ranged, _player.GetAttackBonuses(weapon, ammo));
+
+        /// <summary>Casts the spell of a book from the player towards a place, in pixels. Uses up nothing.</summary>
+        public void Cast(Item book, Vector2 target) =>
+            Launch(book, book, target, book.WeaponDamage, book.WeaponKnockback, CombatStyle.Magic, _player.GetAttackBonuses(book));
+
+        /// <param name="flying">What is seen in flight, and whose trail and debuff it has.</param>
+        private void Launch(Item weapon, Item flying, Vector2 target, int damage, int knockback, CombatStyle style, Bonuses bonuses)
         {
             Rectangle bounds = _player.GetRectangle();
             Vector2 start = _player.GetPosition() + new Vector2(bounds.Width / 2f, bounds.Height / 2f);
@@ -50,8 +59,8 @@ namespace TileMaster.Manager
             float maxDistance = weapon.RangedDistance * Global.TileSize;
             if (maxDistance <= 0) maxDistance = DefaultDistance;
 
-            Add(new Projectile(ammo, start, direction * weapon.RangedVelocity * VelocityScale, maxDistance,
-                weapon.WeaponDamage + ammo.WeaponDamage, weapon.WeaponKnockback + ammo.WeaponKnockback) { Targets = _mobs, Bonuses = _player.GetAttackBonuses(weapon, ammo) });
+            Add(new Projectile(flying, start, direction * weapon.RangedVelocity * VelocityScale, maxDistance, damage, knockback)
+                { Targets = _mobs, Style = style, Bonuses = bonuses });
             Shot?.Invoke(weapon);
         }
 

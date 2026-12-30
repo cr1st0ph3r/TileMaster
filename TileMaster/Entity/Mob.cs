@@ -230,7 +230,11 @@ namespace TileMaster.Entity
 
         public override void Update(GameTime gameTime, Map.Map map)
         {
+            // Only for this step, so that the end of an effect needs no undoing
+            float ownSpeed = MoveSpeed;
+            foreach (var effect in EffectRules) MoveSpeed *= effect.SpeedFactor;
             Movement.Move(gameTime, this, map);
+            MoveSpeed = ownSpeed;
             base.Update(gameTime, map);
             TrackFall(map);
             UpdateHeldLight(map);
@@ -337,6 +341,7 @@ namespace TileMaster.Entity
 
         public override void Draw(SpriteBatch spriteBatch, Color light)
         {
+            light = ApplyTint(light);
             // Behind the body, so the hand covers the handle
             DrawHeldItem(spriteBatch, light);
             base.Draw(spriteBatch, light);

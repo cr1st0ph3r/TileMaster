@@ -1,6 +1,6 @@
 namespace TileMaster.Entity.Enums
 {
-    /// <summary>What helps or hinders the player for a while. Mobs only suffer those that hurt over time, like <see cref="Burning"/>. What each one does is in <see cref="Model.StatusEffectRules"/>.</summary>
+    /// <summary>What helps or hinders the player for a while. Mobs only suffer those that hurt over time, like <see cref="Burning"/>, or change the speed, like <see cref="Frozen"/>. What each one does is in <see cref="Model.StatusEffectRules"/>.</summary>
     public enum StatusEffect
     {
         Frozen = 0,

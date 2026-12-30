@@ -54,7 +54,13 @@ namespace TileMaster.Manager
             [Sound.Explosion] = new Definition(new[] { "explosion" }, 0.8f, 0.12f),
             [Sound.MenuClick] = new Definition(new[] { "button_click" }, 0.6f, 0.05f),
             [Sound.BowShot] = new Definition(new[] { "bow_usage" }, 0.8f, 0.08f),
-            [Sound.ArrowHit] = new Definition(new[] { "arrow_hit_1", "arrow_hit_2", "arrow_hit_3", "arrow_hit_4" }, 0.2f, 0.08f)
+            [Sound.ArrowHit] = new Definition(new[] { "arrow_hit_1", "arrow_hit_2", "arrow_hit_3", "arrow_hit_4" }, 0.2f, 0.08f),
+            [Sound.ArcaneCast] = new Definition(new[] { "arcane_cast" }, 0.25f, 0.1f),
+            [Sound.ArcaneHit] = new Definition(new[] { "arcane_hit" }, 0.3f, 0.1f),
+            [Sound.FireCast] = new Definition(new[] { "fire_cast" }, 0.4f, 0.1f),
+            [Sound.FireHit] = new Definition(new[] { "fire_hit" }, 0.4f, 0.1f),
+            [Sound.IceCast] = new Definition(new[] { "ice_cast" }, 0.25f, 0.1f),
+            [Sound.IceHit] = new Definition(new[] { "ice_hit" }, 0.3f, 0.1f)
         };
 
         /// <summary>Seconds the background of a place takes to fade in or out.</summary>
@@ -177,11 +183,24 @@ namespace TileMaster.Manager
         /// <summary>What is heard with each swing of an item, or null for those that are silent. All the swords sound the same.</summary>
         public static Sound? GetSwingSound(Item item) => item.ToolAction == ToolAction.MeleeWeapon ? Sound.SwordSwing : null;
 
-        /// <summary>What is heard with each shot of a weapon, or null for those that are silent. Everything that shoots arrows sounds like a bow.</summary>
-        public static Sound? GetShotSound(Item weapon) => weapon.RequiredAmmoType == AmmoType.Arrow ? Sound.BowShot : null;
+        /// <summary>What is heard with each shot of a weapon, or null for those that are silent. Everything that shoots arrows sounds like a bow, and each tome like its spell.</summary>
+        public static Sound? GetShotSound(Item weapon) => (Items)weapon.Id switch
+        {
+            Items.ArcaneTome => Sound.ArcaneCast,
+            Items.FireTome => Sound.FireCast,
+            Items.IceTome => Sound.IceCast,
+            _ => weapon.RequiredAmmoType == AmmoType.Arrow ? Sound.BowShot : null
+        };
 
         /// <summary>What is heard when a projectile hits a block or someone, or null for those that are silent.</summary>
-        public static Sound? GetImpactSound(Item ammo) => ammo.AmmoType == AmmoType.Arrow ? Sound.ArrowHit : null;
+        /// <param name="ammo">What flew. For a spell, its tome.</param>
+        public static Sound? GetImpactSound(Item ammo) => (Items)ammo.Id switch
+        {
+            Items.ArcaneTome => Sound.ArcaneHit,
+            Items.FireTome => Sound.FireHit,
+            Items.IceTome => Sound.IceHit,
+            _ => ammo.AmmoType == AmmoType.Arrow ? Sound.ArrowHit : null
+        };
 
         /// <summary>Plays a sound made at a place in the world, in world pixels, as heard by the player.</summary>
         public void PlayAt(Sound sound, Vector2 source, Vector2 listener)

@@ -30,6 +30,8 @@ namespace TileMaster.Manager
         /// <summary>Null in saves made before there were levels.</summary>
         public int? Level { get; set; }
         public int Experience { get; set; }
+        /// <summary>The points spent on each skill. Null in saves made before there were skills, which then have all their points left.</summary>
+        public Dictionary<Skill, int> Skills { get; set; }
         /// <summary>Null in saves made before there were achievements.</summary>
         public PlayerRecords Records { get; set; }
     }
@@ -540,6 +542,7 @@ namespace TileMaster.Manager
                 Age = player.Age,
                 Level = player.Level,
                 Experience = player.Experience,
+                Skills = new Dictionary<Skill, int>(player.Skills),
                 Records = player.Records
             };
             return JsonSerializer.SerializeToUtf8Bytes(playerData, new JsonSerializerOptions { IncludeFields = true, WriteIndented = true });

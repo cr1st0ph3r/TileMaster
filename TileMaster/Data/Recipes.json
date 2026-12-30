@@ -673,5 +673,29 @@
     "Name": "Rope",
     "Ingredients": { "Leaves": 2 },
     "Output": "Rope"
+  },
+  {
+    "Name": "Arcane Tome",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 10, "Gel": 5, "Paleroot": 2 },
+    "Output": "Arcane Tome"
+  },
+  {
+    "Name": "Fire Tome",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 10, "Gel": 5, "Coal": 5 },
+    "Output": "Fire Tome"
+  },
+  {
+    "Name": "Ice Tome",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 10, "Gel": 5, "Ice": 10 },
+    "Output": "Ice Tome"
+  },
+  {
+    "Name": "Mana Potion",
+    "Station": "Alchemy Table",
+    "Ingredients": { "Glass Bottle": 1, "Sunpetal": 1, "Paleroot": 1 },
+    "Output": "Mana Potion"
   }
 ]

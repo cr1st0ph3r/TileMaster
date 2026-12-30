@@ -4,7 +4,7 @@ using TileMaster.Entity.Enums;
 
 namespace TileMaster.Model
 {
-    /// <summary>The status effect that the hits of a mob give to the player, or those of ammunition to a mob.</summary>
+    /// <summary>The status effect that the hits of a mob give to the player, or those of ammunition and spells to a mob.</summary>
     public class HitDebuff
     {
         [JsonProperty(Required = Required.Always)]

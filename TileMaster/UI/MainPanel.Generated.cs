@@ -25,6 +25,9 @@ namespace TileMaster.UI
             _openInventoryButton.Content = _openInventoryButtonLabel;
             _openInventoryButton.Id = "_openInventoryButton";
 
+            // Its text is set while playing
+            _skillsButton = new Button { Content = new Label(), Visible = false };
+
             CommandBox = new TextBox();
             CommandBox.Visible = false;
             CommandBox.Top = 50;
@@ -62,12 +65,15 @@ namespace TileMaster.UI
             horizontalStackPanel1.Spacing = 8;
             horizontalStackPanel1.Widgets.Add(_debugButton);
             horizontalStackPanel1.Widgets.Add(_openInventoryButton);
+            horizontalStackPanel1.Widgets.Add(_skillsButton);
 
             HealthBar = new HealthBar();
+            ManaBar = new ManaBar();
             EffectBar = new EffectBar();
 
             _gameUIContainer.Widgets.Add(horizontalStackPanel1);
             _gameUIContainer.Widgets.Add(HealthBar);
+            _gameUIContainer.Widgets.Add(ManaBar);
             _gameUIContainer.Widgets.Add(EffectBar);
             _gameUIContainer.Widgets.Add(AchievementToast);
             _gameUIContainer.Widgets.Add(CommandBox);
@@ -140,6 +146,7 @@ namespace TileMaster.UI
 
         public ToggleButton _debugButton;  
         public static ToggleButton _openInventoryButton;
+        private Button _skillsButton;
         public Button _startButton;
         public Button _settingsButton;
         public Button _quitButtonMenu;
@@ -159,6 +166,7 @@ namespace TileMaster.UI
         public HorizontalProgressBar _loadMapProgressBar;
         public TextBox CommandBox;
         public HealthBar HealthBar;
+        public ManaBar ManaBar;
         public EffectBar EffectBar;
         public readonly AchievementToast AchievementToast = new AchievementToast();
 

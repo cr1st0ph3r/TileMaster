@@ -27,6 +27,7 @@ namespace TileMaster.UI
         private ContainerInventoryWindow _containerInventoryWindow;
         private readonly StationWindow _stationWindow = new StationWindow();
         private readonly BookWindow _bookWindow = new BookWindow();
+        private readonly SkillWindow _skillWindow = new SkillWindow();
         /// <summary>Where the placed item is that each window was opened from.</summary>
         private readonly Dictionary<Window, Point> _itemPositions = new Dictionary<Window, Point>();
         private readonly ItemInfoPanel _itemInfoPanel = new ItemInfoPanel();
@@ -48,6 +49,8 @@ namespace TileMaster.UI
 
             _debugButton.PressedChanged += _button1_PressedChanged;
             _openInventoryButton.PressedChanged += _openInventoryButton_PressedChanged;
+
+            _skillsButton.Click += (s, e) => ToggleSkills();
 
             _startButton.Click += (s, e) => OpenWorldMenu();
             _quitButtonMenu.Click += (s, e) => QuitGame();
@@ -91,6 +94,7 @@ namespace TileMaster.UI
             _backgroundModeToggle.Left = ActionBarPanel.Left + ActionBarPanel.Width.Value + 4;
             _backgroundModeToggle.Top = ActionBarPanel.Top;
             HealthBar.UpdateLayout();
+            ManaBar.UpdateLayout();
             EffectBar.UpdateLayout();
             // The other windows get their place when they open, and none is open while the settings are
             _craftingWindow.Height = WindowLayout.CraftingHeight(Global.WindowHeight);
@@ -393,6 +397,27 @@ namespace TileMaster.UI
         /// <summary>Call every frame.</summary>
         public void UpdateWorldMap(Map.ExploredMap explored, Player player) => _worldMapPanel.Update(explored, new Point(player.GridX, player.GridY));
 
+        /// <summary>Opens or closes the trees of skills. The player needs a level for them, see <see cref="Player.HasSkillTrees"/>.</summary>
+        public void ToggleSkills()
+        {
+            if (_skillWindow.Visible) _skillWindow.Close();
+            else _skillWindow.Show(Desktop, WindowLayout.Skills(Global.WindowWidth, Global.WindowHeight));
+        }
+
+        /// <summary>Updates the trees of skills and their button. Call every frame.</summary>
+        public void UpdateSkills(Player player)
+        {
+            if (_skillWindow.Visible && !player.HasSkillTrees) _skillWindow.Close();
+            _skillWindow.Update(player);
+
+            _skillsButton.Visible = player.HasSkillTrees;
+            var label = (Label)_skillsButton.Content;
+            string text = player.SkillPoints > 0 ? $"Skills ({player.SkillPoints})" : "Skills";
+            if (label.Text == text) return;
+            label.Text = text;
+            label.TextColor = player.SkillPoints > 0 ? Color.Gold : Color.White;
+        }
+
         /// <summary>Goes through the button, which opens and closes the window when its state changes.</summary>
         public void ToggleInventory() => _openInventoryButton.IsPressed = !_openInventoryButton.IsPressed;
 
@@ -401,7 +426,7 @@ namespace TileMaster.UI
         public bool CloseAll()
         {
             bool anyOpen = _openInventoryButton.IsPressed || _debugButton.IsPressed || _craftingWindow.Visible
-                || _containerInventoryWindow.Visible || _stationWindow.Visible || _bookWindow.Visible || CommandBox.Visible || _worldMapPanel.Visible;
+                || _containerInventoryWindow.Visible || _stationWindow.Visible || _bookWindow.Visible || _skillWindow.Visible || CommandBox.Visible || _worldMapPanel.Visible;
 
             // The windows of these two follow their buttons
             _openInventoryButton.IsPressed = false;
@@ -411,6 +436,7 @@ namespace TileMaster.UI
             if (_containerInventoryWindow.Visible) _containerInventoryWindow.Close();
             if (_stationWindow.Visible) _stationWindow.Close();
             if (_bookWindow.Visible) _bookWindow.Close();
+            if (_skillWindow.Visible) _skillWindow.Close();
             CloseWorldMap();
 
             if (CommandBox.Visible)

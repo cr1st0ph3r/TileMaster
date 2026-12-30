@@ -9,8 +9,10 @@ namespace TileMaster.UI
     /// <summary>Shows the player's health right above the action bar, with their level and, in a line at the bottom, the experience towards the next one.</summary>
     public class HealthBar : Panel
     {
-        private const int BarWidth = 510; // same as the action bar
-        private const int BarHeight = 22;
+        /// <summary>The width of the row with this and the <see cref="ManaBar"/>, the same as the action bar.</summary>
+        public const int RowWidth = 510;
+        private const int BarWidth = RowWidth - ManaBar.TotalWidth;
+        public const int BarHeight = 22;
         private const int FillMargin = 2;
         private const int ActionBarHeight = 60;
         private const int Gap = 4;
@@ -65,9 +67,12 @@ namespace TileMaster.UI
         /// <summary>Call after the size of the screen changes.</summary>
         public void UpdateLayout()
         {
-            Left = Global.WindowWidth / 2 - BarWidth / 2;
-            Top = Global.WindowHeight - ActionBarHeight - Gap - BarHeight;
+            Left = Global.WindowWidth / 2 - RowWidth / 2;
+            Top = GetTop();
         }
+
+        /// <summary>Where the row starts, right above the action bar.</summary>
+        public static int GetTop() => Global.WindowHeight - ActionBarHeight - Gap - BarHeight;
 
         public void SetHealth(int health, int maxHealth)
         {

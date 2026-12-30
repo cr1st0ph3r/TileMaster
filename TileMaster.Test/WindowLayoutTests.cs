@@ -49,6 +49,17 @@ namespace TileMaster.Test
         [Theory]
         [InlineData(1266, 668)]
         [InlineData(1920, 1080)]
+        public void Skills_AreInTheMiddle_AndDontCoverTheBars(int width, int height)
+        {
+            var skills = new Rectangle(WindowLayout.Skills(width, height), new Point(WindowLayout.SkillsWidth, WindowLayout.SkillsHeight));
+
+            Assert.True(new Rectangle(0, 0, width, height - WindowLayout.BottomBarsHeight).Contains(skills));
+            Assert.Equal(width / 2, skills.Center.X);
+        }
+
+        [Theory]
+        [InlineData(1266, 668)]
+        [InlineData(1920, 1080)]
         public void WorldMap_CoversThreeQuartersOfTheScreen_InTheMiddle(int width, int height)
         {
             var map = WindowLayout.WorldMap(width, height);

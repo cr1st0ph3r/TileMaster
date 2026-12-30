@@ -167,6 +167,32 @@ namespace TileMaster.Test
         }
 
         [Theory]
+        [InlineData(Items.ArcaneTome, Sound.ArcaneCast)]
+        [InlineData(Items.FireTome, Sound.FireCast)]
+        [InlineData(Items.IceTome, Sound.IceCast)]
+        public void Tome_SoundsLikeItsSpell_OncePerCast(Items tome, Sound expected)
+        {
+            var projectiles = new ProjectileManager(CreateMap(), new Player(), new List<Mob>());
+            var sounds = new List<Sound?>();
+            projectiles.Shot += shot => sounds.Add(SoundManager.GetShotSound(shot));
+
+            projectiles.Cast(GetItem(tome), new Vector2(500, 0));
+            Assert.Equal(new Sound?[] { expected }, sounds);
+        }
+
+        [Fact]
+        public void EverySpell_HasSounds()
+        {
+            var tomes = DataLoader.LoadItems(null).Where(item => item.ToolAction == ToolAction.CastSpell).ToList();
+            Assert.NotEmpty(tomes);
+            Assert.All(tomes, tome =>
+            {
+                Assert.NotNull(SoundManager.GetShotSound(tome));
+                Assert.NotNull(SoundManager.GetImpactSound(tome));
+            });
+        }
+
+        [Theory]
         [InlineData(Items.WoodenArrow, false, Sound.ArrowHit)]
         [InlineData(Items.WoodenArrow, true, Sound.ArrowHit)]
         [InlineData(Items.FireArrow, false, Sound.ArrowHit)]
@@ -174,7 +200,13 @@ namespace TileMaster.Test
         [InlineData(Items.VoidArrow, false, Sound.ArrowHit)]
         [InlineData(Items.VoidArrow, true, Sound.ArrowHit)]
         [InlineData(Items.Pebble, false, null)]
-        public void Arrow_SoundsOnce_WhenItHitsABlockOrAMob(Items ammo, bool atMob, Sound? expected)
+        [InlineData(Items.ArcaneTome, false, Sound.ArcaneHit)]
+        [InlineData(Items.ArcaneTome, true, Sound.ArcaneHit)]
+        [InlineData(Items.FireTome, false, Sound.FireHit)]
+        [InlineData(Items.FireTome, true, Sound.FireHit)]
+        [InlineData(Items.IceTome, false, Sound.IceHit)]
+        [InlineData(Items.IceTome, true, Sound.IceHit)]
+        public void ArrowOrSpell_SoundsOnce_WhenItHitsABlockOrAMob(Items ammo, bool atMob, Sound? expected)
         {
             var map = CreateMap();
             var mobs = new MobManager(map, null, null);

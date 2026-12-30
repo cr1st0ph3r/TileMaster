@@ -114,6 +114,7 @@ The game features standard platformer controls:
 - **Crafting**: C key, for recipes that need no station
 - **Background mode**: B key, or the button next to the action bar
 - **Automatic block selection**: Alt key. The pickaxe mines the nearest block in the way, towards the side the cursor is at (see [Mining](docs/blocks.md#automatic-selection))
+- **Skills**: K key, or the button at the top, from level 3 on (see [Skills](docs/progression.md#skills))
 - **World map**: M key. Shows the explored parts of the world
 - **Debug Menu**: F1 key
 - **Mouse**: Look around and interact with tiles/items. While the cursor carries an item taken from a slot, clicking the world uses that one instead of the selected one
@@ -139,7 +140,7 @@ How each part of the game works, and how to add to it:
 - [Plants](docs/plants.md): everything that grows: grass, trees, moss and wild plants.
 - [Blocks](docs/blocks.md): mining, the background layer, building blocks and ores.
 - [Items and crafting](docs/items-and-crafting.md): recipes, stations, dropped items, light sources, the campfire and books.
-- [Equipment and combat](docs/equipment-and-combat.md): what the player wears, shoots and drinks, and the bonuses it gives.
+- [Equipment and combat](docs/equipment-and-combat.md): what the player wears, shoots, casts and drinks, and the bonuses it gives.
 - [Mobs](docs/mobs.md): enemies and critters: spawning, behavior, drops and difficulty.
 - [Progression](docs/progression.md): ages, levels and achievements.
 

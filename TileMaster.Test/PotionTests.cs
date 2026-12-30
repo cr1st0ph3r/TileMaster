@@ -157,6 +157,7 @@ namespace TileMaster.Test
         [InlineData(Items.IronskinPotion, Items.Paleroot, 2, Items.IronOre, 1)]
         [InlineData(Items.GlowPotion, Items.Paleroot, 2, Items.Fungus, 1)]
         [InlineData(Items.SpelunkerPotion, Items.Paleroot, 2, Items.CopperOre, 1)]
+        [InlineData(Items.ManaPotion, Items.Sunpetal, 1, Items.Paleroot, 1)]
         [InlineData(Items.GreaterHealingPotion, Items.Emberbloom, 1, Items.Sunpetal, 2)]
         [InlineData(Items.LavaWardPotion, Items.Emberbloom, 2, Items.Paleroot, 1)]
         public void Potions_AreBrewedAtTheAlchemyTable_FromPlantsAndABottle(Items potion, Items plant, int plants, Items other, int others)

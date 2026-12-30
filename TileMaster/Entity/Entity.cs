@@ -404,6 +404,9 @@ public int Health { get; protected set; }
 
         protected IEnumerable<StatusEffectRules> EffectRules => _effects.Keys.Select(StatusEffectRules.For);
 
+        /// <summary>Light with the colors that its status effects give it, like the blue of the cold.</summary>
+        protected Color ApplyTint(Color light) => EffectRules.Aggregate(light, (color, effect) => new Color(color.ToVector4() * effect.Tint.ToVector4()));
+
         /// <summary>Whether water or rain puts out its flames, and keeps it from catching fire.</summary>
         public bool IsTooWetToBurn(Map.Map map) =>
             map.PutsOutFire(rectangle.Center) || map.IsRainedOn(new Point(rectangle.Center.X, rectangle.Top));

@@ -27,6 +27,8 @@ namespace TileMaster.UI
                 stats.Add($"Damage: {item.WeaponDamage}");
                 if (item.WeaponKnockback > 0) stats.Add($"Knockback: {item.WeaponKnockback}");
                 if (item.IsRangedWeapon && item.RangedDistance > 0) stats.Add($"Range: up to {item.RangedDistance} blocks");
+                if (item.ManaCost > 0) stats.Add($"Mana: {item.ManaCost}");
+                if (item.ManaCost > 0 && item.HitDebuff is HitDebuff spellDebuff) stats.Add(Describe(spellDebuff));
                 if (item.RequiresAmmo) AddNames(stats, "Ammo", items.Where(i => i.IsAmmo && i.AmmoType == item.RequiredAmmoType).Select(i => i.Name));
             }
             else if (isUsedAsTool && item.ToolAction == ToolAction.MineBlock)
@@ -40,7 +42,7 @@ namespace TileMaster.UI
                 // It is added to that of the weapon
                 if (item.WeaponDamage > 0) stats.Add($"Damage: +{item.WeaponDamage}");
                 if (item.WeaponKnockback > 0) stats.Add($"Knockback: +{item.WeaponKnockback}");
-                if (item.HitDebuff is HitDebuff debuff) stats.Add($"{BonusDetails.ToLine(ToWords(debuff.Type.ToString()))}: {Number(debuff.Chance * 100)}% chance, for {Number(debuff.Seconds)} s");
+                if (item.HitDebuff is HitDebuff debuff) stats.Add(Describe(debuff));
                 AddNames(stats, "Ammo for", items.Where(i => i.RequiresAmmo && i.RequiredAmmoType == item.AmmoType).Select(i => i.Name));
             }
 
@@ -62,6 +64,7 @@ namespace TileMaster.UI
                 stats.Add($"Heals: {item.Potion.Heals}");
                 stats.Add($"Next healing after: {Number(Potion.HealingCooldown)} s");
             }
+            if (item.Potion?.Mana > 0) stats.Add($"Restores: {item.Potion.Mana} mana");
             if (item.Potion?.Effect != null) stats.Add($"Lasts: {(item.Potion.Seconds < 60 ? $"{Number(item.Potion.Seconds)} s" : $"{Number(item.Potion.Seconds / 60)} min")}");
 
             if (item.Glow != null) stats.Add($"Shines: {Number(item.Glow.Seconds / 60)} min after throwing it, also underwater");
@@ -79,10 +82,18 @@ namespace TileMaster.UI
             return new ItemDetails(item.Name, GetKind(item), stats, string.IsNullOrWhiteSpace(item.Description) ? null : item.Description);
         }
 
+        private static string Describe(HitDebuff debuff) =>
+            $"{BonusDetails.ToLine(ToWords(debuff.Type.ToString()))}: {(debuff.Chance < 1 ? $"{Number(debuff.Chance * 100)}% chance, " : "")}for {Number(debuff.Seconds)} s";
+
         private static string GetKind(Item item)
         {
             if (item.EquipmentType is EquipmentType worn) return GetName(worn);
-            if (item.IsWeapon) return item.IsRangedWeapon ? "Ranged weapon" : "Melee weapon";
+            if (item.IsWeapon) return item.Style switch
+            {
+                CombatStyle.Magic => "Spell book",
+                CombatStyle.Ranged => "Ranged weapon",
+                _ => "Melee weapon"
+            };
             if (item.IsAmmo) return "Ammunition";
             if (item.Potion != null) return "Potion";
             if (item.Book != null) return "Book";

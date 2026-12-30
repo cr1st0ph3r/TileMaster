@@ -318,6 +318,7 @@ namespace TileMaster
             player.LevelReached += () =>
             {
                 LogMessage($"You are now level {player.Level}! Your health is {player.MaxHealth}", Color.Gold);
+                if (player.HasSkillTrees && player.SkillPoints > 0) LogMessage($"You have {SkillWindow.DescribePoints(player.SkillPoints)} to spend. Press K", Color.Gold);
                 soundManager.Play(Sound.LevelUp);
             };
             player.Damaged += ShowDamage;
@@ -561,6 +562,8 @@ namespace TileMaster
 
             _mainPanel.HealthBar.SetHealth(player.Health, player.MaxHealth);
             _mainPanel.HealthBar.SetLevel(player.Level, player.Experience);
+            _mainPanel.ManaBar.SetMana(player.Mana, player.MaxMana);
+            _mainPanel.UpdateSkills(player);
             _mainPanel.EffectBar.SetEffects(player.Effects);
             _mainPanel.AchievementToast.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
             rainManager.Update(gameTime, camera.VisibleArea, map.weather.RainAmount);
@@ -935,6 +938,11 @@ namespace TileMaster
             else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.M) && _lastKeyboardState.IsKeyUp(Keys.M))
             {
                 _mainPanel.ToggleWorldMap();
+            }
+            else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.K) && _lastKeyboardState.IsKeyUp(Keys.K))
+            {
+                if (player.HasSkillTrees) _mainPanel.ToggleSkills();
+                else LogMessage($"Skills can be learned from level {SkillRules.UnlockLevel} on", Color.Yellow);
             }
             else if (IsActive && _state == GameState.Running && !player.InterruptInput && InputHelper.GetPressedActionBarSlot(currentKeyboardState, _lastKeyboardState) is int slot)
             {

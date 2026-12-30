@@ -24,16 +24,18 @@ namespace TileMaster.Manager
         private readonly Player _player;
         private readonly ProjectileManager _projectiles;
         private readonly BombManager _bombs;
+        private readonly Random _random;
 
         /// <summary>Raised when the player uses a book, to show its text.</summary>
         public event Action<Item> BookOpened;
 
-        public PlayerActions(Map.Map map, Player player, ProjectileManager projectiles, BombManager bombs)
+        public PlayerActions(Map.Map map, Player player, ProjectileManager projectiles, BombManager bombs, Random random = null)
         {
             _map = map;
             _player = player;
             _projectiles = projectiles;
             _bombs = bombs;
+            _random = random ?? Random.Shared;
         }
 
         /// <summary>Whether the pickaxe chooses the block to mine by itself, see <see cref="GetAutoSelected"/>.</summary>
@@ -353,7 +355,16 @@ namespace TileMaster.Manager
                     ammo = ammoStack.Item;
                 }
                 _projectiles.Shoot(item, ammo, cursor.Position);
-                if (item.RequiresAmmo) _player.ConsumeAmmo(item.RequiredAmmoType);
+                if (item.RequiresAmmo && !SavesAmmo()) _player.ConsumeAmmo(item.RequiredAmmoType);
+            }
+            else if (item.ToolAction == ToolAction.CastSpell)
+            {
+                if (!_player.TrySpendMana(item.ManaCost))
+                {
+                    _map.Notify("Not enough mana!", Color.Red, HintTime);
+                    return;
+                }
+                _projectiles.Cast(item, cursor.Position);
             }
             else if (item.ToolAction == ToolAction.MeleeWeapon)
             {
@@ -373,6 +384,12 @@ namespace TileMaster.Manager
                 Drop(cursor, dropped);
             }
             _player.UseCooldown = item.UseTime;
+        }
+
+        private bool SavesAmmo()
+        {
+            float chance = _player.ActiveBonuses.AmmoSaving;
+            return chance > 0f && _random.NextDouble() < chance;
         }
 
         /// <summary>Drops items at the tile under the cursor, those of the same kind together.</summary>

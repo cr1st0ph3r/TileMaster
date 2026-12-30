@@ -20,10 +20,10 @@ namespace TileMaster.UI
             ? $"Level {player.Level}"
             : $"Level {player.Level} ({player.Experience} / {LevelRules.GetExperienceToNext(player.Level)} experience)";
 
-        /// <summary>The total and, when it comes from more than one place, what the items, the sets and the status effects give.</summary>
+        /// <summary>The total and, when it comes from more than one place, what the items, the sets, the skills and the status effects give.</summary>
         private static string DescribeDefense(Player player)
         {
-            var parts = new[] { player.ItemDefense, player.SetDefense, player.EffectDefense }.Where(part => part != 0).ToList();
+            var parts = new[] { player.ItemDefense, player.SetDefense, player.SkillDefense, player.EffectDefense }.Where(part => part != 0).ToList();
             return parts.Count > 1 ? $"{player.Defense} ({string.Join(" + ", parts)}) defense" : $"{player.Defense} defense";
         }
     }

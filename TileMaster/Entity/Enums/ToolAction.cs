@@ -29,5 +29,9 @@
         /// Cuts the leaves of trees and keeps them, see <see cref="Map.TreeSpecies.IsFoliage"/>
         /// </summary>
         CutLeaves = 5,
+        /// <summary>
+        /// Casts the spell of a book, which flies as a <see cref="Projectile"/>. Uses up <see cref="Item.ManaCost"/>
+        /// </summary>
+        CastSpell = 6,
     }
 }

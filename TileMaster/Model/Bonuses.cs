@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TileMaster.Entity;
@@ -27,6 +28,33 @@ namespace TileMaster.Model
         /// <summary>How much more damage the attacks of the player do to the mobs of some families, or null.</summary>
         public Dictionary<MobFamily, int> BonusDamage { get; init; }
 
+        /// <summary>How much more damage swords and the like do, on top of <see cref="Damage"/>.</summary>
+        public int MeleeDamage { get; init; }
+
+        /// <summary>Multiplies the whole damage of swords and the like.</summary>
+        public float MeleeDamageFactor { get; init; } = 1f;
+
+        /// <summary>How much more damage bows and the like do, on top of <see cref="Damage"/>.</summary>
+        public int RangedDamage { get; init; }
+
+        /// <summary>Multiplies the whole damage of bows and the like.</summary>
+        public float RangedDamageFactor { get; init; } = 1f;
+
+        /// <summary>How much more damage spells do, on top of <see cref="Damage"/>.</summary>
+        public int MagicDamage { get; init; }
+
+        /// <summary>Multiplies the whole damage of spells.</summary>
+        public float MagicDamageFactor { get; init; } = 1f;
+
+        /// <summary>How likely a shot is to not use up its ammunition, from 0 to 1.</summary>
+        public float AmmoSaving { get; init; }
+
+        /// <summary>How much more mana the player can have, see <see cref="Player.MaxMana"/>.</summary>
+        public int Mana { get; init; }
+
+        /// <summary>How much more mana comes back each second, see <see cref="Player.ManaRegenerationRate"/>.</summary>
+        public int ManaRegeneration { get; init; }
+
         /// <summary>How much more health comes back each second, see <see cref="Player.RegenerationRate"/>.</summary>
         public int Regeneration { get; init; }
 
@@ -52,6 +80,19 @@ namespace TileMaster.Model
         public int GetBonusDamage(Mob mob) =>
             Damage + (mob.Family is MobFamily family && BonusDamage != null ? BonusDamage.GetValueOrDefault(family) : 0);
 
+        /// <summary>What an attack of the player does to this mob, before its defense is taken from it.</summary>
+        /// <param name="weaponDamage">The damage of the weapon, with that of its ammunition.</param>
+        public int GetDamage(int weaponDamage, CombatStyle style, Mob mob)
+        {
+            var (added, factor) = style switch
+            {
+                CombatStyle.Melee => (MeleeDamage, MeleeDamageFactor),
+                CombatStyle.Ranged => (RangedDamage, RangedDamageFactor),
+                _ => (MagicDamage, MagicDamageFactor)
+            };
+            return (int)MathF.Round((weaponDamage + added + GetBonusDamage(mob)) * factor, MidpointRounding.AwayFromZero);
+        }
+
         /// <summary>What several do together. Amounts add up, factors multiply, and only the longest reach counts.</summary>
         public static Bonuses Combine(IEnumerable<Bonuses> sources)
         {
@@ -64,6 +105,15 @@ namespace TileMaster.Model
                 Damage = all.Sum(b => b.Damage),
                 BonusDamage = all.Where(b => b.BonusDamage != null).SelectMany(b => b.BonusDamage)
                     .GroupBy(bonus => bonus.Key, bonus => bonus.Value).ToDictionary(family => family.Key, family => family.Sum()),
+                MeleeDamage = all.Sum(b => b.MeleeDamage),
+                MeleeDamageFactor = all.Aggregate(1f, (factor, b) => factor * b.MeleeDamageFactor),
+                RangedDamage = all.Sum(b => b.RangedDamage),
+                RangedDamageFactor = all.Aggregate(1f, (factor, b) => factor * b.RangedDamageFactor),
+                MagicDamage = all.Sum(b => b.MagicDamage),
+                MagicDamageFactor = all.Aggregate(1f, (factor, b) => factor * b.MagicDamageFactor),
+                AmmoSaving = all.Sum(b => b.AmmoSaving),
+                Mana = all.Sum(b => b.Mana),
+                ManaRegeneration = all.Sum(b => b.ManaRegeneration),
                 Regeneration = all.Sum(b => b.Regeneration),
                 Speed = all.Sum(b => b.Speed),
                 SpeedFactor = all.Aggregate(1f, (factor, b) => factor * b.SpeedFactor),

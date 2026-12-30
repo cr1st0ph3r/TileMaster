@@ -5,7 +5,7 @@ using TileMaster.Entity.Enums;
 
 namespace TileMaster.Model
 {
-    /// <summary>What a status effect does to the player while it lasts. Mobs only get the light and the damage. Without anything else it does nothing on its own.</summary>
+    /// <summary>What a status effect does to the player while it lasts. Mobs only get the light, the damage, the tint and the change of speed. Without anything else it does nothing on its own.</summary>
     /// <param name="icon">Name of the file of its icon, see <see cref="UI.ItemIcons"/>.</param>
     public sealed class StatusEffectRules(string icon) : Bonuses
     {
@@ -26,7 +26,10 @@ namespace TileMaster.Model
         /// <summary>Whether it is a fire, which water and rain put out.</summary>
         public bool IsFire => Flames != null;
 
-        /// <summary>Multiplies the colors of the player.</summary>
+        /// <summary>Whether it does something to mobs besides its light and its tint.</summary>
+        public bool AffectsMobs => DamagePerSecond > 0 || SpeedFactor != 1f;
+
+        /// <summary>Multiplies the colors of who has it.</summary>
         public Color Tint { get; private init; } = Color.White;
 
         private static readonly Dictionary<StatusEffect, StatusEffectRules> Rules = new Dictionary<StatusEffect, StatusEffectRules>

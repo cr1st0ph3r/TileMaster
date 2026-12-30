@@ -374,3 +374,9 @@
 			Add the lava slime, the lava zombie and the lava bat. They only appear in the underworld, lava doesn't hurt them, and their hits can set the player on fire.
 			Add three buildings of basalt brick to the underworld, each with a chest.
 			The Explorer achievement now also needs a visit to the underworld, and Slime Time and Zombie Slayer the lava slime and the lava zombie.
+30-12-2026 Add magic: tomes are books that cast a spell at the cursor. They use up mana, the new blue bar next to the health, which comes back with time.
+			Add the arcane, fire and ice tomes, made at the crafting table. Fire can set enemies on fire, and ice slows them down to half their speed.
+			Add the mana potion, brewed from a sunpetal and a paleroot. It gives 50 mana at once.
+			Each level now gives a skill point. From level 3 on, the K key opens three trees of skills to spend them on: melee, ranged and magic. Existing characters have the points of all their levels.
+			The basic survival book now also explains magic and skills.
+			Each spell now has its own sound when it is cast, and another one where it hits.

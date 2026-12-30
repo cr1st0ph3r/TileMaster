@@ -105,8 +105,8 @@ namespace TileMaster.Entity
         /// <summary>The weapon in the hand, or null. What is worn does nothing there.</summary>
         private Item HeldWeapon => HeldItem is { IsWeapon: true, EquipmentType: null } ? HeldItem : null;
 
-        /// <summary>What the player has whatever is in the hand: from each worn item, the complete sets and the status effects.</summary>
-        private IEnumerable<Bonuses> LastingBonuses => WornItems.Concat<Bonuses>(CompleteSets).Concat(EffectRules);
+        /// <summary>What the player has whatever is in the hand: from each worn item, the complete sets, the skills and the status effects.</summary>
+        private IEnumerable<Bonuses> LastingBonuses => WornItems.Concat<Bonuses>(CompleteSets).Concat(SkillBonuses).Concat(EffectRules);
 
         /// <summary>Everything that helps or hinders the player now, together. Also that of the weapon in the hand.</summary>
         public Bonuses ActiveBonuses => Bonuses.Combine(HeldWeapon == null ? LastingBonuses : LastingBonuses.Append(HeldWeapon));
@@ -116,7 +116,7 @@ namespace TileMaster.Entity
         public Bonuses GetAttackBonuses(Item weapon, Item ammo = null) =>
             Bonuses.Combine(LastingBonuses.Append(weapon).Concat(ammo == null ? Enumerable.Empty<Bonuses>() : new[] { ammo }));
 
-        /// <summary>The defense of everything the player wears, with the bonus of the complete sets, and of the status effects. Rounded down after <see cref="Bonuses.DefenseFactor"/>.</summary>
+        /// <summary>The defense of everything the player wears, with the bonus of the complete sets, and of the skills and the status effects. Rounded down after <see cref="Bonuses.DefenseFactor"/>.</summary>
         public override int Defense
         {
             get
@@ -131,6 +131,9 @@ namespace TileMaster.Entity
 
         /// <summary>The part of <see cref="Defense"/> from the bonus of the complete sets, before <see cref="Bonuses.DefenseFactor"/>.</summary>
         public int SetDefense => CompleteSets.Sum(set => set.Defense);
+
+        /// <summary>The part of <see cref="Defense"/> from the skills, before <see cref="Bonuses.DefenseFactor"/>.</summary>
+        public int SkillDefense => SkillBonuses.Sum(skill => skill.Defense);
 
         /// <summary>The part of <see cref="Defense"/> from the status effects, before <see cref="Bonuses.DefenseFactor"/>.</summary>
         public int EffectDefense => EffectRules.Sum(effect => effect.Defense);
@@ -206,11 +209,57 @@ namespace TileMaster.Entity
             if (isHigher) LevelReached?.Invoke();
         }
 
-        /// <summary>Puts the player at a level with full health, for loading a world and for testing.</summary>
+        private readonly Dictionary<Skill, int> _skills = new Dictionary<Skill, int>();
+
+        /// <summary>The points spent on each skill. Those without any are left out.</summary>
+        public IReadOnlyDictionary<Skill, int> Skills => _skills;
+
+        /// <summary>The bonuses of the skills, once for each point.</summary>
+        private IEnumerable<SkillRules> SkillBonuses => _skills.SelectMany(skill => Enumerable.Repeat(SkillRules.For(skill.Key), skill.Value));
+
+        /// <summary>Whether points can already be spent.</summary>
+        public bool HasSkillTrees => Level >= SkillRules.UnlockLevel;
+
+        /// <summary>The points that are left to spend.</summary>
+        public int SkillPoints => SkillRules.GetPoints(Level) - _skills.Values.Sum();
+
+        /// <summary>The points spent in one of the trees.</summary>
+        public int GetSpentPoints(CombatStyle tree) => _skills.Where(skill => SkillRules.For(skill.Key).Style == tree).Sum(skill => skill.Value);
+
+        /// <summary>Whether enough was spent in its tree to learn a skill, also without points left.</summary>
+        public bool IsUnlocked(Skill skill) => HasSkillTrees && GetSpentPoints(SkillRules.For(skill).Style) >= SkillRules.For(skill).RequiredPoints;
+
+        public bool CanLearn(Skill skill) => SkillPoints > 0 && IsUnlocked(skill) && _skills.GetValueOrDefault(skill) < SkillRules.For(skill).MaxPoints;
+
+        /// <summary>Spends a point on a skill.</summary>
+        /// <returns>False if that is not possible, see <see cref="CanLearn"/>.</returns>
+        public bool Learn(Skill skill)
+        {
+            if (!CanLearn(skill)) return false;
+
+            _skills[skill] = _skills.GetValueOrDefault(skill) + 1;
+            return true;
+        }
+
+        /// <summary>Gives back the skills of a save, after its level. Without any, or with more points than the level gives, all points are left to spend.</summary>
+        public void RestoreSkills(IReadOnlyDictionary<Skill, int> skills)
+        {
+            _skills.Clear();
+            foreach (var (skill, points) in skills ?? new Dictionary<Skill, int>())
+            {
+                if (Enum.IsDefined(skill) && points > 0) _skills[skill] = Math.Min(points, SkillRules.For(skill).MaxPoints);
+            }
+            if (SkillPoints < 0) _skills.Clear();
+            Mana = MaxMana;
+        }
+
+        /// <summary>Puts the player at a level with full health and mana, for loading a world and for testing. A level that is too low for the spent skill points gives them all back.</summary>
         public void RestoreLevel(int level, int experience = 0)
         {
             SetLevel(Math.Clamp(level, 1, LevelRules.MaxLevel), Math.Max(0, experience));
+            if (SkillPoints < 0) _skills.Clear();
             Health = MaxHealth;
+            Mana = MaxMana;
         }
 
         private void SetLevel(int level, int experience)
@@ -248,6 +297,7 @@ namespace TileMaster.Entity
             this.Height = 3; //the height of the player in blocks
             this.MaxHealth = BaseHealth;
             this.Health = MaxHealth;
+            Mana = BaseMana;
         }
 
         public override void TakeDamage(int damage, Vector2 knockback)
@@ -290,12 +340,59 @@ namespace TileMaster.Entity
             _canCutJump = false;
         }
 
+        /// <summary>The mana the player can have, without <see cref="Bonuses.Mana"/>.</summary>
+        public const int BaseMana = 100;
+
+        /// <summary>Mana recovered each second, without <see cref="Bonuses.ManaRegeneration"/>. Unlike health it doesn't wait.</summary>
+        public const float ManaRegenerationRate = 4f;
+
+        // Mana is a whole number: the fraction recovered so far waits here
+        private float _recoveredMana;
+
+        /// <summary>What spells use up. It is not saved: the player enters a world with all of it.</summary>
+        public int Mana { get; private set; }
+
+        public int MaxMana => BaseMana + ActiveBonuses.Mana;
+
+        /// <summary>Uses up mana for a spell.</summary>
+        /// <returns>False if there is not enough. Then it stays as it is.</returns>
+        public bool TrySpendMana(int amount)
+        {
+            if (Mana < amount) return false;
+
+            Mana -= amount;
+            return true;
+        }
+
+        private void RegenerateMana(float dt)
+        {
+            var bonuses = ActiveBonuses;
+            int max = BaseMana + bonuses.Mana;
+            if (Mana >= max)
+            {
+                // What gave more of it may be gone
+                Mana = max;
+                _recoveredMana = 0f;
+                return;
+            }
+
+            _recoveredMana += (ManaRegenerationRate + bonuses.ManaRegeneration) * dt;
+            int whole = (int)_recoveredMana;
+            _recoveredMana -= whole;
+            Mana = Math.Min(max, Mana + whole);
+        }
+
         /// <summary>Drinks a potion, unless it would be wasted. The caller takes it from the inventory.</summary>
         /// <param name="problem">Why it was not drunk, for the player, or null if it was.</param>
         public bool Drink(Potion potion, out string problem)
         {
             problem = null;
             if (Health <= 0) return false;
+            if (potion.Mana > 0 && potion.Heals == 0 && potion.Effect == null && Mana >= MaxMana)
+            {
+                problem = "Your mana is already full.";
+                return false;
+            }
             if (potion.Heals > 0)
             {
                 if (Effects.TryGetValue(StatusEffect.HealingCooldown, out float left))
@@ -307,6 +404,7 @@ namespace TileMaster.Entity
                 Health = Math.Min(MaxHealth, Health + potion.Heals);
                 AddEffect(StatusEffect.HealingCooldown, Potion.HealingCooldown);
             }
+            if (potion.Mana > 0) Mana = Math.Min(MaxMana, Mana + potion.Mana);
             if (potion.Effect is StatusEffect effect) AddEffect(effect, potion.Seconds);
             Records.PotionsDrunk++;
             Drank?.Invoke();
@@ -384,7 +482,7 @@ namespace TileMaster.Entity
             if (map.IsNearWarmth(GetRectangle().Center.ToVector2())) AddEffect(StatusEffect.Warm, WarmthSeconds);
         }
 
-        /// <summary>Puts the player back at the start of the world with full health.</summary>
+        /// <summary>Puts the player back at the start of the world with full health and mana.</summary>
         /// <param name="spawnPoint">See <see cref="Map.Map.SpawnPoint"/>.</param>
         public void Respawn(Vector2 spawnPoint)
         {
@@ -395,6 +493,7 @@ namespace TileMaster.Entity
             IsClimbing = false;
             _immunityTimer = 0f;
             ClearEffects();
+            Mana = MaxMana;
             _swing.Cancel();
             Teleport(spawnPoint);
         }
@@ -409,7 +508,7 @@ namespace TileMaster.Entity
 
         public override void Draw(SpriteBatch spriteBatch, Color light)
         {
-            foreach (var effect in EffectRules) light = new Color(light.ToVector4() * effect.Tint.ToVector4());
+            light = ApplyTint(light);
 
             // Blinks after a hit, for as long as nothing else can hurt the player
             bool faded = IsImmune && (int)(_immunityTimer / BlinkInterval) % 2 == 0;
@@ -455,7 +554,7 @@ namespace TileMaster.Entity
 
                 // Away from the player with a slight upward pop, like projectiles
                 var knockback = Vector2.Normalize(new Vector2(_swing.FacingLeft ? -1f : 1f, -0.4f));
-                mob.TakeDamage(weapon.WeaponDamage + bonuses.GetBonusDamage(mob), knockback * weapon.WeaponKnockback * 150f);
+                mob.TakeDamage(bonuses.GetDamage(weapon.WeaponDamage, CombatStyle.Melee, mob), knockback * weapon.WeaponKnockback * 150f);
             }
         }
 
@@ -806,6 +905,7 @@ namespace TileMaster.Entity
 
             _immunityTimer = Math.Max(0f, _immunityTimer - dt);
             Regenerate(dt);
+            RegenerateMana(dt);
             UpdateEffects(dt, map);
             UpdateWarmth(dt, map);
             // The time it is immune after each hit sets the pace

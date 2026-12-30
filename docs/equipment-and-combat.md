@@ -1,6 +1,6 @@
 # Equipment and combat
 
-What the player wears, shoots, throws and drinks, and the bonuses it gives.
+What the player wears, shoots, casts, throws and drinks, and the bonuses it gives.
 
 ## Equipment
 
@@ -8,7 +8,7 @@ The equipment window ("Gear") opens and closes with the inventory (E key). It ha
 
 The `Defense` of everything worn adds up, and is taken from the damage of each hit, also from lava and cacti. A hit always does at least 1. The details of the item show it.
 
-The panel below the inventory sums up the stats of the player (`PlayerStats`). "6 (4 + 2) defense" is the total, then what the pieces, the complete sets and the potions give, without those that give nothing. While something multiplies the defense, like [broken armor](#status-effects), the total is what is left, and a line below says by how much it changes. The other [bonuses](#bonuses), also those of the weapon in the hand, only show when something gives them. The panel scrolls if they don't fit. An open chest takes the place of the panel.
+The panel below the inventory sums up the stats of the player (`PlayerStats`). "6 (4 + 2) defense" is the total, then what the pieces, the complete sets, the [skills](progression.md#skills) and the potions give, without those that give nothing. While something multiplies the defense, like [broken armor](#status-effects), the total is what is left, and a line below says by how much it changes. The other [bonuses](#bonuses), also those of the weapon in the hand, only show when something gives them. The panel scrolls if they don't fit. An open chest takes the place of the panel.
 
 Armor is made at the anvil from ingots of copper, bronze, iron or the void, 20 for the whole set:
 
@@ -71,7 +71,7 @@ The ring of the guardian can't be made. It only comes from the quartz guardian, 
 
 ## Bonuses
 
-Items (`Items.json`), item sets (`ItemSets.json`) and [status effects](#status-effects) (`StatusEffectRules`) share the same bonuses, in the class `Bonuses`. Each kind works in any of them:
+Items (`Items.json`), item sets (`ItemSets.json`), [skills](progression.md#skills) (`SkillRules`) and [status effects](#status-effects) (`StatusEffectRules`) share the same bonuses, in the class `Bonuses`. Each kind works in any of them:
 
 | Property | What it does | Together |
 |---|---|---|
@@ -80,6 +80,11 @@ Items (`Items.json`), item sets (`ItemSets.json`) and [status effects](#status-e
 | `AttackerDamage` | Each mob that hits the player gets this damage back, before its defense is taken from it | Adds up |
 | `Damage` | More damage to any mob, before its defense is taken from it | Adds up |
 | `BonusDamage` | More damage to a family of mobs, like `{ "Slime": 5 }`, before their defense is taken from it. The families are in `MobFamily`, and the `Family` of each mob in `Mobs.json` | Adds up |
+| `MeleeDamage`, `RangedDamage`, `MagicDamage` | The same as `Damage`, but only with weapons of that style (`Item.Style`) | Adds up |
+| `MeleeDamageFactor`, `RangedDamageFactor`, `MagicDamageFactor` | Multiplies the whole damage with weapons of that style, after everything that is added | Multiplies |
+| `AmmoSaving` | How likely a shot is to not use up its ammunition, from 0 to 1 | Adds up |
+| `Mana` | The player can have more [mana](#magic) | Adds up |
+| `ManaRegeneration` | More mana comes back each second | Adds up |
 | `Regeneration` | More health comes back each second, on top of the 2 that do after 5 seconds without a hit | Adds up |
 | `Speed` | More tiles walked each second, before `SpeedFactor` | Adds up |
 | `SpeedFactor` | Multiplies the walking speed: 1.1 is 10% faster | Multiplies |
@@ -113,10 +118,28 @@ Void arrows are made at the crafting table, 5 from a [void wood](blocks.md#wood)
 
 Ammunition with `SticksToBlocks`, like the arrows, stays in the block it hits for 30 seconds (`Projectile.StuckTime`). The player takes it back by coming near it (see [Picking up items](items-and-crafting.md#picking-up-items)); if the block is removed, it falls to the ground as an item. Stuck ammunition isn't saved. Ammunition that is also a light source, like the fire arrow, lights its surroundings in flight, while stuck, and in the hand (see [Light sources](items-and-crafting.md#light-sources)).
 
-- **New ammunition**: add an item with `"IsAmmo": true`, its `AmmoType` and its `WeaponDamage` to `Items.json`. Its texture must point right; the game turns it to where it flies. `HitDebuff` gives a status effect to the mobs it hits, like `{ "Type": "Burning", "Seconds": 3, "Chance": 0.5 }`. `Chance` is 1 when left out, and only effects with `DamagePerSecond` do something to mobs.
-- **Trails**: anything that flies as a `Projectile`, also what mobs throw, leaves particles on its path if its item has a `Trail`, like `{ "Colors": [ "Black", "Indigo" ], "Width": 8, "Seconds": 0.7, "Spacing": 1.5 }`: names of colors, how thick it is in pixels, how long the particles last, and the pixels of the path for each of them. They are as bright as the light where they are. `ProjectileManager.Moved` tells the path, and `TrailManager` shows the particles.
+- **New ammunition**: add an item with `"IsAmmo": true`, its `AmmoType` and its `WeaponDamage` to `Items.json`. Its texture must point right; the game turns it to where it flies. `HitDebuff` gives a status effect to the mobs it hits, like `{ "Type": "Burning", "Seconds": 3, "Chance": 0.5 }`. `Chance` is 1 when left out, and only effects with `DamagePerSecond` or a `SpeedFactor` do something to mobs.
+- **Trails**: anything that flies as a `Projectile`, also spells and what mobs throw, leaves particles on its path if its item has a `Trail`, like `{ "Colors": [ "Black", "Indigo" ], "Width": 8, "Seconds": 0.7, "Spacing": 1.5 }`: names of colors, how thick it is in pixels, how long the particles last, and the pixels of the path for each of them. They are as bright as the light where they are. `ProjectileManager.Moved` tells the path, and `TrailManager` shows the particles.
 - **Sprites**: `Tools/GenerateBowSprites.ps1` draws the bow, the arrows and their icons.
-- **Sounds**: `ProjectileManager.Shot` is raised by every shot of the player, and `Hit` when a projectile hits a block, a mob or the player. `SoundManager.GetShotSound` and `GetImpactSound` say what is heard. Everything that shoots arrows sounds like a bow, and arrows are heard where they hit; the other weapons and projectiles have no sound of their own yet.
+- **Sounds**: `ProjectileManager.Shot` is raised by every shot of the player, and `Hit` when a projectile hits a block, a mob or the player. `SoundManager.GetShotSound` and `GetImpactSound` say what is heard. Everything that shoots arrows sounds like a bow, arrows are heard where they hit, and each [spell](#magic) has a sound of its own for both; the other weapons and projectiles have no sound of their own yet.
+
+## Magic
+
+Tomes are books that cast a spell at the cursor for as long as the button is held. They need no ammunition and are not used up, but each spell takes mana, the blue bar next to the health. Without enough of it nothing happens. The player has 100 mana (`Player.BaseMana`), and 4 come back each second (`Player.ManaRegenerationRate`), also in a fight. A [mana potion](#potions) gives 50 at once. Mana isn't saved: the player enters a world, and respawns, with all of it.
+
+| Tome | Damage | Mana | Every | Its hits |
+|---|---|---|---|---|
+| Arcane | 11 | 6 | 0.5 s | |
+| Fire | 10 | 9 | 0.6 s | 50% chance of [burning](#status-effects) for 3 seconds |
+| Ice | 9 | 8 | 0.6 s | [Frozen](#status-effects) for 3 seconds |
+
+The bolts fly straight, up to 60 tiles, light their surroundings and leave a trail. They are a `Projectile` like arrows, whose `Style` says which bonuses and [skills](progression.md#skills) count.
+
+The tomes are made at the crafting table from 10 wood, 5 gel and what gives the spell: 2 paleroot for arcane, 5 coal for fire and 10 ice for ice.
+
+- **New spell**: add a book to `Items.json` with `"IsTool": true`, `"IsWeapon": true`, `"IsRangedWeapon": true`, `"ToolAction": 6` and a `ManaCost`, and its id to `Items.cs`. The rest is that of the spell: `TextureName` is what flies, and must point right, `RangedVelocity` and `RangedDistance` how it does, and `HitDebuff` and `Trail` work as for [ammunition](#ranged-weapons). `LightColorName` and `LightIntensity` are its light; without `IsLightSource`, or the book would shine in the hand.
+- **Sprites**: `Tools/GenerateTomeSprites.ps1` draws the tomes and the spells.
+- **Sounds**: `Tools/GenerateSpellSounds.ps1` makes one for casting each spell and one for its hit. `SoundManager.GetShotSound` and `GetImpactSound` pick them by the tome, so add a new one to both.
 
 ## Bombs
 
@@ -173,6 +196,7 @@ Potions are brewed at the alchemy table from [wild plants](plants.md#wild-plants
 | Potion | Ingredients | What it does |
 |---|---|---|
 | Healing | 2 sunpetal, 1 gel | +40 health |
+| Mana | 1 sunpetal, 1 paleroot | +50 [mana](#magic) |
 | Swiftness | 2 sunpetal, 1 cactus | 25% faster walking for 2 minutes |
 | Ironskin | 2 paleroot, 1 iron ore | +4 defense for 3 minutes |
 | Glow | 2 paleroot, 1 fungus | The player gives off light for 4 minutes |
@@ -180,21 +204,21 @@ Potions are brewed at the alchemy table from [wild plants](plants.md#wild-plants
 | Greater healing | 1 emberbloom, 2 sunpetal | +80 health. Needs level 8 |
 | Lava ward | 2 emberbloom, 1 paleroot | Lava does nothing for 30 seconds. Needs level 10 |
 
-Left click drinks the selected one, wherever the cursor is, once per click. Right click on one in the inventory, the action bar or a chest drinks it from there. After a potion that heals, no other can be drunk for 30 seconds (`Potion.HealingCooldown`), and at full health they are kept. The bottle is used up.
+Left click drinks the selected one, wherever the cursor is, once per click. Right click on one in the inventory, the action bar or a chest drinks it from there. After a potion that heals, no other can be drunk for 30 seconds (`Potion.HealingCooldown`), and at full health they are kept. Those of mana have no such wait, and are kept while it is full. The bottle is used up.
 
-- **New potion**: add it to `Items` and `Items.json` with a `Potion`, like `{ "Heals": 40 }` or `{ "Effect": "Swiftness", "Seconds": 120 }`, and its recipe to `Recipes.json`.
+- **New potion**: add it to `Items` and `Items.json` with a `Potion`, like `{ "Heals": 40 }`, `{ "Mana": 50 }` or `{ "Effect": "Swiftness", "Seconds": 120 }`, and its recipe to `Recipes.json`.
 - **Sprites**: `Tools/GeneratePotionSprites.ps1` draws the potions, the bottle, the alchemy table and the icon of the cooldown.
 
 ## Status effects
 
-Status effects help or hinder the player for a while. They are shown above the health bar as icons with the time left: green boxes for the good ones and red for the harmful ones, the debuffs. Getting one again starts its time over, but doesn't make it stronger. Different ones add up. They are not saved, and end when the player respawns. Mobs can have them too (`Entity.AddEffect`), but only their light and their `DamagePerSecond` do something to them.
+Status effects help or hinder the player for a while. They are shown above the health bar as icons with the time left: green boxes for the good ones and red for the harmful ones, the debuffs. Getting one again starts its time over, but doesn't make it stronger. Different ones add up. They are not saved, and end when the player respawns. Mobs can have them too (`Entity.AddEffect`), but only their light, their `Tint`, their `SpeedFactor` and their `DamagePerSecond` do something to them.
 
-- **Frozen**: the player turns blue, walks at half speed and jumps half as high, which is still enough to get onto a block. The hits of the ice slime give it for 4 seconds, and those of the frozen zombie for 3.
+- **Frozen**: the player turns blue, walks at half speed and jumps half as high, which is still enough to get onto a block. The hits of the ice slime give it for 4 seconds, and those of the frozen zombie for 3. The spells of the ice tome give it to mobs, which also turn blue and move at half speed, but jump as high as always.
 - **Broken armor**: the player has half the defense, rounded down, also of that from sets and potions. The hits of the sand slime and the quartz guardian give it for 8 seconds. The hit that gives it still counts the whole defense. `Tools/GenerateBrokenArmorSprites.ps1` draws its icon.
-- **Burning**: who has it, the player or a mob, is covered in flames that give light, and loses 4 health per second. Armor doesn't help, but unlike a hit it doesn't stop other hits from hurting. [Lava](weather-and-liquids.md#lava) always gives it, for as long as it is touched and 3 seconds more; while in it, only the lava itself hurts. Fire arrows give it to mobs. It goes out, and can't start, when the middle of the body is under water or while rain falls on the body: a roof or a wall behind keeps the rain off, and snow doesn't count. Lava still hurts in the rain, and the lava ward potion keeps lava from giving it. `FlameManager` draws the flames, which fade in and out at random places of the body, more of them on larger ones, and `Tools/GenerateBurningSprites.ps1` their sprites and the icon.
+- **Burning**: who has it, the player or a mob, is covered in flames that give light, and loses 4 health per second. Armor doesn't help, but unlike a hit it doesn't stop other hits from hurting. [Lava](weather-and-liquids.md#lava) always gives it, for as long as it is touched and 3 seconds more; while in it, only the lava itself hurts. Fire arrows and the fire tome give it to mobs. It goes out, and can't start, when the middle of the body is under water or while rain falls on the body: a roof or a wall behind keeps the rain off, and snow doesn't count. Lava still hurts in the rain, and the lava ward potion keeps lava from giving it. `FlameManager` draws the flames, which fade in and out at random places of the body, more of them on larger ones, and `Tools/GenerateBurningSprites.ps1` their sprites and the icon.
 - **Void flames**: the same as burning, but purple, and they take 8 health per second. Water and rain put them out too. Void arrows give them to mobs. Who also burns loses health to both.
 - **Swiftness, Ironskin, Glow, Spelunker and Lava ward**: from [potions](#potions).
 - **Warm**: more health comes back each second. From being near a [campfire](items-and-crafting.md#campfire).
 - **Ores that glow**: those with `"IsOre": true` in `Tiles.json`. `OreGlow` has how bright they are, and the light fades over the last 5 tiles.
 - **Healing cooldown**: no potion that heals can be drunk.
-- **New effect**: add it to `StatusEffect`, and what it does to `StatusEffectRules`: any of the [bonuses](#bonuses), or something that only status effects do, like `DamagePerSecond`. With `Flames`, the name of a texture in `Particles/`, it is a fire: it shows those flames, and goes out when wet. Then give it with a `Potion` in `Items.json`, with `HitDebuff` in `Mobs.json` or on ammunition in `Items.json`, or with `Entity.AddEffect`.
+- **New effect**: add it to `StatusEffect`, and what it does to `StatusEffectRules`: any of the [bonuses](#bonuses), or something that only status effects do, like `DamagePerSecond`. With `Flames`, the name of a texture in `Particles/`, it is a fire: it shows those flames, and goes out when wet. Then give it with a `Potion` in `Items.json`, with `HitDebuff` in `Mobs.json` or on ammunition and tomes in `Items.json`, or with `Entity.AddEffect`.

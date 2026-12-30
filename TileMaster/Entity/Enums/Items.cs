@@ -167,5 +167,9 @@
         AshWood = 162,
         AshWoodBlock = 163,
         BasaltBrick = 164,
+        ArcaneTome = 165,
+        FireTome = 166,
+        IceTome = 167,
+        ManaPotion = 168,
     }
 }

@@ -7,6 +7,7 @@ namespace TileMaster.UI
     /// The place of each window. They never cover each other, the action bar or the player in the middle of the screen:
     /// the inventory and containers are stacked on the player's left, with the equipment beside them if it fits, and crafting and stations on the right.
     /// The stats of the player take the place of the container while none is open, and a book that of the crafting window.
+    /// Only the map and the skills open over everything else.
     /// </summary>
     public static class WindowLayout
     {
@@ -21,6 +22,9 @@ namespace TileMaster.UI
         public const int EquipmentWidth = 120;
         public const int EquipmentHeight = InventoryHeight;
         public const int StatsHeight = 140;
+        /// <summary>Three trees of 270 with their margins.</summary>
+        public const int SkillsWidth = 866;
+        public const int SkillsHeight = 452;
         private const int MaxCraftingHeight = 500;
 
         /// <summary>Below the buttons and the command box at the top of the screen.</summary>
@@ -53,6 +57,10 @@ namespace TileMaster.UI
         /// <summary>Shorter on small screens, to leave room for a station below. Its recipes scroll.</summary>
         public static int CraftingHeight(int screenHeight) =>
             Math.Min(MaxCraftingHeight, screenHeight - BottomBarsHeight - Top - StationHeight - Gap);
+
+        /// <summary>In the middle, over the player and the other windows like the map, but not over the bars.</summary>
+        public static Point Skills(int screenWidth, int screenHeight) =>
+            new Point((screenWidth - SkillsWidth) / 2, Top + (screenHeight - BottomBarsHeight - Top - SkillsHeight) / 2);
 
         /// <summary>The map of the world covers 3/4 of the area of the screen, in the middle and with the same shape.</summary>
         public static Rectangle WorldMap(int screenWidth, int screenHeight)
