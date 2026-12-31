@@ -4,7 +4,7 @@ What the player wears, enchants, shoots, casts, throws and drinks, and the bonus
 
 ## Equipment
 
-The equipment window ("Gear") opens and closes with the inventory (E key). It has slots for headgear, chest, leggings, boots, gloves and three accessories (`Player.EquipmentSlots`). Right-click an item in the inventory to put it on, in a free slot or else in exchange for what is worn. Clicking it and then its slot also works; each slot only takes what is worn there, one at a time. What is worn is saved with the player, stays on after a respawn, and doesn't change how the player looks.
+The equipment window ("Gear") opens and closes with the inventory (E key). It has slots for headgear, chest, leggings, boots, gloves and three accessories (`Player.EquipmentSlots`). Right-click an item in the inventory to put it on, in a free slot or else in exchange for what is worn. Clicking it and then its slot also works; each slot only takes what is worn there, one at a time. What is worn is saved with the player, stays on after a respawn, and doesn't change how the player looks, except for the whole [void armor](#the-look-of-the-void).
 
 The `Defense` of everything worn adds up, and is taken from the damage of each hit, also from lava and cacti. A hit always does at least 1. The details of the item show it.
 
@@ -23,6 +23,14 @@ Armor is made at the anvil from ingots of copper, bronze, iron or the void, 20 f
 | **Total defense** | **20** | **8** | **11** | **14** | **21** |
 
 A piece of a better metal never protects less, but the bonus of the whole set is most of what makes it worth it.
+
+### The look of the void
+
+While all five pieces of the void armor are worn, the void takes hold of the player: the eyes glow violet, also in the dark, a purple edge around the body pulses slowly, and dark wisps rise from it and stay behind when the player runs. The last piece brings it with a burst of wisps, and taking any off fades it out. It also gives a faint purple light (`VoidLook.Glow`), which makes the player stand out in the dark but shows little more than the nearest blocks, so caves still need a torch. Rings don't matter.
+
+`VoidLook` has all of it, and draws the edge behind the body and the eyes over it. A set does this with `"VoidLook": true` in `ItemSets.json`. It is meant as a mark of the best gear, so other armor doesn't have one. `Tools/GenerateVoidLookSprites.ps1` finds the edge and the eyes from the sprites of the player: run it again when those change.
+
+### Other armor
 
 The first armor is of wood, made at the crafting table: a helmet (5 wood), a chestplate (8) and leggings (7), with a defense of 1 each. There are no wooden boots or gloves, and no set bonus, so its total of 3 stays well below copper.
 

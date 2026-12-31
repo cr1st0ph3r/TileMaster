@@ -16,6 +16,9 @@ namespace TileMaster.Model
         [JsonProperty(Required = Required.Always)]
         public List<string> Items { get; set; }
 
+        /// <summary>Whether the void takes hold of who wears all of it, see <see cref="Entity.VoidLook"/>.</summary>
+        public bool VoidLook { get; set; }
+
         /// <summary>Ids of <see cref="Items"/>, found by <see cref="Data.DataLoader.ParseItemSets"/>.</summary>
         [JsonIgnore]
         public List<int> ItemIds { get; set; } = new List<int>();

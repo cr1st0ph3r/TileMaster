@@ -54,6 +54,13 @@ namespace TileMaster.Manager
         public Vector2 Origin { get; set; }
         public Color Tint { get; set; } = Color.White;
 
+        /// <summary>Draws another texture with the same frames at the place of this one.</summary>
+        public void DrawOverlay(SpriteBatch spriteBatch, Texture2D texture, Color color, SpriteEffects spriteEffects, Vector2 offset)
+        {
+            var sourceRectangle = new Rectangle(CurrentFrame * _animation.FrameWidth, 0, _animation.FrameWidth, _animation.FrameHeight);
+            spriteBatch.Draw(texture, Position + offset, sourceRectangle, color, Rotation, Origin, 1f, spriteEffects, Layer);
+        }
+
         /// <param name="offset">Moves it away from <see cref="Position"/>, in this frame only.</param>
         public void Draw(SpriteBatch spriteBatch, SpriteEffects spriteEffects = SpriteEffects.None, Vector2 offset = default)
         {

@@ -33,6 +33,7 @@ namespace TileMaster.Entity
         // Shoulder in the sprite frame, when facing right
         private static readonly Vector2 Shoulder = new Vector2(12f, 21f);
         private readonly ToolSwing _swing = new ToolSwing();
+        private readonly VoidLook _voidLook = new VoidLook();
         private Texture2D _armTexture;
 
         /// <summary>Seconds after a hit in which nothing else can hurt the player, so touching a mob doesn't drain all the health at once.</summary>
@@ -556,6 +557,17 @@ namespace TileMaster.Entity
             _drawAlpha = alpha;
         }
 
+        /// <summary>Whether what is worn changes how the player looks, see <see cref="VoidLook"/>.</summary>
+        public bool HasVoidLook => CompleteSets.Any(set => set.VoidLook);
+
+        public override IEnumerable<LightSource> GetLights() => HasVoidLook ? base.GetLights().Append(CreateLight(VoidLook.Glow)) : base.GetLights();
+
+        /// <summary>What is only seen, once per frame.</summary>
+        public void UpdateLook(GameTime gameTime)
+        {
+            _voidLook.Update((float)gameTime.ElapsedGameTime.TotalSeconds, HasVoidLook, DrawPosition, PlayerHitboxWidth, PlayerHitboxHeight);
+        }
+
         public override void Draw(SpriteBatch spriteBatch, Color light)
         {
             light = ApplyTint(light);
@@ -563,7 +575,13 @@ namespace TileMaster.Entity
             // Blinks after a hit, for as long as nothing else can hurt the player
             bool faded = IsImmune && (int)(_immunityTimer / BlinkInterval) % 2 == 0;
             if (faded) light *= 0.35f;
+
+            float opacity = faded ? 0.35f : 1f;
+            var flip = IsFacingLeft ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+            _voidLook.DrawBehind(spriteBatch, _animationManager, flip, DrawOffset, opacity);
             base.Draw(spriteBatch, light);
+            // Below the arm and what it holds
+            _voidLook.DrawEyes(spriteBatch, _animationManager, flip, DrawOffset, opacity);
 
             if (_swing.IsActive)
             {
@@ -832,6 +850,8 @@ namespace TileMaster.Entity
             _animations.Add("Walk", new Animation(content.Load<Texture2D>("Entities/Player/Walk"), 8, 0.07f));
             _animations.Add("Jump", new Animation(content.Load<Texture2D>("Entities/Player/Jump"), 1));
             _animations.Add("Fall", new Animation(content.Load<Texture2D>("Entities/Player/Fall"), 1));
+
+            foreach (var (name, animation) in _animations) _voidLook.Load(content, animation, name == "Idle" ? "Player" : name);
 
             _animationManager = new AnimationManager(_animations["Idle"]);
 

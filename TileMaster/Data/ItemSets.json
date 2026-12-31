@@ -17,7 +17,8 @@
   {
     "Name": "Void armor",
     "Items": [ "Void Helmet", "Void Chestplate", "Void Leggings", "Void Boots", "Void Gloves" ],
-    "Defense": 7
+    "Defense": 7,
+    "VoidLook": true
   },
   {
     "Name": "Cactus armor",

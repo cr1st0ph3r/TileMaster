@@ -573,6 +573,7 @@ namespace TileMaster
             leafManager.Update(gameTime, camera.VisibleArea);
             explosions.Update(gameTime);
             flames.Update(gameTime);
+            player.UpdateLook(gameTime);
             //update background
             backgroundManager.Update(gameTime, playerBiome);
             float elapsed = (float)gameTime.ElapsedGameTime.TotalMilliseconds;
