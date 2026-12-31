@@ -55,7 +55,7 @@ namespace TileMaster.Manager
         {
             if (commandParts.Length < 2)
             {
-                _map.Notify("Usage: set <tile|time|weather|level|defeated> <value>", Color.Red);
+                _map.Notify("Usage: set <tile|time|weather|level|fishing|defeated> <value>", Color.Red);
                 return;
             }
 
@@ -85,6 +85,18 @@ namespace TileMaster.Manager
                 else
                 {
                     _map.Notify($"Usage: set level <1 to {LevelRules.MaxLevel}>", Color.Red);
+                }
+            }
+            else if (Enum.TryParse(commandParts[0], ignoreCase: true, out SkillTree tree) && Enum.IsDefined(tree) && PracticeRules.IsSecondary(tree))
+            {
+                if (int.TryParse(commandParts[1], out int level) && level >= 1 && level <= PracticeRules.MaxLevel)
+                {
+                    _player.RestorePractice(tree, level);
+                    _map.Notify($"{tree} level set to {level}", Color.Green);
+                }
+                else
+                {
+                    _map.Notify($"Usage: set {tree.ToString().ToLowerInvariant()} <1 to {PracticeRules.MaxLevel}>", Color.Red);
                 }
             }
             else if (commandParts[0] == "defeated")

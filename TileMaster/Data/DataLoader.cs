@@ -444,6 +444,7 @@ namespace TileMaster.Data
 
                 candidate.ItemId = items.FirstOrDefault(i => i.Name == candidate.Item)?.Id ?? throw Invalid("there is no item with this name.");
                 if (!(candidate.Weight > 0)) throw Invalid("Weight must be above 0.");
+                if (candidate.Experience <= 0) throw Invalid("Experience must be above 0.");
                 if (candidate.BottomLayer < candidate.TopLayer) throw Invalid("BottomLayer can't be above TopLayer.");
                 if (candidate.MinWater > FishingRules.MaxWater) throw Invalid($"MinWater can't be more than {FishingRules.MaxWater}, because no more is measured.");
                 if (candidate.MinBait > bestBait) throw Invalid($"there is no bait with a power of {candidate.MinBait}.");

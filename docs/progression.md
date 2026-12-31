@@ -43,19 +43,33 @@ On hard they are 1 to 3 levels higher than that. The values in `Mobs.json` are t
 
 ## Skills
 
-Each level after the first gives a skill point. From level 3 on (`SkillRules.UnlockLevel`) the K key, or the button at the top of the screen, opens the skills, where a click spends a point. Points from before are kept until then. There is a tree for each way to fight and one for [fishing](fishing.md), and further down it takes some points spent in the same tree:
+Each level after the first gives a skill point. From level 3 on (`SkillRules.UnlockLevel`) the K key, or the button at the top of the screen, opens the skills, where a click spends a point. Points from before are kept until then. The main skills have a tree for each way to fight, and further down it takes some points spent in the same tree:
 
-| Needs | Melee | Ranged | Magic | Fishing |
-|---|---|---|---|---|
-| | Sharp Edge (5): +1 damage | Steady Aim (5): +1 damage | Arcane Power (5): +1 damage | Tempting Lure (5): +5 bait power |
-| 3 points | Thick Skin (3): +1 defense | Thrift (3): 10% chance to save ammunition | Meditation (3): +20 mana, +1 mana per second | Light Nibble (3): 15% chance to keep the bait |
-| 6 points | Battle Fury (3): +10% damage | Deadeye (3): +10% damage | Spell Mastery (3): +10% damage | Double Catch (3): 10% chance to catch two fish |
+| Needs | Melee | Ranged | Magic |
+|---|---|---|---|
+| | Sharp Edge (5): +1 damage | Steady Aim (5): +1 damage | Arcane Power (5): +1 damage |
+| 3 points | Thick Skin (3): +1 defense | Thrift (3): 10% chance to save ammunition | Meditation (3): +20 mana, +1 mana per second |
+| 6 points | Battle Fury (3): +10% damage | Deadeye (3): +10% damage | Spell Mastery (3): +10% damage |
 
-In brackets is how many points each takes, and what follows is for each point. All together take 44, and level 30 gives 29, so nobody masters everything. Points can't be taken back. Gloves can be [enchanted](equipment-and-combat.md#enchanting) to give one more point of some skills, which the window shows apart.
+In brackets is how many points each takes, and what follows is for each point. All together take 33, and level 30 gives 29, so nobody masters everything. Points can't be taken back. Gloves can be [enchanted](equipment-and-combat.md#enchanting) to give one more point of some skills, which the window shows apart.
 
-- **New skill**: add it to `Skill`, and to `SkillRules` in the order of its tree, with any of the [bonuses](equipment-and-combat.md#bonuses) for each point. A tree with more than three needs a higher `WindowLayout.SkillsHeight`. The trees are in `SkillTree`; there is no room for a fifth on small screens.
-- **Saves**: only the points spent on each skill are saved, by its name in `Skill`; those left follow from the level. Worlds from before there were skills have all of them left to spend.
-- **Testing**: `set level` gives the points of that level. If it is too low for those already spent, they are all given back.
+### Secondary skills
+
+The second page of the window has the secondary skills, for now only [fishing](fishing.md). They get better by doing them: each has its own level, up to 12 (`PracticeRules`), and each level after the first gives a point for its own tree. They never take points from the main skills, and one player can master all of them. They don't need level 3: the window opens as soon as one of them was practised.
+
+| Needs | Fishing |
+|---|---|
+| | Tempting Lure (5): +5 bait power |
+| 3 points | Light Nibble (3): 15% chance to keep the bait |
+| 6 points | Double Catch (3): 10% chance to catch two fish |
+
+Level 2 takes 40 experience, and each one after it 40 more than the one before. A common fish gives 10, rare ones up to 50, and what is no fish 5 (`Experience` in `Fishing.json`).
+
+
+- **New skill**: add it to `Skill`, and to `SkillRules` in the order of its tree, with any of the [bonuses](equipment-and-combat.md#bonuses) for each point. A tree with more than three needs a higher `WindowLayout.SkillsHeight`.
+- **New secondary skill**: add it to `SkillTree` after `Fishing`, give it skills that take 11 points together, and call `Player.Practise` where the player does it. Its level, its messages, the window, the saves and the command follow. A page has room for three trees.
+- **Saves**: only the points spent on each skill are saved, by its name in `Skill`, and the experience of each secondary skill; those left follow from the level. Worlds from before there were skills have all of them left to spend.
+- **Testing**: `set level` gives the points of that level. If it is too low for those already spent, they are all given back. `set fishing 5` does the same for that secondary skill.
 
 ## Achievements
 

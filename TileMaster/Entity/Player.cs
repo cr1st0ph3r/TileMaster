@@ -260,19 +260,65 @@ namespace TileMaster.Entity
         private IEnumerable<SkillRules> SkillBonuses => _skills.SelectMany(skill => Enumerable.Repeat(SkillRules.For(skill.Key), skill.Value))
             .Concat(SkillBoosts.Select(SkillRules.For));
 
-        /// <summary>Whether points can already be spent.</summary>
+        /// <summary>Whether points can already be spent on the main skills.</summary>
         public bool HasSkillTrees => Level >= SkillRules.UnlockLevel;
 
-        /// <summary>The points that are left to spend.</summary>
-        public int SkillPoints => SkillRules.GetPoints(Level) - _skills.Values.Sum();
+        /// <summary>Whether there is anything to see in the trees of skills: the main ones, or a secondary one that was practised.</summary>
+        public bool CanOpenSkills => HasSkillTrees || _practice.Count > 0;
+
+        /// <summary>The points of the level of the player that are left to spend, on the main skills.</summary>
+        public int SkillPoints => SkillRules.GetPoints(Level) - _skills.Where(skill => !PracticeRules.IsSecondary(SkillRules.For(skill.Key).Tree)).Sum(skill => skill.Value);
+
+        /// <summary>The points that are left to spend in one of the trees. The main ones share theirs.</summary>
+        public int GetSkillPoints(SkillTree tree) => PracticeRules.IsSecondary(tree) ? SkillRules.GetPoints(GetPracticeLevel(tree)) - GetSpentPoints(tree) : SkillPoints;
+
+        private readonly Dictionary<SkillTree, int> _practice = new Dictionary<SkillTree, int>();
+
+        /// <summary>All the experience in each of the secondary skills, see <see cref="PracticeRules"/>. Those without any are left out.</summary>
+        public IReadOnlyDictionary<SkillTree, int> Practice => _practice;
+
+        /// <summary>Raised when the player gains experience in a secondary skill, with how much.</summary>
+        public event Action<SkillTree, int> Practised;
+
+        /// <summary>Raised when the player reaches a higher level in a secondary skill.</summary>
+        public event Action<SkillTree> PracticeLevelReached;
+
+        /// <summary>The level in a secondary skill, from 1 to <see cref="PracticeRules.MaxLevel"/>.</summary>
+        public int GetPracticeLevel(SkillTree tree) => PracticeRules.GetLevel(_practice.GetValueOrDefault(tree));
+
+        /// <summary>Gives experience in a secondary skill. Nothing at its last level.</summary>
+        public void Practise(SkillTree tree, int amount)
+        {
+            int level = GetPracticeLevel(tree);
+            if (amount <= 0 || level >= PracticeRules.MaxLevel) return;
+
+            _practice[tree] = PracticeRules.Clamp(_practice.GetValueOrDefault(tree) + amount);
+            Practised?.Invoke(tree, amount);
+            if (GetPracticeLevel(tree) > level) PracticeLevelReached?.Invoke(tree);
+        }
+
+        /// <summary>Puts the player at a level in a secondary skill, for testing. One that is too low for its spent points gives them all back.</summary>
+        public void RestorePractice(SkillTree tree, int level)
+        {
+            _practice[tree] = PracticeRules.GetTotalExperience(Math.Clamp(level, 1, PracticeRules.MaxLevel));
+            RemoveOverspentSkills();
+        }
+
+        /// <summary>Gives back the points of the trees where more were spent than there are.</summary>
+        private void RemoveOverspentSkills()
+        {
+            foreach (var tree in Enum.GetValues<SkillTree>().Where(tree => GetSkillPoints(tree) < 0).ToList())
+                foreach (var skill in SkillRules.GetTree(tree)) _skills.Remove(skill);
+        }
 
         /// <summary>The points spent in one of the trees.</summary>
         public int GetSpentPoints(SkillTree tree) => _skills.Where(skill => SkillRules.For(skill.Key).Tree == tree).Sum(skill => skill.Value);
 
         /// <summary>Whether enough was spent in its tree to learn a skill, also without points left.</summary>
-        public bool IsUnlocked(Skill skill) => HasSkillTrees && GetSpentPoints(SkillRules.For(skill).Tree) >= SkillRules.For(skill).RequiredPoints;
+        public bool IsUnlocked(Skill skill) =>
+            (HasSkillTrees || PracticeRules.IsSecondary(SkillRules.For(skill).Tree)) && GetSpentPoints(SkillRules.For(skill).Tree) >= SkillRules.For(skill).RequiredPoints;
 
-        public bool CanLearn(Skill skill) => SkillPoints > 0 && IsUnlocked(skill) && _skills.GetValueOrDefault(skill) < SkillRules.For(skill).MaxPoints;
+        public bool CanLearn(Skill skill) => GetSkillPoints(SkillRules.For(skill).Tree) > 0 && IsUnlocked(skill) && _skills.GetValueOrDefault(skill) < SkillRules.For(skill).MaxPoints;
 
         /// <summary>Spends a point on a skill.</summary>
         /// <returns>False if that is not possible, see <see cref="CanLearn"/>.</returns>
@@ -284,15 +330,21 @@ namespace TileMaster.Entity
             return true;
         }
 
-        /// <summary>Gives back the skills of a save, after its level. Without any, or with more points than the level gives, all points are left to spend.</summary>
-        public void RestoreSkills(IReadOnlyDictionary<Skill, int> skills)
+        /// <summary>Gives back the skills of a save, after its level. Without any, or with more points than its level gives, all points of a tree are left to spend.</summary>
+        /// <param name="practice">The experience in the secondary skills, or null for none.</param>
+        public void RestoreSkills(IReadOnlyDictionary<Skill, int> skills, IReadOnlyDictionary<SkillTree, int> practice = null)
         {
+            _practice.Clear();
+            foreach (var (tree, experience) in practice ?? new Dictionary<SkillTree, int>())
+            {
+                if (Enum.IsDefined(tree) && PracticeRules.IsSecondary(tree) && experience > 0) _practice[tree] = PracticeRules.Clamp(experience);
+            }
             _skills.Clear();
             foreach (var (skill, points) in skills ?? new Dictionary<Skill, int>())
             {
                 if (Enum.IsDefined(skill) && points > 0) _skills[skill] = Math.Min(points, SkillRules.For(skill).MaxPoints);
             }
-            if (SkillPoints < 0) _skills.Clear();
+            RemoveOverspentSkills();
             Mana = MaxMana;
         }
 
@@ -300,7 +352,7 @@ namespace TileMaster.Entity
         public void RestoreLevel(int level, int experience = 0)
         {
             SetLevel(Math.Clamp(level, 1, LevelRules.MaxLevel), Math.Max(0, experience));
-            if (SkillPoints < 0) _skills.Clear();
+            RemoveOverspentSkills();
             Health = MaxHealth;
             Mana = MaxMana;
         }
@@ -617,6 +669,9 @@ namespace TileMaster.Entity
         {
             _swing.Use(item, target.X < position.X + HitboxWidth / 2f, enchantment);
         }
+
+        /// <summary>Plays the animation of pulling something in with a fishing rod, from a point in world pixels.</summary>
+        public void PullRod(Item rod, Vector2 from) => _swing.Pull(rod, from.X < position.X + HitboxWidth / 2f);
 
         /// <summary>While a melee weapon is swung, hurts the mobs it touches. Each swing hits a mob only once.</summary>
         /// <param name="random">Decides what is left to chance, or null for any.</param>

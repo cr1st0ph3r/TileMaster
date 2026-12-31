@@ -24,7 +24,7 @@ namespace TileMaster.Manager
         private const float Acceleration = 500f;
         private const float MaxFallSpeed = 400f;
         /// <summary>Half the size the items are drawn at.</summary>
-        private const int HalfSize = 8;
+        public const int HalfSize = 8;
 
         private class PickupEntity
         {

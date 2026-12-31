@@ -93,6 +93,14 @@ namespace TileMaster.Test
 
         private bool WaitForBite(float seconds = 300) => RunUntil(() => _fishing.State == FishingState.Biting, seconds);
 
+        /// <summary>Clicks, and waits until the line is back.</summary>
+        private void PullIn()
+        {
+            Click();
+            Assert.Equal(FishingState.Reeling, _fishing.State);
+            Assert.True(RunUntil(() => _fishing.State == FishingState.None, 1));
+        }
+
         [Fact]
         public void Line_LandsInTheLake_AndFloatsAtTheSurface()
         {
@@ -116,9 +124,8 @@ namespace TileMaster.Test
             Assert.True(WaitForBite());
             Assert.Equal(49, Count(Items.Snail));
 
-            Click();
+            PullIn();
 
-            Assert.Equal(FishingState.None, _fishing.State);
             Assert.Null(_player.LineEnd);
             var caught = Assert.Single(_map.pickups.GetItems());
             Assert.Contains(Global.FishingCatches, c => c.ItemId == caught.Stack.ItemId && c.LivesIn(Biome.Forest, Layer.Surface));
@@ -132,7 +139,7 @@ namespace TileMaster.Test
             Assert.True(RunUntil(() => _fishing.State == FishingState.Floating, FishingRules.BiteSeconds + 0.1f));
             Assert.Contains("It got away.", _messages);
 
-            Click();
+            PullIn();
             Assert.Empty(_map.pickups.GetItems());
             Assert.Equal(49, Count(Items.Snail));
         }
@@ -142,10 +149,10 @@ namespace TileMaster.Test
         {
             Click();
             RunUntil(() => _fishing.State == FishingState.Floating, 3);
-            Click();
+            PullIn();
 
-            Assert.Equal(FishingState.None, _fishing.State);
             Assert.Empty(_map.pickups.GetItems());
+            Assert.Empty(_player.Practice);
             Assert.Equal(50, Count(Items.Snail));
         }
 
@@ -170,7 +177,7 @@ namespace TileMaster.Test
             Click();
             Assert.True(WaitForBite());
             Assert.Equal(0, Count(Items.Snail));
-            Assert.True(RunUntil(() => _fishing.State == FishingState.None, FishingRules.BiteSeconds + 0.1f));
+            Assert.True(RunUntil(() => _fishing.State == FishingState.None, FishingRules.BiteSeconds + 1f));
             Assert.Contains("You are out of bait.", _messages);
         }
 
@@ -210,8 +217,84 @@ namespace TileMaster.Test
             Click(0);
             Assert.False(WaitForBite(60));
             Assert.True(_player.LineEnd!.Value.X < _player.GetPosition().X);
+            PullIn();
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void PulledInLine_FliesBackInAnArc_WithWhatBit(bool hasCatch)
+        {
             Click();
+            Assert.True(hasCatch ? WaitForBite() : RunUntil(() => _fishing.State == FishingState.Floating, 3));
+            int splashes = 0;
+            _fishing.Splashed += _ => splashes++;
+            var start = _fishing.Position;
+            Click();
+            Assert.Equal((1, hasCatch), (splashes, _fishing.Caught != null));
+            Assert.Empty(_map.pickups.GetItems());
+            // Another click doesn't cast it again
+            Click();
+
+            float top = start.Y, last = start.X;
+            while (_fishing.State == FishingState.Reeling)
+            {
+                Assert.True(_fishing.Position.X <= last);
+                (top, last) = (Math.Min(top, _fishing.Position.Y), _fishing.Position.X);
+                Assert.Equal(_fishing.Position, _player.LineEnd);
+                _fishing.Update(Step);
+            }
+            Assert.True(top < _player.GetPosition().Y);
+            Assert.Equal(hasCatch ? 1 : 0, _map.pickups.GetItems().Count);
+        }
+
+        [Fact]
+        public void PulledInLine_StaysBelowALowCeiling()
+        {
+            for (int x = 0; x < _map.TilesWide; x++) _map.SetTile(_map.GetTileAt(x, Ground - 4), (int)TileType.Stone);
+            _player.UseCooldown = 0;
+            _actions.UseItem(new MapCursor(_map, new Vector2(Shore + 6, Ground - 1) * Tile), 0, false, true);
+            Assert.True(RunUntil(() => _fishing.State == FishingState.Floating, 3));
+            Click();
+            while (_fishing.State == FishingState.Reeling)
+            {
+                Assert.True(_fishing.Position.Y > (Ground - 3) * Tile);
+                _fishing.Update(Step);
+            }
+        }
+
+        [Fact]
+        public void WhatWasPulledIn_IsNotLost_WhenAnotherItemIsSelected()
+        {
+            Click();
+            Assert.True(WaitForBite());
+            Click();
+            _player.HeldItem = Get(Items.Torch);
+            _fishing.Update(Step);
             Assert.Equal(FishingState.None, _fishing.State);
+            Assert.Single(_map.pickups.GetItems());
+        }
+
+        [Fact]
+        public void Catches_TeachFishing_UntilTheLastLevel()
+        {
+            var levels = new List<int>();
+            _player.PracticeLevelReached += tree => levels.Add(_player.GetPracticeLevel(tree));
+            Give(1, Items.Snail, 1000);
+            int catches = 0;
+            for (; _player.GetPracticeLevel(SkillTree.Fishing) < PracticeRules.MaxLevel; catches++)
+            {
+                Click();
+                Assert.True(WaitForBite());
+                PullIn();
+            }
+            Assert.Equal(Enumerable.Range(2, PracticeRules.MaxLevel - 1), levels);
+            Assert.InRange(catches, 100, 350);
+            Assert.Equal(1, _player.Level);
+
+            int experience = _player.Practice[SkillTree.Fishing];
+            _player.Practise(SkillTree.Fishing, 100);
+            Assert.Equal(experience, _player.Practice[SkillTree.Fishing]);
         }
 
         [Fact]
@@ -227,7 +310,7 @@ namespace TileMaster.Test
             RunUntil(() => _fishing.State == FishingState.Floating, 3);
             _player.Teleport(_fishing.Position + new Vector2((FishingManager.LineTiles + 2) * Tile, 0));
             _fishing.Update(Step);
-            Assert.Equal(FishingState.None, _fishing.State);
+            Assert.Equal(FishingState.Reeling, _fishing.State);
         }
 
         [Fact]
@@ -327,7 +410,7 @@ namespace TileMaster.Test
             for (int i = 0; i < 300; i++)
             {
                 Assert.True(WaitForBite());
-                bites.Add((Item)hooked.GetValue(_fishing)!);
+                bites.Add(Global.ReferenceItems[((FishingCatch)hooked.GetValue(_fishing)!).ItemId]);
                 RunUntil(() => _fishing.State != FishingState.Biting, 5);
             }
             Assert.Equal(drinks, bites.Contains(Get(Items.GoldenCarp)));
@@ -340,7 +423,7 @@ namespace TileMaster.Test
         {
             const int Bites = 400;
             Give(1, Items.Snail, 1000);
-            _player.RestoreLevel(LevelRules.MaxLevel);
+            _player.RestorePractice(SkillTree.Fishing, PracticeRules.MaxLevel);
             if (isSkilled)
             {
                 foreach (var skill in SkillRules.GetTree(SkillTree.Fishing))
@@ -353,12 +436,11 @@ namespace TileMaster.Test
             {
                 Click();
                 Assert.True(WaitForBite());
-                Click();
-                var items = _map.pickups.GetItems().Skip(before).ToList();
-                before += items.Count;
-                Assert.Single(items.Select(item => item.Stack.Item).Distinct());
-                if (items[0].Stack.Item.IsFish) fish += items.Count - 1;
-                else others += items.Count - 1;
+                PullIn();
+                var caught = Assert.Single(_map.pickups.GetItems().Skip(before)).Stack;
+                before++;
+                if (caught.Item.IsFish) fish += caught.Quantity - 1;
+                else others += caught.Quantity - 1;
             }
 
             Assert.Equal(0, others);
@@ -377,6 +459,7 @@ namespace TileMaster.Test
         [Theory]
         [InlineData("""[{ "Item": "Nessie", "Weight": 1 }]""")]
         [InlineData("""[{ "Item": "Carp", "Weight": 0 }]""")]
+        [InlineData("""[{ "Item": "Carp", "Weight": 1, "Experience": 0 }]""")]
         [InlineData("""[{ "Item": "Carp", "Weight": 1, "MinWater": 5000 }]""")]
         [InlineData("""[{ "Item": "Carp", "Weight": 1, "MinBait": 99 }]""")]
         [InlineData("""[{ "Item": "Carp", "Weight": 1, "TopLayer": "Caverns", "BottomLayer": "Surface" }]""")]

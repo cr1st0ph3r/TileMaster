@@ -38,6 +38,10 @@ namespace TileMaster.Entity
         private readonly HashSet<Entity> _hitEntities = new HashSet<Entity>();
 
         private float _elapsed;
+        /// <summary>Whether it is a pull, see <see cref="Pull"/>, and the angle it began at.</summary>
+        private bool _isPull;
+        private float _pullFrom;
+        private const float PullSeconds = 0.4f;
         private float _duration;
 
         // A use during the swing asks for another one, but only counts while it is recent:
@@ -60,7 +64,14 @@ namespace TileMaster.Entity
         public float Progress => IsActive ? _elapsed / _duration : 0f;
 
         /// <summary>Direction of the arm when facing right. Speeds up and slows down smoothly.</summary>
-        public float Angle => MathHelper.SmoothStep(StartAngle, EndAngle, Progress);
+        public float Angle => _isPull ? GetPullAngle() : MathHelper.SmoothStep(StartAngle, EndAngle, Progress);
+
+        /// <summary>Quickly up, and slower back to where the rod is held.</summary>
+        private float GetPullAngle()
+        {
+            float raised = MathF.Sin(MathF.PI * MathF.Pow(Progress, 0.6f));
+            return MathHelper.Lerp(MathHelper.Lerp(_pullFrom, RodAngle, Progress), StartAngle, raised);
+        }
 
         /// <summary>From the shoulder to the tip of the item, in pixels.</summary>
         public float Reach => GetReach(Item);
@@ -118,7 +129,7 @@ namespace TileMaster.Entity
         {
             if (item == null || item.SwingTime <= 0) return;
 
-            if (IsActive && _elapsed < _duration)
+            if (IsActive && !_isPull && _elapsed < _duration)
             {
                 _nextItem = item;
                 _nextEnchantment = enchantment;
@@ -128,6 +139,16 @@ namespace TileMaster.Entity
             }
 
             Start(item, facingLeft, enchantment);
+        }
+
+        /// <summary>Pulls a fishing rod up, from where it is, and lets it down again. Doesn't wait for the end of a swing.</summary>
+        public void Pull(Item item, bool facingLeft)
+        {
+            float from = IsActive ? Angle : RodAngle;
+            Start(item, facingLeft, null);
+            _isPull = true;
+            _pullFrom = _previousAngle = from;
+            _duration = PullSeconds;
         }
 
         public void Cancel()
@@ -162,6 +183,7 @@ namespace TileMaster.Entity
             Enchantment = enchantment;
             FacingLeft = facingLeft;
             _elapsed = 0f;
+            _isPull = false;
             _previousAngle = StartAngle;
             _hitEntities.Clear();
             _duration = item.SwingTime / 1000f;

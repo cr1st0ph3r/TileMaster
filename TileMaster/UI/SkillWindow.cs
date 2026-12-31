@@ -11,7 +11,10 @@ using TileMaster.Model;
 
 namespace TileMaster.UI
 {
-    /// <summary>Each <see cref="SkillTree"/>, side by side. A click on a skill spends a point on it.</summary>
+    /// <summary>
+    /// Each <see cref="SkillTree"/>, side by side: the main ones on one page, and the secondary ones, with their levels, on another.
+    /// A click on a skill spends a point on it.
+    /// </summary>
     public class SkillWindow : Window
     {
         private const int TreeWidth = 270;
@@ -27,10 +30,12 @@ namespace TileMaster.UI
 
         private readonly Label _pointsLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
         private readonly Dictionary<SkillTree, Label> _treeLabels = new Dictionary<SkillTree, Label>();
+        private readonly Dictionary<bool, (Button Button, HorizontalStackPanel Trees)> _pages = new Dictionary<bool, (Button, HorizontalStackPanel)>();
+        private bool _isSecondary;
         private readonly Dictionary<Skill, SkillBox> _boxes = new Dictionary<Skill, SkillBox>();
         private Player _player;
         // What is shown, to change it only when that does
-        private (int Level, int Points, string Boosts) _shown;
+        private (int Level, int Points, string Practice, string Boosts) _shown;
 
         /// <param name="Line">What joins it to the skill above, or null for the first one of the tree.</param>
         private sealed record SkillBox(Button Button, Label Name, Label Points, Label Hint, Panel Line);
@@ -42,8 +47,21 @@ namespace TileMaster.UI
             Width = WindowLayout.SkillsWidth;
             Closed += (sender, args) => Visible = false;
 
-            var trees = new HorizontalStackPanel { Spacing = Margin, HorizontalAlignment = HorizontalAlignment.Center };
-            foreach (var tree in Enum.GetValues<SkillTree>()) trees.Widgets.Add(CreateTree(tree));
+            var tabs = new HorizontalStackPanel { Spacing = Margin, HorizontalAlignment = HorizontalAlignment.Center };
+            foreach (bool isSecondary in new[] { false, true })
+            {
+                var trees = new HorizontalStackPanel { Spacing = Margin, HorizontalAlignment = HorizontalAlignment.Center };
+                foreach (var tree in Enum.GetValues<SkillTree>().Where(tree => PracticeRules.IsSecondary(tree) == isSecondary)) trees.Widgets.Add(CreateTree(tree));
+
+                var tab = new Button { Content = new Label { HorizontalAlignment = HorizontalAlignment.Center }, Width = TreeWidth, Padding = new Thickness(8, 4) };
+                tab.Click += (sender, args) =>
+                {
+                    _isSecondary = isSecondary;
+                    Refresh();
+                };
+                tabs.Widgets.Add(tab);
+                _pages.Add(isSecondary, (tab, trees));
+            }
 
             var content = new VerticalStackPanel
             {
@@ -51,8 +69,11 @@ namespace TileMaster.UI
                 Padding = new Thickness(Margin),
                 Background = new SolidBrush(CommonComponents.PanelColor)
             };
+            content.Widgets.Add(tabs);
             content.Widgets.Add(_pointsLabel);
-            content.Widgets.Add(trees);
+            var pages = new Panel();
+            foreach (var page in _pages.Values) pages.Widgets.Add(page.Trees);
+            content.Widgets.Add(pages);
             Content = content;
         }
 
@@ -89,7 +110,7 @@ namespace TileMaster.UI
             header.Widgets.Add(names);
 
             var hint = new Label();
-            var content = new VerticalStackPanel { Spacing = 2 };
+            var content = new VerticalStackPanel();
             content.Widgets.Add(header);
             foreach (string bonus in Describe(rules)) content.Widgets.Add(new Label { Text = bonus, TextColor = Color.LightGray });
             content.Widgets.Add(hint);
@@ -99,7 +120,7 @@ namespace TileMaster.UI
                 Content = content,
                 Width = TreeWidth,
                 Height = SkillHeight,
-                Padding = new Thickness(8, 6),
+                Padding = new Thickness(8, 4),
                 PressedBackground = new SolidBrush(CommonComponents.ButtonPressedColor)
             };
             button.Click += (sender, args) =>
@@ -122,6 +143,7 @@ namespace TileMaster.UI
         {
             var rules = SkillRules.For(skill);
             if (player.Skills.GetValueOrDefault(skill) >= rules.MaxPoints) return "Mastered";
+            if (!player.HasSkillTrees && !PracticeRules.IsSecondary(rules.Tree)) return $"Needs level {SkillRules.UnlockLevel}";
             return player.IsUnlocked(skill) ? null : $"Needs {rules.RequiredPoints} points in {rules.Tree}";
         }
 
@@ -130,18 +152,31 @@ namespace TileMaster.UI
         {
             if (!Visible || (_player == player && _shown == GetState(player))) return;
 
+            // At first there may only be secondary ones
+            if (_player != player) _isSecondary = !player.HasSkillTrees;
             _player = player;
             Refresh();
         }
 
-        private static (int, int, string) GetState(Player player) => (player.Level, player.SkillPoints, string.Join(",", player.SkillBoosts));
+        private static (int, int, string, string) GetState(Player player) => (player.Level, GetPointsToSpend(player), string.Join(",", player.Practice), string.Join(",", player.SkillBoosts));
 
         private void Refresh()
         {
             _shown = GetState(_player);
-            _pointsLabel.Text = _player.SkillPoints > 0 ? $"{DescribePoints(_player.SkillPoints)} to spend" : "Each level gives a skill point";
-            _pointsLabel.TextColor = _player.SkillPoints > 0 ? Color.Gold : Color.White;
-            foreach (var (tree, label) in _treeLabels) label.Text = $"{tree} ({_player.GetSpentPoints(tree)})";
+            string points = DescribePointsToSpend(_player, _isSecondary);
+            _pointsLabel.Text = points ?? (_isSecondary ? "The more you practise them, the more points they get" : "Each level gives a skill point");
+            _pointsLabel.TextColor = points != null ? Color.Gold : Color.White;
+            foreach (var (tree, label) in _treeLabels) label.Text = DescribeTree(_player, tree);
+            foreach (var (isSecondary, page) in _pages)
+            {
+                bool isOpen = isSecondary == _isSecondary;
+                page.Trees.Visible = isOpen;
+                page.Button.Background = page.Button.OverBackground = new SolidBrush(isOpen ? CommonComponents.ButtonPressedColor : CommonComponents.MenuButtonColor);
+                var label = (Label)page.Button.Content;
+                label.Text = isSecondary ? "Secondary skills" : "Main skills";
+                // Also seen from the other page
+                label.TextColor = DescribePointsToSpend(_player, isSecondary) != null ? Color.Gold : Color.White;
+            }
             foreach (var (skill, box) in _boxes) Refresh(skill, box);
         }
 
@@ -165,6 +200,30 @@ namespace TileMaster.UI
             box.Button.Background = box.Button.DisabledBackground = background;
             box.Button.OverBackground = new SolidBrush(canLearn ? "#4f7559" : CommonComponents.MenuButtonColor);
             if (box.Line != null) box.Line.Background = new SolidBrush(isUnlocked ? DoneLineColor : LineColor);
+        }
+
+        /// <summary>The points that can be spent now, of the player and of all the secondary skills.</summary>
+        public static int GetPointsToSpend(Player player) => (player.HasSkillTrees ? player.SkillPoints : 0)
+            + Enum.GetValues<SkillTree>().Where(PracticeRules.IsSecondary).Sum(player.GetSkillPoints);
+
+        /// <summary>E.g. "2 skill points to spend", or "Fishing: 2 skill points to spend" for the secondary skills. Null without any.</summary>
+        public static string DescribePointsToSpend(Player player, bool isSecondary)
+        {
+            if (!isSecondary) return player.HasSkillTrees && player.SkillPoints > 0 ? $"{DescribePoints(player.SkillPoints)} to spend" : null;
+
+            var trees = Enum.GetValues<SkillTree>().Where(tree => PracticeRules.IsSecondary(tree) && player.GetSkillPoints(tree) > 0)
+                .Select(tree => $"{tree}: {DescribePoints(player.GetSkillPoints(tree))} to spend").ToList();
+            return trees.Count > 0 ? string.Join("   ", trees) : null;
+        }
+
+        /// <summary>The title of a tree: the points spent in a main one, and the level of a secondary one.</summary>
+        public static string DescribeTree(Player player, SkillTree tree)
+        {
+            if (!PracticeRules.IsSecondary(tree)) return $"{tree} ({player.GetSpentPoints(tree)})";
+
+            int level = player.GetPracticeLevel(tree);
+            return level >= PracticeRules.MaxLevel ? $"{tree}, level {level}"
+                : $"{tree}, level {level} ({player.Practice.GetValueOrDefault(tree) - PracticeRules.GetTotalExperience(level)} / {PracticeRules.GetExperienceToNext(level)})";
         }
 
         /// <summary>E.g. "1 skill point".</summary>

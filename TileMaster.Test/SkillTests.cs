@@ -69,12 +69,15 @@ namespace TileMaster.Test
             {
                 _player.RestoreLevel(1);
                 _player.RestoreLevel(LevelRules.MaxLevel);
+                if (PracticeRules.IsSecondary(tree)) _player.RestorePractice(tree, PracticeRules.MaxLevel);
                 foreach (var skill in SkillRules.GetTree(tree)) Learn(skill, SkillRules.For(skill).MaxPoints);
+                // The points of a secondary skill are just enough for its tree
+                if (PracticeRules.IsSecondary(tree)) Assert.Equal(0, _player.GetSkillPoints(tree));
             }
             var all = Enum.GetValues<Skill>();
             Assert.All(all, skill => Assert.NotEmpty(SkillWindow.Describe(SkillRules.For(skill))));
             Assert.All(all, skill => Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, Global.UIIconsLocation, SkillRules.For(skill).Icon + ".png"))));
-            Assert.True(all.Sum(skill => SkillRules.For(skill).MaxPoints) > SkillRules.GetPoints(LevelRules.MaxLevel));
+            Assert.True(all.Where(skill => !PracticeRules.IsSecondary(SkillRules.For(skill).Tree)).Sum(skill => SkillRules.For(skill).MaxPoints) > SkillRules.GetPoints(LevelRules.MaxLevel));
         }
 
         [Theory]
@@ -132,10 +135,35 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void FishingSkills_HaveTheirOwnPoints_FromPractice()
+        {
+            Assert.False(_player.CanOpenSkills);
+            _player.Practise(SkillTree.Fishing, 39);
+            Assert.Equal((1, 0), (_player.GetPracticeLevel(SkillTree.Fishing), SkillWindow.GetPointsToSpend(_player)));
+            Assert.Equal("Fishing, level 1 (39 / 40)", SkillWindow.DescribeTree(_player, SkillTree.Fishing));
+            Assert.Null(SkillWindow.DescribePointsToSpend(_player, true));
+
+            // Also before the main skills are open
+            _player.Practise(SkillTree.Fishing, 1);
+            Assert.Equal((true, false, 1), (_player.CanOpenSkills, _player.HasSkillTrees, SkillWindow.GetPointsToSpend(_player)));
+            Assert.Equal("Fishing: 1 skill point to spend", SkillWindow.DescribePointsToSpend(_player, true));
+            Assert.Equal("Needs level 3", SkillWindow.GetHint(_player, Skill.SharpEdge));
+            Learn(Skill.TemptingLure, 1);
+            Assert.False(_player.CanLearn(Skill.TemptingLure));
+
+            // Neither takes points from the other
+            _player.RestoreLevel(6);
+            Assert.Equal(5, _player.SkillPoints);
+            Learn(Skill.SharpEdge, 5);
+            Assert.False(_player.CanLearn(Skill.TemptingLure));
+            _player.RestoreLevel(1);
+            Assert.Equal(new[] { Skill.TemptingLure }, _player.Skills.Keys);
+        }
+
+        [Fact]
         public void FishingSkills_NeedPointsInFishing_AndAddUp()
         {
-            _player.RestoreLevel(LevelRules.MaxLevel);
-            Learn(Skill.SharpEdge, 5);
+            _player.RestorePractice(SkillTree.Fishing, PracticeRules.MaxLevel);
             Assert.Equal("Needs 3 points in Fishing", SkillWindow.GetHint(_player, Skill.LightNibble));
             Learn(Skill.TemptingLure, 5);
             Learn(Skill.LightNibble, 3);
@@ -172,12 +200,21 @@ namespace TileMaster.Test
             _player.RestoreLevel(8);
             Learn(Skill.ArcanePower, 3);
             Learn(Skill.Meditation, 1);
+            _player.Practise(SkillTree.Fishing, 130);
+            Learn(Skill.TemptingLure, 2);
             SaveDataManager.SavePlayerData(_player);
             var data = SaveDataManager.LoadPlayerData();
 
             var loaded = new Player();
             loaded.RestoreLevel(data.Level!.Value, data.Experience);
-            loaded.RestoreSkills(data.Skills);
+            loaded.RestoreSkills(data.Skills, data.Practice);
+            Assert.Equal((3, 130), (loaded.GetPracticeLevel(SkillTree.Fishing), loaded.Practice[SkillTree.Fishing]));
+
+            // One that has fishing skills but no practice only loses those
+            var old = new Player();
+            old.RestoreLevel(data.Level!.Value, data.Experience);
+            old.RestoreSkills(data.Skills);
+            Assert.Equal((0, 4), (old.GetSpentPoints(SkillTree.Fishing), old.GetSpentPoints(SkillTree.Magic)));
             Assert.Equal(_player.Skills, loaded.Skills);
             Assert.Equal((3, 120, 120), (loaded.SkillPoints, loaded.MaxMana, loaded.Mana));
         }

@@ -419,7 +419,7 @@ namespace TileMaster.UI
         /// <summary>Call every frame.</summary>
         public void UpdateWorldMap(Map.ExploredMap explored, Player player) => _worldMapPanel.Update(explored, new Point(player.GridX, player.GridY));
 
-        /// <summary>Opens or closes the trees of skills. The player needs a level for them, see <see cref="Player.HasSkillTrees"/>.</summary>
+        /// <summary>Opens or closes the trees of skills. They stay closed until there is something in them, see <see cref="Player.CanOpenSkills"/>.</summary>
         public void ToggleSkills()
         {
             if (_skillWindow.Visible)
@@ -449,15 +449,16 @@ namespace TileMaster.UI
         /// <summary>Updates the trees of skills and their button. Call every frame.</summary>
         public void UpdateSkills(Player player)
         {
-            if (_skillWindow.Visible && !player.HasSkillTrees) _skillWindow.Close();
+            if (_skillWindow.Visible && !player.CanOpenSkills) _skillWindow.Close();
             _skillWindow.Update(player);
 
-            _skillsButton.Visible = player.HasSkillTrees;
+            _skillsButton.Visible = player.CanOpenSkills;
             var label = (Label)_skillsButton.Content;
-            string text = player.SkillPoints > 0 ? $"Skills ({player.SkillPoints})" : "Skills";
+            int points = SkillWindow.GetPointsToSpend(player);
+            string text = points > 0 ? $"Skills ({points})" : "Skills";
             if (label.Text == text) return;
             label.Text = text;
-            label.TextColor = player.SkillPoints > 0 ? Color.Gold : Color.White;
+            label.TextColor = points > 0 ? Color.Gold : Color.White;
         }
 
         /// <summary>Goes through the button, which opens and closes the window when its state changes.</summary>

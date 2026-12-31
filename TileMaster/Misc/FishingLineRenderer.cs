@@ -4,10 +4,11 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 using TileMaster.Entity;
 using TileMaster.Manager;
+using TileMaster.UI;
 
 namespace TileMaster.Misc
 {
-    /// <summary>Draws the fishing line, from the tip of the rod to its float.</summary>
+    /// <summary>Draws the fishing line, from the tip of the rod to its float, and what is pulled in with it.</summary>
     public class FishingLineRenderer
     {
         private const int Segments = 14;
@@ -15,6 +16,8 @@ namespace TileMaster.Misc
         private const float Sag = 0.12f;
         /// <summary>How deep the float dips while something bites, in pixels.</summary>
         private const float Dip = 5f;
+        /// <summary>Of what hangs on the line, in pixels. As large as the items on the ground.</summary>
+        private const float CatchSize = 2f * PickupManager.HalfSize;
         private static readonly Color LineColor = new Color(225, 225, 215);
 
         private readonly Texture2D _bobber;
@@ -42,7 +45,7 @@ namespace TileMaster.Misc
             // The line is tied to the top of the float
             Vector2 knot = end - new Vector2(0f, _bobber.Height / 2f);
 
-            float sag = isBiting ? 0f : Vector2.Distance(tip, knot) * Sag;
+            float sag = isBiting || fishing.State == FishingState.Reeling ? 0f : Vector2.Distance(tip, knot) * Sag;
             Vector2 from = tip;
             for (int i = 1; i <= Segments; i++)
             {
@@ -53,7 +56,28 @@ namespace TileMaster.Misc
                 spriteBatch.Draw(_pixel, from, null, color * 0.8f, MathF.Atan2(way.Y, way.X), Vector2.Zero, new Vector2(way.Length(), 1f), SpriteEffects.None, 0f);
                 from = to;
             }
+            if (fishing.Caught is Item caught) DrawCatch(spriteBatch, fishing, caught, tip, end, getLight(end));
             spriteBatch.Draw(_bobber, end, null, getLight(end), 0f, new Vector2(_bobber.Width, _bobber.Height) / 2f, 1f, SpriteEffects.None, 0f);
+        }
+
+        /// <summary>It hangs on the float by its mouth, away from the rod, and struggles.</summary>
+        private static void DrawCatch(SpriteBatch spriteBatch, FishingManager fishing, Item caught, Vector2 tip, Vector2 end, Color light)
+        {
+            var icon = ItemIcons.Get(caught);
+            Vector2 pull = tip - end;
+            // The mouth of the icons is at the left. Mirrored on the other side of the player, so that it is never on its back
+            bool isMirrored = pull.X > 0f;
+            float direction = MathF.Atan2(pull.Y, pull.X) + (isMirrored ? 0f : MathF.PI);
+            float struggle = caught.IsFish ? MathF.Sin(fishing.ReelTime * 45f) * 0.3f : 0f;
+            var bounds = icon.Bounds;
+            var mouth = new Vector2(isMirrored ? bounds.Width : 0f, bounds.Height / 2f);
+            for (int i = 0; i < fishing.CaughtQuantity; i++)
+            {
+                // Two hang apart from each other
+                float spread = (i - (fishing.CaughtQuantity - 1) / 2f) * 0.9f;
+                spriteBatch.Draw(icon.Texture, end, bounds, light, direction + spread + struggle, mouth, CatchSize / bounds.Width,
+                    isMirrored ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0f);
+            }
         }
     }
 }

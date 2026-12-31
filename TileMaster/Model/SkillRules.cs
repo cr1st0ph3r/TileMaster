@@ -11,7 +11,7 @@ namespace TileMaster.Model
     /// <param name="icon">Name of the file of its icon, see <see cref="UI.ItemIcons"/>.</param>
     public sealed class SkillRules(string name, SkillTree tree, string icon) : Bonuses
     {
-        /// <summary>The level from which points can be spent. Those of the levels before it are kept until then.</summary>
+        /// <summary>The level from which points can be spent on the main skills. Those of the levels before it are kept until then.</summary>
         public const int UnlockLevel = 3;
 
         public string Name { get; } = name;

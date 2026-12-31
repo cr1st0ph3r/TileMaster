@@ -31,6 +31,9 @@ namespace TileMaster.Model
         /// <summary>The least <see cref="Entity.Item.BaitPower"/> that attracts it.</summary>
         public int MinBait { get; set; }
 
+        /// <summary>How much it teaches the player about fishing, see <see cref="PracticeRules"/>.</summary>
+        public int Experience { get; set; } = 10;
+
         /// <param name="biome">That of the water, or null where nothing tells of one.</param>
         public bool LivesIn(Biome? biome, Layer layer)
         {

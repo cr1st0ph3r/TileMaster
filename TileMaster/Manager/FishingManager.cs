@@ -20,11 +20,13 @@ namespace TileMaster.Manager
         Ashore,
         Floating,
         /// <summary>Something bit, and is caught if the line is pulled in now.</summary>
-        Biting
+        Biting,
+        /// <summary>It was pulled in and flies back to the player, with what is on it.</summary>
+        Reeling
     }
 
     /// <summary>
-    /// The fishing line of the player. The first use of a rod casts it and the next one pulls it in. While its float is in the water,
+    /// The fishing line of the player. The first use of a rod casts it and the next one pulls it in, which takes a moment. While its float is in the water,
     /// something bites now and then: how often depends on the bait and on how much water there is, and what it is also on the biome and
     /// the depth, see <see cref="FishingRules"/>. It is not saved.
     /// </summary>
@@ -49,7 +51,18 @@ namespace TileMaster.Manager
         private Vector2 _velocity;
         /// <summary>Seconds until something may bite, or until what bit is gone.</summary>
         private float _timer;
-        private Item _hooked;
+        private FishingCatch _hooked;
+
+        // The way back: where it began, how high it goes over the straight line, and the time it takes
+        private Vector2 _reelStart;
+        private float _reelHeight;
+        private float _reelTime;
+        private float _reelDuration;
+        private const float ReelSpeed = 550f;
+        private const float MinReelSeconds = 0.3f;
+        private const float MaxReelSeconds = 0.65f;
+        /// <summary>As a part of the distance, from the one that looks best to those that are tried when there are blocks in the way.</summary>
+        private static readonly float[] ReelHeights = { 0.35f, 0.6f, 0.15f, 0f };
 
         public FishingState State { get; private set; }
 
@@ -57,7 +70,13 @@ namespace TileMaster.Manager
         public Vector2 Position { get; private set; }
         public Vector2 PreviousPosition { get; private set; }
 
-        /// <summary>Raised when the float falls into the water, with where, in world pixels.</summary>
+        /// <summary>What flies to the player on the line, or null for nothing, and how many of them.</summary>
+        public Item Caught => State == FishingState.Reeling && _hooked != null ? Global.ReferenceItems[_hooked.ItemId] : null;
+        public int CaughtQuantity { get; private set; }
+        /// <summary>Seconds since the line was pulled in.</summary>
+        public float ReelTime => _reelTime;
+
+        /// <summary>Raised when the float falls into the water, or is pulled out of it, with where, in world pixels.</summary>
         public event Action<Vector2> Splashed;
 
         /// <summary>Raised when something bites, with where, in world pixels.</summary>
@@ -73,6 +92,7 @@ namespace TileMaster.Manager
         /// <summary>Casts the line towards a place, in world pixels, or pulls it in if it is out.</summary>
         public void Use(Item rod, Vector2 target)
         {
+            if (State == FishingState.Reeling) return;
             if (State != FishingState.None) PullIn();
             else Cast(rod, target);
         }
@@ -94,24 +114,57 @@ namespace TileMaster.Manager
             _player.LineEnd = Position;
         }
 
-        /// <summary>Takes the line out of the water, with what is on it.</summary>
+        /// <summary>Takes the line out of the water, with what is on it. It flies back to the player in an arc, like it was cast.</summary>
         private void PullIn()
         {
-            var caught = State == FishingState.Biting ? _hooked : null;
-            End();
-            // From there it flies to the inventory, or falls if there is no room
-            if (caught == null) return;
+            if (State != FishingState.Biting) _hooked = null;
+            if (State is FishingState.Floating or FishingState.Biting) Splashed?.Invoke(Position);
+            CaughtQuantity = _hooked != null && Global.ReferenceItems[_hooked.ItemId].IsFish && Happens(_player.ActiveBonuses.DoubleCatchChance) ? 2 : 1;
 
-            _map.pickups.Spawn(GetCenter(), caught, 1, _player);
-            if (caught.IsFish && Happens(_player.ActiveBonuses.DoubleCatchChance)) _map.pickups.Spawn(GetCenter(), caught, 1, _player);
+            State = FishingState.Reeling;
+            _reelStart = Position;
+            _reelTime = 0f;
+            float distance = Vector2.Distance(Position, GetCenter());
+            _reelDuration = Math.Clamp(distance / ReelSpeed, MinReelSeconds, MaxReelSeconds);
+            _reelHeight = distance * ReelHeights.FirstOrDefault(height => IsReelFree(distance * height), ReelHeights[0]);
+            _player.PullRod(_player.HeldItem, Position);
         }
 
-        /// <summary>Takes the line away. What is on it is lost.</summary>
+        /// <summary>Along the arc to where the player is by now.</summary>
+        private Vector2 GetReelPosition(float part, float height) =>
+            Vector2.Lerp(_reelStart, GetCenter(), part) - new Vector2(0f, 4f * height * part * (1f - part));
+
+        private bool IsReelFree(float height)
+        {
+            const int Steps = 24;
+            return Enumerable.Range(1, Steps - 1).All(i =>
+            {
+                Vector2 place = GetReelPosition(i / (float)Steps, height);
+                return !Projectile.IsHittingBlock(new Rectangle((int)place.X - Size / 2, (int)place.Y - Size / 2, Size, Size), _map, unloaded: true);
+            });
+        }
+
+        private void Reel(float dt)
+        {
+            _reelTime += dt;
+            Position = GetReelPosition(Math.Min(1f, _reelTime / _reelDuration), _reelHeight);
+            _player.LineEnd = Position;
+            if (_reelTime >= _reelDuration) End();
+        }
+
+        /// <summary>Takes the line away at once. The player still gets what was already pulled out of the water.</summary>
         public void End()
         {
+            var caught = Caught;
+            int experience = _hooked?.Experience ?? 0;
             State = FishingState.None;
             _hooked = null;
             _player.LineEnd = null;
+            if (caught == null) return;
+
+            // It goes to the inventory from there, or falls if there is no room
+            _map.pickups.Spawn(GetCenter(), caught, CaughtQuantity, _player);
+            _player.Practise(SkillTree.Fishing, experience);
         }
 
         public void Update(GameTime step)
@@ -126,14 +179,19 @@ namespace TileMaster.Manager
 
             float dt = (float)step.ElapsedGameTime.TotalSeconds;
             PreviousPosition = Position;
+            if (State == FishingState.Reeling)
+            {
+                Reel(dt);
+                return;
+            }
             if (State is FishingState.Flying or FishingState.Ashore) Fly(dt);
             else Float(dt);
-            if (State == FishingState.None) return;
+            if (State is FishingState.None or FishingState.Reeling) return;
 
             if (Vector2.Distance(Position, GetCenter()) > LineTiles * Global.TileSize)
             {
                 Hint("The line is not long enough.");
-                End();
+                PullIn();
                 return;
             }
             _player.LineEnd = Position;
@@ -234,7 +292,7 @@ namespace TileMaster.Manager
 
             // It eats the bait, whether it is caught or not, unless a bonus saves it
             if (!Happens(_player.ActiveBonuses.BaitSaving)) _player.ConsumeItem(bait.Id, 1);
-            _hooked = Global.ReferenceItems[bite.ItemId];
+            _hooked = bite;
             State = FishingState.Biting;
             _timer = FishingRules.BiteSeconds;
             Bitten?.Invoke(Position);
@@ -249,7 +307,7 @@ namespace TileMaster.Manager
         {
             if (FindBait() != null) return true;
             Hint("You are out of bait.");
-            End();
+            PullIn();
             return false;
         }
 

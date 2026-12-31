@@ -140,7 +140,7 @@ namespace TileMaster.Manager
                     if (playerData.Equipment != null) player.Equipment = playerData.Equipment;
                     player.Age = playerData.Age ?? player.GuessAge();
                     player.RestoreLevel(playerData.Level ?? LevelRules.GuessLevel(player.Age), playerData.Experience);
-                    player.RestoreSkills(playerData.Skills);
+                    player.RestoreSkills(playerData.Skills, playerData.Practice);
                     if (playerData.Records != null) player.Records = playerData.Records;
                 }
                 else

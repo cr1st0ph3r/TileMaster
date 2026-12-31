@@ -162,6 +162,9 @@ namespace TileMaster.Test
         public void SetLevelCommand_ChangesIt_WithinTheLimits()
         {
             var commands = new CommandManager(_map, _player, _mobs);
+            commands.Run("set fishing 5", Point.Zero);
+            commands.Run("set fishing 13", Point.Zero);
+            Assert.Equal(5, _player.GetPracticeLevel(SkillTree.Fishing));
             commands.Run("set level 12", Point.Zero);
             Assert.Equal(12, _player.Level);
             commands.Run("set level 31", Point.Zero);

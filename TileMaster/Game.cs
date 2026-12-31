@@ -324,6 +324,12 @@ namespace TileMaster
                 if (player.HasSkillTrees && player.SkillPoints > 0) LogMessage($"You have {SkillWindow.DescribePoints(player.SkillPoints)} to spend. Press K", Color.Gold);
                 soundManager.Play(Sound.LevelUp);
             };
+            player.Practised += (tree, amount) => DamageNumberManager.Add(GetPlaceOverPlayer() + new Vector2(0f, -16f), $"+{amount} {tree.ToString().ToLowerInvariant()}", Color.LightSkyBlue);
+            player.PracticeLevelReached += tree =>
+            {
+                LogMessage($"{tree} is now level {player.GetPracticeLevel(tree)}! You have {SkillWindow.DescribePoints(player.GetSkillPoints(tree))} for it. Press K", Color.LightSkyBlue);
+                soundManager.Play(Sound.LevelUp);
+            };
             player.Damaged += ShowDamage;
             map.Notified += LogMessage;
             map.pickups.PickedUp += ShowPickup;
@@ -977,7 +983,7 @@ namespace TileMaster
             }
             else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.K) && _lastKeyboardState.IsKeyUp(Keys.K))
             {
-                if (player.HasSkillTrees) _mainPanel.ToggleSkills();
+                if (player.CanOpenSkills) _mainPanel.ToggleSkills();
                 else LogMessage($"Skills can be learned from level {SkillRules.UnlockLevel} on", Color.Yellow);
             }
             else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.L) && _lastKeyboardState.IsKeyUp(Keys.L))
@@ -1037,6 +1043,8 @@ namespace TileMaster
 
         private void SaveBeforeLeaving()
         {
+            // What is on its way to the player is saved too
+            fishing.End();
             _saving.Wait();
             // It would not be saved otherwise
             actions.ReturnCursorItem();
