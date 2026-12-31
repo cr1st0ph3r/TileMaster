@@ -48,6 +48,12 @@ namespace TileMaster.Map
         /// </summary>
         public List<CollisionTile> ModifiedTiles { get; set; }
 
+        /// <summary>
+        /// Whether changes are added to <see cref="ModifiedTiles"/>. Not while a world is generated, which changes so many that
+        /// looking for each in the list would take most of the time.
+        /// </summary>
+        public bool TracksChanges { get; set; } = true;
+
         // How many of the modified tiles are only because of growing plants
         private int _grownTiles;
 
@@ -1473,7 +1479,7 @@ namespace TileMaster.Map
             saplings.OnTileChanged(tile);
             falling.OnTileChanged(tile);
             DropRopeUnder(tile);
-            if (!ModifiedTiles.Contains((CollisionTile)tile))
+            if (TracksChanges && !ModifiedTiles.Contains((CollisionTile)tile))
             {
                 ModifiedTiles.Add((CollisionTile)tile);
             }

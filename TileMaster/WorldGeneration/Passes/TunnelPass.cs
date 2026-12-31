@@ -86,11 +86,20 @@ namespace TileMaster.WorldGeneration.Passes
                 }
             }
 
+            // Searching the list instead takes minutes in the largest worlds
+            var known = new HashSet<(Cavern, Cavern)>(links);
+            bool AreLinked(Cavern a, Cavern b) => known.Contains((a, b)) || known.Contains((b, a));
+            void Link(Cavern a, Cavern b)
+            {
+                links.Add((a, b));
+                known.Add((a, b));
+            }
+
             foreach (var chamber in chambers)
             {
                 foreach (var other in caverns.Where(other => other != chamber).OrderBy(other => DistanceBetween(chamber, other)).Take(ChamberLinks))
                 {
-                    if (!links.Contains((chamber, other)) && !links.Contains((other, chamber))) links.Add((chamber, other));
+                    if (!AreLinked(chamber, other)) Link(chamber, other);
                 }
             }
 
@@ -99,9 +108,9 @@ namespace TileMaster.WorldGeneration.Passes
                 if (random.NextDouble() >= ExtraLinkChance) continue;
                 // one of its closest neighbours that it is not linked to yet
                 var candidates = caverns
-                    .Where(other => other != cavern && !links.Contains((cavern, other)) && !links.Contains((other, cavern)))
+                    .Where(other => other != cavern && !AreLinked(cavern, other))
                     .OrderBy(other => DistanceBetween(cavern, other)).Take(2).ToList();
-                if (candidates.Count > 0) links.Add((cavern, candidates[random.Next(candidates.Count)]));
+                if (candidates.Count > 0) Link(cavern, candidates[random.Next(candidates.Count)]);
             }
             return links;
         }

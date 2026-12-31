@@ -80,7 +80,7 @@ They appear at any time of the day, as it is always dark enough, and don't leave
 
 ## The underworld
 
-At the very bottom of every new world lie the caverns of the underworld: a row of huge open spaces of ash and fire, one for each 256 tiles of its width, so 6 in a small world and 12 in a big one. Together they are almost as wide as the map, but there is always rock between them, so to go from one to the next the player has to climb back to the caves or dig (`UnderworldPass`, `UnderworldCavern`). Three tunnels lead down into each (`TunnelPass.LinkUnderworld`). Worlds made before it was added have none.
+At the very bottom of every new world lie the caverns of the underworld: a row of huge open spaces of ash and fire, one for each 256 tiles of its width, so 6 in a small world, 12 in a big one and 24 in a huge one. Together they are almost as wide as the map, but there is always rock between them, so to go from one to the next the player has to climb back to the caves or dig (`UnderworldPass`, `UnderworldCavern`). Three tunnels lead down into each (`TunnelPass.LinkUnderworld`). Worlds made before it was added have none.
 
 Don't confuse the two meanings of the word in the code: `Layer.Underworld` is the depths, all the rows below the underground, and `Biome.Underworld` only these caverns.
 
@@ -129,7 +129,7 @@ Crystal trees grow on the platform and the islands (`TreeShape.Crystal`, `WorldD
 
 ## The dungeon
 
-A dungeon is a maze of rooms of dungeon brick, sealed in the rock between the dirt and the underworld. Every new world has one where there is room, and big worlds two (`DungeonSitePass`). It is about 300 tiles wide and over 100 high, with some 45 rooms besides the passages, but smaller where that doesn't fit, which is common in small worlds. It has no entrance, and no cave leads to it. The only way in is to dig through its walls, at least four tiles thick, and dungeon brick needs the [iron pickaxe](blocks.md#mining) or a better one, and withstands bombs. Worlds made before it was added have none.
+A dungeon is a maze of rooms of dungeon brick, sealed in the rock between the dirt and the underworld. Every new world has one where there is room, big worlds two and huge ones up to nine (`DungeonSitePass`). It is about 300 tiles wide and over 100 high, with some 45 rooms besides the passages, but smaller where that doesn't fit, which is common in small worlds. It has no entrance, and no cave leads to it. The only way in is to dig through its walls, at least four tiles thick, and dungeon brick needs the [iron pickaxe](blocks.md#mining) or a better one, and withstands bombs. Worlds made before it was added have none.
 
 No two are the same. They are put together from prefabs, pieces with openings that fit each other (`DungeonPrefab`):
 

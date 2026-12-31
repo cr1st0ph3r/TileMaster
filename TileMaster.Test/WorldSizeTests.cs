@@ -28,11 +28,12 @@ namespace TileMaster.Test
         }
 
         [Fact]
-        public void EachSize_HasTwiceTheAreaOfTheOneBefore()
+        public void Sizes_GrowByTheirArea()
         {
             Assert.Equal((48, 24), (WorldSize.Small.Width, WorldSize.Small.Height));
             Assert.Equal(2 * WorldSize.Small.Width * WorldSize.Small.Height, WorldSize.Medium.Width * WorldSize.Medium.Height);
             Assert.Equal(2 * WorldSize.Medium.Width * WorldSize.Medium.Height, WorldSize.Big.Width * WorldSize.Big.Height);
+            Assert.Equal(4 * WorldSize.Big.Width * WorldSize.Big.Height, WorldSize.Huge.Width * WorldSize.Huge.Height);
         }
 
         [Theory]
@@ -40,6 +41,7 @@ namespace TileMaster.Test
         [InlineData("Medium", 4321)]
         [InlineData("Big", 1)]
         [InlineData("Big", 4321)]
+        [InlineData("Huge", 1)]
         public void LargerWorlds_HaveEverythingASmallOneHas(string sizeName, int seed)
         {
             var size = WorldSize.All.Single(s => s.Name == sizeName);

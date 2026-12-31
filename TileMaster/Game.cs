@@ -249,6 +249,8 @@ namespace TileMaster
             var error = _worldCreation.Exception;
             _worldCreation = null;
             _mainPanel.HideLoadProgress();
+            // Creating a huge world takes gigabytes, which would otherwise stay with the game while playing
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
             if (error == null) EnterWorld();
             else ReturnToMenu($"The world could not be created: {error.InnerException.Message}");
         }

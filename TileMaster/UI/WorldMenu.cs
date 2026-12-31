@@ -25,7 +25,7 @@ namespace TileMaster.UI
 
         public WorldMenu()
         {
-            Width = 380;
+            Width = 496; // four sizes side by side
             Spacing = 15;
             Padding = new Thickness(20);
             HorizontalAlignment = HorizontalAlignment.Center;

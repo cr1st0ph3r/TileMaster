@@ -102,15 +102,16 @@ namespace TileMaster.Helper
         private static Color GetMapColor(int id) => MapColors.GetValueOrDefault((TileType)id, Color.LightGray);
 
         /// <summary>Saves the blocks of a map that is being generated. The ones that are missing are white.</summary>
-        public static void SaveMapDictionaryAsImage(Dictionary<int, CollisionTile> MapDictionary, int width, int height, string fileName)
+        /// <param name="tiles">By their global id.</param>
+        public static void SaveTilesAsImage(CollisionTile[] tiles, int width, int height, string fileName)
         {
-            SaveAsPng(width, height, (x, y) => MapDictionary.TryGetValue(y * width + x, out var tile) && tile != null ? GetMapColor(tile) : Color.White, fileName);
+            SaveAsPng(width, height, (x, y) => tiles[y * width + x] is CollisionTile tile ? GetMapColor(tile) : Color.White, fileName);
         }
 
         /// <summary>Saves the blocks of the chunks, by their id. The ones that are missing are white.</summary>
         public static void SaveChunkDictionaryAsImage(Dictionary<int, Chunk> chunkDict, int width, int height, string fileName)
         {
-            var tiles = new Dictionary<int, CollisionTile>(width * height);
+            var tiles = new CollisionTile[width * height];
             foreach (var chunk in chunkDict.Values)
             {
                 foreach (var tile in chunk.Tiles)
@@ -118,7 +119,7 @@ namespace TileMaster.Helper
                     if (tile != null) tiles[tile.GlobalId] = tile;
                 }
             }
-            SaveMapDictionaryAsImage(tiles, width, height, fileName);
+            SaveTilesAsImage(tiles, width, height, fileName);
         }
 
         /// <param name="matrix">Ids of blocks, by column and row.</param>

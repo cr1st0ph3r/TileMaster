@@ -6,15 +6,16 @@ World files and sizes, autosave, the save format and the explored map.
 
 START in the main menu leads to loading a saved world or creating a new one. Each world is a file in `SaveData`, `World 2.tlm` and so on; `map.tlm`, from before there could be several, is shown as World 1.
 
-New worlds have one of the sizes in `WorldSize`, each with twice the area of the one before:
+New worlds have one of the sizes in `WorldSize`. Each has twice the area of the one before, but huge has four times that of big:
 
 | Size | Chunks | Tiles |
 | --- | --- | --- |
 | Small | 48 x 24 | 1536 x 768 |
 | Medium | 72 x 32 | 2304 x 1024 |
 | Big | 96 x 48 | 3072 x 1536 |
+| Huge | 192 x 96 | 6144 x 3072 |
 
-The surface is at the same height in all of them, so what larger worlds add is width and depth. Creating a big one takes about half a minute and 2 GB of memory; playing in it takes no more than in a small one.
+The surface is at the same height in all of them, so what larger worlds add is width and depth. Creating a big one takes about half a minute and 2 GB of memory. A huge one takes 5 GB and a few minutes, more if the computer has to swap memory to the disk. Playing takes little more than in a small one, because only the chunks around the player are loaded.
 
 ### Saving
 

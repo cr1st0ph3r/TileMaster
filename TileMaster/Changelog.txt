@@ -426,3 +426,5 @@
 			Rubies, emeralds and sapphires are now also found in small veins in the stone of the lower part of new worlds. Mining them needs at least a bronze pickaxe.
 			The quartz slime and the quartz guardian now sometimes leave rubies, emeralds and sapphires.
 			Add the hunter potion, brewed from paleroot and a firefly. For three minutes, all enemies glow red, so that they can be seen in dark caves.
+			Add a fourth world size, huge, with four times the area of a big world. Creating one takes minutes and a lot of memory.
+			Creating a world is faster, above all a big one.

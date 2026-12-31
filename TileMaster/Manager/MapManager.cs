@@ -18,8 +18,6 @@ namespace TileMaster.Manager
 
         private WorldData worldData;
         private Map.Map map;
-        //The map dictionary used for map generation. Only kept while it lasts, because it takes a lot of memory
-        public Dictionary<int, CollisionTile> MapDictionary { get; set; }
 
         private ConcurrentQueue<(int index, Chunk chunk)> _loadedChunksQueue = new ConcurrentQueue<(int index, Chunk chunk)>();
        
@@ -329,9 +327,9 @@ namespace TileMaster.Manager
             int seed = System.Random.Shared.Next(100000000); // Master seed for the world
             var world = WorldGenerator.Generate(seed, map.TilesWide, map.TilesHigh, reportProgress);
 
-            reportProgress?.Invoke("Generating map dictionary");
-            MapDictionary = GenerateMapDictionary(world.Tiles);
-            foreach (var tile in MapDictionary.Values)
+            reportProgress?.Invoke("Laying the blocks");
+            var tiles = CreateTiles(world.Tiles);
+            foreach (var tile in tiles)
             {
                 tile.Water = world.Water[tile.X, tile.Y];
                 tile.IsLava = world.Lava[tile.X, tile.Y];
@@ -340,7 +338,7 @@ namespace TileMaster.Manager
 #if DEBUG
             try
             {
-                ImageHelper.SaveMapDictionaryAsImage(MapDictionary, map.TilesWide, map.TilesHigh, "GeneratedMap.png");
+                ImageHelper.SaveTilesAsImage(tiles, map.TilesWide, map.TilesHigh, "GeneratedMap.png");
             }
             catch (System.Exception e)
             {
@@ -350,12 +348,46 @@ namespace TileMaster.Manager
 #endif
 
             reportProgress?.Invoke("Decorating map");
-            WorldDecorator.DecorateCaves(MapDictionary, map.TilesWide, map.TilesHigh);
+            WorldDecorator.DecorateCaves(tiles, map.TilesWide, map.TilesHigh);
 
             reportProgress?.Invoke("Generating chunks");
-            ToChunks(world);
-            MapDictionary = null;
+            ToChunks(world, tiles);
+            tiles = null; // or it would keep all of them in memory while the chunks are saved
 
+            map.TracksChanges = false;
+            try
+            {
+                DecorateChunks(world, seed, reportProgress);
+            }
+            finally
+            {
+                map.TracksChanges = true;
+            }
+            // these chunks are only saved; textures are chosen when they are loaded again
+            map.water.Sleep();
+            map.falling.Sleep();
+
+            // Initialize worldData properly for saving
+            worldData = new WorldData
+            {
+                WorldHeight = map.ChunksPerColumn,
+                WorldWidth = map.ChunksPerRow,
+                TimeOfDay = map.dayNight.TimeOfDay,
+                Weather = map.weather.Current,
+                WeatherTimeLeft = map.weather.TimeLeft,
+                Saplings = map.saplings.TimeLeft
+            };
+
+            map.explored.Reset(map.TilesWide, map.TilesHigh);
+            reportProgress?.Invoke("Saving map to file");
+            SaveDataManager.SaveGame(worldData, TakeGeneratedChunks(world), map);
+            // Only the chunks around the player are loaded again
+            map.Chunks = null;
+        }
+
+        /// <summary>Adds what stands or grows in the finished world: buildings, trees, slopes, plants and decorations.</summary>
+        private void DecorateChunks(WorldGenContext world, int seed, System.Action<string> reportProgress)
+        {
             // Before the trees, which keep away from them
             reportProgress?.Invoke("Building structures");
             var random = new System.Random(seed);
@@ -389,66 +421,26 @@ namespace TileMaster.Manager
 
             // After the plants, which are needed more
             reportProgress?.Invoke("Scattering decorations");
-            map.ModifiedTiles.Clear(); // nothing needs them here, and a long list makes each change slow
             WorldDecorator.ScatterDecorations(map, random, reserved);
 
             reportProgress?.Invoke("Hanging cobwebs");
-            map.ModifiedTiles.Clear();
             WorldDecorator.HangCobwebs(map, random);
-            // these chunks are only saved; textures are chosen when they are loaded again
-            map.ModifiedTiles.Clear();
-            map.water.Sleep();
-            map.falling.Sleep();
-
-            // Initialize worldData properly for saving
-            worldData = new WorldData
-            {
-                WorldHeight = map.ChunksPerColumn,
-                WorldWidth = map.ChunksPerRow,
-                TimeOfDay = map.dayNight.TimeOfDay,
-                Weather = map.weather.Current,
-                WeatherTimeLeft = map.weather.TimeLeft,
-                Saplings = map.saplings.TimeLeft
-            };
-
-            map.explored.Reset(map.TilesWide, map.TilesHigh);
-            reportProgress?.Invoke("Saving map to file");
-            SaveDataManager.SaveGame(worldData, TakeGeneratedChunks(world), map);
-            // Only the chunks around the player are loaded again
-            map.Chunks = null;
         }
-        /// <summary>
-        /// Generate a dictionary map from a 2d integer array using threads
-        /// </summary>
-        /// <param name="mapMatrice"></param>
-        public Dictionary<int, CollisionTile> GenerateMapDictionary(int[,] mapMatrice)
+
+        /// <summary>Creates the tiles of a matrix of blocks, by their global id.</summary>
+        private static CollisionTile[] CreateTiles(int[,] blocks)
         {
-            int width = mapMatrice.GetLength(0);
-            int height = mapMatrice.GetLength(1);
-            int totalTiles = width * height;
-
-            // 1. Pre-allocate an array to hold the results (fastest way to work in parallel)
-            var tileArray = new CollisionTile[totalTiles];
-
-            // 2. Use Parallel.For to handle thread pooling automatically
-            Parallel.For(0, width, col =>
+            int width = blocks.GetLength(0), height = blocks.GetLength(1);
+            var tiles = new CollisionTile[width * height];
+            Parallel.For(0, height, row =>
             {
-                for (int row = 0; row < height; row++)
+                for (int col = 0; col < width; col++)
                 {
-                    int tileId = mapMatrice[col, row];
-                    var tType = Global.ReferenceTiles[tileId];
-
-                    // Use row-major indexing
                     int globalId = row * width + col;
-
-                    tileArray[globalId] = new CollisionTile(tType, col, row, 0, globalId);
+                    tiles[globalId] = new CollisionTile(Global.ReferenceTiles[blocks[col, row]], col, row, 0, globalId);
                 }
             });
-
-            // 3. Convert the array to a dictionary
-            var dictionary = new Dictionary<int, CollisionTile>(totalTiles);
-            foreach (var tile in tileArray) dictionary.Add(tile.GlobalId, tile);
-            return dictionary;
+            return tiles;
         }
 
         /// <summary>Completes the chunks one by one with their background, and lets go of each once it is saved.</summary>
@@ -496,7 +488,7 @@ namespace TileMaster.Manager
         /// Splits the map in chunks. Those that are not near the sky get no background until they are saved:
         /// a tile takes a lot of memory, and large worlds have millions of them.
         /// </summary>
-        private void ToChunks(WorldGenContext world)
+        private void ToChunks(WorldGenContext world, CollisionTile[] tiles)
         {
             // Use ceiling to include partial sectors if map size isn't an exact multiple of chunk size
             var SectorsInX = (map.TilesWide + Global.ChunkSize - 1) / Global.ChunkSize;
@@ -530,9 +522,7 @@ namespace TileMaster.Manager
                             // global index in row-major order (same as GenRow)
                             var globalId = globalY * map.TilesWide + globalX;
 
-                            var tile = MapDictionary[globalId];
-                            //if (!MapDictionary.TryGetValue(globalId, out var tile))
-                            //    continue; // defensive: skip missing entries
+                            var tile = tiles[globalId];
 
                             bool isEdgeTile = localX == 0 || localX == Global.ChunkSize - 1 || localY == 0 || localY == Global.ChunkSize - 1;
 
@@ -548,9 +538,6 @@ namespace TileMaster.Manager
                             {
                                 chunk.HasWater = true;
                             }
-
-                            // also update the master map entry
-                            MapDictionary[globalId].IsEdgeTile = isEdgeTile;
 
                             blockCount++;
                             localChunkCounter++;
