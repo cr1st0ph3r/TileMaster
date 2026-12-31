@@ -105,6 +105,7 @@ namespace TileMaster.Test
                 Assert.True(dungeon.Rooms.Count >= 12, $"only {dungeon.Rooms.Count} rooms");
                 Assert.True(dungeon.Rooms.Select(room => room.Prefab.Name).Distinct().Count() >= 6);
                 Assert.NotEmpty(dungeon.Chests);
+                Assert.NotNull(dungeon.Throne);
                 Assert.All(dungeon.Rooms, room => Assert.True(!room.Prefab.IsPassage || room.Used.Count >= 2));
 
                 var inside = FindInside(world, dungeon);
@@ -249,6 +250,10 @@ namespace TileMaster.Test
         [InlineData(Mobs.SkeletonArcher, TileType.DungeonBrick, 20, true)]
         [InlineData(Mobs.SkeletonArcher, TileType.DungeonBrick, 200, false)]
         [InlineData(Mobs.SkeletonArcher, TileType.Stone, 20, false)]
+        [InlineData(Mobs.SkeletonPyromancer, TileType.DungeonBrick, 20, true)]
+        [InlineData(Mobs.SkeletonPyromancer, TileType.Stone, 20, false)]
+        [InlineData(Mobs.SkeletonCryomancer, TileType.DungeonBrick, 20, true)]
+        [InlineData(Mobs.SkeletonCryomancer, TileType.Stone, 20, false)]
         public void OnlyItsOwnMobs_AppearInIt_InTheDark(Mobs type, TileType wall, byte light, bool appears)
         {
             const int GroundRow = 60;
@@ -347,6 +352,11 @@ namespace TileMaster.Test
                 Assert.Contains(map.containers.GetContainer(chest.ContainerId!.Value).Items.Values, slot => slot != null);
                 Assert.True(map.GetTileAt(place.X, place.Y + 2) is { IsSolid: true, IsSlope: false } && map.GetTileAt(place.X + 1, place.Y + 2) is { IsSolid: true, IsSlope: false });
             });
+            // The only throne of the dungeon is in the hall in the middle of it
+            var throne = map.GetTileAt(dungeon.Throne!.Value.X, dungeon.Throne.Value.Y);
+            Assert.Equal("Bone Throne", throne.PlacedItem?.Name);
+            Assert.True(dungeon.Rooms[0].Area.Contains(throne.X, throne.Y));
+            Assert.Equal(1, map.Chunks.SelectMany(chunk => chunk.Tiles).Count(tile => tile.PlacedItem?.Boss != null));
             int lights = dungeon.Lights.Count(place => map.GetTileAt(place.X, place.Y).PlacedItem?.IsLightSource == true);
             Assert.InRange(lights, 1, dungeon.Lights.Count - 1);
 

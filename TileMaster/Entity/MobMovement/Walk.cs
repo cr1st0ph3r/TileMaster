@@ -1,5 +1,6 @@
 ﻿using System;
 using Microsoft.Xna.Framework;
+using TileMaster.Entity.Enums;
 using TileMaster.Helper;
 
 namespace TileMaster.Entity.MobMovement
@@ -24,13 +25,17 @@ namespace TileMaster.Entity.MobMovement
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
             _jumpCooldown -= dt;
 
-            // It stands still to throw
-            float targetVelX = mob.IsThrowing ? 0f : GetDirection(mob, dt) * mob.MoveSpeed;
+            bool isCharging = mob.Action == MobAction.Charging;
+            // It stands still to throw, and for most of what else it can do
+            bool isBusy = mob.IsThrowing || mob.Action != MobAction.None;
+            float targetVelX = isBusy ? 0f : GetDirection(mob, dt) * mob.MoveSpeed;
             float accel = mob.IsOnSolidBlock ? 10f : 6f; // Faster on ground, slower in air
             mob.velocity.X = MathHelper.Lerp(mob.velocity.X, targetVelX, Math.Min(1f, accel * dt));
             if (targetVelX == 0 && Math.Abs(mob.velocity.X) < 1f) mob.velocity.X = 0f;
+            if (isCharging) mob.velocity.X = mob.ChargeDirection * mob.ChargeSpeed;
 
             DropTowardsTarget(mob);
+            if (mob.IsBoss && mob.IgnorePlatformsAbove > 0 && !HasRoom(mob, map, mob.GetRectangle().Bottom + Global.TileSize)) mob.IgnorePlatformsAbove = 0f;
             mob.IsOnSolidBlock = !InputHelper.HandleMovingDown(mob, map);
 
             if (!mob.IsOnSolidBlock && mob.velocity.Y < mob.MaxFallSpeed)
@@ -39,7 +44,11 @@ namespace TileMaster.Entity.MobMovement
             }
 
             bool hitWall = MoveHorizontally(mob, map, dt);
-            if (!mob.IsThrowing && (hitWall || !IsOnDetour && !IsKeepingDistance && IsTargetAbove(mob)))
+            if (isCharging)
+            {
+                if (hitWall) mob.RunIntoWall();
+            }
+            else if (!isBusy && (hitWall || !IsOnDetour && !IsKeepingDistance && IsTargetAbove(mob) && (!mob.IsBoss || CanJumpTowardsTarget(mob, map))))
             {
                 TryJump(mob);
             }
@@ -50,6 +59,42 @@ namespace TileMaster.Entity.MobMovement
             }
 
             mob.UpdateGridPosition(map);
+        }
+
+        /// <summary>
+        /// Whether a boss that walks could stand a bit higher or lower than it is without getting into an opening of the ceiling or the
+        /// floor, which are <see cref="WorldGeneration.DungeonOpening.Size"/> tiles wide. So it never leaves its hall through them.
+        /// </summary>
+        /// <param name="bottom">Where its feet would be, in world pixels.</param>
+        private static bool HasRoom(Mob mob, Map.Map map, int bottom)
+        {
+            Rectangle bounds = mob.GetRectangle();
+            int width = Math.Max(bounds.Width, (WorldGeneration.DungeonOpening.Size + 1) * Global.TileSize);
+            // Next to a wall there is only room on one side
+            foreach (int left in new[] { bounds.Center.X - width / 2, bounds.Left, bounds.Right - width })
+            {
+                if (IsFree(map, new Rectangle(left, bottom - bounds.Height, width, bounds.Height))) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Whether a boss has room where its jump would take it: next to its target, or as near as it gets if that is higher.</summary>
+        private static bool CanJumpTowardsTarget(Mob mob, Map.Map map)
+        {
+            int height = (int)(mob.JumpVelocity * mob.JumpVelocity / (2f * Entity.Gravity)) / Global.TileSize * Global.TileSize;
+            return HasRoom(mob, map, Math.Max(mob.Target.GetRectangle().Bottom, mob.GetRectangle().Bottom - height));
+        }
+
+        private static bool IsFree(Map.Map map, Rectangle area)
+        {
+            for (int y = area.Top / Global.TileSize; y <= (area.Bottom - 1) / Global.TileSize; y++)
+            {
+                for (int x = area.Left / Global.TileSize; x <= (area.Right - 1) / Global.TileSize; x++)
+                {
+                    if (map.GetTileAt(x, y)?.IsOccupied != false) return false;
+                }
+            }
+            return true;
         }
 
         private static bool IsTargetAbove(Mob mob)

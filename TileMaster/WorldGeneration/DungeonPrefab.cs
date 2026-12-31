@@ -28,6 +28,7 @@ namespace TileMaster.WorldGeneration
     /// <code>
     /// #  brick       .  open       =  wooden platform
     /// C  chest, all of its 2x2 tiles       T  light
+    /// B  bone throne, all of its 4x5 tiles, only in the hall that every dungeon starts with
     /// &lt; >  opening in the left or the right wall, 4 tiles high and right above the floor
     /// ^ v  opening in the ceiling or the floor, 4 tiles wide. The one in the floor gets platforms when it is used
     /// </code>
@@ -130,11 +131,11 @@ namespace TileMaster.WorldGeneration
             "<..................................>",
             "<..................................>",
             "#=========....========....=========#",
-            "#..................................#",
-            "<..................................>",
-            "<.....======..========..======.....>",
-            "<..................................>",
-            "<..................................>",
+            "#...............BBBB...............#",
+            "<...............BBBB...............>",
+            "<.......======..BBBB..======.......>",
+            "<...............BBBB...............>",
+            "<...............BBBB...............>",
             "################vvvv################"
         });
 

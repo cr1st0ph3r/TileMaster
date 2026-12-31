@@ -39,6 +39,8 @@ namespace TileMaster.Model
                 player => player.Records.CountKinds(OfFamily(MobFamily.Zombie)), () => OfFamily(MobFamily.Zombie).Count()),
             new Achievement("Meltdown", "Meltdown", "Defeat an evil snowman",
                 player => player.Records.Defeated.GetValueOrDefault((int)Mobs.EvilSnowman), () => 1),
+            new Achievement("Regicide", "Regicide", "Defeat the skeleton king",
+                player => player.Records.Defeated.GetValueOrDefault((int)Mobs.SkeletonKing), () => 1),
             new Achievement("MonsterHunter", "Monster Hunter", "Defeat 100 enemies",
                 player => player.Records.CountDefeated(Enemies), () => 100),
             new Achievement("Explorer", "Explorer", "Visit every biome, also those in the caves",

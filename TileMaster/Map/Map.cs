@@ -271,9 +271,13 @@ namespace TileMaster.Map
             return null;
         }
 
-        /// <summary>Whether the item placed at a tile is working, like a furnace that is making something or a campfire that burns.</summary>
+        /// <summary>Whether the boss of a placed throne is not on it, set by <see cref="Manager.MobManager"/>. Null while there are no mobs.</summary>
+        public Func<Tile, bool> IsThroneEmpty { get; set; }
+
+        /// <summary>Whether the item placed at a tile is working, like a furnace that is making something, a campfire that burns or a throne with its boss.</summary>
         public bool IsPlacedItemActive(Tile tile) => tile.PlacedItem?.GivesWarmth == true
             ? !IsFireOut(tile)
+            : tile.PlacedItem?.Boss != null ? IsThroneEmpty?.Invoke(tile) != true
             : tile.PlacedItem?.InteractionType == InteractionType.Processing && stations.IsWorking(tile.ContainerId);
 
         /// <summary>Whether water covers the bottom of a placed fire, where the wood is. Lava doesn't count.</summary>
@@ -792,6 +796,26 @@ namespace TileMaster.Map
             return ClearPlacedItem(tile);
         }
 
+        /// <summary>Makes a placed item disappear, whatever it is made of.</summary>
+        /// <param name="x">Of its top left tile, like <paramref name="y"/>.</param>
+        /// <returns>False while a part of it is not loaded. Then nothing changes.</returns>
+        public bool RemovePlacedItem(int x, int y)
+        {
+            var tile = GetTileAt(x, y);
+            if (tile == null) return false;
+            if (tile.PlacedItem == null) return true; // already gone
+
+            for (int column = 0; column < tile.PlacedItem.Width; column++)
+            {
+                for (int row = 0; row < tile.PlacedItem.Height; row++)
+                {
+                    if (GetTileAt(x + column, y + row) == null) return false;
+                }
+            }
+            ClearPlacedItem(tile);
+            return true;
+        }
+
         /// <summary>Takes away the item at a tile, whatever holds it.</summary>
         /// <param name="tile">The top left tile of the item.</param>
         private Item ClearPlacedItem(Tile tile)
@@ -868,6 +892,7 @@ namespace TileMaster.Map
                 var master = GetMasterTile(tile);
                 // It can also be gone with another one, like the rest of a tree
                 if (master == null || (master.PlacedItem == null && master.TileId == (int)TileType.Air)) continue;
+                if (master.PlacedItem?.IsUnbreakable == true) continue;
                 if (master.PlacedItem != null && containers.HasItems(master.ContainerId)) continue;
                 if (master.PlacedItem == null && Global.ReferenceTiles[master.TileId].RequiredToolPower > explosive.MiningPower) continue;
 
@@ -957,6 +982,12 @@ namespace TileMaster.Map
                 if (targetTile.MultiTileOffset != Point.Zero)
                 {
                     masterTile = GetTileAt(targetTile.X + targetTile.MultiTileOffset.X, targetTile.Y + targetTile.MultiTileOffset.Y);
+                }
+
+                if (masterTile?.PlacedItem?.IsUnbreakable == true)
+                {
+                    Notify($"Nothing can break the {masterTile.PlacedItem.Name.ToLower()}.", Color.Yellow, 1.7f);
+                    return droppedItems;
                 }
 
                 // Mining a chest would destroy what is inside

@@ -76,7 +76,7 @@ namespace TileMaster.Entity
         /// <summary>What a throw does before the difficulty, at the level of the mob.</summary>
         public int ThrowPower { get; private set; }
 
-        /// <summary>What flies when it throws. Only for its looks and its name: it is not in Items.json.</summary>
+        /// <summary>What flies when it throws. Only for its looks and its name: it is not in Items.json, unless it is the book of a <see cref="MobThrow.Spell"/>.</summary>
         public Item ThrownItem { get; private set; }
 
         /// <summary>Seconds it stands still with the arm up before it lets go.</summary>
@@ -93,6 +93,46 @@ namespace TileMaster.Entity
 
         /// <summary>Whether what it throws could reach its target now: near enough, and with no block in between. Only kept for those with a <see cref="MobThrow.KeepDistance"/>, by <see cref="MobManager"/>.</summary>
         public bool HasTargetInSight { get; set; }
+
+        /// <summary>See <see cref="ReferenceMob.Swing"/>.</summary>
+        public MobSwing Swing { get; private set; }
+
+        /// <summary>See <see cref="ReferenceMob.Charge"/>.</summary>
+        public MobCharge Charge { get; private set; }
+
+        /// <summary>What running into the player does before the difficulty, at the level of the mob.</summary>
+        public int ChargePower { get; private set; }
+
+        /// <summary>See <see cref="ReferenceMob.Rage"/>.</summary>
+        public MobRage Rage { get; private set; }
+
+        /// <summary>Whether it has so little health left that its <see cref="Rage"/> started.</summary>
+        public bool IsEnraged => Rage != null && Health <= MaxHealth * Rage.BelowHealth;
+
+        /// <summary>Whether the player was already told that it <see cref="IsEnraged"/>. Kept by <see cref="MobManager"/>.</summary>
+        public bool HasShownRage { get; set; }
+
+        /// <summary>What it is doing besides walking. <see cref="MobManager"/> decides what comes next.</summary>
+        public MobAction Action { get; private set; }
+        private float _actionTimeLeft;
+
+        /// <summary>Seconds until it can hit with its weapon, or charge, again. Kept by <see cref="MobManager"/>.</summary>
+        public float SwingCooldown { get; set; }
+        public float ChargeCooldown { get; set; }
+
+        /// <summary>The side it charges to: -1 for left, 1 for right.</summary>
+        public int ChargeDirection => _facingLeft ? -1 : 1;
+
+        public float ChargeSpeed => Charge.Speed * (IsEnraged ? Rage.SpeedFactor : 1f);
+
+        /// <summary>The tile, the top left one, of the throne it got up from, or null. The throne is gone once it is defeated.</summary>
+        public Point? Throne { get; set; }
+
+        private float _knockbackFactor = 1f;
+
+        // Only the burning eyes of all its sprites, side by side, and where those of each animation start
+        private Texture2D _eyes;
+        private readonly Dictionary<Animation, int> _eyeFrames = new Dictionary<Animation, int>();
 
         /// <summary>See <see cref="ReferenceMob.IsBoss"/>.</summary>
         public bool IsBoss { get; private set; }
@@ -171,8 +211,17 @@ namespace TileMaster.Entity
             if (Throw != null)
             {
                 ThrowPower = LevelRules.GetMobAttack(Throw.Damage, level);
-                ThrownItem = new Item { Name = Throw.Name, AmmoType = Throw.AmmoType, Texture = content?.Load<Texture2D>($"Entities/{reference.Name}/{Throw.Name}") };
+                ThrownItem = Throw.Spell != null ? Global.ReferenceItems[Throw.SpellId] : new Item { Name = Throw.Name, AmmoType = Throw.AmmoType, Texture = content?.Load<Texture2D>($"Entities/{reference.Name}/{Throw.Name}") };
             }
+            Swing = reference.Swing;
+            Charge = reference.Charge;
+            if (Charge != null)
+            {
+                ChargePower = LevelRules.GetMobAttack(Charge.Damage, level);
+                ChargeCooldown = Charge.Interval;
+            }
+            Rage = reference.Rage;
+            _knockbackFactor = reference.KnockbackFactor;
             IsBoss = reference.IsBoss;
             Summon = reference.Summon;
             SummonCooldown = Summon?.Interval ?? 0f;
@@ -228,6 +277,28 @@ namespace TileMaster.Entity
                 _animations.Add("Throw", new Animation(content.Load<Texture2D>($"Entities/{reference.Name}/Throw"), 1));
             }
 
+            if (Swing != null)
+            {
+                foreach (string pose in new[] { "Raise", "Swing" }) _animations.Add(pose, new Animation(content.Load<Texture2D>($"Entities/{reference.Name}/{pose}"), 1));
+            }
+            if (Charge != null)
+            {
+                _animations.Add("Charge", new Animation(content.Load<Texture2D>($"Entities/{reference.Name}/Charge"), WalkFrames, reference.WalkFrameSpeed / 2f));
+                foreach (string pose in new[] { "Brace", "Stunned" }) _animations.Add(pose, new Animation(content.Load<Texture2D>($"Entities/{reference.Name}/{pose}"), 1));
+            }
+            if (Rage != null)
+            {
+                // The eyes of the damage sprite are those of the one standing
+                _eyes = content.Load<Texture2D>($"Entities/{reference.Name}/Eyes");
+                int frame = 0;
+                foreach (string name in new[] { "Idle", "Walk", "Charge", "Raise", "Swing", "Brace", "Stunned" })
+                {
+                    if (!_animations.TryGetValue(name, out var animation)) continue;
+                    _eyeFrames.Add(animation, frame);
+                    frame += animation.FrameCount;
+                }
+            }
+
             _animationManager = new AnimationManager(_animations["Idle"]);
         }
 
@@ -236,6 +307,7 @@ namespace TileMaster.Entity
             // Only for this step, so that the end of an effect needs no undoing
             float ownSpeed = MoveSpeed;
             foreach (var effect in EffectRules) MoveSpeed *= effect.SpeedFactor;
+            if (IsEnraged) MoveSpeed *= Rage.SpeedFactor;
             Movement.Move(gameTime, this, map);
             MoveSpeed = ownSpeed;
             base.Update(gameTime, map);
@@ -245,7 +317,7 @@ namespace TileMaster.Entity
             HurtByTiles(gameTime, map);
             UpdateIdleSound(gameTime);
             // It may still slide while it throws to the other side
-            if (velocity.X != 0 && !IsThrowing) _facingLeft = velocity.X < 0;
+            if (velocity.X != 0 && !IsThrowing && Action == MobAction.None) _facingLeft = velocity.X < 0;
             if (_animationManager != null) UpdateAnimation(gameTime);
         }
 
@@ -278,6 +350,43 @@ namespace TileMaster.Entity
             return true;
         }
 
+        /// <summary>Starts to do something else.</summary>
+        /// <param name="target">Whom it turns to, or null to stay as it is.</param>
+        public void StartAction(MobAction action, float seconds, Entity target = null)
+        {
+            Action = action;
+            _actionTimeLeft = seconds;
+            if (target != null) _facingLeft = target.GetRectangle().Center.X < GetRectangle().Center.X;
+        }
+
+        /// <returns>What it finished doing now, or null.</returns>
+        public MobAction? UpdateAction(float dt)
+        {
+            if (Action == MobAction.None) return null;
+
+            _actionTimeLeft -= dt;
+            if (_actionTimeLeft > 0) return null;
+
+            var finished = Action;
+            Action = MobAction.None;
+            return finished;
+        }
+
+        /// <summary>Called when a wall ends its charge.</summary>
+        public void RunIntoWall()
+        {
+            StartAction(MobAction.Stunned, Charge.StunSeconds);
+            MakeSound(Sound.HumanoidFall);
+        }
+
+        /// <summary>Raises <see cref="SoundMade"/>.</summary>
+        public void MakeSound(Sound sound) => SoundMade?.Invoke(this, sound);
+
+        public override void ApplyKnockback(Vector2 knockback)
+        {
+            if (_knockbackFactor > 0) base.ApplyKnockback(knockback * _knockbackFactor);
+        }
+
         /// <summary>Falls are only heard. They don't hurt mobs.</summary>
         protected override void OnFell(float height)
         {
@@ -308,11 +417,28 @@ namespace TileMaster.Entity
 
         protected override void HurtByEffects(int damage) => LoseHealth(damage, Vector2.Zero);
 
+        /// <summary>The sprite of what it is doing, or null when it only walks or stands.</summary>
+        private Animation GetActionAnimation() => Action switch
+        {
+            MobAction.RaisingSword => _animations["Raise"],
+            MobAction.Swinging => _animations["Swing"],
+            MobAction.Waking or MobAction.Bracing => _animations["Brace"],
+            MobAction.Charging => _animations["Charge"],
+            MobAction.Stunned => _animations["Stunned"],
+            _ => null
+        };
+
         private void UpdateAnimation(GameTime gameTime)
         {
-            if (_damageTimer > 0)
+            if (_damageTimer > 0) _damageTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+            // Also right after a hit, or the player couldn't see the warnings
+            if (GetActionAnimation() is Animation action)
             {
-                _damageTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                _animationManager.Play(action);
+            }
+            else if (_damageTimer > 0)
+            {
                 if (_animations.ContainsKey("Damage"))
                 {
                     _animationManager.Play(_animations["Damage"]);
@@ -348,6 +474,11 @@ namespace TileMaster.Entity
             // Behind the body, so the hand covers the handle
             DrawHeldItem(spriteBatch, light);
             base.Draw(spriteBatch, light);
+            if (_eyes == null || !IsEnraged) return;
+
+            // They burn, also in the dark
+            _animationManager.DrawOverlay(spriteBatch, _eyes, Color.White, CanFlip && IsFacingLeft ? SpriteEffects.FlipHorizontally : SpriteEffects.None, DrawOffset,
+                _eyeFrames.GetValueOrDefault(_animationManager.CurrentAnimation));
         }
 
         private void DrawHeldItem(SpriteBatch spriteBatch, Color light)

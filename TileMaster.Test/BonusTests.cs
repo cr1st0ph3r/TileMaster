@@ -34,6 +34,7 @@ namespace TileMaster.Test
             [nameof(Bonuses.AttackerDamage)] = new() { AttackerDamage = 3 },
             [nameof(Bonuses.Damage)] = new() { Damage = 2 },
             [nameof(Bonuses.BonusDamage)] = new() { BonusDamage = new() { [MobFamily.Slime] = 4 } },
+            [nameof(Bonuses.FamilyDefense)] = new() { FamilyDefense = new() { [MobFamily.Skeleton] = 4 } },
             [nameof(Bonuses.MeleeDamage)] = new() { MeleeDamage = 2 },
             [nameof(Bonuses.MeleeDamageFactor)] = new() { MeleeDamageFactor = 1.5f },
             [nameof(Bonuses.RangedDamage)] = new() { RangedDamage = 2 },

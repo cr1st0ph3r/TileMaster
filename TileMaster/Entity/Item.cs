@@ -120,6 +120,10 @@ namespace TileMaster.Entity
         /// The tool power it takes to pick the item up once placed. Blocks have theirs in Tiles.json.
         /// </summary>
         public int Hardness { get; set; } = 100;
+        /// <summary>For placed items: whether nothing can break it, neither tools nor bombs.</summary>
+        public bool IsUnbreakable { get; set; }
+        /// <summary>For thrones: the name in Mobs.json of the boss that sits on it. <see cref="ActiveTextureName"/> is the boss, drawn while it sits there.</summary>
+        public string Boss { get; set; }
         /// <summary>
         /// For placeable items, this value should state how many tiles the item occupies in width.
         /// </summary>

@@ -313,7 +313,15 @@ namespace TileMaster.Data
                     if (!(thrown.Interval > 0)) throw InvalidThrow("Interval must be above 0.");
                     if (!(thrown.MinDistance >= 0 && thrown.MaxDistance > thrown.MinDistance)) throw InvalidThrow("MaxDistance must be above MinDistance, and neither below 0.");
                     if (!(thrown.KeepDistance >= 0 && thrown.KeepDistance < thrown.MaxDistance)) throw InvalidThrow("KeepDistance must be below MaxDistance, and not below 0.");
+                    if (thrown.Spell != null)
+                    {
+                        thrown.SpellId = items.FirstOrDefault(i => i.Name == thrown.Spell && i.ManaCost > 0)?.Id ?? throw InvalidThrow($"there is no book of spells \"{thrown.Spell}\".");
+                    }
                 }
+                if (mob.Swing is MobSwing swing && !(swing.Reach > 0 && swing.Interval > 0 && swing.WindUp > 0)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the Reach, Interval and WindUp of Swing must be above 0.");
+                if (mob.Charge is MobCharge charge && !(charge.Damage > 0 && charge.Speed > 0 && charge.Interval > 0 && charge.WindUp > 0 && charge.StunSeconds > 0)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": all of Charge must be above 0.");
+                if (mob.Rage is MobRage rage && !(rage.BelowHealth > 0 && rage.BelowHealth < 1 && rage.SpeedFactor > 0)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the BelowHealth of Rage must be between 0 and 1, and its SpeedFactor above 0.");
+                if (mob.Summon?.OnlyEnraged == true && mob.Rage == null) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": it would never call for help, because Summon is OnlyEnraged and it has no Rage.");
                 if (mob.Summon is MobSummon summon)
                 {
                     Exception InvalidSummon(string problem) => new System.IO.InvalidDataException($"Mob \"{mob.Name}\", Summon: {problem}");

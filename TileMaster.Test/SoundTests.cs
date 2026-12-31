@@ -135,7 +135,7 @@ namespace TileMaster.Test
             // Not all are named so, like the Slime Slayer
             static bool IsSword(Entity.Item item) => item.IsWeapon && !item.IsRangedWeapon;
             var items = DataLoader.LoadItems(null).Where(item => item.SwingTime > 0).ToList();
-            Assert.Equal(8, items.Count(IsSword));
+            Assert.Equal(9, items.Count(IsSword));
             foreach (var item in items)
             {
                 var player = new Player();

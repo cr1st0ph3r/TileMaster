@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Model;
@@ -19,19 +20,27 @@ namespace TileMaster.UI
         public static MobDetails For(ReferenceMob mob, IReadOnlyList<Item> items, Difficulty difficulty, Age age)
         {
             var rules = DifficultyRules.Of(difficulty);
-            return new MobDetails(GetStats(mob, rules), GetDrops(mob, items, rules, age));
+            return new MobDetails(GetStats(mob, items, rules), GetDrops(mob, items, rules, age));
         }
 
-        private static List<string> GetStats(ReferenceMob mob, DifficultyRules rules)
+        private static List<string> GetStats(ReferenceMob mob, IReadOnlyList<Item> items, DifficultyRules rules)
         {
             var stats = new List<string>
             {
                 $"Health {mob.Health}, attack {rules.GetDamage(mob.AttackPower)}, defense {mob.Defense}",
-                $"Found: {DescribePlace(mob.Spawn)}"
+                $"Found: {(items.FirstOrDefault(item => item.Boss == mob.Name) is Item throne ? $"asleep on a {throne.Name.ToLowerInvariant()}" : DescribePlace(mob.Spawn))}"
             };
             if (mob.HitDebuff != null) stats.Add(DescribeDebuff(mob.HitDebuff));
-            if (mob.Throw != null) stats.Add($"{(mob.Throw.AmmoType != AmmoType.None ? "Shoots" : "Throws")}: {mob.Throw.Name} ({rules.GetDamage(mob.Throw.Damage)} damage)");
-            if (mob.Summon != null) stats.Add($"Calls: {string.Join(", ", mob.Summon.Mobs)}");
+            if (mob.Throw != null)
+            {
+                string verb = mob.Throw.Spell != null ? "Casts" : mob.Throw.AmmoType != AmmoType.None ? "Shoots" : "Throws";
+                stats.Add($"{verb}: {mob.Throw.Name} ({rules.GetDamage(mob.Throw.Damage)} damage)");
+                if (mob.Throw.Spell != null && items[mob.Throw.SpellId].HitDebuff is HitDebuff debuff) stats.Add(DescribeDebuff(debuff));
+            }
+            if (mob.Swing != null) stats.Add($"Swings a sword that reaches {mob.Swing.Reach.ToString("0.#", CultureInfo.InvariantCulture)} tiles");
+            if (mob.Charge != null) stats.Add($"Charges ({rules.GetDamage(mob.Charge.Damage)} damage), but walls stun it");
+            if (mob.Rage != null) stats.Add($"Faster below {ToPercent(mob.Rage.BelowHealth)} health");
+            if (mob.Summon != null) stats.Add($"Calls{(mob.Summon.OnlyEnraged ? " then" : "")}: {string.Join(", ", mob.Summon.Mobs)}");
             if (mob.Flies) stats.Add("Flies");
             if (mob.ImmuneToLava) stats.Add("Immune to lava and fire");
             if (mob.ImmuneToContactDamage) stats.Add("Immune to cacti");

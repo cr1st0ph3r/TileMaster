@@ -364,6 +364,7 @@ namespace TileMaster
             };
             actions = new PlayerActions(map, player, projectiles, bombs);
             actions.BookOpened += _mainPanel.ShowBook;
+            actions.ThroneTouched += mobManager.Wake;
             commands = new CommandManager(map, player, mobManager);
             achievements = new AchievementManager(map, player);
             achievements.Unlocked += achievement =>

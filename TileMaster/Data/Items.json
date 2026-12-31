@@ -2071,5 +2071,49 @@
     "IsTile": true,
     "TileId": 101,
     "UseTime": 200
+  },
+  {
+    "Id": 185,
+    "Name": "Bone Throne",
+    "TextureName": "BoneThrone",
+    "ActiveTextureName": "BoneThroneKing",
+    "UIIcon": "UIBoneThrone",
+    "Description": "It took a whole court to build it.",
+    "Boss": "Skeleton King",
+    "IsPlaceable": true,
+    "IsInteractive": true,
+    "InteractionType": 5,
+    "Width": 4,
+    "Height": 5,
+    "IsUnbreakable": true
+  },
+  {
+    "Id": 186,
+    "Name": "King's Greatsword",
+    "Age": "Iron",
+    "TextureName": "KingsGreatsword",
+    "UIIcon": "UIKingsGreatsword",
+    "Description": "Made for someone twice your size. It takes a while to swing, and a while to get out of its way.",
+    "StackSize": 1,
+    "IsTool": true,
+    "IsWeapon": true,
+    "ToolAction": 3,
+    "WeaponDamage": 40,
+    "WeaponKnockback": 6,
+    "UseTime": 600,
+    "SwingTime": 450
+  },
+  {
+    "Id": 187,
+    "Name": "Crown of the Skeleton King",
+    "Quality": "Rare",
+    "Age": "Iron",
+    "TextureName": "CrownOfTheSkeletonKing",
+    "UIIcon": "UICrownOfTheSkeletonKing",
+    "Description": "His subjects still hesitate before they raise a sword against it.",
+    "StackSize": 1,
+    "EquipmentType": "Head",
+    "Defense": 2,
+    "FamilyDefense": { "Skeleton": 6 }
   }
 ]

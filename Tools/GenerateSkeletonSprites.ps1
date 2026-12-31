@@ -1,5 +1,6 @@
 # Generates the sprites of the skeletons of the dungeon: the armored one, a skull in a big open helmet and bones in old plates of steel
 # and bronze, the archer, with a hood, a bow and a quiver over bare ribs, and the casters of fire and ice, with a pointed hat, a robe and a staff.
+# Also their king, his throne, his sword and his crown, see the end.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateSkeletonSprites.ps1
 # Sprites face right, like every other mob.
 #
@@ -57,8 +58,10 @@ function Add-Limb($bitmap, [object[]]$pieces) {
             $from, $to, $radius, $tones = $piece
             $dx = $to[0] - $from[0]; $dy = $to[1] - $from[1]
             $squaredLength = [Math]::Max(0.0001, $dx * $dx + $dy * $dy)
-            for ($y = 0; $y -lt $bitmap.Height; $y++) {
-                for ($x = 0; $x -lt $bitmap.Width; $x++) {
+            $reach = $radius + 2
+            $lastX = [Math]::Min($bitmap.Width - 1, [Math]::Max($from[0], $to[0]) + $reach); $lastY = [Math]::Min($bitmap.Height - 1, [Math]::Max($from[1], $to[1]) + $reach)
+            for ($y = [int][Math]::Max(0.0, [Math]::Floor([Math]::Min($from[1], $to[1]) - $reach)); $y -le $lastY; $y++) {
+                for ($x = [int][Math]::Max(0.0, [Math]::Floor([Math]::Min($from[0], $to[0]) - $reach)); $x -le $lastX; $x++) {
                     $px = $x + 0.5 - $from[0]; $py = $y + 0.5 - $from[1]
                     $along = [Math]::Max(0.0, [Math]::Min(1.0, ($px * $dx + $py * $dy) / $squaredLength))
                     $ox = $px - $along * $dx; $oy = $py - $along * $dy
@@ -413,4 +416,320 @@ foreach ($name in 'Armored Skeleton', 'Skeleton Archer', 'Skeleton Pyromancer', 
         'kvvk.......kmmkk.',
         'uv..........kk...')
     Save-Sprite $arrow (Join-Path $OutDir 'Bone Arrow.png')
+}
+
+# The king of the skeletons, his throne, and what he leaves ------------------------------------------------------------------------------
+# He is made of the same pieces, twice as large, so his joints are twice as far apart. All his poses have the same frame.
+#
+# Skeleton King.png, Damage.png, Walk.png   like the others
+# Charge.png      8 frames, running with the head down
+# Raise.png       the sword over the head, before a blow, and Swing.png, right after it
+# Brace.png       the head down, before a charge
+# Stunned.png     leaning on the sword
+# Eyes.png        only the burning eyes, for the second half of the fight: one frame for each of those above, in this order without Damage
+# Items\Bone Throne\BoneThrone.png, BoneThroneKing.png   the empty throne, and the king on it, which is drawn over it
+$colors['r'] = New-Color 206 44 56      # ruby
+$colors['u'] = New-Color 52 16 32; $colors['v'] = New-Color 94 26 46; $colors['y'] = New-Color 140 46 62
+$colors['e'] = New-Color 214 40 24; $colors['f'] = New-Color 255 128 40; $colors['i'] = New-Color 255 236 160
+
+# Twice as large, with the corners smoothed (Scale2x)
+function Get-Doubled([string[]]$rows) {
+    $height = $rows.Count
+    for ($y = 0; $y -lt $height; $y++) {
+        $upper = [System.Text.StringBuilder]::new(); $lower = [System.Text.StringBuilder]::new()
+        $width = $rows[$y].Length
+        for ($x = 0; $x -lt $width; $x++) {
+            $p = $rows[$y][$x]
+            $a = if ($y -gt 0) { $rows[$y - 1][$x] } else { [char]'.' }
+            $d = if ($y -lt $height - 1) { $rows[$y + 1][$x] } else { [char]'.' }
+            $c = if ($x -gt 0) { $rows[$y][$x - 1] } else { [char]'.' }
+            $b = if ($x -lt $width - 1) { $rows[$y][$x + 1] } else { [char]'.' }
+            [void]$upper.Append($(if ($c -ceq $a -and $c -cne $d -and $a -cne $b) { $a } else { $p }))
+            [void]$upper.Append($(if ($a -ceq $b -and $a -cne $c -and $b -cne $d) { $b } else { $p }))
+            [void]$lower.Append($(if ($d -ceq $c -and $d -cne $b -and $c -cne $a) { $c } else { $p }))
+            [void]$lower.Append($(if ($b -ceq $d -and $b -cne $a -and $d -cne $c) { $d } else { $p }))
+        }
+        $upper.ToString(); $lower.ToString()
+    }
+}
+
+$crown = @(
+    '......kk.......kk......kk....',
+    '.....kggk.....kggk....kggk...',
+    '.....kwgk.....kwgk....kwgk...',
+    '..kk.kggbk...kkgbkk...kgbk.k.',
+    '.kggkkgggkk.kkgggbkk.kggbkkgk',
+    '.kwgbkgggbkkkggggbbkkgggbkgbk',
+    '.kggbbggggbbggwgggbbggggbbgbk',
+    '.kgggggkkgggggkkggggggkkggbdk',
+    '.kbggwkrrkgwgkrrkggwgkrrkgbdk',
+    '.kbgggkrrkgggkrrkggggkrrkbbdk',
+    '.kdbbbbkkbbbbbkkbbbbbbkkbbddk',
+    '.kkddddddddddddddddddddddddkk',
+    '...kkkkkkkkkkkkkkkkkkkkkkkk..')
+
+$bigHead = Get-Doubled $head
+$bigTorso = Get-Doubled $torso
+$bigPauldron = Get-Doubled $pauldron
+$KingWidth = 160
+$KingHeight = 136
+$BladeLength = 58
+
+function Add-KingLeg($bitmap, [double[]]$hip, [double[]]$leg, [bool]$isNear) {
+    $knee = Get-End $hip $leg[0] (2 * $Thigh)
+    $shinAngle = $leg[0] - $leg[1]
+    $ankle = Get-End $knee $shinAngle (2 * $Shin)
+    $toe = Get-End $ankle ($shinAngle * 0.8 + 90) 7.5
+    Add-Limb $bitmap @(
+        @($hip, $knee, 2.2, $(if ($isNear) { 'ccn' } else { 'nsx' })),
+        @((Get-End $hip $leg[0] 1), (Get-End $hip $leg[0] 8), 4.2, $(if ($isNear) { 'lms' } else { 'sxx' })),
+        @($knee, $ankle, 1.8, $(if ($isNear) { 'ccn' } else { 'nsx' })),
+        @($ankle, $toe, 3.0, $(if ($isNear) { 'lms' } else { 'sxx' })),
+        @((Get-End $knee $shinAngle 4), (Get-End $knee $shinAngle 9), 3.9, $(if ($isNear) { 'hlm' } else { 'msx' })),
+        @($knee, $knee, 3.6, $(if ($isNear) { 'cgb' } else { 'bdd' })))
+}
+
+function Get-Hand([double[]]$shoulder, [double[]]$arm) { return , (Get-End (Get-End $shoulder $arm[0] 11) ($arm[0] + $arm[1]) 14) }
+
+function Add-KingArm($bitmap, [double[]]$shoulder, [double[]]$arm, [bool]$isNear) {
+    $elbow = Get-End $shoulder $arm[0] 11
+    $angle = $arm[0] + $arm[1]
+    Add-Limb $bitmap @(
+        @($shoulder, $elbow, 2.0, $(if ($isNear) { 'ccn' } else { 'nsx' })),
+        @((Get-End $elbow $angle 14), (Get-End $elbow $angle 14), 3.9, $(if ($isNear) { 'whm' } else { 'msx' })),
+        @((Get-End $elbow $angle 3), (Get-End $elbow $angle 10), 3.5, $(if ($isNear) { 'gbd' } else { 'bdx' })))
+}
+
+# From the hand to the tip. The angle is like those of the limbs
+function Add-Greatsword($bitmap, [double[]]$hand, [double]$angle, [double]$length, [double]$size = 1) {
+    $guard = Get-End $hand $angle (5 * $size)
+    $tip = Get-End $hand $angle $length
+    Add-Limb $bitmap @(
+        @((Get-End $hand ($angle + 180) (7 * $size)), $guard, (1.3 * $size), 'bdd'),
+        @((Get-End $hand ($angle + 180) (8 * $size)), (Get-End $hand ($angle + 180) (8 * $size)), (2.3 * $size), 'gbr'),
+        @($guard, (Get-End $hand $angle ($length - 9 * $size)), (3.3 * $size), 'hlm'),
+        @((Get-End $hand $angle ($length - 10 * $size)), (Get-End $hand $angle ($length - 4 * $size)), (2.4 * $size), 'hlm'),
+        @((Get-End $hand $angle ($length - 5 * $size)), $tip, (1.2 * $size), 'whl'),
+        @((Get-End $guard ($angle + 90) (7.5 * $size)), (Get-End $guard ($angle - 90) (7.5 * $size)), (1.5 * $size), 'gbd'))
+    # The groove along the blade, and notches of old battles
+    for ($i = 8 * $size; $i -lt $length - 12 * $size; $i += 0.5) {
+        $point = Get-End $hand $angle $i
+        Set-Letter $bitmap ([int][Math]::Floor($point[0])) ([int][Math]::Floor($point[1])) 's'
+    }
+}
+
+# Torn at the end. $sway: how far its end goes to the back
+function Add-Cape($bitmap, [double]$left, [double]$top, [double]$length, [double]$sway) {
+    $tears = 0, 3, 7, 2, 0, 5, 10, 6, 1, 0, 4, 8, 3, 0, 2, 6, 11, 5, 1, 0, 3, 7, 4, 0, 2, 5, 9, 3, 0, 1
+    $width = 24
+    foreach ($isOutline in $true, $false) {
+        for ($column = 0; $column -lt $width; $column++) {
+            for ($row = 0; $row -lt $length - $tears[$column]; $row += 0.5) {
+                $part = $row / $length
+                $x = $left + $column * (1 + 0.15 * $part) - $sway * $part * $part - 3 * $part
+                if ($isOutline) {
+                    foreach ($side in @(-1, 0), @(1, 0), @(0, 1), @(0, -1)) { Set-Letter $bitmap ([int][Math]::Floor($x + $side[0])) ([int][Math]::Floor($top + $row + $side[1])) 'k' }
+                    continue
+                }
+                $fold = [Math]::Sin($column * 0.9 + $part * 1.5)
+                Set-Letter $bitmap ([int][Math]::Floor($x)) ([int][Math]::Floor($top + $row)) $(if ($fold -gt 0.45) { 'y' } elseif ($fold -gt -0.4) { 'v' } else { 'u' })
+            }
+        }
+    }
+}
+
+function Add-BurningEyes($bitmap, [double]$left, [double]$top) {
+    foreach ($eye in @(20, 25), @(35, 26)) {
+        $x = $left + $eye[0]; $y = $top + $eye[1]
+        # Flames go up and back
+        Add-Glow $bitmap ($x - 1) ($y - 2) 2.6 'e'
+        Add-Glow $bitmap ($x - 3) ($y - 5) 1.5 'e'
+        Add-Glow $bitmap ($x - 4) ($y - 8) 0.8 'e'
+        Add-Glow $bitmap $x $y 2.4 'f'
+        Add-Glow $bitmap $x $y 1.2 'i'
+    }
+}
+
+function Add-Glow($bitmap, [double]$x, [double]$y, [double]$radius, [string]$letter) {
+    for ($row = [int][Math]::Floor($y - $radius); $row -le $y + $radius; $row++) {
+        for ($column = [int][Math]::Floor($x - $radius); $column -le $x + $radius; $column++) {
+            if (($column + 0.5 - $x) * ($column + 0.5 - $x) + ($row + 0.5 - $y) * ($row + 0.5 - $y) -le $radius * $radius) { Set-Letter $bitmap $column $row $letter }
+        }
+    }
+}
+
+# Returns the sprite, and that of the eyes alone, in a frame of the same size
+# $bow: how far the head is to the front and down. $isCarried: whether the sword goes behind the head
+function New-King([hashtable]$pose, [int]$width = $KingWidth, [int]$height = $KingHeight, [double]$middle = $KingWidth / 2, $hipY = $null) {
+    $bitmap = [System.Drawing.Bitmap]::new($width, $height)
+    $eyes = [System.Drawing.Bitmap]::new($width, $height)
+    $near = [double[]]$pose.NearLeg; $far = [double[]]$pose.FarLeg
+    $bow = if ($pose.Bow) { $pose.Bow } else { @(0, 0) }
+    $lean = $bow[0] / 2
+    if ($null -eq $hipY) { $hipY = $height - 2 * [Math]::Max((Get-FootDepth $near), (Get-FootDepth $far)) }
+    $top = [int][Math]::Round($hipY - 24 + $bow[1] / 3)
+    $left = [int][Math]::Round($middle - 40)
+    $nearShoulder = @(($left + 28 + $lean), ($top + 8))
+    $farShoulder = @(($left + 48 + $lean), ($top + 7))
+    $hand = Get-Hand $nearShoulder $pose.NearArm
+
+    if ($pose.Cape -ne 0) { Add-Cape $bitmap ($left + 20 + $lean) ($top + 3) $pose.Cape $pose.Sway }
+    Add-KingArm $bitmap $farShoulder $pose.FarArm $false
+    Add-KingLeg $bitmap @(($left + 42), $hipY) $far $false
+    Add-KingLeg $bitmap @(($left + 36), $hipY) $near $true
+    Add-Rows $bitmap ($left + 24 + [int]$lean) $top $bigTorso
+    if ($pose.IsCarried) { Add-Greatsword $bitmap $hand $pose.Sword $BladeLength 1.3 }
+    $headLeft = $left + 22 + $bow[0]; $headTop = $top - 40 + $bow[1]
+    Add-Rows $bitmap $headLeft $headTop $bigHead
+    Add-Rows $bitmap ($headLeft + 5) ($headTop - 6) $crown
+    if (-not $pose.IsCarried) { Add-Greatsword $bitmap $hand $pose.Sword $(if ($pose.Blade) { $pose.Blade } else { $BladeLength }) 1.3 }
+    Add-KingArm $bitmap $nearShoulder $pose.NearArm $true
+    Add-Rows $bitmap ($left + 18 + [int]$lean) $top $bigPauldron
+    Add-BurningEyes $eyes $headLeft $headTop
+    return $bitmap, $eyes
+}
+
+# Puts frames side by side
+function Join-Frames([object[]]$frames) {
+    $sheet = [System.Drawing.Bitmap]::new($KingWidth * $frames.Count, $KingHeight)
+    $graphics = [System.Drawing.Graphics]::FromImage($sheet)
+    for ($i = 0; $i -lt $frames.Count; $i++) { $graphics.DrawImage($frames[$i], [System.Drawing.Rectangle]::new($i * $KingWidth, 0, $KingWidth, $KingHeight)) }
+    $graphics.Dispose()
+    return $sheet
+}
+
+function Get-KingLeg([double]$phase, [double]$reach) { return , [double[]]@((8 + $reach * [Math]::Cos($phase)), (12 + 1.5 * $reach * [Math]::Max(0.0, -[Math]::Sin($phase)))) }
+
+$standing = @{ NearLeg = @(-10, 2); FarLeg = @(16, 8); NearArm = @(35, 85); FarArm = @(20, 50); Sword = 246; IsCarried = $true; Cape = 52; Sway = 0 }
+$poses = [System.Collections.Generic.List[hashtable]]::new()
+$poses.Add($standing)
+foreach ($isCharging in $false, $true) {
+    for ($frame = 0; $frame -lt $Frames; $frame++) {
+        $phase = 2 * [Math]::PI * $frame / $Frames
+        $wave = [Math]::Sin($phase * 2)
+        $pose = @{ NearLeg = (Get-KingLeg $phase 28); FarLeg = (Get-KingLeg ($phase + [Math]::PI) 28); NearArm = @((35 + 5 * [Math]::Cos($phase)), 85)
+            FarArm = @((-6 - 30 * [Math]::Cos($phase)), 50); Sword = 246; IsCarried = $true; Cape = 52; Sway = (8 + 3 * $wave) }
+        if ($isCharging) {
+            $pose.NearLeg = Get-KingLeg $phase 42; $pose.FarLeg = Get-KingLeg ($phase + [Math]::PI) 42
+            $pose.NearArm = @(-40, 15); $pose.FarArm = @(40, 70); $pose.Sword = -80; $pose.IsCarried = $false; $pose.Bow = @(12, 10); $pose.Sway = 24 + 4 * $wave; $pose.Blade = 48
+        }
+        $poses.Add($pose)
+    }
+}
+$poses.Add(@{ NearLeg = @(-24, 4); FarLeg = @(26, 14); NearArm = @(160, 10); FarArm = @(40, 40); Sword = 226; Cape = 52; Sway = 4; Bow = @(-3, 0) })
+$poses.Add(@{ NearLeg = @(-34, 4); FarLeg = @(40, 30); NearArm = @(70, 4); FarArm = @(-30, 30); Sword = 74; Cape = 52; Sway = 14; Bow = @(6, 4) })
+$poses.Add(@{ NearLeg = @(-30, 8); FarLeg = @(50, 55); NearArm = @(-45, 15); FarArm = @(45, 60); Sword = -70; Cape = 48; Sway = 6; Bow = @(12, 14); Blade = 48 })
+$poses.Add(@{ NearLeg = @(-14, 14); FarLeg = @(34, 44); NearArm = @(35, 30); FarArm = @(20, 60); Sword = 6; Cape = 48; Sway = 0; Bow = @(8, 16); Blade = 48 })
+
+$bodies = @(); $glows = @()
+foreach ($pose in $poses) { $body, $glow = New-King $pose; $bodies += $body; $glows += $glow }
+
+# The path of the blade, over the pose after the blow. The center is the shoulder
+$swing = $bodies[18]
+for ($angle = 80.0; $angle -lt 165; $angle += 0.4) {
+    $part = ($angle - 80) / 85
+    for ($radius = 62 + 6 * $part; $radius -lt 74; $radius += 0.5) {
+        $point = Get-End @(71, ($KingHeight - 48)) $angle $radius
+        $x = [int][Math]::Floor($point[0]); $y = [int][Math]::Floor($point[1])
+        if ($x -ge 0 -and $x -lt $KingWidth -and $y -ge 0 -and $swing.GetPixel($x, $y).A -eq 0) { $swing.SetPixel($x, $y, [System.Drawing.Color]::FromArgb([int](170 * (1 - $part)), 246, 232, 214)) }
+    }
+}
+# What he sees while he is stunned
+foreach ($star in @(84, 46), @(101, 39), @(118, 47)) {
+    foreach ($arm in @(0, 0, 'i'), @(-1, 0, 'g'), @(1, 0, 'g'), @(0, -1, 'g'), @(0, 1, 'g'), @(-2, 0, 'b'), @(2, 0, 'b'), @(0, -2, 'b'), @(0, 2, 'b')) { Set-Letter $bodies[20] ($star[0] + $arm[0]) ($star[1] + $arm[1]) $arm[2] }
+}
+
+$OutDir = (New-Item -ItemType Directory -Force (Join-Path $ContentDir 'Entities\Skeleton King')).FullName
+$hurt = [System.Drawing.Bitmap]::new($KingWidth, $KingHeight)
+for ($y = 0; $y -lt $KingHeight; $y++) {
+    for ($x = 0; $x -lt $KingWidth; $x++) {
+        $color = $bodies[0].GetPixel($x, $y)
+        if ($color.A -gt 0) { $hurt.SetPixel($x, $y, (New-Color ([int]($color.R * 0.5 + 110)) ([int]($color.G * 0.55)) ([int]($color.B * 0.55)))) }
+    }
+}
+Save-Sprite $hurt (Join-Path $OutDir 'Damage.png')
+Save-Sprite (Join-Frames $bodies[1..8]) (Join-Path $OutDir 'Walk.png')
+Save-Sprite (Join-Frames $bodies[9..16]) (Join-Path $OutDir 'Charge.png')
+Save-Sprite (Join-Frames $glows) (Join-Path $OutDir 'Eyes.png')
+Save-Sprite $bodies[0] (Join-Path $OutDir 'Skeleton King.png')
+Save-Sprite $bodies[17] (Join-Path $OutDir 'Raise.png')
+Save-Sprite $bodies[18] (Join-Path $OutDir 'Swing.png')
+Save-Sprite $bodies[19] (Join-Path $OutDir 'Brace.png')
+Save-Sprite $bodies[20] (Join-Path $OutDir 'Stunned.png')
+
+# The throne, 4x5 tiles, seen from the side: a back of long bones with a skull on top, and a seat on more of them
+$ThroneWidth = 64
+$ThroneHeight = 80
+$skull = @(
+    '...kkkkkk...',
+    '.kkcccccckk.',
+    '.kccccccccnk',
+    'kcccccccccnk',
+    'kckkkcckkknk',
+    'kckkkcckkknk',
+    'kcckccckcnnk',
+    '.kcccknccnk.',
+    '..kkccccnk..',
+    '...kcncnk...',
+    '....kkkk....')
+$throne = [System.Drawing.Bitmap]::new($ThroneWidth, $ThroneHeight)
+Add-Limb $throne @(@(@(3, 74), @(60, 74), 4.6, 'msx'), @(@(6, 68), @(54, 68), 2.6, 'lms'))
+foreach ($bone in @(@(8, 66), @(4, 6)), @(@(20, 66), @(17, 3)), @(@(14, 66), @(10, 0))) {
+    Add-Limb $throne @(@($bone[0], $bone[1], 2.4, 'ccn'), @($bone[1], $bone[1], 3.4, 'ccn'))
+}
+foreach ($y in 24, 36, 48) { Add-Limb $throne @(@(@(4, $y), @(21, ($y - 2)), 1.8, 'cnn'), @(@(4, $y), @(4, $y), 2.8, 'ccn'), @(@(21, ($y - 2)), @(21, ($y - 2)), 2.8, 'ccn')) }
+Add-Limb $throne @(@(@(12, 58), @(44, 58), 4.4, 'yvu'), @(@(12, 63), @(46, 63), 2.0, 'gbd'))
+Add-Limb $throne @(@(@(42, 64), @(44, 72), 2.4, 'ccn'), @(@(44, 72), @(44, 72), 3.2, 'ccn'))
+Add-Rows $throne 6 6 $skull
+$throneDir = (New-Item -ItemType Directory -Force (Join-Path $ContentDir 'Items\Bone Throne')).FullName
+Save-Sprite ([System.Drawing.Bitmap]$throne.Clone()) (Join-Path $throneDir 'BoneThrone.png')
+
+# Asleep, or whatever it is that skeletons do, with the sword in front of him
+$seated, $unused = New-King @{ NearLeg = @(76, 70); FarLeg = @(88, 78); NearArm = @(35, 45); FarArm = @(45, 45); Sword = 4; Blade = 30; Cape = 0; Bow = @(3, 12) } $ThroneWidth $ThroneHeight 27 57
+Save-Sprite ([System.Drawing.Bitmap]$seated.Clone()) (Join-Path $throneDir 'BoneThroneKing.png')
+
+function Save-Scaled($bitmap, [int]$width, [int]$height, [string]$path) {
+    $icon = [System.Drawing.Bitmap]::new(32, 32)
+    $graphics = [System.Drawing.Graphics]::FromImage($icon)
+    $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $graphics.DrawImage($bitmap, [System.Drawing.Rectangle]::new((32 - $width) / 2, (32 - $height) / 2, $width, $height))
+    $graphics.Dispose()
+    Save-Sprite $icon $path
+}
+Save-Scaled $throne 26 32 (Join-Path $ContentDir 'UI\UIBoneThrone.png')
+
+# The sword points to the top left, like all that are swung
+foreach ($file in @('Items\King''s Greatsword\KingsGreatsword.png', 40, 0.9), @('UI\UIKingsGreatsword.png', 32, 0.8)) {
+    $path = Join-Path $ContentDir $file[0]
+    [void](New-Item -ItemType Directory -Force (Split-Path $path))
+    $sword = [System.Drawing.Bitmap]::new($file[1], $file[1])
+    $grip = $file[1] - 9
+    Add-Greatsword $sword @($grip, $grip) 225 (($grip - 2) * [Math]::Sqrt(2)) $file[2]
+    Save-Sprite $sword $path
+}
+
+$helmet = @(
+    '................',
+    '.kk....kk....kk.',
+    'kwgk..kwgk..kwgk',
+    'kggk.kkggkk.kggk',
+    'kggbkkggbbkkggbk',
+    'kgggbbggggbbggbk',
+    'kggkkggkkggkkgbk',
+    'kbgkrrkkrrkkrrbk',
+    'kbbbkkbbkkbbkkdk',
+    'kddddddddddddddk',
+    '.klhhllmmllmmsk.',
+    '.klhkkkkkkkkmsk.',
+    '.klmk......ksxk.',
+    '.kmmk......ksxk.',
+    '..kk........kk..',
+    '................')
+foreach ($file in @('Items\Crown of the Skeleton King\CrownOfTheSkeletonKing.png', 1), @('UI\UICrownOfTheSkeletonKing.png', 2)) {
+    $path = Join-Path $ContentDir $file[0]
+    [void](New-Item -ItemType Directory -Force (Split-Path $path))
+    $rows = if ($file[1] -eq 2) { Get-Doubled $helmet } else { $helmet }
+    $icon = [System.Drawing.Bitmap]::new(16 * $file[1], 16 * $file[1])
+    Add-Rows $icon 0 0 $rows
+    Save-Sprite $icon $path
 }

@@ -97,7 +97,7 @@ namespace TileMaster.Entity.Tiles
                     // Starts at a different frame depending on the position, so several of them don't move in unison
                     int frame = (int)((Environment.TickCount64 / PlacedItem.ActiveFrameTime + X + Y) % PlacedItem.ActiveFrames);
                     var source = new Rectangle(frame * frameWidth, 0, frameWidth, PlacedItem.ActiveTexture.Height);
-                    batch.Draw(PlacedItem.ActiveTexture, itemPosition - itemHalfSize, itemPosition + itemHalfSize, source, new QuadLight(Microsoft.Xna.Framework.Color.White));
+                    batch.Draw(PlacedItem.ActiveTexture, itemPosition - itemHalfSize, itemPosition + itemHalfSize, source, new QuadLight(PlacedItem.Boss != null ? itemColor : Microsoft.Xna.Framework.Color.White));
                 }
             }
         }

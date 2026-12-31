@@ -58,6 +58,7 @@ Items are normal, magical or rare (`Quality` in `Items.json`). Magical ones have
 | Ring of Peace | | Enemies appear 10% less often |
 | Ring of War | | Enemies appear 10% more often |
 | Ring of the Guardian (rare) | | +3 defense |
+| Crown of the Skeleton King (rare) | Iron Helmet | -6 damage from skeletons. Left by [the skeleton king](mobs.md#bosses) |
 
 The slime slayer is made at the crafting table from a wooden sword and 10 gel, from level 3.
 
@@ -119,6 +120,7 @@ Items (`Items.json`), item sets (`ItemSets.json`), [skills](progression.md#skill
 | `AttackerDamage` | Each mob that hits the player gets this damage back, before its defense is taken from it | Adds up |
 | `Damage` | More damage to any mob, before its defense is taken from it | Adds up |
 | `BonusDamage` | More damage to a family of mobs, like `{ "Slime": 5 }`, before their defense is taken from it. The families are in `MobFamily`, and the `Family` of each mob in `Mobs.json` | Adds up |
+| `FamilyDefense` | Less damage from a family of mobs, like `{ "Skeleton": 6 }`, also from what they throw, besides the defense. A hit always does at least 1 | Adds up |
 | `MeleeDamage`, `RangedDamage`, `MagicDamage` | The same as `Damage`, but only with weapons of that style (`Item.Style`) | Adds up |
 | `MeleeDamageFactor`, `RangedDamageFactor`, `MagicDamageFactor` | Multiplies the whole damage with weapons of that style, after everything that is added | Multiplies |
 | `BurnChance` | How likely each hit of a weapon is to give [burning](#status-effects) for 3 seconds, from 0 to 1 | Adds up |

@@ -25,5 +25,8 @@ namespace TileMaster.Model
         /// <summary>The most called mobs that can be alive at once, whoever called them. Fewer on the easier difficulties, but never more. A call only brings those that fit.</summary>
         [JsonProperty(Required = Required.Always)]
         public int MaxAlive { get; set; }
+
+        /// <summary>Whether it only calls while it has little health, see <see cref="MobRage"/>. The first <see cref="Interval"/> starts then.</summary>
+        public bool OnlyEnraged { get; set; }
     }
 }

@@ -57,6 +57,14 @@ namespace TileMaster.Model
         public HitDebuff HitDebuff { get; set; }
         /// <summary>What it throws at the player from a distance, or null when it only hits on contact.</summary>
         public MobThrow Throw { get; set; }
+        /// <summary>How it hits with a weapon, or null when it has none. Needs the sprites Raise.png and Swing.png.</summary>
+        public MobSwing Swing { get; set; }
+        /// <summary>How it runs at the player, or null when it only walks. Needs the sprites Brace.png, Charge.png, with as many frames as Walk.png, and Stunned.png.</summary>
+        public MobCharge Charge { get; set; }
+        /// <summary>What changes when it has little health left, or null for nothing. Needs the sprite Eyes.png, see <see cref="Entity.Mob.Load"/>.</summary>
+        public MobRage Rage { get; set; }
+        /// <summary>Multiplies how far attacks push it. 0 to never move.</summary>
+        public float KnockbackFactor { get; set; } = 1f;
         /// <summary>Whether it is a boss: no other mob appears on its own while it is alive, and it never leaves the player alone. See <see cref="Manager.MobManager.IsBossAlive"/>.</summary>
         public bool IsBoss { get; set; }
         /// <summary>The mobs it calls to help it, or null when it fights alone.</summary>

@@ -6,7 +6,7 @@ namespace TileMaster.Model
     /// <summary>What a mob throws at the player from a distance. Up close it only hits on contact, like the others.</summary>
     public class MobThrow
     {
-        /// <summary>Name of the thrown thing. Its texture is in the folder of the mob with this name. It is not an item: nobody can pick it up.</summary>
+        /// <summary>Name of the thrown thing. Its texture is in the folder of the mob with this name, unless it is a <see cref="Spell"/>. It is not an item: nobody can pick it up.</summary>
         [JsonProperty(Required = Required.Always)]
         public string Name { get; set; }
 
@@ -41,6 +41,15 @@ namespace TileMaster.Model
 
         /// <summary>For those that shoot: what it is, which decides how it sounds when it hits something. Nobody can pick it up either.</summary>
         public AmmoType AmmoType { get; set; }
+
+        /// <summary>
+        /// For those that cast a spell: the name in Items.json of the book it is from, or null. It looks, flies, shines and sounds like
+        /// that of the player, and gives the same debuff. The damage and the speed are those of here.
+        /// </summary>
+        public string Spell { get; set; }
+        /// <summary>Id of <see cref="Spell"/>, found by <see cref="Data.DataLoader.ParseMobs"/>.</summary>
+        [JsonIgnore]
+        public int SpellId { get; set; }
 
         /// <summary>Played when it throws, or null for none.</summary>
         public Sound? Sound { get; set; }

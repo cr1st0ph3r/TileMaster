@@ -29,6 +29,9 @@
         LavaZombie = 24,
         LavaBat = 25,
         ArmoredSkeleton = 26,
-        SkeletonArcher = 27
+        SkeletonArcher = 27,
+        SkeletonPyromancer = 28,
+        SkeletonCryomancer = 29,
+        SkeletonKing = 30
     }
 }

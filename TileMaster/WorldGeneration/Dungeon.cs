@@ -23,5 +23,8 @@ namespace TileMaster.WorldGeneration
         /// <summary>The top left tile of each chest. They are placed when the map has its chunks, like the lights.</summary>
         public List<Point> Chests { get; } = new List<Point>();
         public List<Point> Lights { get; } = new List<Point>();
+
+        /// <summary>The top left tile of the throne of the skeleton king, in the first room. Placed like the chests.</summary>
+        public Point? Throne { get; set; }
     }
 }

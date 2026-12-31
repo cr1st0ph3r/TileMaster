@@ -28,6 +28,9 @@ namespace TileMaster.Model
         /// <summary>How much more damage the attacks of the player do to the mobs of some families, or null.</summary>
         public Dictionary<MobFamily, int> BonusDamage { get; init; }
 
+        /// <summary>How much less the attacks of the mobs of some families hurt the player, on top of <see cref="Defense"/>, or null.</summary>
+        public Dictionary<MobFamily, int> FamilyDefense { get; init; }
+
         /// <summary>How much more damage swords and the like do, on top of <see cref="Damage"/>.</summary>
         public int MeleeDamage { get; init; }
 
@@ -92,6 +95,12 @@ namespace TileMaster.Model
         public int GetBonusDamage(Mob mob) =>
             Damage + (mob.Family is MobFamily family && BonusDamage != null ? BonusDamage.GetValueOrDefault(family) : 0);
 
+        /// <summary>What is taken from the damage of the attacks of this mob, see <see cref="FamilyDefense"/>.</summary>
+        public int GetDefense(Mob mob) => mob.Family is MobFamily family && FamilyDefense != null ? FamilyDefense.GetValueOrDefault(family) : 0;
+
+        private static Dictionary<MobFamily, int> Add(IEnumerable<Dictionary<MobFamily, int>> bonuses) => bonuses.Where(bonus => bonus != null).SelectMany(bonus => bonus)
+            .GroupBy(bonus => bonus.Key, bonus => bonus.Value).ToDictionary(family => family.Key, family => family.Sum());
+
         /// <summary>What an attack of the player does to this mob, before its defense is taken from it.</summary>
         /// <param name="weaponDamage">The damage of the weapon, with that of its ammunition.</param>
         public int GetDamage(int weaponDamage, CombatStyle style, Mob mob)
@@ -115,8 +124,8 @@ namespace TileMaster.Model
                 DefenseFactor = all.Aggregate(1f, (factor, b) => factor * b.DefenseFactor),
                 AttackerDamage = all.Sum(b => b.AttackerDamage),
                 Damage = all.Sum(b => b.Damage),
-                BonusDamage = all.Where(b => b.BonusDamage != null).SelectMany(b => b.BonusDamage)
-                    .GroupBy(bonus => bonus.Key, bonus => bonus.Value).ToDictionary(family => family.Key, family => family.Sum()),
+                BonusDamage = Add(all.Select(b => b.BonusDamage)),
+                FamilyDefense = Add(all.Select(b => b.FamilyDefense)),
                 MeleeDamage = all.Sum(b => b.MeleeDamage),
                 MeleeDamageFactor = all.Aggregate(1f, (factor, b) => factor * b.MeleeDamageFactor),
                 RangedDamage = all.Sum(b => b.RangedDamage),

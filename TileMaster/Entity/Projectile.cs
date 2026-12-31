@@ -136,7 +136,7 @@ namespace TileMaster.Entity
 
                 position = next;
                 rectangle = nextRectangle;
-                if (TryHitMob(map) || TryHitPlayer())
+                if (TryHitMob(map) || TryHitPlayer(map))
                 {
                     IsActive = false;
                     Hit?.Invoke();
@@ -173,11 +173,14 @@ namespace TileMaster.Entity
         }
 
         /// <summary>It also breaks on a player that nothing can hurt right now.</summary>
-        private bool TryHitPlayer()
+        private bool TryHitPlayer(Map.Map map)
         {
             if (TargetPlayer == null || TargetPlayer.Health <= 0 || !rectangle.Intersects(TargetPlayer.GetRectangle())) return false;
 
+            // While nothing can hurt the player, it gives no debuff either
+            bool hurts = !TargetPlayer.IsImmune;
             TargetPlayer.TakeDamage(Damage, GetKnockback(TargetPlayer));
+            if (hurts) AmmunitionItem.HitDebuff?.Apply(TargetPlayer, map, Random);
             return true;
         }
 

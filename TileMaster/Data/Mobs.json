@@ -1001,5 +1001,154 @@
       { "Item": "Ring of Swiftness", "Chance": 0.01 },
       { "Item": "Ring of Might", "Chance": 0.01 }
     ]
+  },
+  {
+    "Id": 28,
+    "Name": "Skeleton Pyromancer",
+    "Description": "It studied fire until there was nothing left of it to burn. It considers that a success.",
+    "Family": "Skeleton",
+    "Movement": "Walk",
+    "MoveSpeed": 85,
+    "WalkFrames": 8,
+    "WalkFrameSpeed": 0.1,
+    "HurtSound": "MineRock",
+    "FallSound": "HumanoidFall",
+    "DamageFrames": 1,
+    "HitboxWidth": 18,
+    "HitboxHeight": 48,
+    "MobType": 0,
+    "Health": 55,
+    "AttackPower": 14,
+    "Defense": 3,
+    "DoorDamage": 5,
+    "ImmuneToLava": true,
+    "Throw": {
+      "Name": "Fire Bolt",
+      "Damage": 14,
+      "Speed": 360,
+      "Interval": 2.6,
+      "MinDistance": 2,
+      "MaxDistance": 24,
+      "KeepDistance": 12,
+      "Spell": "Fire Tome",
+      "Sound": "FireCast"
+    },
+    "Spawn": {
+      "Chance": 0.08,
+      "MaxLight": 0.5,
+      "Biome": "Dungeon",
+      "MaxOfKind": 1
+    },
+    "Drops": [
+      { "Item": "Mana Potion", "Chance": 0.2 },
+      { "Item": "Coal", "Chance": 0.5, "Min": 1, "Max": 3 },
+      { "Item": "Fire Tome", "Chance": 0.02 },
+      { "Item": "Copper Ore", "Chance": 0.3, "Min": 1, "Max": 3 },
+      { "Item": "Tin Ore", "Chance": 0.3, "Min": 1, "Max": 3 },
+      { "Item": "Iron Ore", "Chance": 0.4, "Min": 1, "Max": 3 },
+      { "Item": "Ring of Vigor", "Chance": 0.01 },
+      { "Item": "Ring of Peace", "Chance": 0.01 }
+    ]
+  },
+  {
+    "Id": 29,
+    "Name": "Skeleton Cryomancer",
+    "Description": "The cold used to get into its bones. Now it comes out of them.",
+    "Family": "Skeleton",
+    "Movement": "Walk",
+    "MoveSpeed": 85,
+    "WalkFrames": 8,
+    "WalkFrameSpeed": 0.1,
+    "HurtSound": "MineRock",
+    "FallSound": "HumanoidFall",
+    "DamageFrames": 1,
+    "HitboxWidth": 18,
+    "HitboxHeight": 48,
+    "MobType": 0,
+    "Health": 55,
+    "AttackPower": 14,
+    "Defense": 3,
+    "DoorDamage": 5,
+    "Throw": {
+      "Name": "Ice Bolt",
+      "Damage": 12,
+      "Speed": 400,
+      "Interval": 2.4,
+      "MinDistance": 2,
+      "MaxDistance": 24,
+      "KeepDistance": 12,
+      "Spell": "Ice Tome",
+      "Sound": "IceCast"
+    },
+    "Spawn": {
+      "Chance": 0.08,
+      "MaxLight": 0.5,
+      "Biome": "Dungeon",
+      "MaxOfKind": 1
+    },
+    "Drops": [
+      { "Item": "Mana Potion", "Chance": 0.2 },
+      { "Item": "Ice", "Chance": 0.5, "Min": 1, "Max": 3 },
+      { "Item": "Ice Tome", "Chance": 0.02 },
+      { "Item": "Copper Ore", "Chance": 0.3, "Min": 1, "Max": 3 },
+      { "Item": "Tin Ore", "Chance": 0.3, "Min": 1, "Max": 3 },
+      { "Item": "Iron Ore", "Chance": 0.4, "Min": 1, "Max": 3 },
+      { "Item": "Ring of Vigor", "Chance": 0.01 },
+      { "Item": "Ring of Peace", "Chance": 0.01 }
+    ]
+  },
+  {
+    "Id": 30,
+    "Name": "Skeleton King",
+    "Description": "His reign ended long ago, but nobody dared to tell him. The crown is the only thing on his mind, or where it used to be.",
+    "Family": "Skeleton",
+    "IsBoss": true,
+    "Movement": "Walk",
+    "MoveSpeed": 95,
+    "JumpVelocity": 460,
+    "WalkFrames": 8,
+    "WalkFrameSpeed": 0.12,
+    "HurtSound": "MineRock",
+    "FallSound": "HumanoidFall",
+    "DamageFrames": 1,
+    "HitboxWidth": 40,
+    "HitboxHeight": 96,
+    "MobType": 0,
+    "Health": 600,
+    "AttackPower": 32,
+    "Defense": 12,
+    "KnockbackFactor": 0.15,
+    "Swing": {
+      "Reach": 3,
+      "Interval": 2.2,
+      "WindUp": 0.6
+    },
+    "Charge": {
+      "Damage": 40,
+      "Speed": 380,
+      "Interval": 8,
+      "WindUp": 0.8,
+      "StunSeconds": 2
+    },
+    "Rage": {
+      "BelowHealth": 0.5,
+      "SpeedFactor": 1.35
+    },
+    "Summon": {
+      "Mobs": [ "Armored Skeleton", "Skeleton Archer" ],
+      "Interval": 10,
+      "Min": 1,
+      "Max": 2,
+      "MaxAlive": 3,
+      "OnlyEnraged": true
+    },
+    "Drops": [
+      { "Item": "Iron Ore", "Min": 5, "Max": 10 },
+      { "Item": "Mana Potion", "Min": 2, "Max": 3 },
+      { "Item": "King's Greatsword", "Chance": 0.5 },
+      { "Item": "Crown of the Skeleton King", "Chance": 0.25 },
+      { "Item": "Copper Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
+      { "Item": "Tin Ore", "Chance": 0.35, "Min": 1, "Max": 3 }
+    ]
   }
 ]

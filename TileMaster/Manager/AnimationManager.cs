@@ -55,9 +55,10 @@ namespace TileMaster.Manager
         public Color Tint { get; set; } = Color.White;
 
         /// <summary>Draws another texture with the same frames at the place of this one.</summary>
-        public void DrawOverlay(SpriteBatch spriteBatch, Texture2D texture, Color color, SpriteEffects spriteEffects, Vector2 offset)
+        /// <param name="firstFrame">Where the frames of the current animation start in it.</param>
+        public void DrawOverlay(SpriteBatch spriteBatch, Texture2D texture, Color color, SpriteEffects spriteEffects, Vector2 offset, int firstFrame = 0)
         {
-            var sourceRectangle = new Rectangle(CurrentFrame * _animation.FrameWidth, 0, _animation.FrameWidth, _animation.FrameHeight);
+            var sourceRectangle = new Rectangle((firstFrame + CurrentFrame) * _animation.FrameWidth, 0, _animation.FrameWidth, _animation.FrameHeight);
             spriteBatch.Draw(texture, Position + offset, sourceRectangle, color, Rotation, Origin, 1f, spriteEffects, Layer);
         }
 

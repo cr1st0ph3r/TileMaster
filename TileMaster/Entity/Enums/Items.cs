@@ -187,5 +187,8 @@
         WoodenGloves = 182,
         CactusGloves = 183,
         DungeonBrick = 184,
+        BoneThrone = 185,
+        KingsGreatsword = 186,
+        CrownOfTheSkeletonKing = 187,
     }
 }

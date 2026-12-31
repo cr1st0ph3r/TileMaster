@@ -44,7 +44,7 @@ namespace TileMaster.Test
 
             Assert.Equal(Global.ReferenceMobs.Count(mob => mob.MobType == MobType.Enemy), entries.Count);
             Assert.DoesNotContain(Get(Mobs.Snail), entries);
-            Assert.Equal(Get(Mobs.GiantSlime), entries.Last());
+            Assert.Equal(new[] { Get(Mobs.GiantSlime), Get(Mobs.SkeletonKing) }, entries.TakeLast(2));
             Assert.All(entries, mob => Assert.False(string.IsNullOrWhiteSpace(mob.Description), mob.Name));
         }
 

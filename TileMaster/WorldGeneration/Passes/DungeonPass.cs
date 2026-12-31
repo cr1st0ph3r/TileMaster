@@ -8,7 +8,7 @@ namespace TileMaster.WorldGeneration.Passes
 {
     /// <summary>
     /// Builds the dungeons at the places of <see cref="DungeonSitePass"/>, with the rooms of <see cref="DungeonPlanner"/>. Must run after
-    /// the caves are carved, and before the water and the lava. Their chests and lights are placed later, by <see cref="Map.StructureGenerator"/>.
+    /// the caves are carved, and before the water and the lava. Their chests, lights and throne are placed later, by <see cref="Map.StructureGenerator"/>.
     /// </summary>
     public class DungeonPass : IWorldGenPass
     {
@@ -81,6 +81,7 @@ namespace TileMaster.WorldGeneration.Passes
                         _ => TileType.Air
                     };
                     context.Tiles[room.Left + x, room.Top + y] = (int)tile;
+                    if (symbol == 'B' && room == dungeon.Rooms[0]) dungeon.Throne ??= new Point(room.Left + x, room.Top + y);
                     if (symbol == 'T') dungeon.Lights.Add(new Point(room.Left + x, room.Top + y));
                 }
             }

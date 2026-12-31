@@ -29,6 +29,9 @@ namespace TileMaster.Manager
         /// <summary>Raised when the player uses a book, to show its text.</summary>
         public event Action<Item> BookOpened;
 
+        /// <summary>Raised when the player touches a throne, with its tile, to wake who sits there.</summary>
+        public event Action<Tile> ThroneTouched;
+
         public PlayerActions(Map.Map map, Player player, ProjectileManager projectiles, BombManager bombs, Random random = null)
         {
             _map = map;
@@ -193,6 +196,9 @@ namespace TileMaster.Manager
                     return tile;
                 case InteractionType.Door:
                     if (!_map.ToggleDoor(tile)) Hint("Something is in the way of the door.");
+                    return null;
+                case InteractionType.Throne:
+                    ThroneTouched?.Invoke(tile);
                     return null;
                 default:
                     Hint($"Interaction {tile.PlacedItem.InteractionType} not implemented yet.");

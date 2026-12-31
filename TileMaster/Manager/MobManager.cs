@@ -82,6 +82,8 @@ namespace TileMaster.Manager
         private readonly ContentManager content;
         private readonly Random random;
         private readonly List<Mob> mobs = new List<Mob>();
+        // Of the bosses that were defeated while their part of the map was not loaded
+        private readonly List<Point> crumblingThrones = new List<Point>();
         private float spawnTimer = InitialSpawnDelay;
         private bool wasDaylight;
 
@@ -118,7 +120,40 @@ namespace TileMaster.Manager
             this.content = content;
             this.random = random ?? new Random();
             wasDaylight = IsDaylight;
+            map.IsThroneEmpty = tile => crumblingThrones.Contains(new Point(tile.X, tile.Y)) || mobs.Exists(mob => mob.Throne == new Point(tile.X, tile.Y));
         }
+
+        /// <summary>Seconds a boss takes to get up from its throne.</summary>
+        public const float WakeTime = 1.5f;
+
+        /// <summary>Makes the boss that sits on a throne get up and fight. Nothing happens while there is another boss.</summary>
+        /// <param name="throne">The tile that has the item.</param>
+        public void Wake(Tile throne)
+        {
+            var place = new Point(throne.X, throne.Y);
+            if (map.IsThroneEmpty(throne)) return;
+            if (IsBossAlive)
+            {
+                map.Notify("Finish the other fight first!", Color.Yellow, 1.7f);
+                return;
+            }
+
+            var item = throne.PlacedItem;
+            var reference = Global.ReferenceMobs.Find(mob => mob.Name == item.Boss);
+            var position = new Vector2((throne.X + item.Width / 2f) * Global.TileSize - reference.HitboxWidth / 2f, (throne.Y + item.Height) * Global.TileSize - reference.HitboxHeight);
+            var boss = Spawn(reference, position, level: PickLevel(reference, position));
+            boss.Throne = place;
+            boss.StartAction(MobAction.Waking, WakeTime, player);
+            map.Notify($"The {boss.Name} has awoken!", Color.OrangeRed);
+        }
+
+        /// <summary>Takes away the thrones of the defeated bosses, as soon as they are loaded.</summary>
+        private void RemoveThrones() => crumblingThrones.RemoveAll(throne =>
+        {
+            if (!map.RemovePlacedItem(throne.X, throne.Y)) return false;
+            map.Notify("The throne crumbles to dust.", Color.LightGray);
+            return true;
+        });
 
         /// <summary>Adds a mob with its top-left corner at a position in world pixels.</summary>
         /// <param name="holdsItem">Whether it carries its <see cref="ReferenceMob.HeldItem"/>, or null to leave it to chance.</param>
@@ -177,6 +212,7 @@ namespace TileMaster.Manager
                 {
                     mobs.RemoveAt(i);
                     AddDrops(mob, drops);
+                    if (mob.Throne is Point throne) crumblingThrones.Add(throne);
                     if (mob.WasAttacked && player != null)
                     {
                         player.AddExperience(LevelRules.GetExperience(mob, player.Level));
@@ -216,11 +252,13 @@ namespace TileMaster.Manager
                 mob.Update(gameTime, map);
                 if (mob.IsBoss) FreeStuckBoss(mob, (float)gameTime.ElapsedGameTime.TotalSeconds, visibleArea);
                 HitDoor(mob, (float)gameTime.ElapsedGameTime.TotalSeconds);
+                UpdateAttacks(mob, (float)gameTime.ElapsedGameTime.TotalSeconds);
                 HurtPlayerOnContact(mob);
                 ThrowAtPlayer(mob, (float)gameTime.ElapsedGameTime.TotalSeconds);
                 CallForHelp(mob, (float)gameTime.ElapsedGameTime.TotalSeconds);
             }
 
+            RemoveThrones();
             spawnTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             if (spawnTimer <= 0)
             {
@@ -327,10 +365,10 @@ namespace TileMaster.Manager
         /// <summary>Lets a mob with a <see cref="ReferenceMob.Summon"/> rule call others now and then, while it stands on the screen. They jump out of it to both sides.</summary>
         private void CallForHelp(Mob mob, float dt)
         {
-            if (mob.Summon == null || mob.Health < 1) return;
+            if (mob.Summon == null || mob.Health < 1 || mob.Summon.OnlyEnraged && !mob.IsEnraged) return;
 
             if (mob.SummonCooldown > 0) mob.SummonCooldown -= dt;
-            if (mob.SummonCooldown > 0 || !mob.IsOnSolidBlock || mob.OffScreenTime > 0) return;
+            if (mob.SummonCooldown > 0 || !mob.IsOnSolidBlock || mob.OffScreenTime > 0 || mob.Action != MobAction.None) return;
 
             mob.SummonCooldown = mob.Summon.Interval;
             // Also counts those of other bosses, and those left by a defeated one
@@ -461,17 +499,26 @@ namespace TileMaster.Manager
             return null;
         }
 
+        /// <summary>What an attack of a mob does to the player, before the armor. 0 where mobs do no damage.</summary>
+        private int GetDamage(Mob mob, int power)
+        {
+            int damage = Rules.GetDamage(power);
+            return damage <= 0 ? 0 : Math.Max(1, damage - player.ActiveBonuses.GetDefense(mob));
+        }
+
         private void HurtPlayerOnContact(Mob mob)
         {
-            int damage = Rules.GetDamage(mob.AttackPower);
-            if (mob.MobType != MobType.Enemy || damage <= 0 || mob.Health < 1) return;
+            if (mob.MobType != MobType.Enemy || mob.Health < 1 || mob.Action is MobAction.Waking or MobAction.Stunned) return;
+            if (mob.GetRectangle().Intersects(player.GetRectangle())) HurtPlayer(mob, mob.Action == MobAction.Charging ? mob.ChargePower : mob.AttackPower);
+        }
 
-            Rectangle mobBounds = mob.GetRectangle();
-            Rectangle playerBounds = player.GetRectangle();
+        private void HurtPlayer(Mob mob, int power)
+        {
+            int damage = GetDamage(mob, power);
             // While nothing can hurt the player, mobs give no debuffs either
-            if (!mobBounds.Intersects(playerBounds) || player.IsImmune) return;
+            if (damage <= 0 || player.IsImmune) return;
 
-            int direction = playerBounds.Center.X < mobBounds.Center.X ? -1 : 1;
+            int direction = player.GetRectangle().Center.X < mob.GetRectangle().Center.X ? -1 : 1;
             player.TakeDamage(damage, new Vector2(ContactKnockback.X * direction, ContactKnockback.Y));
             mob.HitDebuff?.Apply(player, map, random);
             // A hit always does at least 1, so not without the bonus
@@ -479,12 +526,74 @@ namespace TileMaster.Manager
             if (returned > 0) mob.TakeDamage(returned, Vector2.Zero);
         }
 
+        /// <summary>Lets a mob with a <see cref="ReferenceMob.Swing"/> or a <see cref="ReferenceMob.Charge"/> use them, each after its warning.</summary>
+        private void UpdateAttacks(Mob mob, float dt)
+        {
+            if (mob.Swing == null && mob.Charge == null || mob.Health < 1) return;
+
+            if (mob.IsEnraged && !mob.HasShownRage)
+            {
+                mob.HasShownRage = true;
+                map.Notify($"The eyes of the {mob.Name} burn!", Color.OrangeRed);
+            }
+
+            float pace = mob.IsEnraged ? mob.Rage.SpeedFactor : 1f;
+            mob.SwingCooldown -= dt * pace;
+            // Only what it can do on its feet counts, so there is always a while between a charge and the next
+            if (mob.Action == MobAction.None) mob.ChargeCooldown -= dt * pace;
+
+            switch (mob.UpdateAction(dt))
+            {
+                case MobAction.RaisingSword:
+                    mob.StartAction(MobAction.Swinging, MobSwing.Duration);
+                    mob.MakeSound(Sound.SwordSwing);
+                    break;
+                case MobAction.Bracing:
+                    mob.StartAction(MobAction.Charging, MobCharge.MaxDuration);
+                    mob.ChargeCooldown = mob.Charge.Interval;
+                    break;
+            }
+
+            if (mob.Action == MobAction.Swinging && IsInReach(mob, onlyInFront: true)) HurtPlayer(mob, mob.AttackPower);
+            if (mob.Action != MobAction.None || !mob.IsOnSolidBlock || mob.IsRetreating || mob.OffScreenTime > 0 || player.Health <= 0) return;
+
+            if (mob.Charge != null && mob.ChargeCooldown <= 0 && CanChargeAtPlayer(mob)) mob.StartAction(MobAction.Bracing, mob.Charge.WindUp, player);
+            else if (mob.Swing != null && mob.SwingCooldown <= 0 && IsInReach(mob, onlyInFront: false))
+            {
+                mob.StartAction(MobAction.RaisingSword, mob.Swing.WindUp, player);
+                mob.SwingCooldown = mob.Swing.Interval;
+            }
+        }
+
+        /// <summary>Whether the weapon of a mob gets to the player, with no block in between.</summary>
+        /// <param name="onlyInFront">Whether only the side it faces counts, or also the other, to which it could turn.</param>
+        private bool IsInReach(Mob mob, bool onlyInFront)
+        {
+            int reach = (int)(mob.Swing.Reach * Global.TileSize);
+            Rectangle area = mob.GetRectangle();
+            area.Y -= reach;
+            area.Height += reach;
+            bool facesLeft = mob.ChargeDirection < 0;
+            if (!onlyInFront || facesLeft) area.X -= reach;
+            area.Width += onlyInFront ? reach : 2 * reach;
+            return area.Intersects(player.GetRectangle()) && CanSeePlayer(mob.GetRectangle().Center.ToVector2());
+        }
+
+        /// <summary>Whether the player is where a charge would get: far enough to the side, and about as high.</summary>
+        private bool CanChargeAtPlayer(Mob mob)
+        {
+            Rectangle bounds = mob.GetRectangle(), target = player.GetRectangle();
+            return Math.Abs(target.Center.X - bounds.Center.X) >= MobCharge.MinDistance * Global.TileSize
+                && Math.Abs(target.Bottom - bounds.Bottom) <= MobCharge.MaxHeightDifference * Global.TileSize
+                && CanSeePlayer(bounds.Center.ToVector2());
+        }
+
         /// <summary>Lets a mob that throws do it, while it is on screen and sees the player neither too close nor too far away.</summary>
         private void ThrowAtPlayer(Mob mob, float dt)
         {
             if (mob.Throw == null || mob.Health < 1) return;
 
-            int damage = Rules.GetDamage(mob.ThrowPower);
+            int damage = GetDamage(mob, mob.ThrowPower);
             if (mob.UpdateThrow(dt))
             {
                 if (damage > 0) Thrown?.Invoke(CreateThrown(mob, damage));
@@ -508,16 +617,17 @@ namespace TileMaster.Manager
         /// <summary>How far what it throws has to go to the player, in tiles.</summary>
         private float GetThrowDistance(Mob mob) => Vector2.Distance(GetThrowStart(mob), player.GetRectangle().Center.ToVector2()) / Global.TileSize;
 
-        /// <summary>Something thrown in an arc that ends where the player is now, so a moving player can dodge it.</summary>
+        /// <summary>Something thrown to where the player is now, so a moving player can dodge it: in an arc, or straight if it doesn't fall.</summary>
         private Projectile CreateThrown(Mob mob, int damage)
         {
             Vector2 start = GetThrowStart(mob);
             Vector2 way = player.GetRectangle().Center.ToVector2() - start;
             float time = Math.Max(way.Length() / mob.Throw.Speed, 0.1f);
-            var velocity = new Vector2(way.X / time, way.Y / time - Entity.Entity.Gravity * time / 2f);
+            float rise = mob.ThrownItem.AffectedByGravity ? Entity.Entity.Gravity * time / 2f : 0f;
+            var velocity = new Vector2(way.X / time, way.Y / time - rise);
             // The arc is longer than the straight way, and it goes on if it misses
             float maxDistance = mob.Throw.MaxDistance * Global.TileSize * 4f;
-            return new Projectile(mob.ThrownItem, start, velocity, maxDistance, damage, mob.Throw.Knockback) { TargetPlayer = player };
+            return new Projectile(mob.ThrownItem, start, velocity, maxDistance, damage, mob.Throw.Knockback) { TargetPlayer = player, Random = random };
         }
 
         /// <summary>Whether no block is on the straight line from a place, in world pixels, to the player.</summary>

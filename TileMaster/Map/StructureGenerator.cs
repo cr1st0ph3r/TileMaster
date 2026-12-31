@@ -448,13 +448,15 @@ namespace TileMaster.Map
         {
             bool Place(Point place, Items item)
             {
-                AddBackgrounds(map, new Rectangle(place.X, place.Y, 1, 1), addBackground);
+                var reference = Global.ReferenceItems[(int)item];
+                AddBackgrounds(map, new Rectangle(place.X, place.Y, reference.Width, reference.Height), addBackground);
                 var target = map.GetTileAt(place.X, place.Y);
-                return map.PlaceItem(target.ChunkId, target.GlobalId, Global.ReferenceItems[(int)item]);
+                return map.PlaceItem(target.ChunkId, target.GlobalId, reference);
             }
 
             foreach (var dungeon in dungeons)
             {
+                if (dungeon.Throne is Point throne) Place(throne, Items.BoneThrone);
                 foreach (var chest in dungeon.Chests)
                 {
                     if (Place(chest, Items.Chest)) FillChest(map.containers.GetContainer(map.GetTileAt(chest.X, chest.Y).ContainerId.Value), map.GetLayer(chest.Y), random);

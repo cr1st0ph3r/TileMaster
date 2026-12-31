@@ -133,7 +133,7 @@ No two are the same. They are put together from prefabs, pieces with openings th
 
 | Prefab | What it is |
 |---|---|
-| Great hall | The biggest room, with balconies. Every dungeon starts with one in the middle |
+| Great hall | The biggest room, with balconies. Every dungeon starts with one in the middle, which has the bone throne of the [skeleton king](mobs.md#bosses). There can be others, without a throne |
 | Hall, gallery, tower, chamber | Rooms of all sizes, some with ways up or down |
 | Library, crypt, treasury, cellar | Rooms that can have a chest. The cellar is always the end of the way |
 | Corridor, stairs, shaft | The passages between rooms, of any length. Shafts have platforms to climb |
@@ -146,7 +146,16 @@ For `BiomeFinder` a place with dungeon brick behind it is the dungeon. Mobs from
 
 The armored skeleton (id 26) only appears here, where no light reaches, so lit rooms are safer. It runs at the player and hits on contact. It is tougher than the zombies of the caves, with 90 health, 24 attack and 10 defense, and leaves ores, sometimes a ring, and rarely the helmet, the chestplate or the sword of iron.
 
-The skeleton archer (id 27) appears in the same places, but at most two are alive at once. From 2 to 24 tiles away, when nothing is between them, it stops every 2 seconds to shoot an arrow at the player, which does 18 damage. It keeps its distance: it runs away from a player who comes within 10 tiles, stands where it is from there on, and only comes closer when it can't see them or they are too far away. In a corner it stands its ground and shoots. Touching it hurts too. The arrows fly almost straight, to pass through the corridors, but moving away or a block dodges them. It is easier to defeat than the armored one, with 60 health, 16 attack and 4 defense, and leaves wooden arrows, ores, and rarely a wooden bow or a ring. Both are of the family `Skeleton`.
+The skeleton archer (id 27) appears in the same places, but at most two are alive at once. From 2 to 24 tiles away, when nothing is between them, it stops every 2 seconds to shoot an arrow at the player, which does 18 damage. It keeps its distance: it runs away from a player who comes within 10 tiles, stands where it is from there on, and only comes closer when it can't see them or they are too far away. In a corner it stands its ground and shoots. Touching it hurts too. The arrows fly almost straight, to pass through the corridors, but moving away or a block dodges them. It is easier to defeat than the armored one, with 60 health, 16 attack and 4 defense, and leaves wooden arrows, ores, and rarely a wooden bow or a ring.
+
+Two casters appear there too, at most one of each at once. They keep their distance like the archer, but at 12 tiles, and cast the spells of the [tomes](equipment-and-combat.md#magic): bolts that light the way and fly straight, but slower than arrows, so there is time to dodge them. Both have 55 health, 14 attack and 3 defense. They leave ores, half of the time coal or ice, sometimes a mana potion, and rarely a ring or the tome of their spell.
+
+| Caster | Id | Bolt | Its hits |
+|---|---|---|---|
+| Skeleton pyromancer | 28 | 14 damage, every 2.6 s | 50% chance of [burning](equipment-and-combat.md#status-effects) for 3 seconds |
+| Skeleton cryomancer | 29 | 12 damage, every 2.4 s | [Frozen](equipment-and-combat.md#status-effects) for 3 seconds |
+
+Neither lava nor burning hurts the pyromancer. All four are of the family `Skeleton`.
 
 Dungeon brick can be taken and placed elsewhere, also in the background, and made into [slopes](blocks.md#slopes). There is no recipe for it.
 

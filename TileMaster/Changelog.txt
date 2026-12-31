@@ -396,3 +396,7 @@
 			The Explorer achievement now also needs a visit to the dungeon.
 			Add the armored skeleton, which runs through the dark rooms of the dungeon. It leaves ores, and rarely a piece of iron armor or an iron sword.
 			Add the skeleton archer to the dungeon, which shoots arrows and runs away when the player comes near. It leaves arrows and ores, and rarely a bow.
+			Add two skeletons that cast spells to the dungeon: the pyromancer, whose fire bolts can set the player on fire, and the cryomancer, whose ice bolts freeze. They rarely leave the tome of their spell.
+			Add the skeleton king, a boss that sleeps on a throne of bones in the great hall of the dungeons of new worlds. Use the throne with the right button to wake him. He swings a huge sword, charges across the hall, and calls his guards when he has little health left. The throne crumbles once he is defeated.
+			Add the king's greatsword, slow but with a long reach, and the crown of the skeleton king, which protects from skeletons. Only the king leaves them.
+			Add the Regicide achievement, for defeating the skeleton king.

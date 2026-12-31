@@ -22,6 +22,10 @@ namespace TileMaster.UI
             {
                 foreach (var (family, damage) in bonuses.BonusDamage) yield return $"{damage:+0;-0} damage against {family.ToString().ToLowerInvariant()}s";
             }
+            if (bonuses.FamilyDefense != null)
+            {
+                foreach (var (family, less) in bonuses.FamilyDefense) yield return $"{-less:+0;-0} damage from {family.ToString().ToLowerInvariant()}s";
+            }
             if (bonuses.BurnChance > 0) yield return $"{MathF.Round(bonuses.BurnChance * 100f)}% chance to set enemies on fire for {Bonuses.BurnSeconds} s";
             if (bonuses.ManaPerKill != 0) yield return $"{bonuses.ManaPerKill:+0;-0} mana for each defeated enemy";
             if (bonuses.AttackerDamage > 0) yield return $"attackers take {bonuses.AttackerDamage} damage";
