@@ -259,7 +259,8 @@ namespace TileMaster.Test
         public void BigEnoughWorlds_HaveAWideVoid(int seed)
         {
             var land = Generate(seed, WorldSize.Big, new IWorldGenPass[] { new TerrainPass(), new RockLayerPass(), new DesertPass(), new TundraPass(), new VoidPass() }).Void;
-            Assert.InRange(land.Right - land.Left + 1, 340, 440);
+            // A third wider than in a medium world, like the world itself
+            Assert.InRange(land.Right - land.Left + 1, 340 * 4 / 3, 440 * 4 / 3);
             Assert.True(land.Depth > 400, $"{land.Depth} deep");
         }
 

@@ -2,6 +2,10 @@
 
 The places of the world, each with its blocks, mobs and landscape.
 
+## Sizes
+
+The desert, the tundra forest and the void are as many times wider and deeper as the world is wider (`WorldGenContext.GetWidthScale`), so they take the same share of the surface in every size. The desert and the tundra forest count from a small world, and the void from a medium one, the smallest with room for all of it. The fungal caves, geodes, dungeons and caverns of the underworld keep their size, and larger worlds have more of them.
+
 ## Desert
 
 Every new world has a desert at one side of the spawn: a half ellipse of sand in the ground with dunes on top (`DesertPass`). Most have an oasis in the middle, unless caves are in the way. Cacti grow on the sand, and palms around the water (`WorldDecorator.PlantDesert`). Cacti come down like trees, and each piece gives a cactus item. Used on flat sand, away from other cacti, it plants a segment that grows into a whole cactus in the same time as a sapling (`SaplingManager`); other cacti don't grow. Worlds made before it was added have none.
@@ -46,7 +50,7 @@ The fungal brute (id 31) is a hulk under a huge mushroom, 3 tiles wide and tall,
 
 ## The void
 
-The void is the most dangerous place of a new world: a dark and barren shaft of ground, 340 to 440 tiles wide, that goes from the surface down to the depths, with steep sides and a round bottom (`VoidPass`, `VoidLand`). It is where the spawn, the desert and the tundra forest leave room for it. Small worlds have little, so there it is narrower, and one with less than 110 tiles left has none. Hills, caves and lakes are the same as elsewhere, but half of its bodies of water, on the surface and in the caves, are lava instead (`VoidLakePass`). Its only metal is void ore, and it has no moss. Worlds made before it was added have none.
+The void is the most dangerous place of a new world: a dark and barren shaft of ground, 340 to 440 tiles wide in a medium world and more in larger ones (see [sizes](#sizes)), that goes from the surface down to the depths, with steep sides and a round bottom (`VoidPass`, `VoidLand`). It is where the spawn, the desert and the tundra forest leave room for it. Small worlds have little, so there it is narrower, and one with less than 110 tiles left has none. Hills, caves and lakes are the same as elsewhere, but half of its bodies of water, on the surface and in the caves, are lava instead (`VoidLakePass`). Its only metal is void ore, and it has no moss. Worlds made before it was added have none.
 
 Only 20% of the light of the day gets through its sky, and it never rains (see [Weather](weather-and-liquids.md#weather)). The biome counts both on the surface and in the caves, and so does its music, which is heard instead of the sound of the caves (`SoundManager.GetAmbience`).
 

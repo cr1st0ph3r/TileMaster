@@ -3,6 +3,7 @@ using TileMaster.Entity.Enums;
 using TileMaster.Manager;
 using TileMaster.Map;
 using TileMaster.WorldGeneration;
+using TileMaster.WorldGeneration.Passes;
 using Xunit;
 
 namespace TileMaster.Test
@@ -55,6 +56,24 @@ namespace TileMaster.Test
             Assert.True(world.Caverns.Count > 100, $"only {world.Caverns.Count} caverns");
             Assert.Contains(world.Caverns, cavern => cavern.Y > world.Height * 3 / 4);
             Assert.InRange(world.Surface[world.SpawnX], Global.GroundLevel - 16, Global.GroundLevel + 5);
+        }
+
+        [Theory]
+        [InlineData(1)]
+        [InlineData(4321)]
+        [InlineData(73210455)]
+        public void Biomes_GrowWithTheWorld(int seed)
+        {
+            WorldGenContext Generate(WorldSize size) => WorldGenerator.Generate(
+                new WorldGenContext(seed, size.Width * Global.ChunkSize, size.Height * Global.ChunkSize, Global.GroundLevel, Global.RockLevel),
+                new IWorldGenPass[] { new TerrainPass(), new RockLayerPass(), new DesertPass(), new TundraPass(), new VoidPass() });
+
+            var small = Generate(WorldSize.Small);
+            var huge = Generate(WorldSize.Huge);
+            Assert.InRange(huge.Desert.Right - huge.Desert.Left, 4 * (small.Desert.Right - small.Desert.Left) - 4, 4 * (small.Desert.Right - small.Desert.Left) + 4);
+            Assert.InRange(huge.Tundra.Right - huge.Tundra.Left, 4 * (small.Tundra.Right - small.Tundra.Left) - 4, 4 * (small.Tundra.Right - small.Tundra.Left) + 4);
+            Assert.InRange(huge.Tundra.Depth, 4 * small.Tundra.Depth - 8, 4 * small.Tundra.Depth + 8);
+            Assert.True(huge.Void.Right - huge.Void.Left > 800, $"the void is only {huge.Void.Right - huge.Void.Left} wide");
         }
 
         [Fact]

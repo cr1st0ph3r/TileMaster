@@ -428,3 +428,4 @@
 			Add the hunter potion, brewed from paleroot and a firefly. For three minutes, all enemies glow red, so that they can be seen in dark caves.
 			Add a fourth world size, huge, with four times the area of a big world. Creating one takes minutes and a lot of memory.
 			Creating a world is faster, above all a big one.
+			The desert, the tundra forest and the void now grow with the size of new worlds, instead of getting lost in the larger ones.

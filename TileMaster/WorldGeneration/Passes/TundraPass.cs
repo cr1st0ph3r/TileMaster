@@ -1,5 +1,6 @@
 using System;
 using TileMaster.Entity.Enums;
+using TileMaster.Map;
 using TileMaster.Util.Noise;
 
 namespace TileMaster.WorldGeneration.Passes
@@ -14,6 +15,7 @@ namespace TileMaster.WorldGeneration.Passes
     {
         public string Name => "Freezing the tundra";
 
+        /// <summary>In a small world. It grows with the width of the world.</summary>
         private const int MinHalfWidth = 130;
         private const int MaxHalfWidth = 170;
         private const int SpawnDistance = 150;
@@ -29,7 +31,7 @@ namespace TileMaster.WorldGeneration.Passes
 
         public void Apply(WorldGenContext context, Random random)
         {
-            int halfWidth = random.Next(MinHalfWidth, MaxHalfWidth + 1);
+            int halfWidth = (int)(random.Next(MinHalfWidth, MaxHalfWidth + 1) * context.GetWidthScale(WorldSize.Small));
             int depth = (int)(halfWidth * (MinDepth + (MaxDepth - MinDepth) * random.NextSingle()));
 
             // centers are this far from the spawn

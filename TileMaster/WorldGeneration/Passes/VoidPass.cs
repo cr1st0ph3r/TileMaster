@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TileMaster.Entity.Enums;
+using TileMaster.Map;
 using TileMaster.Util.Noise;
 
 namespace TileMaster.WorldGeneration.Passes
@@ -16,6 +17,7 @@ namespace TileMaster.WorldGeneration.Passes
     {
         public string Name => "Opening the void";
 
+        /// <summary>In a medium world, the smallest with room for it. It grows with the width of the world.</summary>
         private const int MinWidth = 340;
         private const int MaxWidth = 440;
         /// <summary>The narrowest one that is still worth it, in small worlds.</summary>
@@ -37,7 +39,7 @@ namespace TileMaster.WorldGeneration.Passes
 
         public void Apply(WorldGenContext context, Random random)
         {
-            int wanted = random.Next(MinWidth, MaxWidth + 1);
+            int wanted = (int)(random.Next(MinWidth, MaxWidth + 1) * context.GetWidthScale(WorldSize.Medium));
             var room = FindRoom(context);
             if (room.Count == 0) return;
 

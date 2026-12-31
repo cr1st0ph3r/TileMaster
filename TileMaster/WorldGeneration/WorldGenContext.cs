@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TileMaster.Entity.Enums;
+using TileMaster.Map;
 
 namespace TileMaster.WorldGeneration
 {
@@ -30,6 +31,12 @@ namespace TileMaster.WorldGeneration
 
         /// <summary>Column where new players appear.</summary>
         public int SpawnX => Width / 2;
+
+        /// <summary>
+        /// How many times wider the world is than one of some size, for biomes that grow with it. Never below 1, so they
+        /// don't get too small in narrower worlds.
+        /// </summary>
+        public float GetWidthScale(WorldSize size) => Math.Max(1f, Width / (float)(size.Width * Global.ChunkSize));
 
         /// <summary>Foreground blocks, as <see cref="TileType"/> ids.</summary>
         public int[,] Tiles { get; }
