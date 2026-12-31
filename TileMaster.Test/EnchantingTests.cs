@@ -121,7 +121,8 @@ namespace TileMaster.Test
         [InlineData(Items.IronBoots, true)]
         [InlineData(Items.IronPickaxe, false)]
         [InlineData(Items.FireArrow, false)]
-        [InlineData(Items.RingOfMight, false)]
+        [InlineData(Items.RingOfMight, true)]
+        [InlineData(Items.IronHelmet, false)]
         [InlineData(Items.ScrollOfWard, false)]
         public void GearSlot_TakesOnlyWhatCanBeEnchanted(Items item, bool isTaken)
         {
@@ -169,6 +170,46 @@ namespace TileMaster.Test
 
             Wear(Items.IronGloves, Enchantment.Meditation);
             Assert.Equal(Player.BaseMana + 20, _player.MaxMana);
+        }
+
+        // The rings are in the last three slots
+        private void WearRings(params Enchantment[] enchantments)
+        {
+            for (int i = 0; i < enchantments.Length; i++) _player.Equipment[Player.ArmorSlots + i] = Stack(Items.RingOfPeace, enchantments[i]);
+        }
+
+        [Fact]
+        public void Rings_WithTheSameEnchantment_AddUp()
+        {
+            WearRings(Enchantment.Wrath, Enchantment.Wrath, Enchantment.Wrath);
+            Assert.Equal(6, _player.ActiveBonuses.Damage);
+            WearRings(Enchantment.Vitality, Enchantment.Vitality, Enchantment.Wrath);
+            Assert.Equal((2, 140), (_player.ActiveBonuses.Damage, _player.MaxHealth));
+            WearRings(Enchantment.Prospecting, Enchantment.Prospecting);
+            Assert.Equal(10, _player.ActiveBonuses.OreGlowRadius); // only the longest reach counts
+        }
+
+        [Fact]
+        public void Vitality_IsFilledWithTime_AndIsLostWithTheRing()
+        {
+            var animations = new[] { "Idle", "Walk", "Jump", "Fall" }.ToDictionary(name => name, _ => new Animation(null, 1));
+            typeof(Player).GetField("_animations", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(_player, animations);
+            typeof(Player).GetField("_animationManager", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(_player, new AnimationManager(animations["Idle"]));
+            for (int x = 0; x < _map.TilesWide; x++) _map.SetTile(_map.GetTileAt(x, 16), (int)TileType.Stone);
+            void Run(int seconds)
+            {
+                for (int i = 0; i < seconds * 60; i++) _player.Update(Frame, _map, new Microsoft.Xna.Framework.Input.KeyboardState());
+            }
+
+            Assert.Equal(100, _player.Health);
+            WearRings(Enchantment.Vitality);
+            Assert.Equal((100, 120), (_player.Health, _player.MaxHealth));
+            Run(20);
+            Assert.Equal(120, _player.Health);
+
+            _player.Equipment.Clear();
+            Run(1);
+            Assert.Equal((100, 100), (_player.Health, _player.MaxHealth));
         }
 
         [Fact]
@@ -399,7 +440,7 @@ namespace TileMaster.Test
             var crafting = new CraftingManager();
             Assert.Equal("Crafting Table", Assert.Single(crafting.Recipes, r => r.OutputItemId == (int)Items.EnchantingTable).RequiredStation);
             var made = crafting.Recipes.Where(r => r.RequiredStation == "Enchanting Table").Select(r => (Items)r.OutputItemId);
-            Assert.Equal(new[] { Items.ScrollOfWard, Items.ScrollOfThorns, Items.ScrollOfSwiftness, Items.ScrollOfLeaping, Items.ScrollOfThrift, Items.ScrollOfMeditation }, made);
+            Assert.Equal(new[] { Items.ScrollOfWard, Items.ScrollOfThorns, Items.ScrollOfSwiftness, Items.ScrollOfLeaping, Items.ScrollOfThrift, Items.ScrollOfMeditation, Items.ScrollOfWrath, Items.ScrollOfVitality, Items.ScrollOfProspecting }, made);
         }
 
         [Fact]

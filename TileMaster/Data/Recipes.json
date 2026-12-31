@@ -739,5 +739,23 @@
     "Station": "Enchanting Table",
     "Ingredients": { "Any Wood": 2, "Diamond": 1, "Paleroot": 3 },
     "Output": "Scroll of Meditation"
+  },
+  {
+    "Name": "Scroll of Wrath",
+    "Station": "Enchanting Table",
+    "Ingredients": { "Any Wood": 2, "Ruby": 1, "Coal": 5 },
+    "Output": "Scroll of Wrath"
+  },
+  {
+    "Name": "Scroll of Vitality",
+    "Station": "Enchanting Table",
+    "Ingredients": { "Any Wood": 2, "Emerald": 1, "Emberbloom": 2 },
+    "Output": "Scroll of Vitality"
+  },
+  {
+    "Name": "Scroll of Prospecting",
+    "Station": "Enchanting Table",
+    "Ingredients": { "Any Wood": 2, "Topaz": 1, "Copper Ore": 10 },
+    "Output": "Scroll of Prospecting"
   }
 ]

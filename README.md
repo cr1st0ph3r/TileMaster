@@ -111,6 +111,7 @@ The game features standard platformer controls:
 - **Close all windows**: Esc key. With none open it pauses the game, from where you can save and exit to the main menu. In a menu it goes one step back
 - **Move a stack to or from a chest**: Shift + left click on it, in the chest, the inventory or the action bar, while the chest is open
 - **Items in slots**: Left click selects or moves the item, right click uses it: reads a book, drinks a potion or puts on armor, in the inventory, the action bar or a chest. In the window of a station, right click moves a part of the stack
+- **Put back the item at the cursor**: Q key. It returns to the action bar or the inventory, and what doesn't fit is dropped on the ground
 - **Crafting**: C key, for recipes that need no station
 - **Background mode**: B key, or the button next to the action bar
 - **Automatic block selection**: Alt key. The pickaxe mines the nearest block in the way, towards the side the cursor is at (see [Mining](docs/blocks.md#automatic-selection))

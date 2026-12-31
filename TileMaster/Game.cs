@@ -953,6 +953,10 @@ namespace TileMaster
                 if (player.HasSkillTrees) _mainPanel.ToggleSkills();
                 else LogMessage($"Skills can be learned from level {SkillRules.UnlockLevel} on", Color.Yellow);
             }
+            else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.Q) && _lastKeyboardState.IsKeyUp(Keys.Q))
+            {
+                actions.ReturnCursorItem();
+            }
             else if (IsActive && _state == GameState.Running && !player.InterruptInput && InputHelper.GetPressedActionBarSlot(currentKeyboardState, _lastKeyboardState) is int slot)
             {
                 _mainPanel.SelectActionBarItem(slot);

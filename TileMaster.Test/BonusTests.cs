@@ -45,6 +45,7 @@ namespace TileMaster.Test
             [nameof(Bonuses.AmmoSaving)] = new() { AmmoSaving = 0.2f },
             [nameof(Bonuses.Mana)] = new() { Mana = 20 },
             [nameof(Bonuses.ManaRegeneration)] = new() { ManaRegeneration = 2 },
+            [nameof(Bonuses.Health)] = new() { Health = 20 },
             [nameof(Bonuses.Regeneration)] = new() { Regeneration = 2 },
             [nameof(Bonuses.Speed)] = new() { Speed = 2 },
             [nameof(Bonuses.SpeedFactor)] = new() { SpeedFactor = 1.5f },

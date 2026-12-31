@@ -26,7 +26,11 @@ namespace TileMaster.Model
             [Enchantment.Thrift] = new EnchantmentRules("Thrift", EquipmentType.Hands) { Skill = Entity.Enums.Skill.Thrift },
             [Enchantment.Meditation] = new EnchantmentRules("Meditation", EquipmentType.Hands) { Skill = Entity.Enums.Skill.Meditation },
             [Enchantment.Embers] = new EnchantmentRules("Embers", null) { BurnChance = 0.3f },
-            [Enchantment.Siphon] = new EnchantmentRules("Siphon", null) { ManaPerKill = 10 }
+            [Enchantment.Siphon] = new EnchantmentRules("Siphon", null) { ManaPerKill = 10 },
+            // Three rings can be worn, also with the same one
+            [Enchantment.Wrath] = new EnchantmentRules("Wrath", EquipmentType.Accessory) { Damage = 2 },
+            [Enchantment.Vitality] = new EnchantmentRules("Vitality", EquipmentType.Accessory) { Health = 20 },
+            [Enchantment.Prospecting] = new EnchantmentRules("Prospecting", EquipmentType.Accessory) { OreGlowRadius = 10 }
         };
 
         public static EnchantmentRules For(Enchantment enchantment) => Rules[enchantment];

@@ -180,5 +180,8 @@
         ScrollOfMeditation = 175,
         ScrollOfEmbers = 176,
         ScrollOfSiphon = 177,
+        ScrollOfWrath = 178,
+        ScrollOfVitality = 179,
+        ScrollOfProspecting = 180,
     }
 }

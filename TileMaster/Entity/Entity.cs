@@ -42,7 +42,7 @@ namespace TileMaster.Entity
         public float MoveSpeed = 300f;      // px/s (horizontal)
         protected const float Friction = 800f;       // px/s^2 (deceleration)
 public int Health { get; protected set; }
-        public int MaxHealth { get; protected set; }
+        public virtual int MaxHealth { get; protected set; }
         /// <summary>Taken from the damage of each hit, which still does at least 1.</summary>
         public virtual int Defense { get; protected set; }
         public int AttackPower { get; protected set; }

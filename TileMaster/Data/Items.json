@@ -1248,7 +1248,7 @@
       "THE WAY BACK UP\nBefore you go down, make shears at the anvil and carry them while you take down some trees, which then leave their leaves too: 2 make a rope. Hang it from a ceiling or a platform, and use more on it to make it longer.",
       "MAGIC\nThe crafting table also makes tomes, which cast a spell at the cursor when you use them. Spells need no ammunition, but use up mana, the blue bar. It comes back with time, or at once with a potion.",
       "SKILLS\nEach level gives you a skill point. From level 3, press K to spend them on melee, ranged or magic.",
-      "ENCHANTING\nThe crystals of geodes make an enchanting table. Write scrolls there and use them on your chestpiece, boots, gloves or weapon. Each piece holds one enchantment, and a new one replaces it.",
+      "ENCHANTING\nThe crystals of geodes make an enchanting table. Write scrolls there and use them on your chestpiece, boots, gloves, rings or weapon. Each piece holds one enchantment, and a new one replaces it.",
       "STAYING ALIVE\nWear your armor: open the inventory and right-click a piece to put it on. Keep away from lava and cacti. Defeating enemies gives experience, and each level gives you more health. Good luck!"
     ]
   },
@@ -2006,5 +2006,29 @@
     "Description": "It drinks what the defeated leave behind, and gives it to who holds the weapon.",
     "StackSize": 20,
     "Enchantment": "Siphon"
+  },
+  {
+    "Id": 178,
+    "Name": "Scroll of Wrath",
+    "UIIcon": "UIScrollOfWrath",
+    "Description": "The ink is red, and so is the mood of who reads it.",
+    "StackSize": 20,
+    "Enchantment": "Wrath"
+  },
+  {
+    "Id": 179,
+    "Name": "Scroll of Vitality",
+    "UIIcon": "UIScrollOfVitality",
+    "Description": "It has a pulse. A ring that takes it beats along.",
+    "StackSize": 20,
+    "Enchantment": "Vitality"
+  },
+  {
+    "Id": 180,
+    "Name": "Scroll of Prospecting",
+    "UIIcon": "UIScrollOfProspecting",
+    "Description": "Miners wore it around a finger, and never dug in the wrong place.",
+    "StackSize": 20,
+    "Enchantment": "Prospecting"
   }
 ]

@@ -69,6 +69,9 @@ $scrolls = [ordered]@{
     Meditation = @{ Dark = (70, 90, 130);  Light = (112, 144, 190); Rune = @('..RRRR..', '.Rr..rR.', '.r.RR.r.', '.r.RR.r.', '.Rr..rR.', '..RRRR..') }
     Embers     = @{ Dark = (196, 40, 16);  Light = (250, 140, 24);  Rune = @('...r....', '...rr.r.', '..rrrrr.', '.rrRRrr.', '.rRRRRr.', '..rRRr..') }
     Siphon     = @{ Dark = (72, 24, 128);  Light = (150, 70, 220);  Rune = @('...RR...', '..RrrR..', '..RrrR..', '.RrrrrR.', '.RrrrrR.', '..RRRR..') }
+    Wrath      = @{ Dark = (120, 16, 24);  Light = (206, 44, 48);   Rune = @('.....RRR', '....RrR.', '.R.RrR..', '..RrR...', '..rRR...', '.r...R..') }
+    Vitality   = @{ Dark = (184, 34, 84);  Light = (246, 96, 140);  Rune = @('.RR..RR.', 'RRrRRrrR', 'RrrrrrrR', '.RrrrrR.', '..RrrR..', '...RR...') }
+    Prospecting = @{ Dark = (116, 82, 20); Light = (214, 166, 44);  Rune = @('.RRRRR..', 'R....rR.', '....r.rR', '...r...R', '..r....R', '.r......') }
 }
 foreach ($name in $scrolls.Keys) {
     $colors['r'] = New-Color $scrolls[$name].Dark[0] $scrolls[$name].Dark[1] $scrolls[$name].Dark[2]

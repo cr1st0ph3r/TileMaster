@@ -71,7 +71,7 @@ The ring of the guardian can't be made. It only comes from the quartz guardian, 
 
 ## Enchanting
 
-Enchanting is how gear gets special: a scroll gives a chestpiece, boots, gloves or a weapon an enchantment, at the enchanting table. Each piece has only one. A new one replaces it, and the old one is lost. It never fails. Rings, helmets, leggings and tools can't be enchanted.
+Enchanting is how gear gets special: a scroll gives a chestpiece, boots, gloves, a ring or a weapon an enchantment, at the enchanting table. Each piece has only one. A new one replaces it, and the old one is lost. It never fails. Helmets, leggings and tools can't be enchanted.
 
 | Scroll | For | What it does | Made from 2 wood and |
 |---|---|---|---|
@@ -81,12 +81,16 @@ Enchanting is how gear gets special: a scroll gives a chestpiece, boots, gloves 
 | Leaping | Boots | 25% higher jumps | 1 ruby, 10 gel |
 | Thrift | Gloves | 1 more point of the [skill](progression.md#skills) Thrift | 1 topaz, 20 wooden arrows |
 | Meditation | Gloves | 1 more point of the skill Meditation | 1 diamond, 3 paleroot |
+| Wrath | Rings | +2 damage with any weapon | 1 ruby, 5 coal |
+| Vitality | Rings | +20 maximum health | 1 emerald, 2 emberbloom |
+| Prospecting | Rings | Ores up to 10 tiles away glow | 1 topaz, 10 copper ore |
 | Embers | Weapons | Hits have a 30% chance to give [burning](#status-effects) for 3 seconds | Only found |
 | Siphon | Weapons | 10 mana for each enemy that a hit defeats | Only found |
 
 The table is made at the crafting table from 10 wood, 5 amethyst and 2 iron ingots. A right click on it opens two windows: the recipes of the scrolls, and below them one with a slot for the gear, one for the scroll and a line that says what will happen. What is left in the slots goes back to the player when that window closes. The scrolls that can't be made are in the chests of the underground (8% for each) and the underworld (15%), and the quartz guardian leaves each with a chance of 10%.
 
-- Those of armor work while it is worn, and those of weapons for the attacks with them, also if another one is in the hand when the shot hits. Siphon doesn't count critters, nor enemies that burn to death or die from thorns.
+- Three rings can have the same enchantment, and it then counts three times. That is on purpose: the player decides what is best. Only Prospecting doesn't add up, because it is a reach.
+- Those of armor and rings work while they are worn, and those of weapons for the attacks with them, also if another one is in the hand when the shot hits. Siphon doesn't count critters, nor enemies that burn to death or die from thorns.
 - The point of a skill is a gift: it works without having learned the skill or reached its level, goes over its maximum, and doesn't count for the tree.
 - The name of enchanted gear is violet in its details, and so is its number in the slots.
 - Enchanted gear is never used up as an ingredient.
@@ -114,6 +118,7 @@ Items (`Items.json`), item sets (`ItemSets.json`), [skills](progression.md#skill
 | `AmmoSaving` | How likely a shot is to not use up its ammunition, from 0 to 1 | Adds up |
 | `Mana` | The player can have more [mana](#magic) | Adds up |
 | `ManaRegeneration` | More mana comes back each second | Adds up |
+| `Health` | The player can have more health. It has to come back first, and what is over the maximum is lost with the bonus | Adds up |
 | `Regeneration` | More health comes back each second, on top of the 2 that do after 5 seconds without a hit | Adds up |
 | `Speed` | More tiles walked each second, before `SpeedFactor` | Adds up |
 | `SpeedFactor` | Multiplies the walking speed: 1.1 is 10% faster | Multiplies |

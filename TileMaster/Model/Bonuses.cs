@@ -64,6 +64,9 @@ namespace TileMaster.Model
         /// <summary>How much more mana comes back each second, see <see cref="Player.ManaRegenerationRate"/>.</summary>
         public int ManaRegeneration { get; init; }
 
+        /// <summary>How much more health the player can have, see <see cref="Player.MaxHealth"/>.</summary>
+        public int Health { get; init; }
+
         /// <summary>How much more health comes back each second, see <see cref="Player.RegenerationRate"/>.</summary>
         public int Regeneration { get; init; }
 
@@ -125,6 +128,7 @@ namespace TileMaster.Model
                 AmmoSaving = all.Sum(b => b.AmmoSaving),
                 Mana = all.Sum(b => b.Mana),
                 ManaRegeneration = all.Sum(b => b.ManaRegeneration),
+                Health = all.Sum(b => b.Health),
                 Regeneration = all.Sum(b => b.Regeneration),
                 Speed = all.Sum(b => b.Speed),
                 SpeedFactor = all.Aggregate(1f, (factor, b) => factor * b.SpeedFactor),

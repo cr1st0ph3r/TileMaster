@@ -212,6 +212,9 @@ namespace TileMaster.Entity
         /// <summary>Health at level 1.</summary>
         private const int BaseHealth = 100;
 
+        /// <summary>That of the level, and what gives more of it.</summary>
+        public override int MaxHealth => base.MaxHealth + ActiveBonuses.Health;
+
         /// <summary>From 1 to <see cref="LevelRules.MaxLevel"/>. Gives health, and mobs follow it.</summary>
         public int Level { get; private set; } = 1;
 
@@ -305,7 +308,7 @@ namespace TileMaster.Entity
         {
             Level = level;
             Experience = level < LevelRules.MaxLevel ? experience : 0;
-            MaxHealth = BaseHealth + (level - 1) * LevelRules.PlayerHealthPerLevel;
+            base.MaxHealth = BaseHealth + (level - 1) * LevelRules.PlayerHealthPerLevel;
         }
 
         /// <summary>The latest age the player has reached, by making something of it. Mobs only drop the items of the ages up to it.</summary>
@@ -334,8 +337,9 @@ namespace TileMaster.Entity
         {
             this.MoveSpeed = WalkSpeed;
             this.Height = 3; //the height of the player in blocks
-            this.MaxHealth = BaseHealth;
-            this.Health = MaxHealth;
+            base.MaxHealth = BaseHealth;
+            // Without bonuses, whose data may not be loaded yet
+            this.Health = BaseHealth;
             Mana = BaseMana;
         }
 
@@ -492,7 +496,14 @@ namespace TileMaster.Entity
 
         private void Regenerate(float dt)
         {
-            if (Health <= 0 || Health >= MaxHealth) return;
+            int max = MaxHealth;
+            if (Health <= 0) return;
+            if (Health >= max)
+            {
+                // What gave more of it may be gone
+                Health = max;
+                return;
+            }
 
             if (_regenerationDelayTimer > 0)
             {
@@ -503,7 +514,7 @@ namespace TileMaster.Entity
             _recoveredHealth += (RegenerationRate + ActiveBonuses.Regeneration) * dt;
             int whole = (int)_recoveredHealth;
             _recoveredHealth -= whole;
-            Health = Math.Min(MaxHealth, Health + whole);
+            Health = Math.Min(max, Health + whole);
         }
 
         /// <summary>Seconds that the warmth of a campfire lasts after leaving it.</summary>

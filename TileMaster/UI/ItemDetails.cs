@@ -138,6 +138,7 @@ namespace TileMaster.UI
         {
             null => "weapons",
             EquipmentType.Chest => "chestpieces",
+            EquipmentType.Accessory => "rings",
             _ => GetName(slot.Value).ToLowerInvariant()
         };
 

@@ -26,6 +26,7 @@ namespace TileMaster.UI
             if (bonuses.ManaPerKill != 0) yield return $"{bonuses.ManaPerKill:+0;-0} mana for each defeated enemy";
             if (bonuses.AttackerDamage > 0) yield return $"attackers take {bonuses.AttackerDamage} damage";
             if (GetChange(bonuses.DefenseFactor) is int defense and not 0) yield return $"{defense:+0;-0}% defense";
+            if (bonuses.Health != 0) yield return $"{bonuses.Health:+0;-0} maximum health";
             if (bonuses.Regeneration != 0) yield return $"{bonuses.Regeneration:+0;-0} health per second";
             if (bonuses.Mana != 0) yield return $"{bonuses.Mana:+0;-0} mana";
             if (bonuses.ManaRegeneration != 0) yield return $"{bonuses.ManaRegeneration:+0;-0} mana per second";

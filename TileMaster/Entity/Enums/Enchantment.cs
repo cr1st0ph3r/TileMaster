@@ -10,6 +10,9 @@ namespace TileMaster.Entity.Enums
         Thrift = 4,
         Meditation = 5,
         Embers = 6,
-        Siphon = 7
+        Siphon = 7,
+        Wrath = 8,
+        Vitality = 9,
+        Prospecting = 10
     }
 }

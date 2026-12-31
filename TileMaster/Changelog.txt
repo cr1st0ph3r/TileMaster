@@ -386,3 +386,6 @@
 			The basic survival book now also explains enchanting.
 			Fix clicking a piece of gear onto another one of the same kind, which put both in one stack.
 			Stalactites and stalagmites now break when the block they grow from is removed, instead of floating.
+			Add the Q key, which puts the item at the cursor back in the inventory. What doesn't fit is dropped on the ground.
+31-12-2026 Rings can now be enchanted too, also several with the same enchantment, which adds up.
+			Add three scrolls for rings, made at the enchanting table: wrath gives damage with any weapon, vitality more health, and prospecting makes the ores nearby glow.
