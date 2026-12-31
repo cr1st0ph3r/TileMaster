@@ -60,7 +60,11 @@ namespace TileMaster.Manager
             [Sound.FireCast] = new Definition(new[] { "fire_cast" }, 0.4f, 0.1f),
             [Sound.FireHit] = new Definition(new[] { "fire_hit" }, 0.4f, 0.1f),
             [Sound.IceCast] = new Definition(new[] { "ice_cast" }, 0.25f, 0.1f),
-            [Sound.IceHit] = new Definition(new[] { "ice_hit" }, 0.3f, 0.1f)
+            [Sound.IceHit] = new Definition(new[] { "ice_hit" }, 0.3f, 0.1f),
+            // Quiet, because each skeleton adds its own
+            [Sound.BonesWalk] = new Definition(new[] { "bones_walking" }, 0.2f, 0.15f),
+            [Sound.BonesHurt] = new Definition(new[] { "bones_hit" }, 0.55f, 0.12f),
+            [Sound.BonesDeath] = new Definition(new[] { "bones_die" }, 0.35f, 0.08f)
         };
 
         /// <summary>Seconds the background of a place takes to fade in or out.</summary>
@@ -219,6 +223,92 @@ namespace TileMaster.Manager
             float pitch = ((float)random.NextDouble() * 2f - 1f) * definition.PitchVariation;
             // Does nothing when too many sounds are already playing
             variants[PickVariant(sound)].Play(definition.Volume * volume, pitch, pan);
+        }
+
+        /// <summary>Seconds the sound of a mob that walks takes to fade in or out. Short, but enough to not click.</summary>
+        public const float WalkFadeTime = 0.15f;
+
+        /// <summary>The sound of a mob that walks.</summary>
+        private class WalkLoop
+        {
+            /// <summary>Null without audio.</summary>
+            public SoundEffectInstance Instance;
+            /// <summary>How far it has faded in, from 0 to 1.</summary>
+            public float Level;
+        }
+
+        private readonly Dictionary<Mob, WalkLoop> walks = new Dictionary<Mob, WalkLoop>();
+
+        /// <summary>
+        /// Lets each mob with a <see cref="Mob.WalkSound"/> be heard while it walks, from where it is. The sound goes on over and over,
+        /// and waits while the mob stands or is in the air. Call it once per frame.
+        /// </summary>
+        /// <param name="listener">Where the player is, in world pixels.</param>
+        public void UpdateWalks(GameTime gameTime, IReadOnlyList<Mob> mobs, Vector2 listener)
+        {
+            float step = (float)gameTime.ElapsedGameTime.TotalSeconds / WalkFadeTime;
+            foreach (var mob in mobs)
+            {
+                if (mob.WalkSound is Sound sound && mob.IsWalking && !walks.ContainsKey(mob)) walks.Add(mob, new WalkLoop { Instance = CreateLoop(sound) });
+            }
+
+            var gone = new List<Mob>();
+            foreach (var (mob, walk) in walks)
+            {
+                bool isHere = false;
+                foreach (var other in mobs) isHere |= other == mob;
+
+                walk.Level = MoveTowards(walk.Level, isHere && mob.IsWalking ? 1f : 0f, step);
+                if (!isHere && walk.Level <= 0f) gone.Add(mob);
+                if (walk.Instance == null) continue;
+
+                var (volume, pan) = GetVolumeAndPan(mob.GetRectangle().Center.ToVector2(), listener);
+                volume *= walk.Level * Definitions[mob.WalkSound.Value].Volume;
+                if (volume > 0f)
+                {
+                    walk.Instance.Volume = volume;
+                    walk.Instance.Pan = pan;
+                    if (walk.Instance.State == SoundState.Stopped) walk.Instance.Play();
+                    else if (walk.Instance.State == SoundState.Paused) walk.Instance.Resume();
+                }
+                else if (walk.Instance.State == SoundState.Playing) walk.Instance.Pause();
+            }
+            foreach (var mob in gone)
+            {
+                walks[mob].Instance?.Dispose();
+                walks.Remove(mob);
+            }
+        }
+
+        /// <summary>How loud a mob walks, from 0 to 1, before the distance and the volume of the sound.</summary>
+        public float GetWalkLevel(Mob mob) => walks.TryGetValue(mob, out var walk) ? walk.Level : 0f;
+
+        /// <summary>Silences the mobs that walk while the game is paused. They go on with the next <see cref="UpdateWalks"/>.</summary>
+        public void PauseWalks()
+        {
+            foreach (var walk in walks.Values)
+            {
+                if (walk.Instance?.State == SoundState.Playing) walk.Instance.Pause();
+            }
+        }
+
+        /// <summary>Forgets the mobs that walk, when leaving the world.</summary>
+        public void StopWalks()
+        {
+            foreach (var walk in walks.Values) walk.Instance?.Dispose();
+            walks.Clear();
+        }
+
+        /// <returns>Null without audio.</returns>
+        private SoundEffectInstance CreateLoop(Sound sound)
+        {
+            if (!effects.TryGetValue(sound, out var variants)) return null;
+
+            var instance = variants[PickVariant(sound)].CreateInstance();
+            instance.IsLooped = true;
+            // So that several of them don't sound like one
+            instance.Pitch = ((float)random.NextDouble() * 2f - 1f) * Definitions[sound].PitchVariation;
+            return instance;
         }
 
         /// <summary>Plays a drop now and then while the player is in the caves, from anywhere around.</summary>

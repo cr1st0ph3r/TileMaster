@@ -130,6 +130,70 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void EverySkeleton_RattlesWhenItIsHit_AndFallsApartInTheEnd()
+        {
+            var skeletons = Global.ReferenceMobs.Where(mob => mob.Family == MobFamily.Skeleton).ToList();
+            Assert.Equal(5, skeletons.Count);
+            foreach (var skeleton in skeletons)
+            {
+                var mobs = new MobManager(CreateMap(), null, null);
+                var sounds = new List<Sound>();
+                mobs.SoundMade += (_, sound) => sounds.Add(sound);
+                var mob = mobs.Spawn(skeleton, new Vector2(30 * Tile, GroundRow * Tile - skeleton.HitboxHeight));
+
+                Assert.Equal(Sound.BonesWalk, mob.WalkSound);
+                mob.TakeDamage(1, Vector2.Zero);
+                mob.TakeDamage(10000, Vector2.Zero);
+                Assert.Equal(new[] { Sound.BonesHurt, Sound.BonesDeath }, sounds);
+            }
+        }
+
+        [Fact]
+        public void Skeleton_IsHeardOnlyWhileItWalks()
+        {
+            var map = CreateMap();
+            var mobs = new MobManager(map, null, null);
+            var sounds = new SoundManager(null);
+            Mob Spawn(Mobs type) => mobs.Spawn(Global.ReferenceMobs[(int)type], new Vector2(30 * Tile, GroundRow * Tile - 48));
+            var skeleton = Spawn(Mobs.ArmoredSkeleton);
+            var zombie = Spawn(Mobs.Zombie);
+            void Run(float seconds, IReadOnlyList<Mob> alive)
+            {
+                for (int i = 0; i < seconds * 60; i++)
+                {
+                    foreach (var mob in alive) mob.Update(Frame(1 / 60f), map);
+                    sounds.UpdateWalks(Frame(1 / 60f), alive, Vector2.Zero);
+                }
+            }
+
+            Run(1f, mobs.Mobs);
+            Assert.Equal(0f, sounds.GetWalkLevel(skeleton));
+
+            skeleton.Target = zombie.Target = new Entity.Entity();
+            skeleton.Target.SetPosition(new Vector2(180 * Tile, GroundRow * Tile));
+            Run(1f, mobs.Mobs);
+            Assert.Equal((1f, 0f), (sounds.GetWalkLevel(skeleton), sounds.GetWalkLevel(zombie)));
+
+            // In the air there are no steps
+            skeleton.Jump();
+            Run(0.3f, mobs.Mobs);
+            Assert.Equal(0f, sounds.GetWalkLevel(skeleton));
+            Run(1f, mobs.Mobs);
+            Assert.Equal(1f, sounds.GetWalkLevel(skeleton));
+
+            skeleton.Target = null;
+            Run(2f, mobs.Mobs);
+            Assert.Equal(0f, sounds.GetWalkLevel(skeleton));
+
+            // Also when it is defeated or left behind on the way
+            skeleton.Target = zombie.Target;
+            Run(1f, mobs.Mobs);
+            Assert.Equal(1f, sounds.GetWalkLevel(skeleton));
+            Run(0.5f, new List<Mob>());
+            Assert.Equal(0f, sounds.GetWalkLevel(skeleton));
+        }
+
+        [Fact]
         public void EverySword_SoundsOncePerSwing_AndToolsDont()
         {
             // Not all are named so, like the Slime Slayer

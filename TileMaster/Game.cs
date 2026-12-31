@@ -213,6 +213,7 @@ namespace TileMaster
         private void SetState(GameState state)
         {
             _state = state;
+            if (state != GameState.Running) soundManager?.PauseWalks();
             // What was pressed before a pause must not count after it
             _stepInput.Clear();
             _mainPanel.UpdateState(state);
@@ -383,6 +384,7 @@ namespace TileMaster
             leafManager = new LeafManager(map);
             DamageNumberManager = new DamageNumberManager();
             soundManager.StopBackground();
+            soundManager.StopWalks();
 
             Messages.Clear();
             _banner = null;
@@ -580,6 +582,7 @@ namespace TileMaster
             leafManager.Update(gameTime, camera.VisibleArea);
             explosions.Update(gameTime);
             flames.Update(gameTime);
+            soundManager.UpdateWalks(gameTime, mobManager.Mobs, player.GetRectangle().Center.ToVector2());
             player.UpdateLook(gameTime);
             //update background
             backgroundManager.Update(gameTime, playerBiome);

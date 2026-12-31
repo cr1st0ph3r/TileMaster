@@ -55,6 +55,24 @@
 /processorParam:Quality=Best
 /build:Audio/arrow_hit_4.ogg
 
+#begin Audio/bones_die.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/bones_die.ogg
+
+#begin Audio/bones_hit.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/bones_hit.ogg
+
+#begin Audio/bones_walking.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/bones_walking.ogg
+
 #begin Audio/bow_usage.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor

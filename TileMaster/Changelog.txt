@@ -400,3 +400,4 @@
 			Add the skeleton king, a boss that sleeps on a throne of bones in the great hall of the dungeons of new worlds. Use the throne with the right button to wake him. He swings a huge sword, charges across the hall, and calls his guards when he has little health left. The throne crumbles once he is defeated.
 			Add the king's greatsword, slow but with a long reach, and the crown of the skeleton king, which protects from skeletons. Only the king leaves them.
 			Add the Regicide achievement, for defeating the skeleton king.
+			The bones of all the skeletons now rattle while they walk and when they are hit, and fall apart when they are defeated.

@@ -27,6 +27,9 @@ namespace TileMaster.Entity.Enums
         FireCast,
         FireHit,
         IceCast,
-        IceHit
+        IceHit,
+        BonesWalk,
+        BonesHurt,
+        BonesDeath
     }
 }

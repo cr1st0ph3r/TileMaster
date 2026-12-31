@@ -45,6 +45,15 @@ namespace TileMaster.Entity
         /// <summary>Raised when the mob makes a sound.</summary>
         public event Action<Mob, Sound> SoundMade;
 
+        /// <summary>See <see cref="ReferenceMob.WalkSound"/>.</summary>
+        public Sound? WalkSound { get; private set; }
+
+        /// <summary>Horizontal speed, in pixels per second, under which it is only coming to a stop.</summary>
+        private const float MinWalkSpeed = 10f;
+
+        /// <summary>Whether it moves over the ground now.</summary>
+        public bool IsWalking => Health > 0 && IsOnSolidBlock && Math.Abs(velocity.X) >= MinWalkSpeed;
+
         public string Name { get; private set; }
 
         /// <summary>The <see cref="ReferenceMob.Id"/> of its kind.</summary>
@@ -231,6 +240,7 @@ namespace TileMaster.Entity
             if (reference.JumpVelocity > 0) JumpVelocity = reference.JumpVelocity;
             _jumpSound = reference.JumpSound;
             _idleSound = reference.IdleSound;
+            WalkSound = reference.WalkSound;
             _hurtSound = reference.HurtSound;
             _deathSound = reference.DeathSound;
             _fallSound = reference.FallSound;

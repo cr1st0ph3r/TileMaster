@@ -47,6 +47,8 @@ namespace TileMaster.Model
         public Sound? JumpSound { get; set; }
         /// <summary>Played now and then while it is alive, or null for none.</summary>
         public Sound? IdleSound { get; set; }
+        /// <summary>Heard all the time while it walks, see <see cref="Manager.SoundManager.UpdateWalks"/>, or null for none.</summary>
+        public Sound? WalkSound { get; set; }
         /// <summary>Played each time it is hurt, also by the last hit unless it has a <see cref="DeathSound"/>, or null for none.</summary>
         public Sound? HurtSound { get; set; }
         /// <summary>Played by the last hit instead of <see cref="HurtSound"/>, or null to play that one.</summary>
