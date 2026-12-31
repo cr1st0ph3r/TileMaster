@@ -496,8 +496,8 @@ namespace TileMaster.Map
             var targetTile = GetTileByGlobalId(globalId);
             if (targetTile == null) return false;
 
-            int startX = targetTile.X;
-            int startY = item.IsDoor ? FindDoorTop(targetTile, item) : targetTile.Y;
+            int startX = item.StandsOnFloor ? targetTile.X - item.Width / 2 : targetTile.X;
+            int startY = item.IsDoor || item.StandsOnFloor ? FindTopOnFloor(targetTile, item) : targetTile.Y;
 
             // 1. Validation Logic for the entire NxM area
             for (int ix = 0; ix < item.Width; ix++)
@@ -529,6 +529,9 @@ namespace TileMaster.Map
 
             for (int ix = 0; ix < item.Width; ix++)
             {
+                // Only its middle touches the floor
+                if (item.StandsOnFloor && ix != item.Width / 2) continue;
+
                 if (item.AttachesToBlocks)
                 {
                     // Any side of a full block or trunk will do
@@ -627,13 +630,13 @@ namespace TileMaster.Map
         #region Doors
         // The tiles of a closed door are occupied, which stops everything that moves, but not solid: light and water pass
 
-        /// <summary>The row for the top of a door placed at a tile, so that it stands on the floor right below, wherever in the doorway the tile is.</summary>
-        private int FindDoorTop(Tile tile, Item door)
+        /// <summary>The row for the top of a door, or another item that stands on the floor, placed at a tile, so that it stands on the floor right below, wherever along its height the tile is.</summary>
+        private int FindTopOnFloor(Tile tile, Item item)
         {
-            for (int y = tile.Y; y < tile.Y + door.Height; y++)
+            for (int y = tile.Y; y < tile.Y + item.Height; y++)
             {
                 var below = GetTileAt(tile.X, y + 1);
-                if (below != null && (below.IsSolid || PlatformHelper.IsPlatform(below))) return y - door.Height + 1;
+                if (below != null && (below.IsSolid || PlatformHelper.IsPlatform(below))) return y - item.Height + 1;
             }
             return tile.Y;
         }

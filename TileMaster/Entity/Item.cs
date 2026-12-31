@@ -194,6 +194,11 @@ namespace TileMaster.Entity
         /// Whether the item can hang from any side of a full block or tree trunk (e.g., Torch), instead of needing a floor.
         /// </summary>
         public bool AttachesToBlocks { get; set; }
+        /// <summary>
+        /// For tall items: whether the middle of it goes where the player clicks, standing on the floor below, anywhere along its height (e.g., Light Post).
+        /// The others have their top left tile there.
+        /// </summary>
+        public bool StandsOnFloor { get; set; }
 
         /// <summary>
         /// Whether the item can be interacted with when placed (e.g., Anvil, Chest).
@@ -260,6 +265,7 @@ namespace TileMaster.Entity
         /// </summary>
         public bool GivesWarmth { get; set; }
         public Color? LightColor { get; set; } = Color.White;
+        /// <summary>1 is full brightness. With more it is not brighter, but its light reaches further: twice as far with 2.</summary>
         public float LightIntensity { get; set; } = 0f;
         public float LightRadius { get; set; } = 0f; // Could be used for gradient logic later
 

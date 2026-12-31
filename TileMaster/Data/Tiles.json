@@ -1131,5 +1131,44 @@
     "Color": "White",
     "Hardness": 140,
     "RequiredToolPower": 50
+  },
+  {
+    "Id": 102,
+    "Name": "RubyOre",
+    "TextureName": "RubyOre",
+    "DropItem": "Ruby",
+    "TileId": 102,
+    "IsOre": true,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 80,
+    "RequiredToolPower": 40
+  },
+  {
+    "Id": 103,
+    "Name": "EmeraldOre",
+    "TextureName": "EmeraldOre",
+    "DropItem": "Emerald",
+    "TileId": 103,
+    "IsOre": true,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 80,
+    "RequiredToolPower": 40
+  },
+  {
+    "Id": 104,
+    "Name": "SapphireOre",
+    "TextureName": "SapphireOre",
+    "DropItem": "Sapphire",
+    "TileId": 104,
+    "IsOre": true,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 80,
+    "RequiredToolPower": 40
   }
 ]

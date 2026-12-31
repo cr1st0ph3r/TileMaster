@@ -283,8 +283,8 @@ public int Health { get; protected set; }
         }
 
         /// <summary>Whether the held item is one that lights the way, also while water has put it out.</summary>
-        // Those that only light while they work, like a furnace, or while they are worn, do nothing in a hand
-        protected bool IsCarryingLight => HeldItem is { IsLightSource: true, LightsOnlyWhenActive: false, EquipmentType: null };
+        // Those that only light while they work, like a furnace, or while they are worn, or are too large to carry, like a light post, do nothing in a hand
+        protected bool IsCarryingLight => HeldItem is { IsLightSource: true, LightsOnlyWhenActive: false, EquipmentType: null, Width: 1, Height: 1 };
 
         /// <summary>Whether a light in its hand would be under water. See <see cref="UpdateHeldLight"/>.</summary>
         private bool _isHandUnderwater;

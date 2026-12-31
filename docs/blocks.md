@@ -21,7 +21,7 @@ Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which brea
 | 1 | up to 20 | Leaves, plants, torches and lanterns |
 | 2 | up to 40 | Dirt, clay, mud, sand, snow, glass, wooden blocks and platforms, cactus, roof tiles, mud bricks, fungal stems |
 | 3 | up to 60 | Stone, ice, sandstone, clay bricks, copper ore, tree trunks, stations and chests, void dirt, ash |
-| 4 | up to 80 | Granite, stone and sandstone bricks, ipe trunks, quartz of any color |
+| 4 | up to 80 | Granite, stone and sandstone bricks, ipe trunks, quartz of any color, stone with gemstones |
 | 5 | up to 100 | Void stone, basalt bricks, leaves of the void and ash trees |
 | 6 | up to 120 | Basalt |
 | 7 | up to 140 | Void granite, dungeon brick |
@@ -37,6 +37,7 @@ Ores have to be mined in order, each with at least the pickaxe of the metal befo
 | Copper | 60 | any | 2 with the copper one |
 | Tin | 60 | Copper | 2 |
 | Iron | 70 | Bronze | 2 |
+| Ruby, emerald, sapphire | 80 | Bronze | 2 |
 | Void | 140 | Iron | 3 |
 
 The rule is `RequiredToolPower` in `Tiles.json`, the least `ToolPower` that can mine the block. It also counts for ores that the player placed, but not for those in the background, which the hammer removes. Pickaxes found in chests skip steps.
@@ -61,7 +62,7 @@ The Alt key turns on a mode in which the pickaxe chooses the block, so the playe
 
 ## Blended edges
 
-Where two natural materials meet, the softer one spills over the edge of the harder one: ash over basalt, basalt over void dirt, void dirt over void stone, void stone over snow, snow over sand, sand over sandstone, sandstone over mud, mud over dirt, dirt over clay, clay over ice, ice over stone, and stone over granite, also that of the void. Iron ore and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
+Where two natural materials meet, the softer one spills over the edge of the harder one: ash over basalt, basalt over void dirt, void dirt over void stone, void stone over snow, snow over sand, sand over sandstone, sandstone over mud, mud over dirt, dirt over clay, clay over ice, ice over stone, and stone over granite, also that of the void. The ores, the stone with gemstones and moss count as stone. Bricks and wood keep straight edges, and so do slopes and the background. `BlendAutotile` draws the edges into the atlas when the game starts, and a tile only looks for its own when it or a neighbour changes, so each frame just draws one more sprite for each tile at a border.
 
 The finished atlas (`GrassAutotile.ComposeFullAtlas`) is padded with empty rows so that its height is a power of two, like its width. With other sizes, lines flash between the blocks when the camera moves.
 
@@ -148,6 +149,13 @@ Soft materials for recipes. Patches of both are scattered in the dirt, from the 
 Veins of iron ore run through the stone of the rock layers, few near the top and more in the depths (`WorldGenRules.Ores`). Mining it gives the ore, which can be placed back like any other block. The furnace smelts two of them into an iron ingot, in 2 seconds. Worlds made before it was added have none.
 
 - **Sprites**: `Tools/GenerateIronOreSprites.ps1` draws its three textures and its icon, and `Tools/GenerateIronIngotSprites.ps1` the ingot.
+
+## Gemstones in the stone
+
+Small veins of rubies, emeralds and sapphires, of 3 to 7 blocks each, are scattered in the stone of the lower part of the map (`WorldLayer.Deep`, `WorldGenRules.Ores`). Mining a block gives the [gemstone](items-and-crafting.md#jewelcrafting) itself, ready to use, so the block can't be placed back nor made into a slope. It needs the bronze pickaxe, and glows with the spelunker effect like the ores. Worlds made before they were added have none, but the gemstones can still be cut from quartz.
+
+- **New vein of a fixed size**: use `DepositShape.Cluster` in its rule, with `MinTiles` and `MaxTiles`. Veins of the same block never touch each other.
+- **Sprites**: `Tools/GenerateGemstoneOreSprites.ps1` draws the three textures of each.
 
 ## Copper, tin and bronze
 

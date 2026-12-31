@@ -128,7 +128,10 @@ namespace TileMaster.Map
             [TileType.AshLeaf] = new Color(222, 96, 34),
             [TileType.AshWoodBlock] = new Color(118, 107, 103),
             [TileType.BasaltBrick] = new Color(96, 44, 36),
-            [TileType.DungeonBrick] = new Color(44, 78, 92)
+            [TileType.DungeonBrick] = new Color(44, 78, 92),
+            [TileType.RubyOre] = new Color(216, 40, 56),
+            [TileType.EmeraldOre] = new Color(48, 186, 84),
+            [TileType.SapphireOre] = new Color(52, 110, 220)
         };
 
         /// <summary>The color of every possible cell.</summary>

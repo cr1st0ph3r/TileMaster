@@ -57,6 +57,11 @@ namespace TileMaster.WorldGeneration
             new() { Tile = TileType.VoidGranite, Replaces = new[] { TileType.VoidStone, TileType.VoidDirt }, Layers = WorldLayer.Deep, Shape = DepositShape.Vein, Density = 1f, MinRadius = 1.5f, MaxRadius = 4f },
             new() { Tile = TileType.VoidOre, Replaces = new[] { TileType.VoidStone }, Layers = WorldLayer.Rock, Shape = DepositShape.Vein, Density = 3f, MinRadius = 1f, MaxRadius = 2.5f },
             new() { Tile = TileType.VoidOre, Replaces = new[] { TileType.VoidStone }, Layers = WorldLayer.Deep, Shape = DepositShape.Vein, Density = 5f, MinRadius = 1f, MaxRadius = 2.5f },
+
+            // Gemstones, in small veins in the stone of the lower part of the map
+            new() { Tile = TileType.RubyOre, Replaces = new[] { TileType.Stone }, Layers = WorldLayer.Deep, Shape = DepositShape.Cluster, Density = 1.5f, MinTiles = 3, MaxTiles = 7 },
+            new() { Tile = TileType.EmeraldOre, Replaces = new[] { TileType.Stone }, Layers = WorldLayer.Deep, Shape = DepositShape.Cluster, Density = 1.5f, MinTiles = 3, MaxTiles = 7 },
+            new() { Tile = TileType.SapphireOre, Replaces = new[] { TileType.Stone }, Layers = WorldLayer.Deep, Shape = DepositShape.Cluster, Density = 1.5f, MinTiles = 3, MaxTiles = 7 },
         };
     }
 }

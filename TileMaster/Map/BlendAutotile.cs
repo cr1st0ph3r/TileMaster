@@ -66,6 +66,7 @@ namespace TileMaster.Map
             ranks[(int)TileType.Granite] = ranks[(int)TileType.VoidGranite] = 1;
             // These are drawn with stone around them, so nothing is needed between them
             ranks[(int)TileType.Stone] = ranks[(int)TileType.IronOre] = ranks[(int)TileType.CopperOre] = ranks[(int)TileType.TinOre] = 2;
+            ranks[(int)TileType.RubyOre] = ranks[(int)TileType.EmeraldOre] = ranks[(int)TileType.SapphireOre] = 2;
             foreach (var moss in Manager.MossManager.Types) ranks[(int)moss] = 2;
             ranks[(int)TileType.Ice] = 3;
             ranks[(int)TileType.Clay] = 4;

@@ -174,6 +174,7 @@ namespace TileMaster.Manager
                 or TileType.VoidDirt or TileType.VoidGrass or TileType.Ash or TileType.AshGrass => Sound.DigDirt,
             TileType.Stone or TileType.Granite or TileType.Basalt or TileType.BasaltBrick or TileType.DungeonBrick or TileType.VoidStone or TileType.VoidGranite or TileType.Sandstone or TileType.Stalactite or TileType.Stalagmite
                 or TileType.IronOre or TileType.CopperOre or TileType.TinOre or TileType.VoidOre
+                or TileType.RubyOre or TileType.EmeraldOre or TileType.SapphireOre
                 or TileType.Quartz or TileType.Amethyst or TileType.Citrine
                 or TileType.CrystalTrunk or TileType.QuartzCrystal or TileType.AmethystCrystal or TileType.CitrineCrystal or TileType.CrystalSapling
                 or TileType.StoneBrick or TileType.SandstoneBrick or TileType.ClayBrick or TileType.MudBrick or TileType.RoofTiles

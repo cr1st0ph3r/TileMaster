@@ -49,7 +49,9 @@ The jewelcrafting station cuts gemstones from the quartz of the [geodes](biomes.
 
 Working there teaches [jewelcrafting](progression.md#secondary-skills), a secondary skill that saves quartz and gives more gemstones and better rings.
 
-Gemstones can't be placed. They are used for the rings, and for the scrolls of the [enchanting table](equipment-and-combat.md#enchanting).
+Rubies, emeralds and sapphires are also found in [the stone of the depths](blocks.md#gemstones-in-the-stone), and the mobs of the [geodes](biomes.md#geodes) sometimes leave them.
+
+Gemstones can't be placed. They are used for the rings, for the scrolls of the [enchanting table](equipment-and-combat.md#enchanting), and for the colored [light posts](#light-posts).
 
 - **New gemstone**: add it to `Items`, `Items.json` and `Recipes.json`, and its colors and shape to `$gemstones` in the script. The ring that uses it should have a stone of the same color. Give both recipes an `Experience`.
 - **Sprites**: `Tools/GenerateJewelcraftingSprites.ps1` draws the station and the gemstones.
@@ -74,13 +76,13 @@ A text over the player says what was picked up and how many. While it is still v
 
 ## Light sources
 
-Any placeable item with `"IsLightSource": true` in `Items.json` lights its surroundings. `LightColorName` is the name of an XNA color, `LightIntensity` goes up to 1 (full brightness) and `IsFlickeringLight` makes it flicker. A tile only shows the colors that are in the light: the orange of the torch has no blue in it, so caves look dull. The lantern is the upgrade: steady, white and at full brightness. It is made at the anvil from stone bricks and granite, which is only found in the rock layers.
+Any placeable item with `"IsLightSource": true` in `Items.json` lights its surroundings. `LightColorName` is the name of an XNA color, `LightIntensity` is 1 for full brightness, and more than that makes the light reach further, not brighter and `IsFlickeringLight` makes it flicker. A tile only shows the colors that are in the light: the orange of the torch has no blue in it, so caves look dull. The lantern is the upgrade: steady, white and at full brightness. It is made at the anvil from stone bricks and granite, which is only found in the rock layers.
 
 Light loses strength on every tile it crosses, set in `Global`: full brightness reaches about 15 tiles through the air (`LightDecayAir`) and 25 on the background (`LightDecayBackgroundAir`). It also gets about 6 blocks into a wall (`LightDecayTiles`), but never comes out on the other side, so closed caves stay dark.
 
 Blocks can shine too: `LightColorName` and `LightIntensity` in `Tiles.json` do the same for a tile, like the [fungal grass](biomes.md#fungal-caves).
 
-Lights also work in the hand: while one is selected in the action bar, the player carries it and it lights the way. `GripX` and `GripY` say which pixel of the texture is held.
+Lights of one tile also work in the hand: while one is selected in the action bar, the player carries it and it lights the way. `GripX` and `GripY` say which pixel of the texture is held.
 
 A light with an `UprightTextureName` is drawn according to what holds it: upright on the floor, on a background wall or under a ceiling, and with `TextureName` leaning away from a block at its side. That texture is drawn for a block on the left, and mirrored for one on the right. The pose comes from the neighboring tiles (`Map.GetAttachedPose`), so it isn't saved.
 
@@ -88,6 +90,23 @@ Water puts out lights with `GoesOutUnderwater`, the two torches, and they burn a
 
 - **Sprites**: `Tools/GenerateLanternSprites.ps1` draws the lantern, `Tools/GenerateGraniteSprites.ps1` the three textures of the granite and its icon, and `Tools/GenerateTorchSprites.ps1` the upright torch, the green one, and both without their flame.
 - **Testing**: the command `add item lantern cur` places a lantern at the cursor. It takes the name or id of any item, and `(x,y)` instead of `cur` for another tile. Items that can't be placed, like tools, go to the action bar or the inventory instead. So does everything when the position is left out, or with an amount: `add item bronze ingot 20`.
+
+## Light posts
+
+A light post is an iron post with three lamps, three tiles wide and six high, for streets and large halls. Its light is twice as strong as that of the lantern: it reaches about 30 tiles through the air, and it works underwater too. It is made at the anvil from 5 iron ingots and 3 glass. With 3 gemstones instead of the glass its light has their color:
+
+| Light post | Made with | Light |
+|---|---|---|
+| Light post | Glass | White |
+| Green light post | [Emerald](#jewelcrafting) | Green |
+| Red light post | Ruby | Red |
+| Blue light post | Sapphire | Blue |
+
+It stands on the floor below the tile that is clicked, anywhere along its height, with the post in that column (`StandsOnFloor` in `Items.json`). The whole area must be free. Nobody bumps into it. It is too large to light the way in the hand.
+
+- **New color**: add a variant of the light post (`"VariantOf": "Light Post"`) to `Items.json` and its id to `Items`, a recipe, and its colors to `$posts` in the script. Its light should reach as far as the others: the brightest channel of `LightColorName`, from 0 to 1, times `LightIntensity` is 2.
+- **Larger lights**: a light with an intensity above 2 also needs a larger `TileShadeManager.LightMarginTiles`, and a placed item higher than 6 tiles a larger `Game.DrawMarginTiles`.
+- **Sprites**: `Tools/GenerateLightPostSprites.ps1` draws the posts and their icons.
 
 ## Campfire
 

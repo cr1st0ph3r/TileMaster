@@ -99,7 +99,7 @@ namespace TileMaster
         /// <summary>The same, but also known in the caves. For the sounds.</summary>
         private Biome? soundBiome;
         // Extra tiles drawn around the screen so multi-tile items whose master tile is just off-screen still show
-        const int DrawMarginTiles = 4;
+        const int DrawMarginTiles = 5;
 
         public CraftingManager CraftingManager { get; private set; }
 

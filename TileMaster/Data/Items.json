@@ -2443,5 +2443,51 @@
     "LightColorName": "Violet",
     "LightIntensity": 0.7,
     "Description": "Casts the light of the void angler at the cursor, which can set enemies on fire with the flames of the void. Do not read it in the dark."
+  },
+  {
+    "Id": 221,
+    "Name": "Light Post",
+    "Age": "Iron",
+    "TextureName": "LightPost",
+    "UIIcon": "UILightPost",
+    "Description": "An iron post with three lamps. Its white light reaches twice as far as that of a lantern.",
+    "IsPlaceable": true,
+    "StandsOnFloor": true,
+    "Width": 3,
+    "Height": 6,
+    "IsLightSource": true,
+    "LightColorName": "White",
+    "LightIntensity": 2.0,
+    "Hardness": 50
+  },
+  {
+    "Id": 222,
+    "Name": "Green Light Post",
+    "VariantOf": "Light Post",
+    "TextureName": "GreenLightPost",
+    "UIIcon": "UIGreenLightPost",
+    "LightColorName": "LimeGreen",
+    "LightIntensity": 2.49,
+    "Description": "A light post with emeralds instead of glass, which turn everything around it green."
+  },
+  {
+    "Id": 223,
+    "Name": "Red Light Post",
+    "VariantOf": "Light Post",
+    "TextureName": "RedLightPost",
+    "UIIcon": "UIRedLightPost",
+    "LightColorName": "Crimson",
+    "LightIntensity": 2.32,
+    "Description": "A light post with rubies instead of glass, which turn everything around it red."
+  },
+  {
+    "Id": 224,
+    "Name": "Blue Light Post",
+    "VariantOf": "Light Post",
+    "TextureName": "BlueLightPost",
+    "UIIcon": "UIBlueLightPost",
+    "LightColorName": "DodgerBlue",
+    "LightIntensity": 2.0,
+    "Description": "A light post with sapphires instead of glass, which turn everything around it blue."
   }
 ]

@@ -17,7 +17,7 @@ namespace TileMaster.Manager
     /// </summary>
     /// <remarks>
     /// Lighting is only computed for the visible tiles plus <see cref="LightMarginTiles"/> on every side.
-    /// Background light travels at most ~25 tiles (1 / <see cref="Global.LightDecayBackgroundAir"/>), so every source that can reach the
+    /// Background light travels at most ~50 tiles (2 / <see cref="Global.LightDecayBackgroundAir"/>, for the brightest lights), so every source that can reach the
     /// screen lies inside that margin and the visible tiles are lit exactly; the remaining slack covers
     /// camera movement between passes.
     /// A pass runs only when something changed: tiles were modified (<see cref="MarkDirty"/>), the camera
@@ -29,7 +29,7 @@ namespace TileMaster.Manager
     public class TileShadeManager
     {
         /// <summary>Tiles computed around the visible area on every side.</summary>
-        public const int LightMarginTiles = 48;
+        public const int LightMarginTiles = 56;
 
         /// <summary>A decay that leaves no light, for tiles it must not spread to.</summary>
         private const float NoPassage = 100f;
@@ -366,7 +366,7 @@ namespace TileMaster.Manager
                     var tile = map.GetTileAt(x, y);
                     if (tile != null)
                     {
-                        Vector3 l = Vector3.Clamp(Vector3.Max(sunColor * sun[i], light[i]), Vector3.Zero, Vector3.One);
+                        Vector3 l = Vector3.Clamp(Vector3.Max(sunColor * sun[i], CapAtFull(light[i])), Vector3.Zero, Vector3.One);
                         tile.SetColor((byte)(l.X * 255), (byte)(l.Y * 255), (byte)(l.Z * 255), 255);
                     }
 
@@ -374,7 +374,7 @@ namespace TileMaster.Manager
                     if (bgTile != null)
                     {
                         // Dimmed version for background
-                        Vector3 l = Vector3.Clamp(Vector3.Max(sunColor * backgroundSun[i], backgroundLight[i]) * Global.BackgroundBrightness, Vector3.Zero, Vector3.One);
+                        Vector3 l = Vector3.Clamp(Vector3.Max(sunColor * backgroundSun[i], CapAtFull(backgroundLight[i])) * Global.BackgroundBrightness, Vector3.Zero, Vector3.One);
                         bgTile.SetColor((byte)(l.X * 255), (byte)(l.Y * 255), (byte)(l.Z * 255), 255);
                     }
                 }
@@ -407,7 +407,9 @@ namespace TileMaster.Manager
             var item = tile.PlacedItem;
             if (!item.LightsOnlyWhenActive)
             {
-                lightSources.Add(new LightSource(tile.X, tile.Y, item));
+                // The lamps of the large ones, like the light post, are around the middle of their top row
+                int middle = tile.X + item.Width / 2;
+                if (region.Contains(middle, tile.Y)) lightSources.Add(new LightSource(middle, tile.Y, item));
                 return;
             }
             if (!map.IsPlacedItemActive(tile)) return;
@@ -460,6 +462,13 @@ namespace TileMaster.Manager
             if (lx > 0) Spread(queue, lightMap, solid, i - 1, inAir, inSolid, stopAtSolid);
             if (ly + 1 < h) Spread(queue, lightMap, solid, i + w, inAir, inSolid, stopAtSolid);
             if (ly > 0) Spread(queue, lightMap, solid, i - w, inAir, inSolid, stopAtSolid);
+        }
+
+        /// <summary>Close to the brightest lights there is more than full brightness. This takes it down to that, without changing its color.</summary>
+        private static Vector3 CapAtFull(Vector3 light)
+        {
+            float brightest = Math.Max(light.X, Math.Max(light.Y, light.Z));
+            return brightest <= 1f ? light : light / brightest;
         }
 
         /// <summary>Takes <paramref name="decay"/> from the brightest channel, and the same share from the others.</summary>

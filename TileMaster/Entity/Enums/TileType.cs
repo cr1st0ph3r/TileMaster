@@ -104,6 +104,10 @@
         AshLeaf = 98,
         AshWoodBlock = 99,
         BasaltBrick = 100,
-        DungeonBrick = 101
+        DungeonBrick = 101,
+        // Stone with gemstones in it
+        RubyOre = 102,
+        EmeraldOre = 103,
+        SapphireOre = 104
     }
 }

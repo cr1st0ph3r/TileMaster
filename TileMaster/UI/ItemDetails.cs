@@ -153,6 +153,7 @@ namespace TileMaster.UI
         private static string DescribeLight(Item item)
         {
             string light = string.IsNullOrEmpty(item.LightColorName) ? "white" : ToWords(item.LightColorName);
+            if (item.LightIntensity > 1f) light = "bright " + light;
             if (item.IsFlickeringLight) light += ", flickering";
             if (item.LightsOnlyWhenActive && !item.GivesWarmth) light += ", only while working";
             if (item.EquipmentType != null) light += ", only while worn";

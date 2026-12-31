@@ -2049,5 +2049,62 @@
     "Name": "DungeonBrickSlope3",
     "X": 5,
     "Y": 60
+  },
+  {
+    "Id": 325,
+    "Name": "RubyOre1",
+    "X": 3,
+    "Y": 65,
+    "Alt": [ 325, 326, 327 ]
+  },
+  {
+    "Id": 326,
+    "Name": "RubyOre2",
+    "X": 4,
+    "Y": 65
+  },
+  {
+    "Id": 327,
+    "Name": "RubyOre3",
+    "X": 5,
+    "Y": 65
+  },
+  {
+    "Id": 328,
+    "Name": "EmeraldOre1",
+    "X": 3,
+    "Y": 66,
+    "Alt": [ 328, 329, 330 ]
+  },
+  {
+    "Id": 329,
+    "Name": "EmeraldOre2",
+    "X": 4,
+    "Y": 66
+  },
+  {
+    "Id": 330,
+    "Name": "EmeraldOre3",
+    "X": 5,
+    "Y": 66
+  },
+  {
+    "Id": 331,
+    "Name": "SapphireOre1",
+    "X": 3,
+    "Y": 71,
+    "Alt": [ 331, 332, 333 ]
+  },
+  {
+    "Id": 332,
+    "Name": "SapphireOre2",
+    "X": 4,
+    "Y": 71
+  },
+  {
+    "Id": 333,
+    "Name": "SapphireOre3",
+    "X": 5,
+    "Y": 71
   }
 ]

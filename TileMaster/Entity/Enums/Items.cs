@@ -223,5 +223,9 @@
         RockfishMaul = 218,
         IcefinBlade = 219,
         AnglerTome = 220,
+        LightPost = 221,
+        GreenLightPost = 222,
+        RedLightPost = 223,
+        BlueLightPost = 224,
     }
 }

@@ -421,3 +421,7 @@
 			Add jewelcrafting, the fourth secondary skill, learned by cutting gemstones and making rings: it saves quartz, gives two gemstones at once, and some rings come out already enchanted.
 			The secondary skills are now in a list, with the tree of the selected one beside it.
 			Add cooking, the fifth secondary skill, learned at the campfire: meals last longer, some fish are left over, and sometimes two meals come out at once.
+			Add the light post, made at the anvil from iron and glass. It is six blocks tall, and its light reaches twice as far as that of the lantern.
+			Light posts also come in green, red and blue, made with emeralds, rubies or sapphires instead of glass.
+			Rubies, emeralds and sapphires are now also found in small veins in the stone of the lower part of new worlds. Mining them needs at least a bronze pickaxe.
+			The quartz slime and the quartz guardian now sometimes leave rubies, emeralds and sapphires.

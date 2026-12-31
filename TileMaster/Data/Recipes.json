@@ -904,5 +904,33 @@
     "Station": "Crafting Table",
     "Ingredients": { "Arcane Tome": 1, "Void Angler": 2 },
     "Output": "Angler Tome"
+  },
+  {
+    "Name": "Light Post",
+    "Station": "Anvil",
+    "Experience": 40,
+    "Ingredients": { "Iron Ingot": 5, "Glass": 3 },
+    "Output": "Light Post"
+  },
+  {
+    "Name": "Green Light Post",
+    "Station": "Anvil",
+    "Experience": 40,
+    "Ingredients": { "Iron Ingot": 5, "Emerald": 3 },
+    "Output": "Green Light Post"
+  },
+  {
+    "Name": "Red Light Post",
+    "Station": "Anvil",
+    "Experience": 40,
+    "Ingredients": { "Iron Ingot": 5, "Ruby": 3 },
+    "Output": "Red Light Post"
+  },
+  {
+    "Name": "Blue Light Post",
+    "Station": "Anvil",
+    "Experience": 40,
+    "Ingredients": { "Iron Ingot": 5, "Sapphire": 3 },
+    "Output": "Blue Light Post"
   }
 ]
