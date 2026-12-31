@@ -416,3 +416,8 @@
 			Add the rockfish maul, which throws enemies far away, the icefin blade, which can freeze them, and the angler tome, which can burn them with void flames.
 			Add secondary skills, on their own page of the skills. They have their own levels and points, which come from doing them. The first is fishing: better bait, a chance to keep it, and a chance to catch two fish at once.
 			Pulling in the fishing line is now animated: the rod goes up, and the float flies back with the fish on it.
+			Add alchemy, the second secondary skill, learned by brewing potions: they last longer, restore more, and sometimes two come out at once.
+			Add blacksmithing, the third secondary skill, learned at the anvil: it saves ingots, tools work faster, and some gear comes out already enchanted.
+			Add jewelcrafting, the fourth secondary skill, learned by cutting gemstones and making rings: it saves quartz, gives two gemstones at once, and some rings come out already enchanted.
+			The secondary skills are now in a list, with the tree of the selected one beside it.
+			Add cooking, the fifth secondary skill, learned at the campfire: meals last longer, some fish are left over, and sometimes two meals come out at once.

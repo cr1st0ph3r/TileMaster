@@ -265,7 +265,11 @@ namespace TileMaster.Data
                     if (worksOverTime && data.Level > 1) throw Invalid($"it can't have a Level, because \"{data.Station}\" works without the player.");
                 }
 
-                var recipe = new Recipe(data.Name, Find(data.Output).Id, data.OutputQuantity, data.Station, data.Time) { RequiredLevel = data.Level };
+                bool teaches = PracticeRules.GetTree(data.Station) != null;
+                if (data.Experience != null && !teaches) throw Invalid("it can't have Experience, because its station teaches no secondary skill.");
+                if (data.Experience <= 0) throw Invalid("Experience must be above 0.");
+
+                var recipe = new Recipe(data.Name, Find(data.Output).Id, data.OutputQuantity, data.Station, data.Time) { RequiredLevel = data.Level, Experience = teaches ? data.Experience ?? 20 : 0 };
                 foreach (var (name, quantity) in data.Ingredients)
                 {
                     if (quantity <= 0) throw Invalid($"the amount of \"{name}\" must be at least 1.");

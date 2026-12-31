@@ -24,5 +24,7 @@ namespace TileMaster.Model
         public double Time { get; set; }
         /// <summary>The level the player needs to make it. Not for stations that work over time, which work without the player.</summary>
         public int Level { get; set; } = 1;
+        /// <summary>How much making it teaches in the secondary skill of its station. Only for stations that have one, where it is 20 if left out.</summary>
+        public int? Experience { get; set; }
     }
 }

@@ -153,7 +153,7 @@ Veins of iron ore run through the stone of the rock layers, few near the top and
 
 Copper is the first metal: it is found in the rocks of the dirt layer and in the upper rock. Tin starts in the upper rock. The furnace smelts two ores into an ingot in 2 seconds, and melts 3 copper and 1 tin ingot into 4 of bronze in 3 seconds. Worlds made before they were added have none.
 
-The anvil makes armor (see [Equipment](equipment-and-combat.md#equipment)), a sword and a pickaxe of copper, bronze, iron (see [Iron ore](#iron-ore)) and the metal of [the void](biomes.md#the-void). Tin is only good for bronze.
+The anvil makes armor (see [Equipment](equipment-and-combat.md#equipment)), a sword and a pickaxe of copper, bronze, iron (see [Iron ore](#iron-ore)) and the metal of [the void](biomes.md#the-void). Tin is only good for bronze. Working at the anvil teaches [blacksmithing](progression.md#secondary-skills).
 
 | | Ingots | Wood | Plain, for comparison | Copper | Bronze | Iron | Void |
 |---|---|---|---|---|---|---|---|
@@ -167,4 +167,4 @@ The steel sword is the best one without going into the void, with a damage of 32
 Swords push back what they hit (`WeaponKnockback` in `Items.json`). Most have 2, the light cactus sword 1, the iron sword 3 and the steel sword 4, the strongest push of all.
 
 - **Sprites**: `Tools/GenerateCopperAndTinOreSprites.ps1` draws the ores from those of the iron ore, and `Tools/GenerateMetalGearSprites.ps1` everything made of metal.
-- **New metal**: add its colors to `GenerateMetalGearSprites.ps1`, its ore as any other block (see [World Generation](world-generation.md#world-generation)) with the [pickaxe it needs](#mining), and its items, recipes and set to the files in `Data`.
+- **New metal**: add its colors to `GenerateMetalGearSprites.ps1`, its ore as any other block (see [World Generation](world-generation.md#world-generation)) with the [pickaxe it needs](#mining), and its items, recipes and set to the files in `Data`. Its ingot has `"IsIngot": true`, and its recipes an `Experience`.

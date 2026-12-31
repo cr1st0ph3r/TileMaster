@@ -17,6 +17,8 @@ namespace TileMaster.Model
         public double ProcessingTime { get; set; }
         /// <summary>The level the player needs to make it, see <see cref="Entity.Player.Level"/>. 1 for everyone.</summary>
         public int RequiredLevel { get; set; } = 1;
+        /// <summary>How much making it once teaches, in the secondary skill of its station, see <see cref="PracticeRules.GetTree"/>.</summary>
+        public int Experience { get; set; }
 
         public Recipe(string name, int outputItemId, int outputQuantity, string requiredStation = null, double processingTime = 0)
         {

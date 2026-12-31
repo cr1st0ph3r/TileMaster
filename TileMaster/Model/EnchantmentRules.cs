@@ -38,6 +38,9 @@ namespace TileMaster.Model
         /// <summary>Whether an item can have it.</summary>
         public bool Fits(Item item) => Slot == null ? item.IsWeapon && item.EquipmentType == null : item.EquipmentType == Slot;
 
+        /// <summary>The enchantments that an item can have.</summary>
+        public static IReadOnlyList<Enchantment> GetFitting(Item item) => Rules.Where(rule => rule.Value.Fits(item)).Select(rule => rule.Key).ToList();
+
         /// <summary>Whether there is any enchantment for an item.</summary>
         public static bool CanEnchant(Item item) => Rules.Values.Any(rules => rules.Fits(item));
     }

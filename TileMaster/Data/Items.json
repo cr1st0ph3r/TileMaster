@@ -353,6 +353,7 @@
     "Name": "Iron Ingot",
     "TextureName": "IronIngot",
     "UIIcon": "UIIronIngot",
+    "IsIngot": true,
     "Description": "Iron smelted from ore in a furnace."
   },
   {
@@ -665,6 +666,7 @@
     "Name": "Copper Ingot",
     "TextureName": "CopperIngot",
     "UIIcon": "UICopperIngot",
+    "IsIngot": true,
     "Description": "Copper smelted from ore in a furnace. With some tin it makes bronze."
   },
   {
@@ -672,6 +674,7 @@
     "Name": "Tin Ingot",
     "TextureName": "TinIngot",
     "UIIcon": "UITinIngot",
+    "IsIngot": true,
     "Description": "Tin smelted from ore in a furnace. Too soft on its own, but it turns copper into bronze."
   },
   {
@@ -679,6 +682,7 @@
     "Name": "Bronze Ingot",
     "TextureName": "BronzeIngot",
     "UIIcon": "UIBronzeIngot",
+    "IsIngot": true,
     "Description": "Copper and tin melted together in a furnace. Harder than either."
   },
   {
@@ -1381,6 +1385,7 @@
     "Name": "Void Ingot",
     "TextureName": "VoidIngot",
     "UIIcon": "UIVoidIngot",
+    "IsIngot": true,
     "Description": "The metal of the void, smelted from ore in a furnace. It stays cold, even fresh from the fire."
   },
   {

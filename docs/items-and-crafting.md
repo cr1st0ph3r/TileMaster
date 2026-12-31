@@ -47,9 +47,11 @@ The jewelcrafting station cuts gemstones from the quartz of the [geodes](biomes.
 | Diamond | 15 clear quartz | Peace | Bronze |
 | Onyx | 5 amethyst, 5 granite | War | Iron |
 
+Working there teaches [jewelcrafting](progression.md#secondary-skills), a secondary skill that saves quartz and gives more gemstones and better rings.
+
 Gemstones can't be placed. They are used for the rings, and for the scrolls of the [enchanting table](equipment-and-combat.md#enchanting).
 
-- **New gemstone**: add it to `Items`, `Items.json` and `Recipes.json`, and its colors and shape to `$gemstones` in the script. The ring that uses it should have a stone of the same color.
+- **New gemstone**: add it to `Items`, `Items.json` and `Recipes.json`, and its colors and shape to `$gemstones` in the script. The ring that uses it should have a stone of the same color. Give both recipes an `Experience`.
 - **Sprites**: `Tools/GenerateJewelcraftingSprites.ps1` draws the station and the gemstones.
 
 ## Stations

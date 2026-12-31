@@ -73,6 +73,7 @@ namespace TileMaster.Test
                 foreach (var skill in SkillRules.GetTree(tree)) Learn(skill, SkillRules.For(skill).MaxPoints);
                 // The points of a secondary skill are just enough for its tree
                 if (PracticeRules.IsSecondary(tree)) Assert.Equal(0, _player.GetSkillPoints(tree));
+                Assert.NotEmpty(SkillWindow.DescribeTree(_player, tree));
             }
             var all = Enum.GetValues<Skill>();
             Assert.All(all, skill => Assert.NotEmpty(SkillWindow.Describe(SkillRules.For(skill))));
@@ -140,13 +141,13 @@ namespace TileMaster.Test
             Assert.False(_player.CanOpenSkills);
             _player.Practise(SkillTree.Fishing, 39);
             Assert.Equal((1, 0), (_player.GetPracticeLevel(SkillTree.Fishing), SkillWindow.GetPointsToSpend(_player)));
-            Assert.Equal("Fishing, level 1 (39 / 40)", SkillWindow.DescribeTree(_player, SkillTree.Fishing));
-            Assert.Null(SkillWindow.DescribePointsToSpend(_player, true));
+            Assert.Equal("Level 1 (39 / 40)", SkillWindow.DescribePractice(_player, SkillTree.Fishing));
+            Assert.Null(SkillWindow.DescribePointsToSpend(_player, SkillTree.Fishing));
 
             // Also before the main skills are open
             _player.Practise(SkillTree.Fishing, 1);
             Assert.Equal((true, false, 1), (_player.CanOpenSkills, _player.HasSkillTrees, SkillWindow.GetPointsToSpend(_player)));
-            Assert.Equal("Fishing: 1 skill point to spend", SkillWindow.DescribePointsToSpend(_player, true));
+            Assert.Equal("1 skill point to spend", SkillWindow.DescribePointsToSpend(_player, SkillTree.Fishing));
             Assert.Equal("Needs level 3", SkillWindow.GetHint(_player, Skill.SharpEdge));
             Learn(Skill.TemptingLure, 1);
             Assert.False(_player.CanLearn(Skill.TemptingLure));

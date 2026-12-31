@@ -11,10 +11,13 @@ namespace TileMaster.Manager
     public class CraftingManager
     {
         public List<Recipe> Recipes { get; private set; }
+        private readonly Random _random;
 
         /// <summary>Loads the recipes. <see cref="Global.ReferenceItems"/> must be loaded first.</summary>
-        public CraftingManager()
+        /// <param name="random">Decides what is left to chance, or null for any.</param>
+        public CraftingManager(Random random = null)
         {
+            _random = random ?? Random.Shared;
             Recipes = DataLoader.LoadRecipes(Global.ReferenceItems);
         }
 
@@ -48,10 +51,44 @@ namespace TileMaster.Manager
             return true;
         }
 
-        /// <summary>Raised when what was crafted does not fit in the inventory, with how many of it are left.</summary>
-        public event Action<Player, Item, int> NoRoom;
+        /// <summary>Raised when what was crafted does not fit in the inventory, with how many of it are left and their enchantment, or null.</summary>
+        public event Action<Player, Item, int, Enchantment?> NoRoom;
 
-        public bool Craft(Player player, Recipe recipe) => Craft(player, recipe, out _);
+        /// <summary>Raised when a secondary skill gave more than the recipe makes, with how many more.</summary>
+        public event Action<SkillTree, Item, int> MadeMore;
+
+        /// <summary>Raised when a secondary skill left some of the ingots, the quartz or the fish over, with how many.</summary>
+        public event Action<SkillTree, int> Saved;
+
+        /// <summary>Raised when gear or a ring came out with an enchantment.</summary>
+        public event Action<Item, Enchantment> MadeMasterwork;
+
+        /// <summary>What the secondary skills of the player gave, over all the times that a recipe is made at once.</summary>
+        private sealed class Gains
+        {
+            public int Extra { get; set; }
+            public int Saved { get; set; }
+        }
+
+        /// <returns>False if the player can't make it.</returns>
+        public bool Craft(Player player, Recipe recipe)
+        {
+            var gains = new Gains();
+            if (!Craft(player, recipe, out _, gains)) return false;
+
+            Finish(player, recipe, 1, gains);
+            return true;
+        }
+
+        /// <summary>What is told once, however often a recipe was made.</summary>
+        private void Finish(Player player, Recipe recipe, int made, Gains gains)
+        {
+            if (PracticeRules.GetTree(recipe.RequiredStation) is not SkillTree tree) return;
+
+            if (gains.Extra > 0) MadeMore?.Invoke(tree, Global.ReferenceItems[recipe.OutputItemId], gains.Extra);
+            if (gains.Saved > 0) Saved?.Invoke(tree, gains.Saved);
+            player.Practise(tree, recipe.Experience * made);
+        }
 
         /// <summary>
         /// Makes a recipe as often as the ingredients allow. It stops once something doesn't fit in the inventory, so at
@@ -62,18 +99,24 @@ namespace TileMaster.Manager
         {
             // Counted before, so a recipe that gives back one of its ingredients also comes to an end
             int possible = recipe.Ingredients.Min(ingredient => GetOwnedQuantity(player, ingredient) / ingredient.Quantity);
+            var gains = new Gains();
             int made = 0;
             bool allFit = true;
-            while (made < possible && allFit && Craft(player, recipe, out allFit)) made++;
+            while (made < possible && allFit && Craft(player, recipe, out allFit, gains)) made++;
+            Finish(player, recipe, made, gains);
             return made;
         }
 
         /// <param name="allFit">Whether there was room in the inventory for everything it gave.</param>
-        private bool Craft(Player player, Recipe recipe, out bool allFit)
+        /// <param name="gains">What it gave over the recipe is added to it.</param>
+        private bool Craft(Player player, Recipe recipe, out bool allFit, Gains gains)
         {
             allFit = true;
             if (!CanCraft(player, recipe))
                 return false;
+
+            var tree = PracticeRules.GetTree(recipe.RequiredStation);
+            var bonuses = player.ActiveBonuses;
 
             // Consume ingredients
             foreach (var ingredient in recipe.Ingredients)
@@ -84,7 +127,9 @@ namespace TileMaster.Manager
                     int used = Math.Min(left, GetTotalItemQuantity(player, itemId));
                     if (used > 0)
                     {
-                        player.ConsumeItem(itemId, used);
+                        int saved = CountSaved(used, GetSavingChance(tree, bonuses, Global.ReferenceItems[itemId]));
+                        gains.Saved += saved;
+                        if (used > saved) player.ConsumeItem(itemId, used - saved);
                         allFit &= GiveBackBuckets(player, itemId, used);
                     }
                     left -= used;
@@ -95,13 +140,55 @@ namespace TileMaster.Manager
             var itemRef = Global.ReferenceItems.FirstOrDefault(i => i.Id == recipe.OutputItemId);
             if (itemRef != null)
             {
-                allFit &= Give(player, itemRef, recipe.OutputQuantity);
+                int quantity = recipe.OutputQuantity;
+                if (Happens(GetDoubleChance(tree, bonuses, itemRef)))
+                {
+                    quantity *= 2;
+                    gains.Extra += recipe.OutputQuantity;
+                }
+                Enchantment? enchantment = null;
+                var fitting = EnchantmentRules.GetFitting(itemRef);
+                if (fitting.Count > 0 && Happens(GetEnchantedChance(tree, bonuses)))
+                {
+                    enchantment = fitting[_random.Next(fitting.Count)];
+                    MadeMasterwork?.Invoke(itemRef, enchantment.Value);
+                }
+                allFit &= Give(player, itemRef, quantity, enchantment);
                 player.Records.Crafted.Add(itemRef.Id);
                 if (itemRef.Age is Age age) player.ReachAge(age);
             }
 
             return true;
         }
+
+        private static float GetSavingChance(SkillTree? tree, Bonuses bonuses, Item ingredient) => tree switch
+        {
+            SkillTree.Blacksmithing when ingredient.IsIngot => bonuses.IngotSaving,
+            SkillTree.Jewelcrafting when ingredient.IsTile && WorldGeneration.Geode.IsQuartz(ingredient.TileId) => bonuses.QuartzSaving,
+            SkillTree.Cooking when ingredient.IsFish => bonuses.FishSaving,
+            _ => 0f
+        };
+
+        private static float GetDoubleChance(SkillTree? tree, Bonuses bonuses, Item output) => tree switch
+        {
+            SkillTree.Alchemy => bonuses.DoubleBrewChance,
+            // Gemstones, but not the rings
+            SkillTree.Jewelcrafting when output.EquipmentType == null => bonuses.DoubleCutChance,
+            SkillTree.Cooking => bonuses.DoubleMealChance,
+            _ => 0f
+        };
+
+        private static float GetEnchantedChance(SkillTree? tree, Bonuses bonuses) => tree switch
+        {
+            SkillTree.Blacksmithing => bonuses.MasterworkChance,
+            SkillTree.Jewelcrafting => bonuses.EnchantedRingChance,
+            _ => 0f
+        };
+
+        private bool Happens(float chance) => chance > 0f && _random.NextDouble() < chance;
+
+        /// <summary>How many of some ingots, quartz or fish are left over.</summary>
+        private int CountSaved(int used, float chance) => Enumerable.Range(0, used).Count(_ => Happens(chance));
 
         /// <summary>Only the liquid of a full bucket is used up.</summary>
         /// <returns>Whether there was room for the empty ones.</returns>
@@ -114,10 +201,10 @@ namespace TileMaster.Manager
         }
 
         /// <returns>Whether there was room for all of them.</returns>
-        private bool Give(Player player, Item item, int quantity)
+        private bool Give(Player player, Item item, int quantity, Enchantment? enchantment = null)
         {
-            int noRoom = player.AddItem(item, quantity);
-            if (noRoom > 0) NoRoom?.Invoke(player, item, noRoom);
+            int noRoom = player.AddItem(item, quantity, enchantment);
+            if (noRoom > 0) NoRoom?.Invoke(player, item, noRoom, enchantment);
             return noRoom <= 0;
         }
 

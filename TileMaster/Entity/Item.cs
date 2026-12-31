@@ -234,6 +234,9 @@ namespace TileMaster.Entity
         /// <summary>Whether using it throws it and uses it up.</summary>
         public bool IsThrown => Explosive != null || Glow != null;
 
+        /// <summary>Whether it is an ingot, which a good blacksmith can save, see <see cref="Bonuses.IngotSaving"/>.</summary>
+        public bool IsIngot { get; set; }
+
         /// <summary>Whether it is a fish, of those in <see cref="FishingCatch"/>.</summary>
         public bool IsFish { get; set; }
 

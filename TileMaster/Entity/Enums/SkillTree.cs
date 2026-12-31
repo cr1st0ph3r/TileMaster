@@ -9,6 +9,10 @@ namespace TileMaster.Entity.Enums
         Melee,
         Ranged,
         Magic,
-        Fishing
+        Fishing,
+        Alchemy,
+        Blacksmithing,
+        Jewelcrafting,
+        Cooking
     }
 }

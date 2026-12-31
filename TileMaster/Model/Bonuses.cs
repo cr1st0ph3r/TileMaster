@@ -100,6 +100,42 @@ namespace TileMaster.Model
         /// <summary>How likely a caught fish is to come with another of its kind, from 0 to 1.</summary>
         public float DoubleCatchChance { get; init; }
 
+        /// <summary>How much longer the effects of potions last, as a part of their time. Not those of meals.</summary>
+        public float PotionDuration { get; init; }
+
+        /// <summary>How much more health and mana potions give at once, as a part of what they give.</summary>
+        public float PotionStrength { get; init; }
+
+        /// <summary>How likely brewing is to give another potion for free, from 0 to 1.</summary>
+        public float DoubleBrewChance { get; init; }
+
+        /// <summary>How likely each ingot is to be left over when something is made at the anvil, from 0 to 1.</summary>
+        public float IngotSaving { get; init; }
+
+        /// <summary>How much faster pickaxes, hammers and shears work, as a part of their speed.</summary>
+        public float ToolSpeed { get; init; }
+
+        /// <summary>How likely gear made at the anvil is to come out with an enchantment, from 0 to 1.</summary>
+        public float MasterworkChance { get; init; }
+
+        /// <summary>How likely each quartz, of any color, is to be left over at the jewelcrafting station, from 0 to 1.</summary>
+        public float QuartzSaving { get; init; }
+
+        /// <summary>How likely cutting a gemstone is to give another one for free, from 0 to 1.</summary>
+        public float DoubleCutChance { get; init; }
+
+        /// <summary>How likely a ring made at the jewelcrafting station is to come out with an enchantment, from 0 to 1.</summary>
+        public float EnchantedRingChance { get; init; }
+
+        /// <summary>How much longer the effects of meals last, as a part of their time. Not those of potions.</summary>
+        public float MealDuration { get; init; }
+
+        /// <summary>How likely each fish is to be left over at the campfire, from 0 to 1.</summary>
+        public float FishSaving { get; init; }
+
+        /// <summary>How likely cooking is to give another meal for free, from 0 to 1.</summary>
+        public float DoubleMealChance { get; init; }
+
         /// <summary>What is added to the damage of an attack to this mob, see <see cref="Damage"/> and <see cref="BonusDamage"/>.</summary>
         public int GetBonusDamage(Mob mob) =>
             Damage + (mob.Family is MobFamily family && BonusDamage != null ? BonusDamage.GetValueOrDefault(family) : 0);
@@ -156,7 +192,19 @@ namespace TileMaster.Model
                 SpawnRateFactor = all.Aggregate(1f, (factor, b) => factor * b.SpawnRateFactor),
                 FishingPower = all.Sum(b => b.FishingPower),
                 BaitSaving = all.Sum(b => b.BaitSaving),
-                DoubleCatchChance = all.Sum(b => b.DoubleCatchChance)
+                DoubleCatchChance = all.Sum(b => b.DoubleCatchChance),
+                PotionDuration = all.Sum(b => b.PotionDuration),
+                PotionStrength = all.Sum(b => b.PotionStrength),
+                DoubleBrewChance = all.Sum(b => b.DoubleBrewChance),
+                IngotSaving = all.Sum(b => b.IngotSaving),
+                ToolSpeed = all.Sum(b => b.ToolSpeed),
+                MasterworkChance = all.Sum(b => b.MasterworkChance),
+                QuartzSaving = all.Sum(b => b.QuartzSaving),
+                DoubleCutChance = all.Sum(b => b.DoubleCutChance),
+                EnchantedRingChance = all.Sum(b => b.EnchantedRingChance),
+                MealDuration = all.Sum(b => b.MealDuration),
+                FishSaving = all.Sum(b => b.FishSaving),
+                DoubleMealChance = all.Sum(b => b.DoubleMealChance)
             };
         }
 

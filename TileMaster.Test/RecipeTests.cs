@@ -183,7 +183,7 @@ namespace TileMaster.Test
         {
             var crafting = new CraftingManager();
             int dropped = 0;
-            crafting.NoRoom += (_, _, left) => dropped += left;
+            crafting.NoRoom += (_, _, left, _) => dropped += left;
             var recipe = Assert.Single(Parse("""[{ "Name": "Test", "Ingredients": { "Stone": 1 }, "Output": "Torch", "OutputQuantity": 4 }]"""));
             var player = new Player();
             var stone = Global.ReferenceItems[(int)Items.Stone];

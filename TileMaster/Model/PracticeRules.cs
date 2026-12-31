@@ -18,6 +18,28 @@ namespace TileMaster.Model
         /// <summary>Whether a tree is learned by practice, and not with the points of the level of the player.</summary>
         public static bool IsSecondary(SkillTree tree) => tree >= SkillTree.Fishing;
 
+        /// <summary>The secondary skill that making something at a station teaches, or null for none.</summary>
+        /// <param name="station">Name of its item, or null for what is made by hand.</param>
+        public static SkillTree? GetTree(string station) => station switch
+        {
+            "Alchemy Table" => SkillTree.Alchemy,
+            "Anvil" => SkillTree.Blacksmithing,
+            "Jewelcrafting Station" => SkillTree.Jewelcrafting,
+            "Campfire" => SkillTree.Cooking,
+            _ => null
+        };
+
+        /// <summary>What the player has to do to get better at a secondary skill.</summary>
+        public static string GetPractice(SkillTree tree) => tree switch
+        {
+            SkillTree.Fishing => "Learned by catching fish and other things",
+            SkillTree.Alchemy => "Learned by brewing potions at the alchemy table",
+            SkillTree.Blacksmithing => "Learned by making things at the anvil",
+            SkillTree.Jewelcrafting => "Learned by cutting gemstones and making rings",
+            SkillTree.Cooking => "Learned by cooking meals at a campfire",
+            _ => throw new ArgumentOutOfRangeException(nameof(tree))
+        };
+
         /// <summary>What it takes to get from a level to the next one.</summary>
         public static int GetExperienceToNext(int level) => ExperiencePerLevel * level;
 

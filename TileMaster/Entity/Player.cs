@@ -497,19 +497,22 @@ namespace TileMaster.Entity
                     problem = "You are already at full health.";
                 if (problem != null) return false;
 
-                Health = Math.Min(MaxHealth, Health + potion.Heals);
+                Health = Math.Min(MaxHealth, Health + Strengthen(potion.Heals));
                 AddEffect(StatusEffect.HealingCooldown, Potion.HealingCooldown);
             }
-            if (potion.Mana > 0) Mana = Math.Min(MaxMana, Mana + potion.Mana);
+            if (potion.Mana > 0) Mana = Math.Min(MaxMana, Mana + Strengthen(potion.Mana));
             if (potion.IsMeal)
             {
                 foreach (var meal in Potion.MealEffects) RemoveEffect(meal);
             }
             else Records.PotionsDrunk++;
-            if (potion.Effect is StatusEffect effect) AddEffect(effect, potion.Seconds);
+            if (potion.Effect is StatusEffect effect) AddEffect(effect, potion.Seconds * (1f + (potion.IsMeal ? ActiveBonuses.MealDuration : ActiveBonuses.PotionDuration)));
             Drank?.Invoke();
             return true;
         }
+
+        /// <summary>What a potion gives at once to this player.</summary>
+        private int Strengthen(int amount) => (int)MathF.Round(amount * (1f + ActiveBonuses.PotionStrength), MidpointRounding.AwayFromZero);
 
         /// <summary>Walking speed without bonuses, in pixels per second. Leaves room for items that make the player faster.</summary>
         public const float WalkSpeed = 220f;

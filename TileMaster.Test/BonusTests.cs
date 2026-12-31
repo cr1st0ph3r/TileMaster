@@ -57,6 +57,18 @@ namespace TileMaster.Test
             [nameof(Bonuses.FishingPower)] = new() { FishingPower = 25 },
             [nameof(Bonuses.BaitSaving)] = new() { BaitSaving = 0.2f },
             [nameof(Bonuses.DoubleCatchChance)] = new() { DoubleCatchChance = 0.2f },
+            [nameof(Bonuses.PotionDuration)] = new() { PotionDuration = 0.2f },
+            [nameof(Bonuses.PotionStrength)] = new() { PotionStrength = 0.2f },
+            [nameof(Bonuses.DoubleBrewChance)] = new() { DoubleBrewChance = 0.2f },
+            [nameof(Bonuses.IngotSaving)] = new() { IngotSaving = 0.2f },
+            [nameof(Bonuses.ToolSpeed)] = new() { ToolSpeed = 0.2f },
+            [nameof(Bonuses.MasterworkChance)] = new() { MasterworkChance = 0.2f },
+            [nameof(Bonuses.QuartzSaving)] = new() { QuartzSaving = 0.2f },
+            [nameof(Bonuses.DoubleCutChance)] = new() { DoubleCutChance = 0.2f },
+            [nameof(Bonuses.EnchantedRingChance)] = new() { EnchantedRingChance = 0.2f },
+            [nameof(Bonuses.MealDuration)] = new() { MealDuration = 0.2f },
+            [nameof(Bonuses.FishSaving)] = new() { FishSaving = 0.2f },
+            [nameof(Bonuses.DoubleMealChance)] = new() { DoubleMealChance = 0.2f },
         };
 
         private void Wear(int slot, Item item) => _player.Equipment[slot] = new InventoryItem(item, 1);

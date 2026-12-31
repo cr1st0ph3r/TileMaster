@@ -43,7 +43,23 @@ namespace TileMaster.Model
 
             [Skill.TemptingLure] = new SkillRules("Tempting Lure", SkillTree.Fishing, "UIFishingRod") { MaxPoints = 5, FishingPower = 5 },
             [Skill.LightNibble] = new SkillRules("Light Nibble", SkillTree.Fishing, "UIWorm") { MaxPoints = 3, RequiredPoints = 3, BaitSaving = 0.15f },
-            [Skill.DoubleCatch] = new SkillRules("Double Catch", SkillTree.Fishing, "UIGoldenCarp") { MaxPoints = 3, RequiredPoints = 6, DoubleCatchChance = 0.1f }
+            [Skill.DoubleCatch] = new SkillRules("Double Catch", SkillTree.Fishing, "UIGoldenCarp") { MaxPoints = 3, RequiredPoints = 6, DoubleCatchChance = 0.1f },
+
+            [Skill.SlowBrew] = new SkillRules("Slow Brew", SkillTree.Alchemy, "UIAlchemyTable") { MaxPoints = 5, PotionDuration = 0.1f },
+            [Skill.StrongRemedies] = new SkillRules("Strong Remedies", SkillTree.Alchemy, "UIGreaterHealingPotion") { MaxPoints = 3, RequiredPoints = 3, PotionStrength = 0.1f },
+            [Skill.DoubleBrew] = new SkillRules("Double Brew", SkillTree.Alchemy, "UIGlassBottle") { MaxPoints = 3, RequiredPoints = 6, DoubleBrewChance = 0.1f },
+
+            [Skill.CarefulHammer] = new SkillRules("Careful Hammer", SkillTree.Blacksmithing, "UIIronIngot") { MaxPoints = 5, IngotSaving = 0.05f },
+            [Skill.SharpTools] = new SkillRules("Sharp Tools", SkillTree.Blacksmithing, "UIIronPickaxe") { MaxPoints = 3, RequiredPoints = 3, ToolSpeed = 0.1f },
+            [Skill.Masterwork] = new SkillRules("Masterwork", SkillTree.Blacksmithing, "UIAnvil") { MaxPoints = 3, RequiredPoints = 6, MasterworkChance = 0.1f },
+
+            [Skill.SteadyHand] = new SkillRules("Steady Hand", SkillTree.Jewelcrafting, "UIAmethyst") { MaxPoints = 5, QuartzSaving = 0.06f },
+            [Skill.DoubleCut] = new SkillRules("Double Cut", SkillTree.Jewelcrafting, "UIDiamond") { MaxPoints = 3, RequiredPoints = 3, DoubleCutChance = 0.1f },
+            [Skill.FlawlessSetting] = new SkillRules("Flawless Setting", SkillTree.Jewelcrafting, "UIRingOfVigor") { MaxPoints = 3, RequiredPoints = 6, EnchantedRingChance = 0.1f },
+
+            [Skill.SlowRoast] = new SkillRules("Slow Roast", SkillTree.Cooking, "UICampfire") { MaxPoints = 5, MealDuration = 0.1f },
+            [Skill.NothingWasted] = new SkillRules("Nothing Wasted", SkillTree.Cooking, "UICarp") { MaxPoints = 3, RequiredPoints = 3, FishSaving = 0.1f },
+            [Skill.SecondHelping] = new SkillRules("Second Helping", SkillTree.Cooking, "UIMushroomStew") { MaxPoints = 3, RequiredPoints = 6, DoubleMealChance = 0.1f }
         };
 
         public static SkillRules For(Skill skill) => Rules[skill];

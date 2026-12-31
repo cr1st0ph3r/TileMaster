@@ -44,6 +44,18 @@ namespace TileMaster.UI
             if (bonuses.FishingPower != 0) yield return $"{bonuses.FishingPower:+0;-0} bait power";
             if (bonuses.BaitSaving > 0) yield return $"{MathF.Round(bonuses.BaitSaving * 100f)}% chance to keep the bait";
             if (bonuses.DoubleCatchChance > 0) yield return $"{MathF.Round(bonuses.DoubleCatchChance * 100f)}% chance to catch two fish";
+            if (bonuses.PotionDuration != 0) yield return $"potions last {MathF.Round(bonuses.PotionDuration * 100f)}% longer";
+            if (bonuses.PotionStrength != 0) yield return $"potions restore {MathF.Round(bonuses.PotionStrength * 100f)}% more";
+            if (bonuses.DoubleBrewChance > 0) yield return $"{MathF.Round(bonuses.DoubleBrewChance * 100f)}% chance to brew two potions";
+            if (bonuses.IngotSaving > 0) yield return $"{MathF.Round(bonuses.IngotSaving * 100f)}% chance to save each ingot";
+            if (bonuses.ToolSpeed != 0) yield return $"tools work {MathF.Round(bonuses.ToolSpeed * 100f)}% faster";
+            if (bonuses.MasterworkChance > 0) yield return $"{MathF.Round(bonuses.MasterworkChance * 100f)}% chance of enchanted gear";
+            if (bonuses.QuartzSaving > 0) yield return $"{MathF.Round(bonuses.QuartzSaving * 100f)}% chance to save each quartz";
+            if (bonuses.DoubleCutChance > 0) yield return $"{MathF.Round(bonuses.DoubleCutChance * 100f)}% chance to cut two gemstones";
+            if (bonuses.EnchantedRingChance > 0) yield return $"{MathF.Round(bonuses.EnchantedRingChance * 100f)}% chance of enchanted rings";
+            if (bonuses.MealDuration != 0) yield return $"meals last {MathF.Round(bonuses.MealDuration * 100f)}% longer";
+            if (bonuses.FishSaving > 0) yield return $"{MathF.Round(bonuses.FishSaving * 100f)}% chance to save each cooked fish";
+            if (bonuses.DoubleMealChance > 0) yield return $"{MathF.Round(bonuses.DoubleMealChance * 100f)}% chance to cook two meals";
         }
 
         /// <summary>The name of an enchantment and what it does, e.g. "Ward: +2 defense".</summary>

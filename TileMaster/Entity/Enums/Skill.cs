@@ -14,6 +14,18 @@ namespace TileMaster.Entity.Enums
         SpellMastery = 8,
         TemptingLure = 9,
         LightNibble = 10,
-        DoubleCatch = 11
+        DoubleCatch = 11,
+        SlowBrew = 12,
+        StrongRemedies = 13,
+        DoubleBrew = 14,
+        CarefulHammer = 15,
+        SharpTools = 16,
+        Masterwork = 17,
+        SteadyHand = 18,
+        DoubleCut = 19,
+        FlawlessSetting = 20,
+        SlowRoast = 21,
+        NothingWasted = 22,
+        SecondHelping = 23
     }
 }

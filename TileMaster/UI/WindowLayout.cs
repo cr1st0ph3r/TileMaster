@@ -22,7 +22,7 @@ namespace TileMaster.UI
         public const int EquipmentWidth = 120;
         public const int EquipmentHeight = InventoryHeight;
         public const int StatsHeight = 140;
-        /// <summary>Three trees of 270 with their margins. Each page of the window has room for as many.</summary>
+        /// <summary>Three trees of 270 with their margins, on the page of the main skills.</summary>
         public const int SkillsWidth = 866;
         public const int SkillsHeight = 490;
         /// <summary>As wide as the skills, and as high as fits on a 1366 x 768 display.</summary>

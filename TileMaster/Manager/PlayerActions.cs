@@ -261,7 +261,7 @@ namespace TileMaster.Manager
 
             _player.Swing(hammer, cursor.TileCenter);
             Drop(cursor, _map.RemoveBackgroundTile(cursor.TileId));
-            _player.UseCooldown = BackgroundHammerTime;
+            _player.UseCooldown = GetToolTime(BackgroundHammerTime);
         }
 
         private void PlaceTile(MapCursor cursor, Item item, int slotIndex)
@@ -379,6 +379,7 @@ namespace TileMaster.Manager
 
         private void UseTool(MapCursor cursor, Item item, Enchantment? enchantment)
         {
+            int useTime = item.UseTime;
             if (item.ToolAction == ToolAction.RangedWeapon)
             {
                 Item ammo = item; // those that need none throw themselves
@@ -419,9 +420,13 @@ namespace TileMaster.Manager
                 var dropped = _map.PerformActionOnTile(cursor.ChunkId, cursor.TileId, item.ToolAction, item, spilled, hasShears);
                 foreach (var stack in spilled) _map.pickups.Spawn(cursor.TileCenter, stack.Item, stack.Quantity, _player, stack.Enchantment);
                 Drop(cursor, dropped);
+                useTime = GetToolTime(useTime);
             }
-            _player.UseCooldown = item.UseTime;
+            _player.UseCooldown = useTime;
         }
+
+        /// <summary>The time a pickaxe, a hammer or shears take, in milliseconds.</summary>
+        private int GetToolTime(int useTime) => (int)MathF.Round(useTime / (1f + _player.ActiveBonuses.ToolSpeed));
 
         private bool SavesAmmo()
         {

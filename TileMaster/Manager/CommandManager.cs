@@ -55,7 +55,7 @@ namespace TileMaster.Manager
         {
             if (commandParts.Length < 2)
             {
-                _map.Notify("Usage: set <tile|time|weather|level|fishing|defeated> <value>", Color.Red);
+                _map.Notify("Usage: set <tile|time|weather|level|fishing|alchemy|blacksmithing|jewelcrafting|cooking|defeated> <value>", Color.Red);
                 return;
             }
 

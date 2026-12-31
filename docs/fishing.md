@@ -50,7 +50,7 @@ One of every ten catches is something else (`FishingRules.OtherChance`): leaves,
 
 ## What fish are good for
 
-Meals are cooked at a [campfire](items-and-crafting.md#campfire) and last long. They are eaten like potions are drunk, but only the last one counts (`Potion.MealEffects`): it takes the place of the one before, also of a better one.
+Meals are cooked at a [campfire](items-and-crafting.md#campfire) and last long. They are eaten like potions are drunk, but only the last one counts (`Potion.MealEffects`): it takes the place of the one before, also of a better one. Making them teaches [cooking](progression.md#secondary-skills).
 
 | Meal | Ingredients | What it does |
 |---|---|---|
@@ -73,7 +73,7 @@ Potions are brewed at the alchemy table from a glass bottle, a plant and a fish:
 | Icefin blade | 3 icefin, 4 bronze ingots, 1 wood, at the anvil | 16 damage, fast, and freezes 30% of the time |
 | Angler tome | 2 void anglers, 1 arcane tome, at the crafting table | A spell with 19 damage for 10 mana, which 25% of the time burns with void flames |
 
-- **New meal**: add an item with a `Potion` that has `"IsMeal": true` and one of the `MealEffects`, and a recipe with the `Station` `Campfire`. A new effect also goes in that list.
+- **New meal**: add an item with a `Potion` that has `"IsMeal": true` and one of the `MealEffects`, and a recipe with the `Station` `Campfire` and an `Experience`. A new effect also goes in that list.
 - **Common fish**: those with the `MaterialGroup` `Any Fish`. Recipes take them in the order of `Items.json`.
 - **Sprites**: `Tools/GenerateFishingSprites.ps1` also draws the meals and the maul and the blade, `Tools/GeneratePotionSprites.ps1` the potions, and `Tools/GenerateTomeSprites.ps1` the tome.
 

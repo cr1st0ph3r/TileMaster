@@ -68,7 +68,7 @@ namespace TileMaster.Test
             // One more than needed, so its slot stays taken
             player.Inventory[0] = new InventoryItem(Global.ReferenceItems[ingredient.ItemId], ingredient.Quantity + 1);
             var left = new List<(int Item, int Quantity)>();
-            crafting.NoRoom += (_, item, quantity) => left.Add((item.Id, quantity));
+            crafting.NoRoom += (_, item, quantity, _) => left.Add((item.Id, quantity));
 
             Assert.True(crafting.Craft(player, recipe));
 

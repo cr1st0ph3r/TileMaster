@@ -55,21 +55,22 @@ In brackets is how many points each takes, and what follows is for each point. A
 
 ### Secondary skills
 
-The second page of the window has the secondary skills, for now only [fishing](fishing.md). They get better by doing them: each has its own level, up to 12 (`PracticeRules`), and each level after the first gives a point for its own tree. They never take points from the main skills, and one player can master all of them. They don't need level 3: the window opens as soon as one of them was practised.
+The second page of the window has the secondary skills: a list with the level of each, and the tree of the selected one. For now they are [fishing](fishing.md), alchemy, which is brewing [potions](equipment-and-combat.md#potions), blacksmithing, making things at the [anvil](blocks.md#copper-tin-and-bronze), [jewelcrafting](items-and-crafting.md#jewelcrafting), and cooking [meals](fishing.md#what-fish-are-good-for) at a campfire. They get better by doing them: each has its own level, up to 12 (`PracticeRules`), and each level after the first gives a point for its own tree. They never take points from the main skills, and one player can master all of them. They don't need level 3: the window opens as soon as one of them was practised.
 
-| Needs | Fishing |
-|---|---|
-| | Tempting Lure (5): +5 bait power |
-| 3 points | Light Nibble (3): 15% chance to keep the bait |
-| 6 points | Double Catch (3): 10% chance to catch two fish |
+| Needs | Fishing | Alchemy | Blacksmithing | Jewelcrafting | Cooking |
+|---|---|---|---|---|---|
+| | Tempting Lure (5): +5 bait power | Slow Brew (5): effects of potions last 10% longer | Careful Hammer (5): 5% chance to save each ingot | Steady Hand (5): 6% chance to save each quartz | Slow Roast (5): effects of meals last 10% longer |
+| 3 points | Light Nibble (3): 15% chance to keep the bait | Strong Remedies (3): potions restore 10% more health and mana | Sharp Tools (3): pickaxes, hammers and shears work 10% faster | Double Cut (3): 10% chance to cut two gemstones | Nothing Wasted (3): 10% chance to save each cooked fish |
+| 6 points | Double Catch (3): 10% chance to catch two fish | Double Brew (3): 10% chance to brew two potions | Masterwork (3): 10% chance that gear comes out enchanted | Flawless Setting (3): 10% chance that a ring comes out enchanted | Second Helping (3): 10% chance to cook two meals |
 
-Level 2 takes 40 experience, and each one after it 40 more than the one before. A common fish gives 10, rare ones up to 50, and what is no fish 5 (`Experience` in `Fishing.json`).
+Level 2 takes 40 experience, and each one after it 40 more than the one before. A common fish gives 10, rare ones up to 50, and what is no fish 5 (`Experience` in `Fishing.json`). A potion gives 20 when it is brewed, those with fish 30 or 40, and those with emberbloom 50 (`Experience` in `Recipes.json`). Meals are no potions: the skills of alchemy don't change them, nor those of cooking the potions. The anvil teaches by its ingots: 5 for each of copper, 8 for bronze, 10 for iron and 15 for the metal of the void. A gemstone gives 30, a diamond 70 and a ring 50. A cooked fish gives 20, a mushroom stew 50 and a golden roast 100.
 
+Ingots are only saved at the anvil, quartz at the jewelcrafting station, and fish at the campfire. A masterwork has one of the [enchantments](equipment-and-combat.md#enchanting) for its kind, also those that are otherwise only found, so nothing happens to helmets, leggings and tools.
 
 - **New skill**: add it to `Skill`, and to `SkillRules` in the order of its tree, with any of the [bonuses](equipment-and-combat.md#bonuses) for each point. A tree with more than three needs a higher `WindowLayout.SkillsHeight`.
-- **New secondary skill**: add it to `SkillTree` after `Fishing`, give it skills that take 11 points together, and call `Player.Practise` where the player does it. Its level, its messages, the window, the saves and the command follow. A page has room for three trees.
+- **New secondary skill**: add it to `SkillTree` after `Fishing`, give it skills that take 11 points together, and call `Player.Practise` where the player does it. For what is made at a station, add the station to `PracticeRules.GetTree` instead, and its recipes teach it. Say how it is learned in `PracticeRules.GetPractice`. Its level, its messages, the window, the saves and the command follow. The list has room for six.
 - **Saves**: only the points spent on each skill are saved, by its name in `Skill`, and the experience of each secondary skill; those left follow from the level. Worlds from before there were skills have all of them left to spend.
-- **Testing**: `set level` gives the points of that level. If it is too low for those already spent, they are all given back. `set fishing 5` does the same for that secondary skill.
+- **Testing**: `set level` gives the points of that level. If it is too low for those already spent, they are all given back. `set fishing 5`, `set alchemy 5` and so on do the same for a secondary skill.
 
 ## Achievements
 

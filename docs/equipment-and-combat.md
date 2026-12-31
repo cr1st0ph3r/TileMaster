@@ -81,7 +81,7 @@ The ring of the guardian can't be made. It only comes from the quartz guardian, 
 
 ## Enchanting
 
-Enchanting is how gear gets special: a scroll gives a chestpiece, boots, gloves, a ring or a weapon an enchantment, at the enchanting table. Each piece has only one. A new one replaces it, and the old one is lost. It never fails. Helmets, leggings and tools can't be enchanted.
+Enchanting is how gear gets special: a scroll gives a chestpiece, boots, gloves, a ring or a weapon an enchantment, at the enchanting table. Each piece has only one. A new one replaces it, and the old one is lost. It never fails. Helmets, leggings and tools can't be enchanted. A good [blacksmith or jeweler](progression.md#secondary-skills) sometimes makes gear or rings that already have one.
 
 | Scroll | For | What it does | Made from 2 wood and |
 |---|---|---|---|
@@ -140,6 +140,18 @@ Items (`Items.json`), item sets (`ItemSets.json`), [skills](progression.md#skill
 | `FishingPower` | Added to the power of the [bait](fishing.md#fishing), up to 100 together | Adds up |
 | `BaitSaving` | How likely what bites is to leave the bait, from 0 to 1 | Adds up |
 | `DoubleCatchChance` | How likely a caught fish is to come with another of its kind, from 0 to 1 | Adds up |
+| `PotionDuration` | How much longer the effects of potions last, 0.1 for 10% | Adds up |
+| `PotionStrength` | How much more health and mana potions restore at once, 0.1 for 10% | Adds up |
+| `DoubleBrewChance` | How likely brewing is to give another potion for free, from 0 to 1 | Adds up |
+| `IngotSaving` | How likely each ingot is to be left over at the anvil, from 0 to 1 | Adds up |
+| `ToolSpeed` | How much faster pickaxes, hammers and shears work, 0.1 for 10% | Adds up |
+| `MasterworkChance` | How likely gear from the anvil is to come out with an enchantment, from 0 to 1 | Adds up |
+| `QuartzSaving` | How likely each quartz is to be left over at the jewelcrafting station, from 0 to 1 | Adds up |
+| `DoubleCutChance` | How likely cutting a gemstone is to give another one for free, from 0 to 1 | Adds up |
+| `EnchantedRingChance` | How likely a ring that is made is to come out with an enchantment, from 0 to 1 | Adds up |
+| `MealDuration` | How much longer the effects of meals last, 0.1 for 10% | Adds up |
+| `FishSaving` | How likely each fish is to be left over at the campfire, from 0 to 1 | Adds up |
+| `DoubleMealChance` | How likely cooking is to give another meal for free, from 0 to 1 | Adds up |
 
 What is worn gives its bonuses while it is worn, a set while it is complete, and a weapon while it is in the hand. Those of ammunition only count for its own hits, so it can only have `BonusDamage`. A shot keeps the bonuses that the player had when shooting. An item with a bonus that would do nothing, like a material, is reported when the game starts, and so are unknown properties.
 
@@ -254,9 +266,11 @@ Potions are brewed at the alchemy table from [wild plants](plants.md#wild-plants
 
 Left click drinks the selected one, wherever the cursor is, once per click. Right click on one in the inventory, the action bar or a chest drinks it from there. After a potion that heals, no other can be drunk for 30 seconds (`Potion.HealingCooldown`), and at full health they are kept. Those of mana have no such wait, and are kept while it is full. The bottle is used up.
 
+Brewing gives experience in [alchemy](progression.md#secondary-skills), whose skills make potions last longer and restore more, and sometimes give two at once.
+
 The potions made with [fish](fishing.md#what-fish-are-good-for) are the angler, thorns, calm and clarity potions. Meals work the same way.
 
-- **New potion**: add it to `Items` and `Items.json` with a `Potion`, like `{ "Heals": 40 }`, `{ "Mana": 50 }` or `{ "Effect": "Swiftness", "Seconds": 120 }`, and its recipe to `Recipes.json`.
+- **New potion**: add it to `Items` and `Items.json` with a `Potion`, like `{ "Heals": 40 }`, `{ "Mana": 50 }` or `{ "Effect": "Swiftness", "Seconds": 120 }`, and its recipe to `Recipes.json`, with an `Experience` if it should teach more than 20.
 - **Sprites**: `Tools/GeneratePotionSprites.ps1` draws the potions, the bottle, the alchemy table and the icon of the cooldown.
 
 ## Status effects

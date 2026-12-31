@@ -250,6 +250,7 @@
   {
     "Name": "Greater Healing Potion",
     "Station": "Alchemy Table",
+    "Experience": 50,
     "Level": 8,
     "Ingredients": { "Glass Bottle": 1, "Emberbloom": 1, "Sunpetal": 2 },
     "Output": "Greater Healing Potion"
@@ -257,6 +258,7 @@
   {
     "Name": "Lava Ward Potion",
     "Station": "Alchemy Table",
+    "Experience": 50,
     "Level": 10,
     "Ingredients": { "Glass Bottle": 1, "Emberbloom": 2, "Paleroot": 1 },
     "Output": "Lava Ward Potion"
@@ -264,144 +266,168 @@
   {
     "Name": "Lantern",
     "Station": "Anvil",
+    "Experience": 10,
     "Ingredients": { "Granite": 10, "Stone Brick": 5 },
     "Output": "Lantern"
   },
   {
     "Name": "Iron Bucket",
     "Station": "Anvil",
+    "Experience": 30,
     "Ingredients": { "Iron Ingot": 3 },
     "Output": "Iron Bucket"
   },
   {
     "Name": "Copper Helmet",
     "Station": "Anvil",
+    "Experience": 20,
     "Ingredients": { "Copper Ingot": 4 },
     "Output": "Copper Helmet"
   },
   {
     "Name": "Copper Chestplate",
     "Station": "Anvil",
+    "Experience": 30,
     "Ingredients": { "Copper Ingot": 6 },
     "Output": "Copper Chestplate"
   },
   {
     "Name": "Copper Leggings",
     "Station": "Anvil",
+    "Experience": 25,
     "Ingredients": { "Copper Ingot": 5 },
     "Output": "Copper Leggings"
   },
   {
     "Name": "Copper Boots",
     "Station": "Anvil",
+    "Experience": 15,
     "Ingredients": { "Copper Ingot": 3 },
     "Output": "Copper Boots"
   },
   {
     "Name": "Copper Gloves",
     "Station": "Anvil",
+    "Experience": 10,
     "Ingredients": { "Copper Ingot": 2 },
     "Output": "Copper Gloves"
   },
   {
     "Name": "Copper Sword",
     "Station": "Anvil",
+    "Experience": 30,
     "Ingredients": { "Copper Ingot": 6, "Any Wood": 1 },
     "Output": "Copper Sword"
   },
   {
     "Name": "Copper Pickaxe",
     "Station": "Anvil",
+    "Experience": 40,
     "Ingredients": { "Copper Ingot": 8, "Any Wood": 3 },
     "Output": "Copper Pickaxe"
   },
   {
     "Name": "Bronze Helmet",
     "Station": "Anvil",
+    "Experience": 32,
     "Ingredients": { "Bronze Ingot": 4 },
     "Output": "Bronze Helmet"
   },
   {
     "Name": "Bronze Chestplate",
     "Station": "Anvil",
+    "Experience": 48,
     "Ingredients": { "Bronze Ingot": 6 },
     "Output": "Bronze Chestplate"
   },
   {
     "Name": "Bronze Leggings",
     "Station": "Anvil",
+    "Experience": 40,
     "Ingredients": { "Bronze Ingot": 5 },
     "Output": "Bronze Leggings"
   },
   {
     "Name": "Bronze Boots",
     "Station": "Anvil",
+    "Experience": 24,
     "Ingredients": { "Bronze Ingot": 3 },
     "Output": "Bronze Boots"
   },
   {
     "Name": "Bronze Gloves",
     "Station": "Anvil",
+    "Experience": 16,
     "Ingredients": { "Bronze Ingot": 2 },
     "Output": "Bronze Gloves"
   },
   {
     "Name": "Bronze Sword",
     "Station": "Anvil",
+    "Experience": 48,
     "Ingredients": { "Bronze Ingot": 6, "Any Wood": 1 },
     "Output": "Bronze Sword"
   },
   {
     "Name": "Bronze Pickaxe",
     "Station": "Anvil",
+    "Experience": 64,
     "Ingredients": { "Bronze Ingot": 8, "Any Wood": 3 },
     "Output": "Bronze Pickaxe"
   },
   {
     "Name": "Iron Helmet",
     "Station": "Anvil",
+    "Experience": 40,
     "Ingredients": { "Iron Ingot": 4 },
     "Output": "Iron Helmet"
   },
   {
     "Name": "Iron Chestplate",
     "Station": "Anvil",
+    "Experience": 60,
     "Ingredients": { "Iron Ingot": 6 },
     "Output": "Iron Chestplate"
   },
   {
     "Name": "Iron Leggings",
     "Station": "Anvil",
+    "Experience": 50,
     "Ingredients": { "Iron Ingot": 5 },
     "Output": "Iron Leggings"
   },
   {
     "Name": "Iron Boots",
     "Station": "Anvil",
+    "Experience": 30,
     "Ingredients": { "Iron Ingot": 3 },
     "Output": "Iron Boots"
   },
   {
     "Name": "Iron Gloves",
     "Station": "Anvil",
+    "Experience": 20,
     "Ingredients": { "Iron Ingot": 2 },
     "Output": "Iron Gloves"
   },
   {
     "Name": "Iron Sword",
     "Station": "Anvil",
+    "Experience": 60,
     "Ingredients": { "Iron Ingot": 6, "Any Wood": 1 },
     "Output": "Iron Sword"
   },
   {
     "Name": "Steel Sword",
     "Station": "Anvil",
+    "Experience": 120,
     "Ingredients": { "Iron Ingot": 12, "Any Wood": 1 },
     "Output": "Steel Sword"
   },
   {
     "Name": "Iron Pickaxe",
     "Station": "Anvil",
+    "Experience": 80,
     "Ingredients": { "Iron Ingot": 8, "Any Wood": 3 },
     "Output": "Iron Pickaxe"
   },
@@ -511,48 +537,56 @@
   {
     "Name": "Void Helmet",
     "Station": "Anvil",
+    "Experience": 60,
     "Ingredients": { "Void Ingot": 4 },
     "Output": "Void Helmet"
   },
   {
     "Name": "Void Chestplate",
     "Station": "Anvil",
+    "Experience": 90,
     "Ingredients": { "Void Ingot": 6 },
     "Output": "Void Chestplate"
   },
   {
     "Name": "Void Leggings",
     "Station": "Anvil",
+    "Experience": 75,
     "Ingredients": { "Void Ingot": 5 },
     "Output": "Void Leggings"
   },
   {
     "Name": "Void Boots",
     "Station": "Anvil",
+    "Experience": 45,
     "Ingredients": { "Void Ingot": 3 },
     "Output": "Void Boots"
   },
   {
     "Name": "Void Gloves",
     "Station": "Anvil",
+    "Experience": 30,
     "Ingredients": { "Void Ingot": 2 },
     "Output": "Void Gloves"
   },
   {
     "Name": "Void Sword",
     "Station": "Anvil",
+    "Experience": 90,
     "Ingredients": { "Void Ingot": 6, "Any Wood": 1 },
     "Output": "Void Sword"
   },
   {
     "Name": "Void Pickaxe",
     "Station": "Anvil",
+    "Experience": 120,
     "Ingredients": { "Void Ingot": 8, "Any Wood": 3 },
     "Output": "Void Pickaxe"
   },
   {
     "Name": "Bomb",
     "Station": "Anvil",
+    "Experience": 10,
     "Ingredients": { "Iron Ingot": 1, "Coal": 1, "Gel": 2 },
     "Output": "Bomb",
     "OutputQuantity": 3
@@ -613,78 +647,91 @@
   {
     "Name": "Ruby",
     "Station": "Jewelcrafting Station",
+    "Experience": 30,
     "Ingredients": { "Amethyst": 5, "Iron Ore": 2 },
     "Output": "Ruby"
   },
   {
     "Name": "Topaz",
     "Station": "Jewelcrafting Station",
+    "Experience": 30,
     "Ingredients": { "Citrine": 5, "Tin Ore": 2 },
     "Output": "Topaz"
   },
   {
     "Name": "Emerald",
     "Station": "Jewelcrafting Station",
+    "Experience": 30,
     "Ingredients": { "Quartz": 5, "Copper Ore": 2 },
     "Output": "Emerald"
   },
   {
     "Name": "Sapphire",
     "Station": "Jewelcrafting Station",
+    "Experience": 30,
     "Ingredients": { "Quartz": 5, "Paleroot": 2 },
     "Output": "Sapphire"
   },
   {
     "Name": "Diamond",
     "Station": "Jewelcrafting Station",
+    "Experience": 70,
     "Ingredients": { "Quartz": 15 },
     "Output": "Diamond"
   },
   {
     "Name": "Onyx",
     "Station": "Jewelcrafting Station",
+    "Experience": 30,
     "Ingredients": { "Amethyst": 5, "Granite": 5 },
     "Output": "Onyx"
   },
   {
     "Name": "Ring of Vigor",
     "Station": "Jewelcrafting Station",
+    "Experience": 50,
     "Ingredients": { "Bronze Ingot": 3, "Ruby": 1 },
     "Output": "Ring of Vigor"
   },
   {
     "Name": "Ring of Might",
     "Station": "Jewelcrafting Station",
+    "Experience": 50,
     "Ingredients": { "Iron Ingot": 3, "Topaz": 1 },
     "Output": "Ring of Might"
   },
   {
     "Name": "Ring of Swiftness",
     "Station": "Jewelcrafting Station",
+    "Experience": 50,
     "Ingredients": { "Bronze Ingot": 3, "Emerald": 1 },
     "Output": "Ring of Swiftness"
   },
   {
     "Name": "Ring of Resilience",
     "Station": "Jewelcrafting Station",
+    "Experience": 50,
     "Ingredients": { "Iron Ingot": 3, "Sapphire": 1 },
     "Output": "Ring of Resilience"
   },
   {
     "Name": "Ring of Peace",
     "Station": "Jewelcrafting Station",
+    "Experience": 50,
     "Ingredients": { "Bronze Ingot": 3, "Diamond": 1 },
     "Output": "Ring of Peace"
   },
   {
     "Name": "Ring of War",
     "Station": "Jewelcrafting Station",
+    "Experience": 50,
     "Ingredients": { "Iron Ingot": 3, "Onyx": 1 },
     "Output": "Ring of War"
   },
   {
     "Name": "Shears",
     "Station": "Anvil",
+    "Experience": 10,
     "Ingredients": { "Copper Ingot": 2, "Any Wood": 1 },
     "Output": "Shears"
   },
@@ -792,54 +839,63 @@
   {
     "Name": "Cooked Fish",
     "Station": "Campfire",
+    "Experience": 20,
     "Ingredients": { "Any Fish": 1 },
     "Output": "Cooked Fish"
   },
   {
     "Name": "Mushroom Stew",
     "Station": "Campfire",
+    "Experience": 50,
     "Ingredients": { "Sporefish": 1, "Any Fish": 1, "Fungus": 2 },
     "Output": "Mushroom Stew"
   },
   {
     "Name": "Golden Roast",
     "Station": "Campfire",
+    "Experience": 100,
     "Ingredients": { "Golden Carp": 1, "Sunpetal": 2 },
     "Output": "Golden Roast"
   },
   {
     "Name": "Angler Potion",
     "Station": "Alchemy Table",
+    "Experience": 30,
     "Ingredients": { "Glass Bottle": 1, "Sunpetal": 1, "Trout": 1 },
     "Output": "Angler Potion"
   },
   {
     "Name": "Thorns Potion",
     "Station": "Alchemy Table",
+    "Experience": 30,
     "Ingredients": { "Glass Bottle": 1, "Cactus": 1, "Sandfish": 1 },
     "Output": "Thorns Potion"
   },
   {
     "Name": "Calm Potion",
     "Station": "Alchemy Table",
+    "Experience": 30,
     "Ingredients": { "Glass Bottle": 1, "Paleroot": 1, "Blind Cavefish": 1 },
     "Output": "Calm Potion"
   },
   {
     "Name": "Clarity Potion",
     "Station": "Alchemy Table",
+    "Experience": 40,
     "Ingredients": { "Glass Bottle": 1, "Paleroot": 1, "Crystal Tetra": 1 },
     "Output": "Clarity Potion"
   },
   {
     "Name": "Rockfish Maul",
     "Station": "Anvil",
+    "Experience": 40,
     "Ingredients": { "Rockfish": 2, "Bronze Ingot": 4, "Any Wood": 2 },
     "Output": "Rockfish Maul"
   },
   {
     "Name": "Icefin Blade",
     "Station": "Anvil",
+    "Experience": 40,
     "Ingredients": { "Icefin": 3, "Bronze Ingot": 4, "Any Wood": 1 },
     "Output": "Icefin Blade"
   },

@@ -484,8 +484,11 @@ namespace TileMaster
             Global.FishingCatches = DataLoader.LoadFishingCatches(Global.ReferenceItems);
             //load recipes, which refer to the items
             CraftingManager = new CraftingManager();
+            CraftingManager.Saved += (tree, saved) => LogMessage($"Your {tree.ToString().ToLowerInvariant()} saved {saved} {(tree == SkillTree.Jewelcrafting ? "quartz" : tree == SkillTree.Cooking ? "fish" : saved == 1 ? "ingot" : "ingots")}!", Color.LightSkyBlue);
+            CraftingManager.MadeMasterwork += (item, enchantment) => LogMessage($"A masterwork! Your {item.Name} has {EnchantmentRules.For(enchantment).Name}", CommonComponents.EnchantedColor);
+            CraftingManager.MadeMore += (tree, item, more) => LogMessage($"Your {tree.ToString().ToLowerInvariant()} gave {more} more {item.Name}!", Color.LightSkyBlue);
             // It falls at the feet of the player
-            CraftingManager.NoRoom += (player, item, left) => map.pickups.Spawn(player.GetRectangle().Center.ToVector2(), item, left, player);
+            CraftingManager.NoRoom += (player, item, left, enchantment) => map.pickups.Spawn(player.GetRectangle().Center.ToVector2(), item, left, player, enchantment);
             //load mob data, which refers to the items
             Global.ReferenceMobs = DataLoader.LoadMobs(Global.ReferenceItems);
             //load atlas map
