@@ -5,6 +5,7 @@ using TileMaster.Entity.Tiles;
 using TileMaster.Helper;
 using TileMaster.Manager;
 using TileMaster.Map;
+using TileMaster.Model;
 using TileMaster.WorldGeneration;
 using Xunit;
 using Xunit.Abstractions;
@@ -232,24 +233,85 @@ namespace TileMaster.Test
             Assert.Equal(Biome.Dungeon, BiomeFinder.GetBiome(map, 60, 60));
         }
 
-        /// <summary>It waits for its own.</summary>
+        private static ReferenceMob GetMob(Mobs type)
+        {
+            TestHelper.Initialize();
+            return Data.DataLoader.LoadMobs(Global.ReferenceItems)[(int)type];
+        }
+
         [Theory]
-        [InlineData(TileType.Stone, true)]
-        [InlineData(TileType.DungeonBrick, false)]
-        public void MobsFromElsewhere_DontAppearInIt(TileType wall, bool appears)
+        [InlineData(Mobs.CaveBat, TileType.Stone, 20, true)]
+        [InlineData(Mobs.CaveBat, TileType.DungeonBrick, 20, false)]
+        [InlineData(Mobs.Zombie, TileType.DungeonBrick, 20, false)]
+        [InlineData(Mobs.ArmoredSkeleton, TileType.DungeonBrick, 20, true)]
+        [InlineData(Mobs.ArmoredSkeleton, TileType.DungeonBrick, 200, false)]
+        [InlineData(Mobs.ArmoredSkeleton, TileType.Stone, 20, false)]
+        [InlineData(Mobs.SkeletonArcher, TileType.DungeonBrick, 20, true)]
+        [InlineData(Mobs.SkeletonArcher, TileType.DungeonBrick, 200, false)]
+        [InlineData(Mobs.SkeletonArcher, TileType.Stone, 20, false)]
+        public void OnlyItsOwnMobs_AppearInIt_InTheDark(Mobs type, TileType wall, byte light, bool appears)
         {
             const int GroundRow = 60;
             var map = TestHelper.CreateTestMap(6, 4, -100);
-            var bat = Data.DataLoader.LoadMobs(Global.ReferenceItems).Single(mob => mob.Id == (int)Mobs.CaveBat);
+            var reference = GetMob(type);
             var screen = new Rectangle(80 * 16, 45 * 16, 32 * 16, 20 * 16);
             var persistence = new Rectangle(50 * 16, 25 * 16, 92 * 16, 60 * 16);
             for (int x = 0; x < map.TilesWide; x++)
                 for (int y = GroundRow; y < map.TilesHigh; y++) map.SetTile(map.GetTileAt(x, y), (int)TileType.Stone);
-            foreach (var tile in map.Chunks.SelectMany(chunk => chunk.Tiles)) tile.SetColor(20, 20, 20);
+            foreach (var tile in map.Chunks.SelectMany(chunk => chunk.Tiles)) tile.SetColor(light, light, light);
             foreach (var background in map.Chunks.SelectMany(chunk => chunk.BackgroundTiles)) background.TileId = (int)wall;
             var mobs = new MobManager(map, null, null, new Random(1));
 
-            Assert.Equal(appears, Enumerable.Range(0, 40).Any(_ => mobs.TryFindSpawnPosition(bat, screen, persistence, out Vector2 _)));
+            Assert.Equal(appears, Enumerable.Range(0, 40).Any(_ => mobs.TryFindSpawnPosition(reference, screen, persistence, out Vector2 _)));
+        }
+
+        /// <summary>In the rooms as they are built, off the screen, wherever the player is.</summary>
+        [Fact]
+        public void Skeletons_AppearAroundThePlayer_InTheRooms()
+        {
+            var world = Generate(4321);
+            var map = WaterTests.CreateMap(world);
+            TestHelper.CopyWalls(world, map);
+            var dungeon = world.Dungeons[0];
+            map.tileShadeMgr.ComputeLighting(
+                new Rectangle(dungeon.X - dungeon.RadiusX, dungeon.Y - dungeon.RadiusY, dungeon.RadiusX * 2, dungeon.RadiusY * 2), Layer.Caverns, 0, Color.Black);
+            var skeleton = GetMob(Mobs.ArmoredSkeleton);
+
+            Assert.All(dungeon.Rooms.Where(room => DungeonPrefab.Rooms.Any(prefab => prefab.Name == room.Prefab.Name)), room =>
+            {
+                var middle = new Point(room.Area.Center.X * Global.TileSize, room.Area.Center.Y * Global.TileSize);
+                var screen = new Rectangle(middle.X - 960, middle.Y - 540, 1920, 1080);
+                var persistence = screen;
+                persistence.Inflate(960, 540);
+                var mobs = new MobManager(map, null, null, new Random(1));
+                int found = 0;
+                for (int i = 0; i < 100; i++)
+                {
+                    if (!mobs.TryFindSpawnPosition(skeleton, screen, persistence, out Vector2 position)) continue;
+                    found++;
+                    var bounds = new Rectangle((int)position.X, (int)position.Y, skeleton.HitboxWidth, skeleton.HitboxHeight);
+                    Assert.False(screen.Intersects(bounds));
+                    Assert.Contains(dungeon.Rooms, other => other.Area.Contains(bounds.Center.X / Global.TileSize, bounds.Center.Y / Global.TileSize));
+                }
+                _output.WriteLine($"{room.Prefab.Name} {room.Area}: {found}");
+                // Fewer in the middle, where the screen shows most of the dungeon
+                Assert.True(found >= 10, $"{room.Prefab.Name} {room.Area}: {found}");
+            });
+        }
+
+        /// <summary>Whoever gets in has at least an iron pickaxe, so it is tougher than what lives in the caves around.</summary>
+        [Fact]
+        public void Skeleton_IsTougherThanTheZombiesOfTheCaves_AndLeavesIron()
+        {
+            var skeleton = GetMob(Mobs.ArmoredSkeleton);
+            foreach (var other in new[] { GetMob(Mobs.Zombie), GetMob(Mobs.MinerZombie), GetMob(Mobs.FungalZombie) })
+            {
+                Assert.True(skeleton.Health > other.Health && skeleton.AttackPower > other.AttackPower && skeleton.Defense > other.Defense, other.Name);
+            }
+            Assert.Equal(MobFamily.Skeleton, skeleton.Family);
+            Assert.InRange(Assert.Single(skeleton.Drops, drop => drop.ItemId == (int)Items.IronOre).Chance, 0.2f, 0.6f);
+            Assert.All(new[] { Items.IronHelmet, Items.IronChestplate, Items.IronSword }, item =>
+                Assert.InRange(Assert.Single(skeleton.Drops, drop => drop.ItemId == (int)item).Chance, 0.005f, 0.05f));
         }
 
         /// <summary>A map with the blocks of a world, as it is when the structures are built.</summary>

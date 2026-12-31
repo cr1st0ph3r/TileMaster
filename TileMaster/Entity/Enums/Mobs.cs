@@ -27,6 +27,8 @@
         GiantSlime = 22,
         LavaSlime = 23,
         LavaZombie = 24,
-        LavaBat = 25
+        LavaBat = 25,
+        ArmoredSkeleton = 26,
+        SkeletonArcher = 27
     }
 }

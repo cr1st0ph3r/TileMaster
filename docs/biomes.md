@@ -142,12 +142,17 @@ No two are the same. They are put together from prefabs, pieces with openings th
 
 Up to a third of the rooms have a chest, first those at the end of the way, with the loot of its depth (see [Structures](world-generation.md#structures)). Some torches and lanterns still burn (`StructureGenerator.FurnishDungeons`), and there are bones and cobwebs. There is no water, lava or moss.
 
-For `BiomeFinder` a place with dungeon brick behind it is the dungeon. No mob appears there yet, as those from elsewhere keep out like in the void and the underworld: a mob with `"Biome": "Dungeon"` in its `Spawn` rule would. It has no music of its own.
+For `BiomeFinder` a place with dungeon brick behind it is the dungeon. Mobs from elsewhere keep out, like in the void and the underworld. It has no music of its own.
+
+The armored skeleton (id 26) only appears here, where no light reaches, so lit rooms are safer. It runs at the player and hits on contact. It is tougher than the zombies of the caves, with 90 health, 24 attack and 10 defense, and leaves ores, sometimes a ring, and rarely the helmet, the chestplate or the sword of iron.
+
+The skeleton archer (id 27) appears in the same places, but at most two are alive at once. From 2 to 24 tiles away, when nothing is between them, it stops every 2 seconds to shoot an arrow at the player, which does 18 damage. It keeps its distance: it runs away from a player who comes within 10 tiles, stands where it is from there on, and only comes closer when it can't see them or they are too far away. In a corner it stands its ground and shoots. Touching it hurts too. The arrows fly almost straight, to pass through the corridors, but moving away or a block dodges them. It is easier to defeat than the armored one, with 60 health, 16 attack and 4 defense, and leaves wooden arrows, ores, and rarely a wooden bow or a ring. Both are of the family `Skeleton`.
 
 Dungeon brick can be taken and placed elsewhere, also in the background, and made into [slopes](blocks.md#slopes). There is no recipe for it.
 
 - **New room**: draw it in `DungeonPrefab.Rooms`, whose summary explains the characters and how to place the openings and the platforms. The tests check that it is well made and can be crossed on foot.
-- **Sprites**: `Tools/GenerateDungeonSprites.ps1` draws the brick and its icon, and `Tools/GenerateSlopeSprites.ps1`, run after it, its slopes.
+- **New mob of the dungeon**: give it `"Biome": "Dungeon"` in its `Spawn` rule. In the middle of the dungeon most of it is on the screen, where nothing appears, so its `Chance` has to be higher than elsewhere.
+- **Sprites**: `Tools/GenerateSkeletonSprites.ps1` draws the skeletons, `Tools/GenerateDungeonSprites.ps1` the brick and its icon, and `Tools/GenerateSlopeSprites.ps1`, run after it, its slopes.
 
 ## Landscapes
 

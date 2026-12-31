@@ -212,6 +212,7 @@ namespace TileMaster.Manager
                     }
                     if (!mob.IsRetreating) mob.Target = player;
                 }
+                if (mob.Throw?.KeepDistance > 0) mob.HasTargetInSight = player.Health > 0 && GetThrowDistance(mob) <= mob.Throw.MaxDistance && CanSeePlayer(GetThrowStart(mob));
                 mob.Update(gameTime, map);
                 if (mob.IsBoss) FreeStuckBoss(mob, (float)gameTime.ElapsedGameTime.TotalSeconds, visibleArea);
                 HitDoor(mob, (float)gameTime.ElapsedGameTime.TotalSeconds);
@@ -491,18 +492,21 @@ namespace TileMaster.Manager
             }
             if (!mob.CanThrow || damage <= 0 || mob.IsRetreating || !mob.IsOnSolidBlock || mob.OffScreenTime > 0 || player.Health <= 0) return;
 
-            float distance = Vector2.Distance(GetThrowStart(mob), player.GetRectangle().Center.ToVector2()) / Global.TileSize;
+            float distance = GetThrowDistance(mob);
             if (distance < mob.Throw.MinDistance || distance > mob.Throw.MaxDistance || !CanSeePlayer(GetThrowStart(mob))) return;
 
             mob.StartThrow(player);
         }
 
-        /// <summary>The height of a raised arm, in world pixels.</summary>
+        /// <summary>Where what it throws starts, in world pixels: at the height of a raised arm, unless its rule says another.</summary>
         private static Vector2 GetThrowStart(Mob mob)
         {
             Rectangle bounds = mob.GetRectangle();
-            return new Vector2(bounds.Center.X, bounds.Top + bounds.Height / 4);
+            return new Vector2(bounds.Center.X, bounds.Top + (mob.Throw.StartY ?? bounds.Height / 4));
         }
+
+        /// <summary>How far what it throws has to go to the player, in tiles.</summary>
+        private float GetThrowDistance(Mob mob) => Vector2.Distance(GetThrowStart(mob), player.GetRectangle().Center.ToVector2()) / Global.TileSize;
 
         /// <summary>Something thrown in an arc that ends where the player is now, so a moving player can dodge it.</summary>
         private Projectile CreateThrown(Mob mob, int damage)

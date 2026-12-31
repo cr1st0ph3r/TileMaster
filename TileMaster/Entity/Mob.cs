@@ -91,6 +91,9 @@ namespace TileMaster.Entity
 
         public bool CanThrow => Throw != null && !IsThrowing && _throwCooldown <= 0;
 
+        /// <summary>Whether what it throws could reach its target now: near enough, and with no block in between. Only kept for those with a <see cref="MobThrow.KeepDistance"/>, by <see cref="MobManager"/>.</summary>
+        public bool HasTargetInSight { get; set; }
+
         /// <summary>See <see cref="ReferenceMob.IsBoss"/>.</summary>
         public bool IsBoss { get; private set; }
 
@@ -168,7 +171,7 @@ namespace TileMaster.Entity
             if (Throw != null)
             {
                 ThrowPower = LevelRules.GetMobAttack(Throw.Damage, level);
-                ThrownItem = new Item { Name = Throw.Name, Texture = content?.Load<Texture2D>($"Entities/{reference.Name}/{Throw.Name}") };
+                ThrownItem = new Item { Name = Throw.Name, AmmoType = Throw.AmmoType, Texture = content?.Load<Texture2D>($"Entities/{reference.Name}/{Throw.Name}") };
             }
             IsBoss = reference.IsBoss;
             Summon = reference.Summon;

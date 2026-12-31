@@ -919,5 +919,87 @@
       { "Item": "Iron Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
       { "Item": "Ring of Swiftness", "Chance": 0.01 }
     ]
+  },
+  {
+    "Id": 26,
+    "Name": "Armored Skeleton",
+    "Description": "It swore to guard these halls for the rest of its life, and saw no reason to stop there. The armor still fits.",
+    "Family": "Skeleton",
+    "Movement": "Walk",
+    "MoveSpeed": 100,
+    "WalkFrames": 8,
+    "WalkFrameSpeed": 0.09,
+    "HurtSound": "MineRock",
+    "FallSound": "HumanoidFall",
+    "DamageFrames": 1,
+    "HitboxWidth": 18,
+    "HitboxHeight": 48,
+    "MobType": 0,
+    "Health": 90,
+    "AttackPower": 24,
+    "Defense": 10,
+    "DoorDamage": 10,
+    "Spawn": {
+      "Chance": 0.25,
+      "MaxLight": 0.5,
+      "Biome": "Dungeon"
+    },
+    "Drops": [
+      { "Item": "Copper Ore", "Chance": 0.3, "Min": 1, "Max": 3 },
+      { "Item": "Tin Ore", "Chance": 0.3, "Min": 1, "Max": 3 },
+      { "Item": "Iron Ore", "Chance": 0.4, "Min": 1, "Max": 3 },
+      { "Item": "Iron Helmet", "Chance": 0.03 },
+      { "Item": "Iron Chestplate", "Chance": 0.02 },
+      { "Item": "Iron Sword", "Chance": 0.02 },
+      { "Item": "Ring of Resilience", "Chance": 0.01 },
+      { "Item": "Ring of War", "Chance": 0.01 }
+    ]
+  },
+  {
+    "Id": 27,
+    "Name": "Skeleton Archer",
+    "Description": "It lost its eyes centuries ago and has not missed them, nor much else.",
+    "Family": "Skeleton",
+    "Movement": "Walk",
+    "MoveSpeed": 90,
+    "WalkFrames": 8,
+    "WalkFrameSpeed": 0.1,
+    "HurtSound": "MineRock",
+    "FallSound": "HumanoidFall",
+    "DamageFrames": 1,
+    "HitboxWidth": 18,
+    "HitboxHeight": 48,
+    "MobType": 0,
+    "Health": 60,
+    "AttackPower": 16,
+    "Defense": 4,
+    "DoorDamage": 5,
+    "Throw": {
+      "Name": "Bone Arrow",
+      "Damage": 18,
+      "Speed": 700,
+      "Interval": 2,
+      "MinDistance": 2,
+      "MaxDistance": 24,
+      "KeepDistance": 10,
+      "StartY": 23,
+      "AmmoType": "Arrow",
+      "Sound": "BowShot"
+    },
+    "Spawn": {
+      "Chance": 0.12,
+      "MaxLight": 0.5,
+      "Biome": "Dungeon",
+      "MaxOfKind": 2
+    },
+    "Drops": [
+      { "Item": "Wooden Arrow", "Chance": 0.5, "Min": 2, "Max": 5 },
+      { "Item": "Wooden Bow", "Chance": 0.03 },
+      { "Item": "Copper Ore", "Chance": 0.3, "Min": 1, "Max": 3 },
+      { "Item": "Tin Ore", "Chance": 0.3, "Min": 1, "Max": 3 },
+      { "Item": "Iron Ore", "Chance": 0.4, "Min": 1, "Max": 3 },
+      { "Item": "Ring of Swiftness", "Chance": 0.01 },
+      { "Item": "Ring of Might", "Chance": 0.01 }
+    ]
   }
 ]

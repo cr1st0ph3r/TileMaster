@@ -95,7 +95,7 @@ namespace TileMaster.Test
         [Fact]
         public void EveryMob_IsOfTheFamilyInItsName()
         {
-            Assert.All(DataLoader.LoadMobs(Global.ReferenceItems), mob => Assert.EndsWith(mob.Family.ToString()!, mob.Name));
+            Assert.All(DataLoader.LoadMobs(Global.ReferenceItems), mob => Assert.Contains(mob.Family.ToString()!, mob.Name));
         }
 
         [Fact]

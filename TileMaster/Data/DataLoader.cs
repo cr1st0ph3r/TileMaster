@@ -312,6 +312,7 @@ namespace TileMaster.Data
                     if (!(thrown.Speed > 0)) throw InvalidThrow("Speed must be above 0.");
                     if (!(thrown.Interval > 0)) throw InvalidThrow("Interval must be above 0.");
                     if (!(thrown.MinDistance >= 0 && thrown.MaxDistance > thrown.MinDistance)) throw InvalidThrow("MaxDistance must be above MinDistance, and neither below 0.");
+                    if (!(thrown.KeepDistance >= 0 && thrown.KeepDistance < thrown.MaxDistance)) throw InvalidThrow("KeepDistance must be below MaxDistance, and not below 0.");
                 }
                 if (mob.Summon is MobSummon summon)
                 {

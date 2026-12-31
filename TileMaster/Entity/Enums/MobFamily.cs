@@ -5,6 +5,7 @@ namespace TileMaster.Entity.Enums
     {
         Slime = 0,
         Zombie = 1,
-        Snail = 2
+        Snail = 2,
+        Skeleton = 3
     }
 }

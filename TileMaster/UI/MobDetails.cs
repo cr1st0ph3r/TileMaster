@@ -30,7 +30,7 @@ namespace TileMaster.UI
                 $"Found: {DescribePlace(mob.Spawn)}"
             };
             if (mob.HitDebuff != null) stats.Add(DescribeDebuff(mob.HitDebuff));
-            if (mob.Throw != null) stats.Add($"Throws: {mob.Throw.Name} ({rules.GetDamage(mob.Throw.Damage)} damage)");
+            if (mob.Throw != null) stats.Add($"{(mob.Throw.AmmoType != AmmoType.None ? "Shoots" : "Throws")}: {mob.Throw.Name} ({rules.GetDamage(mob.Throw.Damage)} damage)");
             if (mob.Summon != null) stats.Add($"Calls: {string.Join(", ", mob.Summon.Mobs)}");
             if (mob.Flies) stats.Add("Flies");
             if (mob.ImmuneToLava) stats.Add("Immune to lava and fire");

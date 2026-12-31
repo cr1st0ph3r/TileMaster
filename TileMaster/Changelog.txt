@@ -394,3 +394,5 @@
 			Add the mob almanac, opened with the L key or the button at the top. After defeating 50 enemies of a kind, or a boss once, it tells all about them: their stats, where they appear, and what they drop with the chances.
 			Add the dungeon: a maze of halls, chambers, stairs and corridors deep in the rock of new worlds, with chests, and different in each of them. It has no entrance, and its brick needs at least an iron pickaxe.
 			The Explorer achievement now also needs a visit to the dungeon.
+			Add the armored skeleton, which runs through the dark rooms of the dungeon. It leaves ores, and rarely a piece of iron armor or an iron sword.
+			Add the skeleton archer to the dungeon, which shoots arrows and runs away when the player comes near. It leaves arrows and ores, and rarely a bow.

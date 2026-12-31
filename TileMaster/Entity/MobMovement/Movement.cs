@@ -25,6 +25,20 @@ namespace TileMaster.Entity.MobMovement
         /// <summary>Horizontal distance (pixels) to the target at which it stops, to prevent jitter.</summary>
         private const float TargetTolerance = 10f;
 
+        /// <summary>Seconds between the decisions of a mob that keeps its distance, so that it doesn't tremble at the edge of a wall.</summary>
+        private const float DecisionInterval = 0.4f;
+        /// <summary>Seconds it stands its ground when it can't get further away, before it tries again.</summary>
+        private const float CorneredTime = 1.5f;
+        /// <summary>It is cornered when it got less far than this (pixels) from one decision to the next.</summary>
+        private const float CorneredDistance = 4f;
+
+        private float _decisionTimeLeft;
+        private int _keepDirection;
+        private float _decisionX;
+
+        /// <summary>Whether the mob sees its target and keeps its distance, instead of chasing. See <see cref="Model.MobThrow.KeepDistance"/>.</summary>
+        public bool IsKeepingDistance { get; private set; }
+
         // Where it last made progress, and how long ago
         private Vector2? _progressPosition;
         private float _timeWithoutProgress;
@@ -39,6 +53,7 @@ namespace TileMaster.Entity.MobMovement
         /// <summary>
         /// Where the mob wants to go: -1 for left, 1 for right, or 0 to stay. That is towards its target, but when it is stuck,
         /// like behind a wall or right above the target, it goes a few tiles away first, so mobs don't gather in one place.
+        /// Those that keep their distance go away from a target that is too near, and stay while they see it from far enough.
         /// Call it once per update.
         /// </summary>
         protected int GetDirection(Mob mob, float dt)
@@ -46,7 +61,14 @@ namespace TileMaster.Entity.MobMovement
             if (mob.Target == null)
             {
                 StopDetour();
+                IsKeepingDistance = false;
                 return 0;
+            }
+
+            if (KeepDistance(mob, dt))
+            {
+                StopDetour();
+                return _keepDirection;
             }
 
             Vector2 position = mob.GetPosition();
@@ -89,6 +111,30 @@ namespace TileMaster.Entity.MobMovement
             return chaseDirection;
         }
 
+        /// <summary>Decides now and then whether to keep the distance to the target, and in which direction to go for it.</summary>
+        /// <returns>Whether it does. Otherwise it chases like the others.</returns>
+        private bool KeepDistance(Mob mob, float dt)
+        {
+            if (!(mob.Throw?.KeepDistance > 0) || mob.IsRetreating) return IsKeepingDistance = false;
+
+            _decisionTimeLeft -= dt;
+            if (_decisionTimeLeft > 0) return IsKeepingDistance;
+
+            float x = mob.GetPosition().X;
+            bool wasFleeing = IsKeepingDistance && _keepDirection != 0;
+            // In the air it may still get over the wall: it decides when it lands
+            if (wasFleeing && !mob.IsOnSolidBlock) return true;
+            bool isCornered = wasFleeing && Math.Abs(x - _decisionX) < CorneredDistance;
+            _decisionX = x;
+            _decisionTimeLeft = isCornered ? CorneredTime : DecisionInterval;
+
+            IsKeepingDistance = mob.HasTargetInSight;
+            Vector2 way = mob.Target.GetRectangle().Center.ToVector2() - mob.GetRectangle().Center.ToVector2();
+            bool isTooNear = way.Length() < mob.Throw.KeepDistance * Global.TileSize;
+            _keepDirection = !isTooNear || isCornered ? 0 : way.X > 0 ? -1 : 1;
+            return IsKeepingDistance;
+        }
+
         /// <summary>Horizontal pixels from the middle of the mob to that of its target, negative to the left. From their corners, large mobs would stop beside it.</summary>
         private static float GetDistanceToTarget(Mob mob) =>
             mob.Target.GetPosition().X + mob.Target.GetRectangle().Width / 2f - mob.GetPosition().X - mob.GetRectangle().Width / 2f;
@@ -101,10 +147,10 @@ namespace TileMaster.Entity.MobMovement
         }
 
         /// <summary>Lets the mob fall through the platforms between it and a target that stands lower.</summary>
-        protected static void DropTowardsTarget(Mob mob)
+        protected void DropTowardsTarget(Mob mob)
         {
             // A target in the air may still land on the same platform
-            bool isTargetNear = mob.Target != null && mob.Target.IsOnSolidBlock
+            bool isTargetNear = !IsKeepingDistance && mob.Target != null && mob.Target.IsOnSolidBlock
                 && Math.Abs(GetDistanceToTarget(mob)) < VerticalChaseDistance;
             mob.IgnorePlatformsAbove = isTargetNear ? mob.Target.GetRectangle().Bottom : 0f;
         }

@@ -30,6 +30,18 @@ namespace TileMaster.Model
         [JsonProperty(Required = Required.Always)]
         public float MaxDistance { get; set; }
 
+        /// <summary>
+        /// How far from the player, in tiles, the mob wants to be while it sees them: closer than this it goes away, and from there it stands
+        /// and throws. 0 for those that keep coming.
+        /// </summary>
+        public float KeepDistance { get; set; }
+
+        /// <summary>Where it starts, in pixels below the top of the mob, or null for the height of a raised arm.</summary>
+        public int? StartY { get; set; }
+
+        /// <summary>For those that shoot: what it is, which decides how it sounds when it hits something. Nobody can pick it up either.</summary>
+        public AmmoType AmmoType { get; set; }
+
         /// <summary>Played when it throws, or null for none.</summary>
         public Sound? Sound { get; set; }
     }

@@ -5,7 +5,7 @@ using TileMaster.Helper;
 namespace TileMaster.Entity.MobMovement
 {
     /// <summary>
-    /// Walks straight towards the target, over slopes, and jumps when a wall is in the way or the target stands higher up.
+    /// Walks straight towards the target, or away from it to keep its distance, over slopes, and jumps when a wall is in the way or the target stands higher up.
     /// </summary>
     public class Walk : Movement
     {
@@ -39,7 +39,7 @@ namespace TileMaster.Entity.MobMovement
             }
 
             bool hitWall = MoveHorizontally(mob, map, dt);
-            if (!mob.IsThrowing && (hitWall || !IsOnDetour && IsTargetAbove(mob)))
+            if (!mob.IsThrowing && (hitWall || !IsOnDetour && !IsKeepingDistance && IsTargetAbove(mob)))
             {
                 TryJump(mob);
             }
