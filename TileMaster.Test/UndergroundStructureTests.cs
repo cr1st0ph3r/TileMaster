@@ -253,7 +253,9 @@ namespace TileMaster.Test
                 map.mapManager.GenerateMap();
                 map.Chunks = Enumerable.Range(1, map.TotalChunks).Select(id => SaveDataManager.LoadChunk(id, map.ChunksPerRow)).ToArray();
 
-                var chests = map.Chunks.SelectMany(c => c.Tiles).Where(t => t.PlacedItem?.Name == "Chest").ToList();
+                var chests = map.Chunks.SelectMany(c => c.Tiles).Where(t => t.PlacedItem?.Name == "Chest")
+                    // The dungeons have their own, as many as their rooms ask for
+                    .Where(t => map.GetBackgroundTileAt(t.X, t.Y).TileId != (int)TileType.DungeonBrick).ToList();
                 foreach (var chest in chests)
                 {
                     _output.WriteLine($"{map.GetLayer(chest.Y)} ({chest.X}, {chest.Y}): {string.Join(", ", GetLoot(map, chest).Select(slot => $"{slot.Quantity} {slot.Item.Name}"))}");

@@ -103,9 +103,9 @@ namespace TileMaster.Test
                     return y;
                 }
 
-                // A tunnel can go down from the middle, and its bottom is far from the chamber
+                // A tunnel can go down from the middle, and its bottom is far from the chamber. There can also be a pond, where no grass grows
                 int column = Enumerable.Range(cavern.X - cavern.RadiusX / 2, cavern.RadiusX)
-                    .Where(x => FindFloor(x) <= cavern.Y + cavern.RadiusY).MinBy(x => Math.Abs(x - cavern.X));
+                    .Where(x => FindFloor(x) <= cavern.Y + cavern.RadiusY && world.Water[x, FindFloor(x)] == 0).MinBy(x => Math.Abs(x - cavern.X));
                 int floor = FindFloor(column);
                 Assert.Equal(Biome.Fungal, BiomeFinder.GetBiome(map, column, floor));
                 Assert.Null(BiomeFinder.GetSurfaceBiome(map, column, floor));

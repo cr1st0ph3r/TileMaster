@@ -173,9 +173,11 @@ namespace TileMaster.Test
 
                 (int X, int Y) FindPlace(DungeonRoom room)
                 {
-                    for (int y = room.Area.Bottom - 2; ; y--)
-                        for (int x = room.Left + 1; x < room.Area.Right - 2; x++)
+                    // Also in the openings, which is all that the shortest passages are
+                    for (int y = room.Area.Bottom - 2; y > room.Top; y--)
+                        for (int x = room.Left; x < room.Area.Right - 1; x++)
                             if (IsFree(x, y) && IsHeld(x, y)) return (x, y);
+                    throw new InvalidOperationException($"nowhere to stand in the {room.Prefab.Name} at {room.Area}");
                 }
 
                 var fromHall = Walk(FindPlace(dungeon.Rooms[0]));
