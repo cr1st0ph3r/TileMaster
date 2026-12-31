@@ -25,6 +25,8 @@ namespace TileMaster.Entity
         private const float HandDistance = 9f;
         // Direction of the arm while it carries a light: forwards and slightly down
         private const float CarryAngle = 0.15f;
+        // Direction of the arm and the rod while the fishing line is out: forwards and up
+        private const float RodAngle = -0.5f;
 
         // Hits are checked every few pixels along the arm and the item, and every few degrees since the last update
         private const float HitStep = 2f;
@@ -61,8 +63,16 @@ namespace TileMaster.Entity
         public float Angle => MathHelper.SmoothStep(StartAngle, EndAngle, Progress);
 
         /// <summary>From the shoulder to the tip of the item, in pixels.</summary>
-        public float Reach => HandDistance + (Item?.Texture == null ? 0f
-            : new Vector2(Item.Texture.Width, Item.Texture.Height).Length() * GripFraction);
+        public float Reach => GetReach(Item);
+
+        private static float GetReach(Item item) => HandDistance + (item?.Texture == null ? 0f
+            : new Vector2(item.Texture.Width, item.Texture.Height).Length() * GripFraction);
+
+        /// <summary>From the shoulder to the tip of the item that is swung, in pixels.</summary>
+        public Vector2 GetTip() => GetDirection(Angle, FacingLeft) * Reach;
+
+        /// <summary>From the shoulder to the tip of an item held with <see cref="DrawHeld"/>, in pixels.</summary>
+        public static Vector2 GetHeldTip(Item item, bool facingLeft) => GetDirection(RodAngle, facingLeft) * GetReach(item);
 
         /// <summary>
         /// Whether the item touched the entity since the last update, for the first time in this swing. Walls stop the item.
@@ -166,16 +176,24 @@ namespace TileMaster.Entity
             if (!IsActive) return;
 
             float angle = MathHelper.Lerp(_previousAngle, Angle, alpha);
-            Vector2 hand = GetHand(angle, FacingLeft);
+            DrawAt(spriteBatch, arm, Item, angle, shoulder, FacingLeft, light);
+        }
 
+        /// <summary>Draws an item held still in front of the body and up, like a fishing rod whose line is out.</summary>
+        /// <param name="shoulder">Where the arm starts, in world pixels.</param>
+        public static void DrawHeld(SpriteBatch spriteBatch, Texture2D arm, Item item, Vector2 shoulder, bool facingLeft, Color light) =>
+            DrawAt(spriteBatch, arm, item, RodAngle, shoulder, facingLeft, light);
+
+        private static void DrawAt(SpriteBatch spriteBatch, Texture2D arm, Item item, float angle, Vector2 shoulder, bool facingLeft, Color light)
+        {
             // The hand covers the handle
-            if (Item.Texture != null)
+            if (item.Texture != null)
             {
-                var grip = new Vector2(Item.Texture.Width, Item.Texture.Height) * GripFraction;
-                DrawPart(spriteBatch, Item.Texture, shoulder + hand, angle - ItemTextureAngle, grip, FacingLeft, light);
+                var grip = new Vector2(item.Texture.Width, item.Texture.Height) * GripFraction;
+                DrawPart(spriteBatch, item.Texture, shoulder + GetHand(angle, facingLeft), angle - ItemTextureAngle, grip, facingLeft, light);
             }
             if (arm != null)
-                DrawPart(spriteBatch, arm, shoulder, angle, ArmShoulder, FacingLeft, light);
+                DrawPart(spriteBatch, arm, shoulder, angle, ArmShoulder, facingLeft, light);
         }
 
         /// <summary>Draws a light held upright in front of the body, without swinging it.</summary>
@@ -190,8 +208,9 @@ namespace TileMaster.Entity
         }
 
         /// <summary>From the shoulder to the hand, in pixels.</summary>
-        private static Vector2 GetHand(float angle, bool facingLeft) =>
-            new Vector2(MathF.Cos(angle) * (facingLeft ? -1f : 1f), MathF.Sin(angle)) * HandDistance;
+        private static Vector2 GetHand(float angle, bool facingLeft) => GetDirection(angle, facingLeft) * HandDistance;
+
+        private static Vector2 GetDirection(float angle, bool facingLeft) => new Vector2(MathF.Cos(angle) * (facingLeft ? -1f : 1f), MathF.Sin(angle));
 
         private static void DrawPart(SpriteBatch spriteBatch, Texture2D texture, Vector2 position, float rotation, Vector2 origin, bool facingLeft, Color light)
         {

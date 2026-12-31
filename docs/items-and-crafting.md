@@ -91,6 +91,8 @@ Water puts out lights with `GoesOutUnderwater`, the two torches, and they burn a
 
 A campfire is made by hand from 10 wood, 5 stone and a torch, and stands on the floor. It lights its surroundings, and while the player is within 8 tiles of it (`Map.WarmthRange`), also behind a wall, it gives the [status effect](equipment-and-combat.md#status-effects) Warm: 2 more health each second while health comes back, and for 2 seconds after leaving (`Player.WarmthSeconds`). Several campfires don't add up. It never burns out, not even in the rain, but water that covers its wood puts it out until it is gone.
 
+A right click on it opens the crafting window, to cook [fish](fishing.md#what-fish-are-good-for). Not while it is out.
+
 - **New fire that warms**: add a placeable item with `"GivesWarmth": true` to `Items.json`. `ActiveTextureName` is its flames, drawn while it burns, and `LightsOnlyWhenActive` ties its light to them and keeps it from shining in the hand.
 - **Sprites**: `Tools/GenerateCampfireSprites.ps1` draws the campfire, its flames and the icon.
 

@@ -74,6 +74,8 @@ namespace TileMaster
         private const float MenuCameraSpeed = 45f;
         private ProjectileManager projectiles;
         private BombManager bombs;
+        private FishingManager fishing;
+        private Misc.FishingLineRenderer _fishingLine;
         private ExplosionManager explosions;
         private FlameManager flames;
         private TrailManager trails;
@@ -363,7 +365,14 @@ namespace TileMaster
                 explosions.Add(center, explosive);
                 soundManager.PlayAt(Sound.Explosion, center, player.GetRectangle().Center.ToVector2());
             };
-            actions = new PlayerActions(map, player, projectiles, bombs);
+            fishing = new FishingManager(map, player);
+            fishing.Splashed += place => soundManager.PlayAt(Sound.CaveDrop, place, player.GetRectangle().Center.ToVector2());
+            fishing.Bitten += place =>
+            {
+                soundManager.PlayAt(Sound.CaveDrop, place, player.GetRectangle().Center.ToVector2());
+                DamageNumberManager.Add(place + new Vector2(0f, -24f), "!", Color.Gold);
+            };
+            actions = new PlayerActions(map, player, projectiles, bombs, fishing: fishing);
             actions.BookOpened += _mainPanel.ShowBook;
             actions.ThroneTouched += mobManager.Wake;
             commands = new CommandManager(map, player, mobManager);
@@ -466,6 +475,7 @@ namespace TileMaster
             Global.ReferenceItems = DataLoader.LoadItems(Content);
             Global.ItemSets = DataLoader.LoadItemSets(Global.ReferenceItems);
             Global.LootTiers = DataLoader.LoadLootTiers(Global.ReferenceItems);
+            Global.FishingCatches = DataLoader.LoadFishingCatches(Global.ReferenceItems);
             //load recipes, which refer to the items
             CraftingManager = new CraftingManager();
             // It falls at the feet of the player
@@ -477,6 +487,7 @@ namespace TileMaster
             // the atlas plus every composed grass, tree and moss tile (see GrassAutotile, TreeAutotile and MossAutotile)
             Global.Atlas = Map.GrassAutotile.BuildAtlas(GraphicsDevice, Content.Load<Texture2D>("atlas"));
 
+            _fishingLine = new Misc.FishingLineRenderer(Content);
             soundManager = new SoundManager(Content);
             CommonComponents.MenuClicked += () => soundManager.Play(Sound.MenuClick);
             ApplyVolume();
@@ -641,6 +652,7 @@ namespace TileMaster
             //updates player           
             player.Update(step, map, _stepInput.TakeKeyboard());
             player.HitMobs(mobManager.Mobs, map);
+            foreach (var (item, quantity, position) in mobManager.CatchCritters()) map.pickups.Spawn(position, item, quantity, player);
                  
             // Check if player changed chunk to update loaded areas
             if (player.OnChunk != lastPlayerChunk)
@@ -665,6 +677,7 @@ namespace TileMaster
             //update projectiles
             projectiles.Update(step);
             bombs.Update(step);
+            fishing.Update(step);
 
             float elapsed = (float)step.ElapsedGameTime.TotalMilliseconds;
             biomeCheckTimer -= elapsed;
@@ -697,6 +710,7 @@ namespace TileMaster
         private void RespawnPlayer()
         {
             LogMessage("You were slain!", Color.Red, 10f);
+            fishing.End();
             player.Respawn(map.SpawnPoint);
             mobManager.Clear();
             map.mapManager.UpdateChunks(player.GetPosition());
@@ -773,6 +787,8 @@ namespace TileMaster
                 {
                     player.Draw(spriteBatch, GetLight(player));
                     flames.Draw(spriteBatch, player);
+                    // Below the water, which covers the lower half of the float
+                    _fishingLine.Draw(spriteBatch, fishing, player, _clock.Alpha, map.GetLightAt);
                 }
                 explosions.Draw(spriteBatch, map.GetLightAt);
                 rainManager.Draw(spriteBatch, map.weather.Sunlight);

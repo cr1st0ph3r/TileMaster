@@ -87,7 +87,7 @@ namespace TileMaster.Entity.MobMovement
             _detourTimer -= dt;
 
             bool isInLiquid = IsTouchingLiquid(mob.GetRectangle(), map);
-            Steer(mob, isInLiquid ? -Vector2.UnitY : GetHeading(mob), dt);
+            Steer(mob, isInLiquid ? -Vector2.UnitY : GetHeading(mob, map, dt), dt);
             MoveHorizontally(mob, map, dt, isInLiquid);
             MoveVertically(mob, map, dt, isInLiquid);
             mob.UpdateGridPosition(map);
@@ -105,7 +105,7 @@ namespace TileMaster.Entity.MobMovement
         }
 
         /// <summary>The direction it wants to fly in, of length 1.</summary>
-        private Vector2 GetHeading(Mob mob)
+        protected virtual Vector2 GetHeading(Mob mob, Map.Map map, float dt)
         {
             if (_detourTimer > 0) return _detour;
 

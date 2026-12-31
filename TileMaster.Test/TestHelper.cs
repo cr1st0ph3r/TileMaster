@@ -29,6 +29,7 @@ namespace TileMaster.Test
             Global.ReferenceItems = DataLoader.LoadItems(null);
             Global.ItemSets = DataLoader.LoadItemSets(Global.ReferenceItems);
             Global.LootTiers = DataLoader.LoadLootTiers(Global.ReferenceItems);
+            Global.FishingCatches = DataLoader.LoadFishingCatches(Global.ReferenceItems);
             Global.AtlasMap = DataLoader.LoadTileMap();
 
             _initialized = true;

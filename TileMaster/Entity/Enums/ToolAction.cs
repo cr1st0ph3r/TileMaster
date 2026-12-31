@@ -33,5 +33,13 @@
         /// Casts the spell of a book, which flies as a <see cref="Projectile"/>. Uses up <see cref="Item.ManaCost"/>
         /// </summary>
         CastSpell = 6,
+        /// <summary>
+        /// Casts a fishing line, or pulls it in, see <see cref="Manager.FishingManager"/>
+        /// </summary>
+        Fish = 7,
+        /// <summary>
+        /// Catches the critters touched by the item while it is swung, see <see cref="Model.ReferenceMob.CaughtItem"/>. Needs a SwingTime
+        /// </summary>
+        CatchCritter = 8,
     }
 }

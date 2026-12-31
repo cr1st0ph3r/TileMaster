@@ -27,6 +27,9 @@ namespace TileMaster.Model
         /// <summary>Whether it only appears while it rains where the player is, with or without fog. Snow doesn't count.</summary>
         public bool NeedsRain { get; set; }
 
+        /// <summary>The only part of the day in which it appears, or null for any. Critters are gone once it ends, as soon as they are off the screen.</summary>
+        public SpawnTime? Time { get; set; }
+
         /// <summary>
         /// Whether <see cref="Biome"/> is about the place where the player is, instead of the one where the mob appears. For biomes
         /// that are hardly bigger than the screen.

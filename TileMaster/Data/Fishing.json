@@ -1,0 +1,21 @@
+[
+  { "Item": "Carp", "Weight": 10, "BottomLayer": "Surface" },
+  { "Item": "Trout", "Weight": 10, "Biome": "Forest" },
+  { "Item": "Golden Carp", "Weight": 2, "Biome": "Forest", "MinWater": 100, "MinBait": 40 },
+  { "Item": "Sandfish", "Weight": 15, "Biome": "Desert" },
+  { "Item": "Icefin", "Weight": 15, "Biome": "TundraForest" },
+  { "Item": "Blind Cavefish", "Weight": 10, "TopLayer": "Caverns" },
+  { "Item": "Rockfish", "Weight": 3, "TopLayer": "Caverns" },
+  { "Item": "Sporefish", "Weight": 20, "Biome": "Fungal" },
+  { "Item": "Crystal Tetra", "Weight": 20, "Biome": "Geode" },
+  { "Item": "Void Angler", "Weight": 10, "Biome": "Void" },
+
+  { "Item": "Leaves", "Weight": 10, "BottomLayer": "Surface" },
+  { "Item": "Wood", "Weight": 10 },
+  { "Item": "Glass Bottle", "Weight": 6 },
+  { "Item": "Rope", "Weight": 5 },
+  { "Item": "Healing Potion", "Weight": 2 },
+  { "Item": "Mana Potion", "Weight": 2 },
+  { "Item": "Topaz", "Weight": 1, "TopLayer": "Caverns", "MinBait": 40 },
+  { "Item": "Sapphire", "Weight": 1, "TopLayer": "Caverns", "MinBait": 40 }
+]

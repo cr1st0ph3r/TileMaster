@@ -1249,6 +1249,7 @@
       "MAGIC\nThe crafting table also makes tomes, which cast a spell at the cursor when you use them. Spells need no ammunition, but use up mana, the blue bar. It comes back with time, or at once with a potion.",
       "SKILLS\nEach level gives you a skill point. From level 3, press K to spend them on melee, ranged or magic.",
       "ENCHANTING\nThe crystals of geodes make an enchanting table. Write scrolls there and use them on your chestpiece, boots, gloves, rings or weapon. Each piece holds one enchantment, and a new one replaces it.",
+      "FISHING\nMake a fishing rod and a bug net at the crafting table. Swing the net at snails, worms and bugs to catch them for bait, then cast the line into a lake, and click again as soon as the float dips. Larger lakes and better bait are worth it, and every place has its own fish. Cook them at a campfire, brew them at the alchemy table, or make weapons of the toughest ones.",
       "STAYING ALIVE\nWear your armor: open the inventory and right-click a piece to put it on. Keep away from lava and cacti. Defeating enemies gives experience, and each level gives you more health. Good luck!"
     ]
   },
@@ -1738,7 +1739,9 @@
     "ActiveTextureName": "CampfireFire",
     "ActiveFrames": 4,
     "UIIcon": "UICampfire",
-    "Description": "Rest next to it, and health comes back faster.",
+    "Description": "Rest next to it, and health comes back faster. Use it to cook fish.",
+    "IsInteractive": true,
+    "InteractionType": 0,
     "IsPlaceable": true,
     "Width": 2,
     "Height": 2,
@@ -2115,5 +2118,325 @@
     "EquipmentType": "Head",
     "Defense": 2,
     "FamilyDefense": { "Skeleton": 6 }
+  },
+  {
+    "Id": 188,
+    "Name": "Fishing Rod",
+    "TextureName": "FishingRod",
+    "UIIcon": "UIFishingRod",
+    "StackSize": 1,
+    "IsTool": true,
+    "ToolAction": 7,
+    "UseTime": 200,
+    "SwingTime": 250,
+    "Description": "It needs bait. Click to cast the line into a lake, and click again as soon as the float dips. The bait and the lake decide what bites."
+  },
+  {
+    "Id": 189,
+    "Name": "Bug Net",
+    "TextureName": "BugNet",
+    "UIIcon": "UIBugNet",
+    "StackSize": 1,
+    "IsTool": true,
+    "ToolAction": 8,
+    "UseTime": 350,
+    "SwingTime": 300,
+    "Description": "Swing it at a critter to catch it unharmed. Fish are fond of them."
+  },
+  {
+    "Id": 190,
+    "Name": "Snail",
+    "UIIcon": "UISnail",
+    "StackSize": 100,
+    "BaitPower": 20,
+    "Description": "In no hurry to end up on a hook."
+  },
+  {
+    "Id": 191,
+    "Name": "Glowing Snail",
+    "UIIcon": "UIGlowingSnail",
+    "StackSize": 100,
+    "BaitPower": 50,
+    "Description": "Its light can be seen from the bottom of a lake. Some fish come up for nothing less."
+  },
+  {
+    "Id": 192,
+    "Name": "Carp",
+    "UIIcon": "UICarp",
+    "MaterialGroup": "Any Fish",
+    "StackSize": 100,
+    "IsFish": true,
+    "Description": "Lives in nearly every lake under the open sky, and eats nearly anything."
+  },
+  {
+    "Id": 193,
+    "Name": "Trout",
+    "UIIcon": "UITrout",
+    "MaterialGroup": "Any Fish",
+    "StackSize": 100,
+    "IsFish": true,
+    "Description": "A lively fish of the lakes of the forest."
+  },
+  {
+    "Id": 194,
+    "Name": "Golden Carp",
+    "UIIcon": "UIGoldenCarp",
+    "StackSize": 100,
+    "IsFish": true,
+    "Description": "It only grows old and golden in the largest lakes of the forest, and is picky about its food."
+  },
+  {
+    "Id": 195,
+    "Name": "Sandfish",
+    "UIIcon": "UISandfish",
+    "MaterialGroup": "Any Fish",
+    "StackSize": 100,
+    "IsFish": true,
+    "Description": "It waits in the oasis for the desert to become a lake again."
+  },
+  {
+    "Id": 196,
+    "Name": "Icefin",
+    "UIIcon": "UIIcefin",
+    "MaterialGroup": "Any Fish",
+    "StackSize": 100,
+    "IsFish": true,
+    "Description": "Cold to the touch, even for a fish. From the lakes of the tundra forest."
+  },
+  {
+    "Id": 197,
+    "Name": "Blind Cavefish",
+    "UIIcon": "UIBlindCavefish",
+    "MaterialGroup": "Any Fish",
+    "StackSize": 100,
+    "IsFish": true,
+    "Description": "There is nothing to see in the lakes of the caves, so it stopped looking."
+  },
+  {
+    "Id": 198,
+    "Name": "Rockfish",
+    "TextureName": "Rockfish",
+    "UIIcon": "UIRockfish",
+    "StackSize": 1,
+    "IsFish": true,
+    "IsTool": true,
+    "IsWeapon": true,
+    "ToolAction": 3,
+    "WeaponDamage": 5,
+    "WeaponKnockback": 4,
+    "UseTime": 400,
+    "SwingTime": 300,
+    "Description": "A fish of the caves, as hard as its home. Hold it by the tail and it hits like a wooden sword, only harder to forget."
+  },
+  {
+    "Id": 199,
+    "Name": "Sporefish",
+    "UIIcon": "UISporefish",
+    "StackSize": 100,
+    "IsFish": true,
+    "Description": "Round and full of spores. From the waters of the fungal caves."
+  },
+  {
+    "Id": 200,
+    "Name": "Crystal Tetra",
+    "UIIcon": "UICrystalTetra",
+    "StackSize": 100,
+    "IsFish": true,
+    "Description": "So clear that you can see the quartz through it. It only lives inside geodes."
+  },
+  {
+    "Id": 201,
+    "Name": "Void Angler",
+    "UIIcon": "UIVoidAngler",
+    "StackSize": 100,
+    "IsFish": true,
+    "Description": "It fishes too, with a light of its own. From the dark waters of the void."
+  },
+  {
+    "Id": 202,
+    "Name": "Worm",
+    "UIIcon": "UIWorm",
+    "StackSize": 100,
+    "BaitPower": 35,
+    "Description": "The rain brings it up from the ground. A classic, and fish agree."
+  },
+  {
+    "Id": 203,
+    "Name": "Grasshopper",
+    "UIIcon": "UIGrasshopper",
+    "StackSize": 100,
+    "BaitPower": 15,
+    "Description": "Hops through the grass of the forest while the sun shines. Better than nothing on a hook."
+  },
+  {
+    "Id": 204,
+    "Name": "Butterfly",
+    "UIIcon": "UIButterfly",
+    "StackSize": 100,
+    "BaitPower": 30,
+    "Description": "Never flies straight, which makes it hard to catch. Only out in the sun."
+  },
+  {
+    "Id": 205,
+    "Name": "Firefly",
+    "UIIcon": "UIFirefly",
+    "StackSize": 100,
+    "BaitPower": 45,
+    "IsLightSource": true,
+    "LightColorName": "GreenYellow",
+    "LightIntensity": 0.5,
+    "Description": "A small light of the forest nights. Fish see it from far away, and it also shines in a hand."
+  },
+  {
+    "Id": 206,
+    "Name": "Scarab",
+    "UIIcon": "UIScarab",
+    "StackSize": 100,
+    "BaitPower": 35,
+    "Description": "Shines like a gem on the sand of the desert. The fish of the oasis know it well."
+  },
+  {
+    "Id": 207,
+    "Name": "Frost Moth",
+    "UIIcon": "UIFrostMoth",
+    "StackSize": 100,
+    "BaitPower": 35,
+    "Description": "Its wings are dusted with ice. Flies over the snow of the tundra forest, whatever the weather."
+  },
+  {
+    "Id": 208,
+    "Name": "Cave Cricket",
+    "UIIcon": "UICaveCricket",
+    "StackSize": 100,
+    "BaitPower": 25,
+    "Description": "Pale, and blind like the fish that it is meant for. Hops through the dark of the caves."
+  },
+  {
+    "Id": 209,
+    "Name": "Fungus Beetle",
+    "UIIcon": "UIFungusBeetle",
+    "StackSize": 100,
+    "BaitPower": 40,
+    "Description": "Its shell took the color of the fungus it eats. Lives in the fungal caves."
+  },
+  {
+    "Id": 210,
+    "Name": "Void Moth",
+    "UIIcon": "UIVoidMoth",
+    "StackSize": 100,
+    "BaitPower": 60,
+    "Description": "The only harmless thing in the void. No bait is better, if you make it back."
+  },
+  {
+    "Id": 211,
+    "Name": "Cooked Fish",
+    "UIIcon": "UICookedFish",
+    "StackSize": 20,
+    "Potion": { "Effect": "WellFed", "Seconds": 300, "IsMeal": true },
+    "Description": "Simple and warm. Health comes back a bit faster for a while."
+  },
+  {
+    "Id": 212,
+    "Name": "Mushroom Stew",
+    "UIIcon": "UIMushroomStew",
+    "StackSize": 20,
+    "Potion": { "Effect": "Hearty", "Seconds": 480, "IsMeal": true },
+    "Description": "Sporefish and fungus in one bowl. Health comes back faster, and there is room for 20 more."
+  },
+  {
+    "Id": 213,
+    "Name": "Golden Roast",
+    "UIIcon": "UIGoldenRoast",
+    "StackSize": 20,
+    "Potion": { "Effect": "Feasted", "Seconds": 600, "IsMeal": true },
+    "Description": "A golden carp, roasted whole. 40 more health, which comes back much faster, and 3 more damage."
+  },
+  {
+    "Id": 214,
+    "Name": "Angler Potion",
+    "UIIcon": "UIAnglerPotion",
+    "StackSize": 20,
+    "Potion": { "Effect": "Angling", "Seconds": 240 },
+    "Description": "Your hands smell of trout, and fish like it. Any bait works as if it was much better."
+  },
+  {
+    "Id": 215,
+    "Name": "Thorns Potion",
+    "UIIcon": "UIThornsPotion",
+    "StackSize": 20,
+    "Potion": { "Effect": "Thorns", "Seconds": 180 },
+    "Description": "Your skin gets as rough as that of a sandfish. Whatever touches you takes 6 damage."
+  },
+  {
+    "Id": 216,
+    "Name": "Calm Potion",
+    "UIIcon": "UICalmPotion",
+    "StackSize": 20,
+    "Potion": { "Effect": "Calm", "Seconds": 240 },
+    "Description": "As quiet as the lakes of the caves. Enemies appear half as often."
+  },
+  {
+    "Id": 217,
+    "Name": "Clarity Potion",
+    "UIIcon": "UIClarityPotion",
+    "StackSize": 20,
+    "Potion": { "Effect": "Clarity", "Seconds": 180 },
+    "Description": "Clear as quartz. Mana comes back faster, and spells do 3 more damage."
+  },
+  {
+    "Id": 218,
+    "Name": "Rockfish Maul",
+    "UIIcon": "UIRockfishMaul",
+    "Age": "Bronze",
+    "TextureName": "RockfishMaul",
+    "StackSize": 1,
+    "IsTool": true,
+    "IsWeapon": true,
+    "ToolAction": 3,
+    "WeaponDamage": 26,
+    "WeaponKnockback": 7,
+    "UseTime": 650,
+    "SwingTime": 450,
+    "Description": "A rockfish on a stick. Slow, but what it hits goes far. The fish does not seem to mind."
+  },
+  {
+    "Id": 219,
+    "Name": "Icefin Blade",
+    "UIIcon": "UIIcefinBlade",
+    "Age": "Bronze",
+    "TextureName": "IcefinBlade",
+    "StackSize": 1,
+    "IsTool": true,
+    "IsWeapon": true,
+    "ToolAction": 3,
+    "WeaponDamage": 16,
+    "WeaponKnockback": 1,
+    "UseTime": 300,
+    "SwingTime": 240,
+    "HitDebuff": { "Type": "Frozen", "Seconds": 3, "Chance": 0.3 },
+    "Description": "Thin, fast, and so cold that what it cuts sometimes freezes."
+  },
+  {
+    "Id": 220,
+    "Name": "Angler Tome",
+    "UIIcon": "UIAnglerTome",
+    "TextureName": "AnglerBolt",
+    "StackSize": 1,
+    "IsTool": true,
+    "IsWeapon": true,
+    "IsRangedWeapon": true,
+    "ToolAction": 6,
+    "ManaCost": 10,
+    "RangedDistance": 60,
+    "RangedVelocity": 8,
+    "AffectedByGravity": false,
+    "WeaponDamage": 19,
+    "WeaponKnockback": 2,
+    "UseTime": 600,
+    "HitDebuff": { "Type": "VoidFlames", "Seconds": 3, "Chance": 0.25 },
+    "Trail": { "Colors": [ "Violet", "DarkViolet", "Indigo" ], "Width": 9, "Seconds": 0.6, "Spacing": 2 },
+    "LightColorName": "Violet",
+    "LightIntensity": 0.7,
+    "Description": "Casts the light of the void angler at the cursor, which can set enemies on fire with the flames of the void. Do not read it in the dark."
   }
 ]

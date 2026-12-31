@@ -1,5 +1,6 @@
 ﻿using System;
 using Microsoft.Xna.Framework;
+using TileMaster.Entity.Enums;
 
 namespace TileMaster.Entity.MobMovement
 {
@@ -32,6 +33,18 @@ namespace TileMaster.Entity.MobMovement
         /// <summary>It is cornered when it got less far than this (pixels) from one decision to the next.</summary>
         private const float CorneredDistance = 4f;
 
+        /// <summary>Seconds a critter goes in one direction, and those it rests before the next one.</summary>
+        private const float MinStrollTime = 1.5f;
+        private const float MaxStrollTime = 4f;
+        private const float MinRestTime = 0.5f;
+        private const float MaxRestTime = 2.5f;
+
+        private int _strollDirection;
+        private float _strollTimeLeft;
+        private float _strollStartX;
+        // The side it takes after the rest, when something was in the way of the last one. 0 for any
+        private int _nextStrollDirection;
+
         private float _decisionTimeLeft;
         private int _keepDirection;
         private float _decisionX;
@@ -54,10 +67,12 @@ namespace TileMaster.Entity.MobMovement
         /// Where the mob wants to go: -1 for left, 1 for right, or 0 to stay. That is towards its target, but when it is stuck,
         /// like behind a wall or right above the target, it goes a few tiles away first, so mobs don't gather in one place.
         /// Those that keep their distance go away from a target that is too near, and stay while they see it from far enough.
-        /// Call it once per update.
+        /// Critters have no target, and just stroll around. Call it once per update.
         /// </summary>
         protected int GetDirection(Mob mob, float dt)
         {
+            if (mob.MobType == MobType.Critter) return Stroll(mob, dt);
+
             if (mob.Target == null)
             {
                 StopDetour();
@@ -109,6 +124,27 @@ namespace TileMaster.Entity.MobMovement
                 return _detourDirection;
             }
             return chaseDirection;
+        }
+
+        /// <summary>Goes to one side for a while, rests, and goes on to any side. If it got nowhere, it turns back.</summary>
+        private int Stroll(Mob mob, float dt)
+        {
+            _strollTimeLeft -= dt;
+            if (_strollTimeLeft > 0) return _strollDirection;
+
+            float x = mob.GetPosition().X;
+            if (_strollDirection != 0)
+            {
+                _nextStrollDirection = Math.Abs(x - _strollStartX) < Global.TileSize ? -_strollDirection : 0;
+                _strollDirection = 0;
+                _strollTimeLeft = MathHelper.Lerp(MinRestTime, MaxRestTime, Random.Shared.NextSingle());
+                return 0;
+            }
+
+            _strollDirection = _nextStrollDirection != 0 ? _nextStrollDirection : Random.Shared.Next(2) * 2 - 1;
+            _strollStartX = x;
+            _strollTimeLeft = MathHelper.Lerp(MinStrollTime, MaxStrollTime, Random.Shared.NextSingle());
+            return _strollDirection;
         }
 
         /// <summary>Decides now and then whether to keep the distance to the target, and in which direction to go for it.</summary>

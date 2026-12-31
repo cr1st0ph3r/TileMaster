@@ -133,7 +133,7 @@ namespace TileMaster.Data
         /// </summary>
         /// <exception cref="JsonException">The JSON is malformed, or has unknown or repeated properties.</exception>
         /// <exception cref="System.IO.InvalidDataException">
-        /// A variant is of an item that doesn't exist, or that is itself a variant, an item has bonuses that would do nothing, a book has no text, or an explosive has no power or fuse, or can't create what it says, or a glowstick doesn't last, or a trail has invalid values, or a spell has no mana cost, or a debuff has invalid values or would do nothing.
+        /// A variant is of an item that doesn't exist, or that is itself a variant, an item has bonuses that would do nothing, a book has no text, or an explosive has no power or fuse, or can't create what it says, or a glowstick doesn't last, or a trail has invalid values, or a spell has no mana cost, or a debuff has invalid values or would do nothing, or a bait has an invalid power, or a meal gives the effect of a potion or the other way around.
         /// </exception>
         public static List<Item> ParseItems(string json)
         {
@@ -161,12 +161,14 @@ namespace TileMaster.Data
                 if (item.Book != null && !item.Book.Any(paragraph => !string.IsNullOrWhiteSpace(paragraph))) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Book has no text.");
                 if (item.Explosive != null && !(item.Explosive.Power > 0 && item.Explosive.Fuse > 0)) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Power and the Fuse of its Explosive must be above 0.");
                 if (item.Glow != null && !(item.Glow.Seconds > 0)) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Seconds of its Glow must be above 0.");
+                if (item.Potion?.Effect is StatusEffect given && item.Potion.IsMeal != Potion.MealEffects.Contains(given)) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": meals, and only them, give one of the effects {string.Join(", ", Potion.MealEffects)}.");
+                if (item.BaitPower < 0 || item.BaitPower > 100) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": its BaitPower must be from 0 to 100.");
                 if (item.Trail is { IsValid: false }) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": its Trail needs Colors with names of colors, and a Width, Seconds and Spacing above 0.");
                 if (item.ManaCost < 0 || item.ManaCost > 0 != (item.IsTool && item.IsWeapon && item.ToolAction == ToolAction.CastSpell)) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": a ManaCost above 0 and a ToolAction that casts a spell need each other, in a tool that is a weapon.");
                 if (item.HitDebuff != null)
                 {
                     if (!item.HitDebuff.IsValid) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Seconds of its HitDebuff must be above 0, and its Chance above 0 and up to 1.");
-                    if (!(item.IsAmmo || item.ManaCost > 0) || !StatusEffectRules.For(item.HitDebuff.Type).AffectsMobs) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": its HitDebuff would do nothing, because it is neither ammunition nor a spell book, or the effect does nothing to mobs.");
+                    if (!(item.IsAmmo || item.ManaCost > 0 || item.IsWeapon && item.ToolAction == ToolAction.MeleeWeapon) || !StatusEffectRules.For(item.HitDebuff.Type).AffectsMobs) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": its HitDebuff would do nothing, because it is neither ammunition, a spell book nor a melee weapon, or the effect does nothing to mobs.");
                 }
                 if (item.Explosive?.Creates is TileType created && (item.Explosive.Amount <= 0 || (created != TileType.Water && !Global.ReferenceTiles[(int)created].IsSolid)))
                 {
@@ -341,6 +343,13 @@ namespace TileMaster.Data
                         ?? throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\", WornItem \"{mob.WornItem}\": there is no item with this name.");
                 }
 
+                if (mob.CaughtItem != null)
+                {
+                    if (mob.MobType != MobType.Critter) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": only critters can have a CaughtItem.");
+                    mob.CaughtItemId = items.FirstOrDefault(i => i.Name == mob.CaughtItem)?.Id
+                        ?? throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\", CaughtItem \"{mob.CaughtItem}\": there is no item with this name.");
+                }
+
                 foreach (var drop in mob.Drops)
                 {
                     Exception Invalid(string problem) => new System.IO.InvalidDataException($"Mob \"{mob.Name}\", drop \"{drop.Item}\": {problem}");
@@ -405,6 +414,41 @@ namespace TileMaster.Data
                 above = tier;
             }
             return tiers;
+        }
+
+        /// <summary>
+        /// Loads what can be fished from a JSON file.
+        /// </summary>
+        /// <param name="items">The items that can be referred to by name.</param>
+        public static List<FishingCatch> LoadFishingCatches(IReadOnlyList<Item> items)
+        {
+            return ParseFishingCatches(System.IO.File.ReadAllText(Global.FishingDataLocation), items);
+        }
+
+        /// <summary>
+        /// Reads what can be fished from JSON, finding the ids of the items.
+        /// </summary>
+        /// <exception cref="JsonException">The JSON is malformed, or has missing, unknown or repeated properties.</exception>
+        /// <exception cref="System.IO.InvalidDataException">A catch is not valid, e.g. it refers to an item that doesn't exist, or nothing could ever catch it.</exception>
+        public static List<FishingCatch> ParseFishingCatches(string json, IReadOnlyList<Item> items)
+        {
+            // Strict, so that a typo is reported instead of being ignored
+            var array = JArray.Parse(json, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+            var serializer = JsonSerializer.Create(new JsonSerializerSettings { MissingMemberHandling = MissingMemberHandling.Error });
+            var catches = array.ToObject<List<FishingCatch>>(serializer);
+            int bestBait = items.Max(item => item.BaitPower);
+
+            foreach (var candidate in catches)
+            {
+                Exception Invalid(string problem) => new System.IO.InvalidDataException($"Fishing, \"{candidate.Item}\": {problem}");
+
+                candidate.ItemId = items.FirstOrDefault(i => i.Name == candidate.Item)?.Id ?? throw Invalid("there is no item with this name.");
+                if (!(candidate.Weight > 0)) throw Invalid("Weight must be above 0.");
+                if (candidate.BottomLayer < candidate.TopLayer) throw Invalid("BottomLayer can't be above TopLayer.");
+                if (candidate.MinWater > FishingRules.MaxWater) throw Invalid($"MinWater can't be more than {FishingRules.MaxWater}, because no more is measured.");
+                if (candidate.MinBait > bestBait) throw Invalid($"there is no bait with a power of {candidate.MinBait}.");
+            }
+            return catches;
         }
 
         /// <summary>

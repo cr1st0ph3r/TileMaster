@@ -234,6 +234,14 @@ namespace TileMaster.Entity
         /// <summary>Whether using it throws it and uses it up.</summary>
         public bool IsThrown => Explosive != null || Glow != null;
 
+        /// <summary>Whether it is a fish, of those in <see cref="FishingCatch"/>.</summary>
+        public bool IsFish { get; set; }
+
+        /// <summary>For bait: how well it attracts fish, up to 100. Better bait makes them bite more often, and some only bite with it. 0 for everything else.</summary>
+        public int BaitPower { get; set; }
+
+        public bool IsFishingRod => IsTool && ToolAction == ToolAction.Fish;
+
         // Lighting properties
         public bool IsLightSource { get; set; }
         /// <summary>

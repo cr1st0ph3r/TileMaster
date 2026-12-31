@@ -26,7 +26,7 @@ namespace TileMaster.Manager
         public const int MaxEnemies = 5;
 
         /// <summary>No more critters appear on their own while this many are alive, on any difficulty. They take no room from the enemies.</summary>
-        public const int MaxCritters = 3;
+        public const int MaxCritters = 5;
 
         /// <summary>
         /// No more mobs appear hanging from the ceilings while this many do, on normal difficulty. They take no room from those that
@@ -248,6 +248,12 @@ namespace TileMaster.Manager
                     }
                     if (!mob.IsRetreating) mob.Target = player;
                 }
+                else if (mob.OffScreenTime > 0 && !IsTimeFor(Global.ReferenceMobs.Find(reference => reference.Id == mob.ReferenceId)?.Spawn))
+                {
+                    // Makes room for those of the other part of the day
+                    mobs.RemoveAt(i);
+                    continue;
+                }
                 if (mob.Throw?.KeepDistance > 0) mob.HasTargetInSight = player.Health > 0 && GetThrowDistance(mob) <= mob.Throw.MaxDistance && CanSeePlayer(GetThrowStart(mob));
                 mob.Update(gameTime, map);
                 if (mob.IsBoss) FreeStuckBoss(mob, (float)gameTime.ElapsedGameTime.TotalSeconds, visibleArea);
@@ -267,6 +273,30 @@ namespace TileMaster.Manager
                 else SpawnMobs(visibleArea, persistenceArea);
             }
             return drops;
+        }
+
+        /// <summary>Whether it is the part of the day in which mobs with this rule appear.</summary>
+        private bool IsTimeFor(MobSpawnRule rule) => rule?.Time switch
+        {
+            SpawnTime.Day => IsDaylight,
+            SpawnTime.Night => !map.dayNight.IsSunUp,
+            _ => true
+        };
+
+        /// <summary>Removes the critters that the bug net of the player touches. They count neither as defeated nor leave their drops.</summary>
+        /// <returns>What they turned into, and where, in world pixels.</returns>
+        public List<(Item Item, int Quantity, Vector2 Position)> CatchCritters()
+        {
+            var caught = new List<(Item Item, int Quantity, Vector2 Position)>();
+            for (int i = mobs.Count - 1; i >= 0; i--)
+            {
+                var mob = mobs[i];
+                if (mob.CaughtItem == null || mob.Health < 1 || !player.TryCatch(mob, map)) continue;
+
+                mobs.RemoveAt(i);
+                caught.Add((mob.CaughtItem, 1, mob.GetRectangle().Center.ToVector2()));
+            }
+            return caught;
         }
 
         /// <summary>Puts the bosses that the player left behind above them again, so running away doesn't end the fight.</summary>
@@ -685,7 +715,7 @@ namespace TileMaster.Manager
         public bool TryFindSpawnPosition(ReferenceMob reference, Rectangle visibleArea, Rectangle persistenceArea, out Vector2 position, bool roosts = false)
         {
             position = Vector2.Zero;
-            if (reference.Spawn.NeedsRain && !map.weather.IsRaining) return false;
+            if (reference.Spawn.NeedsRain && !map.weather.IsRaining || !IsTimeFor(reference.Spawn)) return false;
 
             int tileSize = Global.TileSize;
 

@@ -199,7 +199,7 @@ namespace TileMaster.Test
             // Not all are named so, like the Slime Slayer
             static bool IsSword(Entity.Item item) => item.IsWeapon && !item.IsRangedWeapon;
             var items = DataLoader.LoadItems(null).Where(item => item.SwingTime > 0).ToList();
-            Assert.Equal(9, items.Count(IsSword));
+            Assert.Equal(12, items.Count(IsSword));
             foreach (var item in items)
             {
                 var player = new Player();
@@ -234,6 +234,7 @@ namespace TileMaster.Test
         [InlineData(Items.ArcaneTome, Sound.ArcaneCast)]
         [InlineData(Items.FireTome, Sound.FireCast)]
         [InlineData(Items.IceTome, Sound.IceCast)]
+        [InlineData(Items.AnglerTome, Sound.ArcaneCast)]
         public void Tome_SoundsLikeItsSpell_OncePerCast(Items tome, Sound expected)
         {
             var projectiles = new ProjectileManager(CreateMap(), new Player(), new List<Mob>());

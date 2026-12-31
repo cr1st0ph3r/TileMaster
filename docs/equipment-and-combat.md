@@ -137,6 +137,7 @@ Items (`Items.json`), item sets (`ItemSets.json`), [skills](progression.md#skill
 | `StopsLava` | Lava does nothing to the player | |
 | `OreGlowRadius` | The ores up to this many tiles away glow | The longest |
 | `SpawnRateFactor` | Multiplies how often enemies appear, on top of the [difficulty](mobs.md#difficulty). Not how many there can be, nor the critters | Multiplies |
+| `FishingPower` | Added to the power of the [bait](fishing.md#fishing), up to 100 together | Adds up |
 
 What is worn gives its bonuses while it is worn, a set while it is complete, and a weapon while it is in the hand. Those of ammunition only count for its own hits, so it can only have `BonusDamage`. A shot keeps the bonuses that the player had when shooting. An item with a bonus that would do nothing, like a material, is reported when the game starts, and so are unknown properties.
 
@@ -251,6 +252,8 @@ Potions are brewed at the alchemy table from [wild plants](plants.md#wild-plants
 
 Left click drinks the selected one, wherever the cursor is, once per click. Right click on one in the inventory, the action bar or a chest drinks it from there. After a potion that heals, no other can be drunk for 30 seconds (`Potion.HealingCooldown`), and at full health they are kept. Those of mana have no such wait, and are kept while it is full. The bottle is used up.
 
+The potions made with [fish](fishing.md#what-fish-are-good-for) are the angler, thorns, calm and clarity potions. Meals work the same way.
+
 - **New potion**: add it to `Items` and `Items.json` with a `Potion`, like `{ "Heals": 40 }`, `{ "Mana": 50 }` or `{ "Effect": "Swiftness", "Seconds": 120 }`, and its recipe to `Recipes.json`.
 - **Sprites**: `Tools/GeneratePotionSprites.ps1` draws the potions, the bottle, the alchemy table and the icon of the cooldown.
 
@@ -263,7 +266,8 @@ Status effects help or hinder the player for a while. They are shown above the h
 - **Burning**: who has it, the player or a mob, is covered in flames that give light, and loses 4 health per second. Armor doesn't help, but unlike a hit it doesn't stop other hits from hurting. [Lava](weather-and-liquids.md#lava) always gives it, for as long as it is touched and 3 seconds more; while in it, only the lava itself hurts. Fire arrows and the fire tome give it to mobs. It goes out, and can't start, when the middle of the body is under water or while rain falls on the body: a roof or a wall behind keeps the rain off, and snow doesn't count. Lava still hurts in the rain, and the lava ward potion keeps lava from giving it. `FlameManager` draws the flames, which fade in and out at random places of the body, more of them on larger ones, and `Tools/GenerateBurningSprites.ps1` their sprites and the icon.
 - **Void flames**: the same as burning, but purple, and they take 8 health per second. Water and rain put them out too. Void arrows give them to mobs. Who also burns loses health to both.
 - **Swiftness, Ironskin, Glow, Spelunker and Lava ward**: from [potions](#potions).
+- **Well fed, Hearty and Feasted**: from [meals](fishing.md#what-fish-are-good-for), only one at a time. **Angling, Thorns, Calm and Clarity**: from the potions made with fish.
 - **Warm**: more health comes back each second. From being near a [campfire](items-and-crafting.md#campfire).
 - **Ores that glow**: those with `"IsOre": true` in `Tiles.json`. `OreGlow` has how bright they are, and the light fades over the last 5 tiles.
 - **Healing cooldown**: no potion that heals can be drunk.
-- **New effect**: add it to `StatusEffect`, and what it does to `StatusEffectRules`: any of the [bonuses](#bonuses), or something that only status effects do, like `DamagePerSecond`. With `Flames`, the name of a texture in `Particles/`, it is a fire: it shows those flames, and goes out when wet. Then give it with a `Potion` in `Items.json`, with `HitDebuff` in `Mobs.json` or on ammunition and tomes in `Items.json`, or with `Entity.AddEffect`.
+- **New effect**: add it to `StatusEffect`, and what it does to `StatusEffectRules`: any of the [bonuses](#bonuses), or something that only status effects do, like `DamagePerSecond`. With `Flames`, the name of a texture in `Particles/`, it is a fire: it shows those flames, and goes out when wet. Then give it with a `Potion` in `Items.json`, with `HitDebuff` in `Mobs.json` or on ammunition, tomes and melee weapons in `Items.json`, or with `Entity.AddEffect`.

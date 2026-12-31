@@ -24,6 +24,7 @@ namespace TileMaster.Manager
         private readonly Player _player;
         private readonly ProjectileManager _projectiles;
         private readonly BombManager _bombs;
+        private readonly FishingManager _fishing;
         private readonly Random _random;
 
         /// <summary>Raised when the player uses a book, to show its text.</summary>
@@ -32,13 +33,14 @@ namespace TileMaster.Manager
         /// <summary>Raised when the player touches a throne, with its tile, to wake who sits there.</summary>
         public event Action<Tile> ThroneTouched;
 
-        public PlayerActions(Map.Map map, Player player, ProjectileManager projectiles, BombManager bombs, Random random = null)
+        public PlayerActions(Map.Map map, Player player, ProjectileManager projectiles, BombManager bombs, Random random = null, FishingManager fishing = null)
         {
             _map = map;
             _player = player;
             _projectiles = projectiles;
             _bombs = bombs;
             _random = random ?? Random.Shared;
+            _fishing = fishing ?? new FishingManager(map, player, _random);
         }
 
         /// <summary>Whether the pickaxe chooses the block to mine by itself, see <see cref="GetAutoSelected"/>.</summary>
@@ -114,8 +116,9 @@ namespace TileMaster.Manager
                 }
                 else if (item.IsTool)
                 {
-                    if (item.ToolAction != ToolAction.Bucket) UseTool(cursor, item, inUse.Enchantment);
-                    // Once per click, or holding the button would fill and empty it over and over
+                    if (item.ToolAction is not (ToolAction.Bucket or ToolAction.Fish)) UseTool(cursor, item, inUse.Enchantment);
+                    // Once per click, or holding the button would fill and empty it, or cast and pull in the line, over and over
+                    else if (isClick && item.IsFishingRod) Fish(cursor, item);
                     else if (isClick) UseBucket(cursor, item, slotIndex);
                 }
             }
@@ -189,6 +192,9 @@ namespace TileMaster.Manager
 
             switch (tile.PlacedItem.InteractionType)
             {
+                case InteractionType.Crafting when tile.PlacedItem.GivesWarmth && !_map.IsPlacedItemActive(tile):
+                    Hint("The fire is out.");
+                    return null;
                 case InteractionType.Crafting:
                 case InteractionType.Container:
                 case InteractionType.Processing:
@@ -318,6 +324,12 @@ namespace TileMaster.Manager
             _player.UseCooldown = item.UseTime;
         }
 
+        private void Fish(MapCursor cursor, Item rod)
+        {
+            _fishing.Use(rod, cursor.Position);
+            _player.UseCooldown = rod.UseTime;
+        }
+
         private void Drink(Item item, int slotIndex)
         {
             if (TryDrink(item)) _player.RemoveItemFromSlot(slotIndex, 1);
@@ -391,9 +403,9 @@ namespace TileMaster.Manager
                 }
                 _projectiles.Cast(item, cursor.Position, enchantment);
             }
-            else if (item.ToolAction == ToolAction.MeleeWeapon)
+            else if (item.ToolAction is ToolAction.MeleeWeapon or ToolAction.CatchCritter)
             {
-                // The damage is dealt during the swing, see Player.HitMobs
+                // The damage is dealt during the swing, see Player.HitMobs, and critters are caught, see MobManager.CatchCritters
                 _player.Swing(item, cursor.Position, enchantment);
             }
             else

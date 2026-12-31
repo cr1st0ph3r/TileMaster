@@ -425,6 +425,8 @@ public int Health { get; protected set; }
 
         protected void ClearEffects() => _effects.Clear();
 
+        protected void RemoveEffect(StatusEffect effect) => _effects.Remove(effect);
+
         /// <summary>Call in each step: ends the effects whose time is over, sets it on fire in lava, and hurts it for those that do.</summary>
         protected void UpdateEffects(float dt, Map.Map map)
         {

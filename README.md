@@ -128,6 +128,7 @@ Game data is configured through JSON files in the `Data/` directory:
 - **Items.json**: Configure items, their properties, and UI icons
 - **ItemSets.json**: Define the bonuses for wearing certain items together (see [Equipment](docs/equipment-and-combat.md#equipment))
 - **Recipes.json**: Set up crafting recipes and requirements (see [Recipes](docs/items-and-crafting.md#recipes))
+- **Fishing.json**: Define what can be fished, and where (see [Fishing](docs/fishing.md))
 - **Mobs.json**: Define entity types and their characteristics
 
 ## Documentation
@@ -144,6 +145,7 @@ How each part of the game works, and how to add to it:
 - [Items and crafting](docs/items-and-crafting.md): recipes, stations, dropped items, light sources, the campfire and books.
 - [Equipment and combat](docs/equipment-and-combat.md): what the player wears, enchants, shoots, casts and drinks, and the bonuses it gives.
 - [Mobs](docs/mobs.md): enemies and critters: spawning, behavior, drops and difficulty.
+- [Fishing](docs/fishing.md): the rod, bait, what lives in which water, what fish are good for, and the bug net.
 - [Progression](docs/progression.md): ages, levels, skills, achievements and the almanac of enemies.
 
 ## Development

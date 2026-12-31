@@ -162,6 +162,9 @@ namespace TileMaster.Entity
         /// <summary>The mob that called this one to help it, or null.</summary>
         public Mob SummonedBy { get; set; }
 
+        /// <summary>What a bug net turns it into, or null if it can't be caught.</summary>
+        public Item CaughtItem { get; private set; }
+
         private Item _wornItem;
 
         protected override IEnumerable<Item> WornItems
@@ -234,6 +237,7 @@ namespace TileMaster.Entity
             IsBoss = reference.IsBoss;
             Summon = reference.Summon;
             SummonCooldown = Summon?.Interval ?? 0f;
+            CaughtItem = reference.CaughtItem == null ? null : Global.ReferenceItems[reference.CaughtItemId];
             _wornItem = reference.WornItem == null ? null : Global.ReferenceItems[reference.WornItemId];
             if (reference.HeldItem != null) _hand = new Vector2(reference.HeldItem.HandX, reference.HeldItem.HandY);
             MoveSpeed = reference.MoveSpeed;
@@ -259,8 +263,10 @@ namespace TileMaster.Entity
             {
                 "Hop" => new Hop(reference.HopInterval),
                 "Fly" => new Fly(),
+                "Flutter" => new Flutter(),
                 "Snail" => new Snail(),
-                _ => new Walk(),
+                // Critters turn around at a wall
+                _ => new Walk { CanJump = MobType != MobType.Critter },
             };
             if (Movement is Snail)
             {

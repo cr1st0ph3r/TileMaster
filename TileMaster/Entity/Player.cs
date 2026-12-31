@@ -426,7 +426,7 @@ namespace TileMaster.Entity
             Mana = Math.Min(max, Mana + whole);
         }
 
-        /// <summary>Drinks a potion, unless it would be wasted. The caller takes it from the inventory.</summary>
+        /// <summary>Drinks a potion or eats a meal, unless it would be wasted. The caller takes it from the inventory.</summary>
         /// <param name="problem">Why it was not drunk, for the player, or null if it was.</param>
         public bool Drink(Potion potion, out string problem)
         {
@@ -449,8 +449,12 @@ namespace TileMaster.Entity
                 AddEffect(StatusEffect.HealingCooldown, Potion.HealingCooldown);
             }
             if (potion.Mana > 0) Mana = Math.Min(MaxMana, Mana + potion.Mana);
+            if (potion.IsMeal)
+            {
+                foreach (var meal in Potion.MealEffects) RemoveEffect(meal);
+            }
+            else Records.PotionsDrunk++;
             if (potion.Effect is StatusEffect effect) AddEffect(effect, potion.Seconds);
-            Records.PotionsDrunk++;
             Drank?.Invoke();
             return true;
         }
@@ -587,6 +591,10 @@ namespace TileMaster.Entity
             {
                 _swing.Draw(spriteBatch, _armTexture, GetShoulderPosition(_swing.FacingLeft) + DrawOffset, light, _drawAlpha);
             }
+            else if (IsHoldingLine)
+            {
+                ToolSwing.DrawHeld(spriteBatch, _armTexture, HeldItem, GetShoulderPosition(_facingLeft) + DrawOffset, _facingLeft, light);
+            }
             else if (IsCarryingLight)
             {
                 // Lights glow on their own, like the placed ones, unless water has put them out
@@ -625,9 +633,24 @@ namespace TileMaster.Entity
                 // Away from the player with a slight upward pop, like projectiles
                 var knockback = Vector2.Normalize(new Vector2(_swing.FacingLeft ? -1f : 1f, -0.4f));
                 mob.TakeDamage(bonuses.GetDamage(weapon.WeaponDamage, CombatStyle.Melee, mob), knockback * weapon.WeaponKnockback * 150f);
+                if (mob.Health > 0) weapon.HitDebuff?.Apply(mob, map, random ?? Random.Shared);
                 FinishHit(mob, true, bonuses, map, random ?? Random.Shared);
             }
         }
+
+        /// <summary>Whether a bug net that is being swung touches a critter, for the first time in this swing.</summary>
+        public bool TryCatch(Mob mob, Map.Map map) =>
+            _swing.IsActive && _swing.Item.ToolAction == ToolAction.CatchCritter && _swing.TryHit(mob, GetShoulderPosition(_swing.FacingLeft), map);
+
+        /// <summary>Where the fishing line of the player ends, in world pixels, or null while it is not out. The player looks there. Set by <see cref="FishingManager"/>.</summary>
+        public Vector2? LineEnd { get; set; }
+
+        private bool IsHoldingLine => LineEnd != null && HeldItem?.IsFishingRod == true;
+
+        /// <summary>Where the line leaves the rod, in world pixels, as it is drawn. Null while no line is seen.</summary>
+        public Vector2? RodTip => !IsHoldingLine ? null
+            : _swing.IsActive ? GetShoulderPosition(_swing.FacingLeft) + DrawOffset + _swing.GetTip()
+            : GetShoulderPosition(_facingLeft) + DrawOffset + ToolSwing.GetHeldTip(HeldItem, _facingLeft);
 
         public bool HasAmmo(AmmoType type, out InventoryItem ammoItem)
         {
@@ -1360,6 +1383,8 @@ namespace TileMaster.Entity
             _swing.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
             if (_swing.IsActive)
                 _facingLeft = _swing.FacingLeft;
+            else if (LineEnd is Vector2 line)
+                _facingLeft = line.X < position.X + HitboxWidth / 2f;
 
             if (IsClimbing || (!IsOnSolidBlock && velocity.Y < -AirPoseSpeed))
                 _animationManager.Play(_animations["Jump"]);

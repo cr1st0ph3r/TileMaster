@@ -69,7 +69,7 @@ namespace TileMaster.Test
         public void IsTheStrongestAndRarestOfTheFungalCaves_ButNoBoss()
         {
             Assert.False(_reference.IsBoss);
-            var others = _all.Where(m => m.Spawn?.Biome == Biome.Fungal && m.Id != _reference.Id).ToList();
+            var others = _all.Where(m => m.MobType == MobType.Enemy && m.Spawn?.Biome == Biome.Fungal && m.Id != _reference.Id).ToList();
             Assert.Equal(3, others.Count);
             foreach (var other in others)
             {

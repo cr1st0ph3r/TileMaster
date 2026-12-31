@@ -36,6 +36,7 @@
   {
     "Id": 1,
     "Name": "Snail",
+    "CaughtItem": "Snail",
     "Family": "Snail",
     "Movement": "Snail",
     "WalkFrames": 1,
@@ -48,7 +49,8 @@
     "Spawn": {
       "Chance": 0.08,
       "Layer": "Surface",
-      "Biome": "Forest"
+      "Biome": "Forest",
+      "MaxOfKind": 2
     }
   },
   {
@@ -383,6 +385,7 @@
   {
     "Id": 11,
     "Name": "Glowing Snail",
+    "CaughtItem": "Glowing Snail",
     "Family": "Snail",
     "Movement": "Snail",
     "WalkFrames": 1,
@@ -396,7 +399,8 @@
     "Spawn": {
       "Chance": 0.04,
       "MaxLight": 0.5,
-      "Layer": "Caverns"
+      "Layer": "Caverns",
+      "MaxOfKind": 2
     }
   },
   {
@@ -1205,5 +1209,194 @@
       { "Item": "Iron Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
       { "Item": "Ring of Resilience", "Chance": 0.01 }
     ]
+  },
+  {
+    "Id": 32,
+    "Name": "Worm",
+    "CaughtItem": "Worm",
+    "Movement": "Walk",
+    "MoveSpeed": 12,
+    "WalkFrames": 2,
+    "WalkFrameSpeed": 0.35,
+    "HitboxWidth": 14,
+    "HitboxHeight": 5,
+    "MobType": 1,
+    "Health": 5,
+    "Defense": 0,
+    "Spawn": {
+      "Chance": 0.25,
+      "Layer": "Surface",
+      "Biome": "Forest",
+      "NeedsRain": true,
+      "MaxOfKind": 2
+    }
+  },
+  {
+    "Id": 33,
+    "Name": "Grasshopper",
+    "CaughtItem": "Grasshopper",
+    "Movement": "Hop",
+    "MoveSpeed": 70,
+    "HopInterval": 1.1,
+    "JumpVelocity": 330,
+    "WalkFrames": 2,
+    "WalkFrameSpeed": 0.08,
+    "HitboxWidth": 14,
+    "HitboxHeight": 9,
+    "MobType": 1,
+    "Health": 5,
+    "Defense": 0,
+    "Spawn": {
+      "Chance": 0.08,
+      "Layer": "Surface",
+      "Biome": "Forest",
+      "Time": "Day",
+      "MaxOfKind": 2
+    }
+  },
+  {
+    "Id": 34,
+    "Name": "Butterfly",
+    "CaughtItem": "Butterfly",
+    "Movement": "Flutter",
+    "MoveSpeed": 45,
+    "WalkFrames": 4,
+    "WalkFrameSpeed": 0.09,
+    "HitboxWidth": 12,
+    "HitboxHeight": 9,
+    "MobType": 1,
+    "Health": 5,
+    "Defense": 0,
+    "Spawn": {
+      "Chance": 0.08,
+      "Layer": "Surface",
+      "Biome": "Forest",
+      "Time": "Day",
+      "MaxOfKind": 2
+    }
+  },
+  {
+    "Id": 35,
+    "Name": "Firefly",
+    "CaughtItem": "Firefly",
+    "Movement": "Flutter",
+    "MoveSpeed": 32,
+    "WalkFrames": 2,
+    "WalkFrameSpeed": 0.06,
+    "HitboxWidth": 10,
+    "HitboxHeight": 7,
+    "MobType": 1,
+    "Health": 5,
+    "Defense": 0,
+    "WornItem": "Firefly",
+    "Spawn": {
+      "Chance": 0.08,
+      "Layer": "Surface",
+      "Biome": "Forest",
+      "Time": "Night",
+      "MaxOfKind": 2
+    }
+  },
+  {
+    "Id": 36,
+    "Name": "Scarab",
+    "CaughtItem": "Scarab",
+    "Movement": "Walk",
+    "MoveSpeed": 22,
+    "WalkFrames": 2,
+    "WalkFrameSpeed": 0.12,
+    "HitboxWidth": 12,
+    "HitboxHeight": 8,
+    "MobType": 1,
+    "Health": 5,
+    "Defense": 0,
+    "Spawn": {
+      "Chance": 0.08,
+      "Layer": "Surface",
+      "Biome": "Desert",
+      "MaxOfKind": 2
+    }
+  },
+  {
+    "Id": 37,
+    "Name": "Frost Moth",
+    "CaughtItem": "Frost Moth",
+    "Movement": "Flutter",
+    "MoveSpeed": 38,
+    "WalkFrames": 4,
+    "WalkFrameSpeed": 0.1,
+    "HitboxWidth": 12,
+    "HitboxHeight": 9,
+    "MobType": 1,
+    "Health": 5,
+    "Defense": 0,
+    "Spawn": {
+      "Chance": 0.08,
+      "Layer": "Surface",
+      "Biome": "TundraForest",
+      "MaxOfKind": 2
+    }
+  },
+  {
+    "Id": 38,
+    "Name": "Cave Cricket",
+    "CaughtItem": "Cave Cricket",
+    "Movement": "Hop",
+    "MoveSpeed": 75,
+    "HopInterval": 1.1,
+    "JumpVelocity": 330,
+    "WalkFrames": 2,
+    "WalkFrameSpeed": 0.08,
+    "HitboxWidth": 14,
+    "HitboxHeight": 9,
+    "MobType": 1,
+    "Health": 5,
+    "Defense": 0,
+    "Spawn": {
+      "Chance": 0.05,
+      "MaxLight": 0.5,
+      "TopLayer": "Caverns",
+      "MaxOfKind": 2
+    }
+  },
+  {
+    "Id": 39,
+    "Name": "Fungus Beetle",
+    "CaughtItem": "Fungus Beetle",
+    "Movement": "Walk",
+    "MoveSpeed": 18,
+    "WalkFrames": 2,
+    "WalkFrameSpeed": 0.14,
+    "HitboxWidth": 12,
+    "HitboxHeight": 8,
+    "MobType": 1,
+    "Health": 5,
+    "Defense": 0,
+    "Spawn": {
+      "Chance": 0.08,
+      "MaxLight": 0.8,
+      "TopLayer": "Caverns",
+      "Biome": "Fungal",
+      "MaxOfKind": 2
+    }
+  },
+  {
+    "Id": 40,
+    "Name": "Void Moth",
+    "CaughtItem": "Void Moth",
+    "Movement": "Flutter",
+    "MoveSpeed": 50,
+    "WalkFrames": 4,
+    "WalkFrameSpeed": 0.08,
+    "HitboxWidth": 12,
+    "HitboxHeight": 9,
+    "MobType": 1,
+    "Health": 5,
+    "Defense": 0,
+    "Spawn": {
+      "Chance": 0.08,
+      "Biome": "Void",
+      "MaxOfKind": 2
+    }
   }
 ]

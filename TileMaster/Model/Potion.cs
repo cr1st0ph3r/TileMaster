@@ -2,7 +2,7 @@ using TileMaster.Entity.Enums;
 
 namespace TileMaster.Model
 {
-    /// <summary>What an item does to the player who drinks it. It can heal, give mana and give a status effect, also together.</summary>
+    /// <summary>What an item does to the player who drinks it, or eats it. It can heal, give mana and give a status effect, also together.</summary>
     public class Potion
     {
         /// <summary>Seconds after a potion that heals until another one can be drunk.</summary>
@@ -19,5 +19,11 @@ namespace TileMaster.Model
 
         /// <summary>How long the effect lasts.</summary>
         public float Seconds { get; set; }
+
+        /// <summary>Whether it is food. Its effect takes the place of that of the last meal, and it doesn't count as a potion.</summary>
+        public bool IsMeal { get; set; }
+
+        /// <summary>The effects that meals give, of which the player has one at most.</summary>
+        public static readonly StatusEffect[] MealEffects = { StatusEffect.WellFed, StatusEffect.Hearty, StatusEffect.Feasted };
     }
 }

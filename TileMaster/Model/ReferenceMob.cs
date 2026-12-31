@@ -83,6 +83,11 @@ namespace TileMaster.Model
         /// <summary>Id of <see cref="WornItem"/>, found by <see cref="Data.DataLoader.ParseMobs"/>.</summary>
         [JsonIgnore]
         public int WornItemId { get; set; }
+        /// <summary>For critters: the name in Items.json of what a bug net turns it into, or null if it can't be caught.</summary>
+        public string CaughtItem { get; set; }
+        /// <summary>Id of <see cref="CaughtItem"/>, found by <see cref="Data.DataLoader.ParseMobs"/>.</summary>
+        [JsonIgnore]
+        public int CaughtItemId { get; set; }
         /// <summary>What it can leave when it is defeated, besides the item it carries.</summary>
         public List<MobDrop> Drops { get; set; } = new List<MobDrop>();
     }

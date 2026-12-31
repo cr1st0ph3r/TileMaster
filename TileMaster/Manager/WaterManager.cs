@@ -239,6 +239,26 @@ namespace TileMaster.Manager
         }
         #endregion
 
+        /// <summary>How much liquid is connected to that of a tile, in full tiles. The search stops at the limit, and where the map is not loaded.</summary>
+        public int GetVolume(CollisionTile start, int limit)
+        {
+            if (start == null || start.Water == 0) return 0;
+
+            var found = new HashSet<CollisionTile> { start };
+            var pending = new Queue<CollisionTile>(found);
+            long amount = 0;
+            while (amount < (long)limit * Full && pending.TryDequeue(out var tile))
+            {
+                amount += tile.Water;
+                foreach (var (dx, dy, side) in new[] { (0, 1, Side.Bottom), (-1, 0, Side.Left), (1, 0, Side.Right), (0, -1, Side.Top) })
+                {
+                    var other = map.GetTileAt(tile.X + dx, tile.Y + dy);
+                    if (AreConnected(tile, other, side) && other.Water > 0 && other.IsLava == start.IsLava && found.Add(other)) pending.Enqueue(other);
+                }
+            }
+            return (int)Math.Min(limit, amount / Full);
+        }
+
         /// <summary>Must be called when the block of a tile changes: it may push its water away or open a way for the one around it.</summary>
         public void OnTileChanged(CollisionTile tile)
         {

@@ -37,7 +37,7 @@ namespace TileMaster.Test
             var used = new[]
             {
                 Global.TileDataLocation, Global.ItemsDataLocation, Global.ItemSetsDataLocation, Global.ChestLootDataLocation,
-                Global.RecipesDataLocation, Global.MobsDataLocation, Global.TileMapDataLocation
+                Global.RecipesDataLocation, Global.MobsDataLocation, Global.FishingDataLocation, Global.TileMapDataLocation
             };
 
             Assert.All(used, file => Assert.Contains(file, files));

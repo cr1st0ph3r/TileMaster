@@ -776,5 +776,77 @@
     "Station": "Enchanting Table",
     "Ingredients": { "Any Wood": 2, "Topaz": 1, "Copper Ore": 10 },
     "Output": "Scroll of Prospecting"
+  },
+  {
+    "Name": "Fishing Rod",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 8 },
+    "Output": "Fishing Rod"
+  },
+  {
+    "Name": "Bug Net",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 5, "Gel": 2 },
+    "Output": "Bug Net"
+  },
+  {
+    "Name": "Cooked Fish",
+    "Station": "Campfire",
+    "Ingredients": { "Any Fish": 1 },
+    "Output": "Cooked Fish"
+  },
+  {
+    "Name": "Mushroom Stew",
+    "Station": "Campfire",
+    "Ingredients": { "Sporefish": 1, "Any Fish": 1, "Fungus": 2 },
+    "Output": "Mushroom Stew"
+  },
+  {
+    "Name": "Golden Roast",
+    "Station": "Campfire",
+    "Ingredients": { "Golden Carp": 1, "Sunpetal": 2 },
+    "Output": "Golden Roast"
+  },
+  {
+    "Name": "Angler Potion",
+    "Station": "Alchemy Table",
+    "Ingredients": { "Glass Bottle": 1, "Sunpetal": 1, "Trout": 1 },
+    "Output": "Angler Potion"
+  },
+  {
+    "Name": "Thorns Potion",
+    "Station": "Alchemy Table",
+    "Ingredients": { "Glass Bottle": 1, "Cactus": 1, "Sandfish": 1 },
+    "Output": "Thorns Potion"
+  },
+  {
+    "Name": "Calm Potion",
+    "Station": "Alchemy Table",
+    "Ingredients": { "Glass Bottle": 1, "Paleroot": 1, "Blind Cavefish": 1 },
+    "Output": "Calm Potion"
+  },
+  {
+    "Name": "Clarity Potion",
+    "Station": "Alchemy Table",
+    "Ingredients": { "Glass Bottle": 1, "Paleroot": 1, "Crystal Tetra": 1 },
+    "Output": "Clarity Potion"
+  },
+  {
+    "Name": "Rockfish Maul",
+    "Station": "Anvil",
+    "Ingredients": { "Rockfish": 2, "Bronze Ingot": 4, "Any Wood": 2 },
+    "Output": "Rockfish Maul"
+  },
+  {
+    "Name": "Icefin Blade",
+    "Station": "Anvil",
+    "Ingredients": { "Icefin": 3, "Bronze Ingot": 4, "Any Wood": 1 },
+    "Output": "Icefin Blade"
+  },
+  {
+    "Name": "Angler Tome",
+    "Station": "Crafting Table",
+    "Ingredients": { "Arcane Tome": 1, "Void Angler": 2 },
+    "Output": "Angler Tome"
   }
 ]

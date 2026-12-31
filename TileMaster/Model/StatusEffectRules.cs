@@ -60,7 +60,14 @@ namespace TileMaster.Model
                 DamagePerSecond = 8,
                 Flames = "VoidFlame",
                 Light = new Item { Name = "Void Flames", IsLightSource = true, IsFlickeringLight = true, LightColor = Color.MediumPurple, LightIntensity = 0.8f }
-            }
+            },
+            [StatusEffect.WellFed] = new StatusEffectRules("UICookedFish") { Regeneration = 1 },
+            [StatusEffect.Hearty] = new StatusEffectRules("UIMushroomStew") { Regeneration = 2, Health = 20 },
+            [StatusEffect.Feasted] = new StatusEffectRules("UIGoldenRoast") { Regeneration = 3, Health = 40, Damage = 3 },
+            [StatusEffect.Angling] = new StatusEffectRules("UIAnglerPotion") { FishingPower = 25 },
+            [StatusEffect.Thorns] = new StatusEffectRules("UIThornsPotion") { AttackerDamage = 6 },
+            [StatusEffect.Calm] = new StatusEffectRules("UICalmPotion") { SpawnRateFactor = 0.5f },
+            [StatusEffect.Clarity] = new StatusEffectRules("UIClarityPotion") { ManaRegeneration = 3, MagicDamage = 3 }
         };
 
         public static StatusEffectRules For(StatusEffect effect) => Rules[effect];

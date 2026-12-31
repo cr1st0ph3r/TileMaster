@@ -17,6 +17,15 @@ namespace TileMaster.Entity.Enums
         /// <summary>From being near a campfire, see <see cref="Map.Map.IsNearWarmth"/>.</summary>
         Warm = 9,
         /// <summary>From void arrows. The same as <see cref="Burning"/>, but hurts more.</summary>
-        VoidFlames = 10
+        VoidFlames = 10,
+        /// <summary>From meals, see <see cref="Model.Potion.IsMeal"/>. Only that of the last one counts.</summary>
+        WellFed = 11,
+        Hearty = 12,
+        Feasted = 13,
+        /// <summary>From the angler potion: fish bite as if the bait was better.</summary>
+        Angling = 14,
+        Thorns = 15,
+        Calm = 16,
+        Clarity = 17
     }
 }

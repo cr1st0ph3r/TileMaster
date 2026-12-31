@@ -91,6 +91,9 @@ namespace TileMaster.Model
         /// <summary>Multiplies how often enemies appear around the player. Critters are not affected.</summary>
         public float SpawnRateFactor { get; init; } = 1f;
 
+        /// <summary>What is added to the <see cref="Item.BaitPower"/> of the bait, up to 100 together.</summary>
+        public int FishingPower { get; init; }
+
         /// <summary>What is added to the damage of an attack to this mob, see <see cref="Damage"/> and <see cref="BonusDamage"/>.</summary>
         public int GetBonusDamage(Mob mob) =>
             Damage + (mob.Family is MobFamily family && BonusDamage != null ? BonusDamage.GetValueOrDefault(family) : 0);
@@ -144,7 +147,8 @@ namespace TileMaster.Model
                 JumpHeightFactor = all.Aggregate(1f, (factor, b) => factor * b.JumpHeightFactor),
                 StopsLava = all.Any(b => b.StopsLava),
                 OreGlowRadius = all.Select(b => b.OreGlowRadius).DefaultIfEmpty().Max(),
-                SpawnRateFactor = all.Aggregate(1f, (factor, b) => factor * b.SpawnRateFactor)
+                SpawnRateFactor = all.Aggregate(1f, (factor, b) => factor * b.SpawnRateFactor),
+                FishingPower = all.Sum(b => b.FishingPower)
             };
         }
 

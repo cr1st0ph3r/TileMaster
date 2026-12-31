@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Input;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Manager;
+using TileMaster.Map;
 using TileMaster.Model;
 using TileMaster.UI;
 using Xunit;
@@ -110,6 +111,23 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void Campfire_CooksWhileItBurns()
+        {
+            var messages = new List<string>();
+            _map.Notified += (message, _, _) => messages.Add(message);
+            _player.Teleport(At(2) - new Vector2(0, _player.GetRectangle().Height));
+            var mobs = new List<Mob>();
+            var actions = new PlayerActions(_map, _player, new ProjectileManager(_map, _player, mobs), new BombManager(_map, _player, mobs));
+            var cursor = new MapCursor(_map, At(0.5f));
+            Place();
+            Assert.Same(_map.GetTileAt(X, Top), actions.Interact(cursor));
+
+            Flood();
+            Assert.Null(actions.Interact(cursor));
+            Assert.Equal("The fire is out.", Assert.Single(messages));
+        }
+
+        [Fact]
         public void Campfire_KeepsBurningInAPuddleAndInLava()
         {
             Place();
@@ -170,7 +188,7 @@ namespace TileMaster.Test
         public void Details_TellWhatItDoes()
         {
             var details = ItemDetails.For(Campfire, Global.ReferenceItems, new List<Recipe>());
-            Assert.Equal("Light source", details.Kind);
+            Assert.Equal("Crafting station", details.Kind);
             Assert.Equal(new[] { "Size: 2 x 2 blocks", "Light: orange, flickering, goes out underwater", "Warms: up to 8 blocks away, +2 health per second" }, details.Stats);
         }
     }

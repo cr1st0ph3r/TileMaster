@@ -3,7 +3,7 @@ using TileMaster.Helper;
 
 namespace TileMaster.Entity.MobMovement
 {
-    /// <summary>Hops towards the target. Water is solid for it: it lands on the surface and hops across, but never goes under. So is lava for those that it does not harm.</summary>
+    /// <summary>Hops towards the target, or around if it is a critter. Water is solid for it: it lands on the surface and hops across, but never goes under. So is lava for those that it does not harm.</summary>
     public class Hop : Movement
     {
         /// <summary>Steps in the water up to this high (pixels) don't stop it: the surface is uneven while it flows.</summary>
@@ -44,29 +44,20 @@ namespace TileMaster.Entity.MobMovement
             }
 
             float targetVelX = GetDirection(mob, dt) * mob.MoveSpeed;
-            if (mob.Target != null)
-            {
-                // Apply acceleration/friction (Lerp toward target velocity)
-                // It only advances in the air, and rests on the ground until the next hop
-                if (mob.IsOnSolidBlock) Rest(mob, dt);
-                else mob.velocity.X = MathHelper.Lerp(mob.velocity.X, targetVelX, 2f * dt);
+            // Apply acceleration/friction (Lerp toward target velocity)
+            // It only advances in the air, and rests on the ground until the next hop
+            if (mob.IsOnSolidBlock) Rest(mob, dt);
+            else mob.velocity.X = MathHelper.Lerp(mob.velocity.X, targetVelX, 2f * dt);
 
-                // Initiate hop periodically if on ground and moving toward target
-                if (mob.IsOnSolidBlock && !isHopping && hopTimer >= hopInterval && targetVelX != 0)
-                {
-                    mob.velocity.X = targetVelX;
-                    mob.Jump();
-                    isHopping = true;
-                    hopTimer = 0f;
-                    hopStartX = mob.GetPosition().X;
-                    hitSomething = false;
-                }
-            }
-            else
+            // Initiate hop periodically if on ground and going somewhere
+            if (mob.IsOnSolidBlock && !isHopping && hopTimer >= hopInterval && targetVelX != 0)
             {
-                // Decelerate if no target
-                if (mob.IsOnSolidBlock) Rest(mob, dt);
-                else mob.velocity.X = MathHelper.Lerp(mob.velocity.X, 0, 2f * dt);
+                mob.velocity.X = targetVelX;
+                mob.Jump();
+                isHopping = true;
+                hopTimer = 0f;
+                hopStartX = mob.GetPosition().X;
+                hitSomething = false;
             }
 
             // Reset hop state when landed

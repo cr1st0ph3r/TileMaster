@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework;
 using TileMaster.Data;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
+using TileMaster.Entity.MobMovement;
 using TileMaster.Manager;
 using TileMaster.Model;
 using Xunit;
@@ -82,6 +83,123 @@ namespace TileMaster.Test
             Assert.Empty(mobs.GetLights());
             mobs.Spawn(Reference(Mobs.GlowingSnail), new Vector2(200, 200));
             Assert.Single(mobs.GetLights());
+        }
+
+        private static Map.Map CreateMapAt(float time, Weather weather = Weather.Sunny, TileType ground = TileType.Dirt)
+        {
+            var map = CreateMap(Color.White, ground: ground);
+            map.dayNight.TimeOfDay = time;
+            map.weather.Restore(weather, 1000f);
+            return map;
+        }
+
+        private const float Noon = 0.5f;
+        private const float Midnight = 0f;
+
+        [Theory]
+        [InlineData(Mobs.Butterfly, true, false, false)]
+        [InlineData(Mobs.Grasshopper, true, false, false)]
+        [InlineData(Mobs.Firefly, false, true, false)]
+        [InlineData(Mobs.Worm, false, false, true)]
+        public void CrittersOfTheForest_HaveTheirTime(Mobs critter, bool atNoon, bool atNight, bool inTheRain)
+        {
+            Assert.Equal(atNoon, CanAppear(critter, CreateMapAt(Noon)));
+            Assert.Equal(atNight, CanAppear(critter, CreateMapAt(Midnight)));
+            Assert.Equal(inTheRain, CanAppear(critter, CreateMapAt(Noon, Weather.Rainy)));
+            Assert.False(CanAppear(critter, CreateMapAt(Noon, ground: TileType.Sand)));
+        }
+
+        [Fact]
+        public void OtherCritters_AppearInTheirPlace()
+        {
+            Assert.True(CanAppear(Mobs.Scarab, CreateMapAt(Noon, ground: TileType.Sand)));
+            Assert.False(CanAppear(Mobs.Scarab, CreateMapAt(Noon)));
+            Assert.True(CanAppear(Mobs.FrostMoth, CreateMapAt(Noon, ground: TileType.Snow)));
+            Assert.False(CanAppear(Mobs.FrostMoth, CreateMapAt(Noon)));
+            Assert.True(CanAppear(Mobs.VoidMoth, CreateMapAt(Noon, ground: TileType.VoidStone)));
+            Assert.False(CanAppear(Mobs.VoidMoth, CreateMapAt(Noon)));
+            Assert.True(CanAppear(Mobs.CaveCricket, CreateMap(Color.Black, GroundRow - 60, TileType.Stone)));
+            Assert.False(CanAppear(Mobs.CaveCricket, CreateMap(Color.White, GroundRow - 60, TileType.Stone)));
+            Assert.False(CanAppear(Mobs.CaveCricket, CreateMap(Color.Black)));
+        }
+
+        [Fact]
+        public void CrittersOfTheDay_AreGoneAtNight_OnceOffTheScreen()
+        {
+            var map = CreateMapAt(Noon);
+            var mobs = new MobManager(map, new StillPlayer(), null, new Random(1));
+            var onScreen = mobs.Spawn(Reference(Mobs.Butterfly), new Vector2(95 * Tile, 58 * Tile));
+            var offScreen = mobs.Spawn(Reference(Mobs.Butterfly), new Vector2(60 * Tile, 58 * Tile));
+            var snail = mobs.Spawn(Reference(Mobs.Snail), new Vector2(60 * Tile, 59 * Tile));
+
+            mobs.Update(Frame(1 / 60f), Screen, Everywhere);
+            Assert.Contains(offScreen, mobs.Mobs);
+
+            map.dayNight.TimeOfDay = Midnight;
+            mobs.Update(Frame(1 / 60f), Screen, Everywhere);
+            Assert.Equal(new[] { onScreen, snail }, mobs.Mobs);
+        }
+
+        [Fact]
+        public void Firefly_GivesLight()
+        {
+            var mobs = new MobManager(CreateMap(Color.Black), null, null);
+            mobs.Spawn(Reference(Mobs.Firefly), new Vector2(200, 200));
+            Assert.Single(mobs.GetLights());
+        }
+
+        /// <summary>The ground between two walls, with a pond.</summary>
+        private static Map.Map CreatePen()
+        {
+            var map = CreateMap(Color.White);
+            foreach (int x in new[] { 40, 70 })
+                for (int y = GroundRow - 20; y < GroundRow; y++) Set(map, x, y, TileType.Dirt);
+            for (int x = 60; x < 65; x++)
+            {
+                Set(map, x, GroundRow, TileType.Air);
+                map.GetTileAt(x, GroundRow).Water = WaterManager.Full;
+            }
+            return map;
+        }
+
+        [Theory]
+        [InlineData(Mobs.Worm)]
+        [InlineData(Mobs.Grasshopper)]
+        [InlineData(Mobs.Butterfly)]
+        [InlineData(Mobs.Firefly)]
+        [InlineData(Mobs.Scarab)]
+        [InlineData(Mobs.FrostMoth)]
+        [InlineData(Mobs.CaveCricket)]
+        [InlineData(Mobs.FungusBeetle)]
+        [InlineData(Mobs.VoidMoth)]
+        public void Critters_RoamAround_WithoutLeavingTheGroundFarBelow(Mobs critter)
+        {
+            var map = CreatePen();
+            var mob = new MobManager(map, null, null).Spawn(Reference(critter), new Vector2(45 * Tile, GroundRow * Tile - Reference(critter).HitboxHeight));
+            bool wentLeft = false, wentRight = false;
+            float highest = GroundRow;
+            for (int i = 0; i < 60 * 120; i++)
+            {
+                mob.Update(Frame(1 / 60f), map);
+                wentLeft |= mob.velocity.X < -5;
+                wentRight |= mob.velocity.X > 5;
+                highest = MathF.Min(highest, mob.GetRectangle().Center.Y / (float)Tile);
+                Assert.False(TouchesBlock(mob.GetRectangle(), map), $"inside a block at {mob.GetPosition()}, frame {i}");
+            }
+
+            Assert.True(wentLeft && wentRight);
+            Assert.InRange(mob.GetPosition().X, 41 * Tile, 70 * Tile);
+            // A bit more for the turn
+            Assert.InRange(highest, GroundRow - Flutter.MaxHeight - 3, GroundRow);
+        }
+
+        [Fact]
+        public void Flutter_ComesDown_WhenItIsTooHigh()
+        {
+            var map = CreatePen();
+            var mob = new MobManager(map, null, null).Spawn(Reference(Mobs.Butterfly), new Vector2(50 * Tile, (GroundRow - 18) * Tile));
+            for (int i = 0; i < 60 * 10; i++) mob.Update(Frame(1 / 60f), map);
+            Assert.InRange(mob.GetPosition().Y / Tile, GroundRow - Flutter.MaxHeight - 3, GroundRow);
         }
 
         [Theory]

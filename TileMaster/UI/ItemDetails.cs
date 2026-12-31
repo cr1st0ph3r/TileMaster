@@ -29,13 +29,15 @@ namespace TileMaster.UI
                 if (item.WeaponKnockback > 0) stats.Add($"Knockback: {item.WeaponKnockback}");
                 if (item.IsRangedWeapon && item.RangedDistance > 0) stats.Add($"Range: up to {item.RangedDistance} blocks");
                 if (item.ManaCost > 0) stats.Add($"Mana: {item.ManaCost}");
-                if (item.ManaCost > 0 && item.HitDebuff is HitDebuff spellDebuff) stats.Add(Describe(spellDebuff));
+                if (!item.IsAmmo && item.HitDebuff is HitDebuff spellDebuff) stats.Add(Describe(spellDebuff));
                 if (item.RequiresAmmo) AddNames(stats, "Ammo", items.Where(i => i.IsAmmo && i.AmmoType == item.RequiredAmmoType).Select(i => i.Name));
             }
             else if (isUsedAsTool && item.ToolAction == ToolAction.MineBlock)
             {
                 stats.Add($"Mining power: {item.ToolPower}");
             }
+            if (item.IsFishingRod) AddNames(stats, "Bait", items.Where(i => i.BaitPower > 0).Select(i => i.Name));
+            if (item.BaitPower > 0) stats.Add($"Bait power: {item.BaitPower}");
             if (isUsedAsTool) stats.Add($"Use time: {Number(item.UseTime / 1000.0)} s");
 
             if (item.IsAmmo)
@@ -102,7 +104,9 @@ namespace TileMaster.UI
                 _ => "Melee weapon"
             };
             if (item.IsAmmo) return "Ammunition";
-            if (item.Potion != null) return "Potion";
+            if (item.Potion != null) return item.Potion.IsMeal ? "Food" : "Potion";
+            if (item.IsFish) return "Fish";
+            if (item.BaitPower > 0) return "Bait";
             if (item.Book != null) return "Book";
             if (item.Enchantment != null) return "Enchantment scroll";
             if (item.Explosive != null) return "Explosive";

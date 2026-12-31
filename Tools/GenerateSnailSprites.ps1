@@ -2,6 +2,7 @@
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateSnailSprites.ps1
 #
 # Writes Entities\Snail\Snail.png and Entities\Glowing Snail\Glowing Snail.png: the same drawing with other colors.
+# Also UI\UISnail.png and UI\UIGlowingSnail.png, twice as large, for those caught with a bug net.
 param(
     [string]$ContentDir = (Join-Path $PSScriptRoot '..\TileMaster\Content'))
 
@@ -52,5 +53,12 @@ foreach ($name in $variants.Keys) {
     $dir = Join-Path $EntitiesDir $name
     New-Item -ItemType Directory -Force $dir | Out-Null
     $bitmap.Save((Join-Path $dir "$name.png"))
+
+    $icon = [System.Drawing.Bitmap]::new(32, 32)
+    for ($y = 0; $y -lt 32; $y++) {
+        for ($x = 0; $x -lt 32; $x++) { $icon.SetPixel($x, $y, $bitmap.GetPixel([Math]::Floor($x / 2), [Math]::Floor($y / 2))) }
+    }
+    $icon.Save((Join-Path (Resolve-Path $ContentDir).Path "UI\UI$($name.Replace(' ', '')).png"))
+    $icon.Dispose()
     $bitmap.Dispose()
 }

@@ -187,10 +187,10 @@ namespace TileMaster.Manager
         /// <summary>What is heard with each swing of an item, or null for those that are silent. All the swords sound the same.</summary>
         public static Sound? GetSwingSound(Item item) => item.ToolAction == ToolAction.MeleeWeapon ? Sound.SwordSwing : null;
 
-        /// <summary>What is heard with each shot of a weapon, or null for those that are silent. Everything that shoots arrows sounds like a bow, and each tome like its spell.</summary>
+        /// <summary>What is heard with each shot of a weapon, or null for those that are silent. Everything that shoots arrows sounds like a bow, and each tome like its spell. That of the angler is a spell of the arcane one.</summary>
         public static Sound? GetShotSound(Item weapon) => (Items)weapon.Id switch
         {
-            Items.ArcaneTome => Sound.ArcaneCast,
+            Items.ArcaneTome or Items.AnglerTome => Sound.ArcaneCast,
             Items.FireTome => Sound.FireCast,
             Items.IceTome => Sound.IceCast,
             _ => weapon.RequiredAmmoType == AmmoType.Arrow ? Sound.BowShot : null
@@ -200,7 +200,7 @@ namespace TileMaster.Manager
         /// <param name="ammo">What flew. For a spell, its tome.</param>
         public static Sound? GetImpactSound(Item ammo) => (Items)ammo.Id switch
         {
-            Items.ArcaneTome => Sound.ArcaneHit,
+            Items.ArcaneTome or Items.AnglerTome => Sound.ArcaneHit,
             Items.FireTome => Sound.FireHit,
             Items.IceTome => Sound.IceHit,
             _ => ammo.AmmoType == AmmoType.Arrow ? Sound.ArrowHit : null

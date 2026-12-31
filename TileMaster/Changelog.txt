@@ -403,3 +403,14 @@
 			The bones of all the skeletons now rattle while they walk and when they are hit, and fall apart when they are defeated.
 			Add the fungal brute, a rare and strong enemy of the fungal caves with a huge mushroom on its back. It throws globs of amber sap from a distance, and its hits break the armor. It leaves plenty of fungus, and sometimes ores or a ring.
 			The dungeons of new worlds are about twice as big, with twice as many rooms and more chests. In small worlds they grow as far as there is room.
+			Add fishing: cast the line of the new fishing rod, made at the crafting table from wood, into a lake, and click again when the float dips. Larger lakes and better bait make fish bite more often.
+			Add the bug net, made at the crafting table from wood and gel, which catches snails and glowing snails to use them as bait.
+			Add ten fish. Each biome with water has its own, also the caves, and some need a large lake or good bait. The rockfish can be used as a sword.
+			Now and then something else is on the hook, like wood, a potion or a gemstone.
+			The basic survival book now also explains fishing.
+			Add nine critters to catch for bait. Grasshoppers and butterflies are out in the forest by day, fireflies at night, and worms while it rains.
+			The desert has scarabs, the tundra forest frost moths, the caves crickets, the fungal caves beetles, and the void moths that make the best bait.
+			Fireflies shine, also in the hand.
+			Every fish now has a use. Right-click a campfire to cook meals, which bring health back faster for minutes. Only the last meal counts.
+			Add four potions made with fish: the angler potion makes any bait better, the thorns potion hurts attackers, the calm potion keeps enemies away, and the clarity potion is for mages.
+			Add the rockfish maul, which throws enemies far away, the icefin blade, which can freeze them, and the angler tome, which can burn them with void flames.

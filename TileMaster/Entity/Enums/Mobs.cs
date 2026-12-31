@@ -33,6 +33,15 @@
         SkeletonPyromancer = 28,
         SkeletonCryomancer = 29,
         SkeletonKing = 30,
-        FungalBrute = 31
+        FungalBrute = 31,
+        Worm = 32,
+        Grasshopper = 33,
+        Butterfly = 34,
+        Firefly = 35,
+        Scarab = 36,
+        FrostMoth = 37,
+        CaveCricket = 38,
+        FungusBeetle = 39,
+        VoidMoth = 40
     }
 }

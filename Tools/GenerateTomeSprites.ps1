@@ -1,8 +1,8 @@
 # Generates the sprites of the tomes and of the spells they cast.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateTomeSprites.ps1
 #
-# UI\UIArcaneTome.png, UIFireTome.png, UIIceTome.png   closed books with a sign on the cover
-# ArcaneBolt.png, FireBolt.png, IceBolt.png            the spells in flight. They point right, the game turns them to where they fly
+# UI\UIArcaneTome.png, UIFireTome.png, UIIceTome.png, UIAnglerTome.png   closed books with a sign on the cover
+# ArcaneBolt.png, FireBolt.png, IceBolt.png, AnglerBolt.png            the spells in flight. They point right, the game turns them to where they fly
 param(
     [string]$ContentDir = (Join-Path $PSScriptRoot '..\TileMaster\Content'))
 
@@ -30,6 +30,9 @@ $fire = New-Palette @((New-Color 52 14 12), (New-Color 94 26 20), (New-Color 146
     @((New-Color 200 52 20), (New-Color 248 132 28), (New-Color 255 206 80), (New-Color 255 250 206))
 $ice = New-Palette @((New-Color 14 34 60), (New-Color 26 62 104), (New-Color 42 98 150), (New-Color 84 146 194)) `
     @((New-Color 52 128 212), (New-Color 118 196 246), (New-Color 196 236 255), (New-Color 255 255 255))
+
+$angler = New-Palette @((New-Color 10 8 20), (New-Color 26 16 42), (New-Color 46 28 70), (New-Color 78 50 110)) `
+    @((New-Color 92 20 120), (New-Color 178 50 190), (New-Color 246 130 232), (New-Color 255 236 255))
 
 # The cover, with room for a sign of 7 x 7 at (4, 3)
 $book = @(
@@ -74,6 +77,16 @@ $flake = @(
     '..MLM..',
     '.M.L.M.',
     '...L...')
+
+# A light on a stalk over a row of teeth
+$lure = @(
+    '..LL...',
+    '.LWWL..',
+    '..LL.M.',
+    '.....M.',
+    'MMMMMMM',
+    'W.W.W.W',
+    'MMMMMMM')
 
 $arcaneBolt = @(
     '......DDDD..',
@@ -132,3 +145,4 @@ function Save-Tome([string]$name, [string[]]$sign, [string[]]$bolt, $colors) {
 Save-Tome 'Arcane' $star $arcaneBolt $arcane
 Save-Tome 'Fire' $flame $fireBolt $fire
 Save-Tome 'Ice' $flake $iceBolt $ice
+Save-Tome 'Angler' $lure $arcaneBolt $angler
