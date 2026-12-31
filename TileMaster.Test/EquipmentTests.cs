@@ -220,8 +220,8 @@ namespace TileMaster.Test
         public void WoodenGear_IsMadeFromWoodAlone_AndHelpsAgainstSlimes_ButLessThanCopper()
         {
             var crafting = new CraftingManager();
-            _player.AddItem(Reference(Items.Wood), 28);
-            foreach (var item in new[] { Items.WoodenSword, Items.WoodenHelmet, Items.WoodenChestplate, Items.WoodenLeggings })
+            _player.AddItem(Reference(Items.Wood), 35);
+            foreach (var item in new[] { Items.WoodenSword, Items.WoodenHelmet, Items.WoodenChestplate, Items.WoodenLeggings, Items.WoodenBoots, Items.WoodenGloves })
             {
                 var recipe = Assert.Single(crafting.GetAvailableRecipes(_player, "Crafting Table"), r => r.OutputItemId == (int)item);
                 Assert.True(crafting.Craft(_player, recipe));
@@ -229,18 +229,18 @@ namespace TileMaster.Test
             }
             Assert.Equal(0, crafting.GetTotalItemQuantity(_player, (int)Items.Wood));
 
-            var armor = new[] { Items.WoodenHelmet, Items.WoodenChestplate, Items.WoodenLeggings };
+            var armor = new[] { Items.WoodenHelmet, Items.WoodenChestplate, Items.WoodenLeggings, Items.WoodenBoots, Items.WoodenGloves };
             for (int slot = 0; slot < armor.Length; slot++)
             {
                 _player.CursorItem = new InventoryItem(Reference(armor[slot]), 1);
                 Click(slot);
                 Assert.Null(_player.CursorItem);
             }
-            Assert.Equal(3, _player.Defense);
+            Assert.Equal(5, _player.Defense);
 
             var slime = DataLoader.LoadMobs(Global.ReferenceItems)[(int)Mobs.Slime];
             _player.TakeDamage(slime.AttackPower, Vector2.Zero);
-            Assert.Equal(_player.MaxHealth - 3, _player.Health);
+            Assert.Equal(_player.MaxHealth - 1, _player.Health);
 
             int damage = Reference(Items.WoodenSword).WeaponDamage;
             Assert.InRange(slime.Health, damage * 4 + 1, damage * 5); // five hits

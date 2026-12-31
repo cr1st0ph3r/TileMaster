@@ -390,3 +390,4 @@
 31-12-2026 Rings can now be enchanted too, also several with the same enchantment, which adds up.
 			Add three scrolls for rings, made at the enchanting table: wrath gives damage with any weapon, vitality more health, and prospecting makes the ores nearby glow.
 			Wearing the whole void armor now changes the player: the eyes glow, a purple edge pulses around the body, dark wisps rise from it, and it gives off a faint purple light.
+			Add wooden boots and gloves, and cactus gloves, made at the crafting table. The bonus of the cactus armor now also needs the gloves.

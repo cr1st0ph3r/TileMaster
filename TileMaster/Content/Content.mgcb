@@ -1707,6 +1707,30 @@
 /processorParam:TextureFormat=Color
 /build:Items/Wooden Leggings/WoodenLeggings.png
 
+#begin Items/Wooden Boots/WoodenBoots.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Wooden Boots/WoodenBoots.png
+
+#begin Items/Wooden Gloves/WoodenGloves.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Wooden Gloves/WoodenGloves.png
+
 #begin Items/Wooden Sword/WoodenSword.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -2510,6 +2534,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Items/Cactus Boots/CactusBoots.png
+
+#begin Items/Cactus Gloves/CactusGloves.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Cactus Gloves/CactusGloves.png
 
 #begin Items/Torch/Torch1.png
 /importer:TextureImporter

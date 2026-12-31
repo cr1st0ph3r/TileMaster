@@ -113,6 +113,18 @@
     "Output": "Wooden Leggings"
   },
   {
+    "Name": "Wooden Boots",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 4 },
+    "Output": "Wooden Boots"
+  },
+  {
+    "Name": "Wooden Gloves",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 3 },
+    "Output": "Wooden Gloves"
+  },
+  {
     "Name": "Wooden Bow",
     "Station": "Crafting Table",
     "Ingredients": { "Any Wood": 10 },
@@ -172,6 +184,13 @@
     "Level": 5,
     "Ingredients": { "Cactus": 4 },
     "Output": "Cactus Boots"
+  },
+  {
+    "Name": "Cactus Gloves",
+    "Station": "Crafting Table",
+    "Level": 5,
+    "Ingredients": { "Cactus": 3 },
+    "Output": "Cactus Gloves"
   },
   {
     "Name": "Clay Brick",

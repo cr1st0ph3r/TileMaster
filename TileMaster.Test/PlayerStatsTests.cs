@@ -18,7 +18,7 @@ namespace TileMaster.Test
             for (int slot = 0; slot < items.Length; slot++) _player.Equipment[slot] = new InventoryItem(Global.ReferenceItems[(int)items[slot]], 1);
         }
 
-        private void WearCactus() => Wear(Items.CactusHelmet, Items.CactusChestplate, Items.CactusLeggings, Items.CactusBoots);
+        private void WearCactus() => Wear(Items.CactusHelmet, Items.CactusChestplate, Items.CactusLeggings, Items.CactusBoots, Items.CactusGloves);
 
         [Fact]
         public void WithNothing_OnlyTheLevelAndTheDefenseShow() => Assert.Equal(new[] { "Level 1 (0 / 100 experience)", "0 defense" }, PlayerStats.For(_player));
@@ -34,7 +34,7 @@ namespace TileMaster.Test
         public void WholeSet_ShowsItsBonus()
         {
             WearCactus();
-            Assert.Equal(new[] { "Level 1 (0 / 100 experience)", "6 (4 + 2) defense", "Attackers take 1 damage" }, PlayerStats.For(_player));
+            Assert.Equal(new[] { "Level 1 (0 / 100 experience)", "7 (5 + 2) defense", "Attackers take 1 damage" }, PlayerStats.For(_player));
         }
 
         [Fact]
@@ -44,7 +44,7 @@ namespace TileMaster.Test
             _player.AddEffect(StatusEffect.Ironskin, 10);
             _player.AddEffect(StatusEffect.Swiftness, 10);
             _player.AddEffect(StatusEffect.LavaWard, 10);
-            Assert.Equal(new[] { "Level 1 (0 / 100 experience)", "10 (4 + 2 + 4) defense", "Attackers take 1 damage", "+25% walking speed", "Immune to lava" }, PlayerStats.For(_player));
+            Assert.Equal(new[] { "Level 1 (0 / 100 experience)", "11 (5 + 2 + 4) defense", "Attackers take 1 damage", "+25% walking speed", "Immune to lava" }, PlayerStats.For(_player));
         }
 
         [Fact]
@@ -59,7 +59,7 @@ namespace TileMaster.Test
         {
             WearCactus();
             _player.AddEffect(StatusEffect.BrokenArmor, 10);
-            Assert.Equal(new[] { "Level 1 (0 / 100 experience)", "3 (4 + 2) defense", "Attackers take 1 damage", "-50% defense" }, PlayerStats.For(_player));
+            Assert.Equal(new[] { "Level 1 (0 / 100 experience)", "3 (5 + 2) defense", "Attackers take 1 damage", "-50% defense" }, PlayerStats.For(_player));
         }
     }
 }

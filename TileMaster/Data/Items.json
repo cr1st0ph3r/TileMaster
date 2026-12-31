@@ -2030,5 +2030,35 @@
     "Description": "Miners wore it around a finger, and never dug in the wrong place.",
     "StackSize": 20,
     "Enchantment": "Prospecting"
+  },
+  {
+    "Id": 181,
+    "Name": "Wooden Boots",
+    "TextureName": "WoodenBoots",
+    "UIIcon": "UIWoodenBoots",
+    "Description": "Hollowed out of a log. Everyone hears them coming.",
+    "StackSize": 1,
+    "EquipmentType": "Feet",
+    "Defense": 1
+  },
+  {
+    "Id": 182,
+    "Name": "Wooden Gloves",
+    "TextureName": "WoodenGloves",
+    "UIIcon": "UIWoodenGloves",
+    "Description": "Thin slats tied over the fingers. Splinters are included.",
+    "StackSize": 1,
+    "EquipmentType": "Hands",
+    "Defense": 1
+  },
+  {
+    "Id": 183,
+    "Name": "Cactus Gloves",
+    "TextureName": "CactusGloves",
+    "UIIcon": "UICactusGloves",
+    "Description": "Cactus around the hands. Nobody asks for a handshake twice.",
+    "StackSize": 1,
+    "EquipmentType": "Hands",
+    "Defense": 1
   }
 ]

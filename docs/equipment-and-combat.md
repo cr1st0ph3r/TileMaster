@@ -32,9 +32,9 @@ While all five pieces of the void armor are worn, the void takes hold of the pla
 
 ### Other armor
 
-The first armor is of wood, made at the crafting table: a helmet (5 wood), a chestplate (8) and leggings (7), with a defense of 1 each. There are no wooden boots or gloves, and no set bonus, so its total of 3 stays well below copper.
+The first armor is of wood, made at the crafting table: a helmet (5 wood), a chestplate (8), leggings (7), boots (4) and gloves (3), with a defense of 1 each. There is no set bonus, so its total of 5 stays well below copper.
 
-The cactus armor has the same three pieces for the same amounts, but of cactus instead of wood, and boots (4 cactus), also with a defense of 1. Making them takes level 5. Its set needs all four, and adds 2 defense, for a total of 6, a bit less than copper. Every enemy that hits the player gets 1 damage back.
+The cactus armor has the same five pieces for the same amounts, but of cactus instead of wood, also with a defense of 1 each. Making them takes level 5. Its set needs all five, and adds 2 defense, for a total of 7, a bit less than copper. Every enemy that hits the player gets 1 damage back.
 
 The mining helmet has a defense of 1. Its lamp gives white light while it is worn, also with something else in the hand. It is dropped by miner zombies (see [Mobs](mobs.md#mobs)).
 

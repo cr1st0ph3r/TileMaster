@@ -11,7 +11,7 @@ namespace TileMaster.Test
     public class CactusArmorTests
     {
         private static readonly Rectangle Everywhere = new Rectangle(-100000, -100000, 200000, 200000);
-        private static readonly Items[] Pieces = { Items.CactusHelmet, Items.CactusChestplate, Items.CactusLeggings, Items.CactusBoots };
+        private static readonly Items[] Pieces = { Items.CactusHelmet, Items.CactusChestplate, Items.CactusLeggings, Items.CactusBoots, Items.CactusGloves };
 
         private readonly Map.Map _map = TestHelper.CreateTestMap();
         private readonly StillPlayer _player = new StillPlayer();
@@ -25,7 +25,7 @@ namespace TileMaster.Test
 
         private static Item Get(Items item) => Global.ReferenceItems[(int)item];
 
-        // The first equipment slots are the head, the chest, the legs and the feet
+        // The first equipment slots are the head, the chest, the legs, the feet and the hands
         private void Wear(int pieces)
         {
             for (int slot = 0; slot < pieces; slot++) _player.Equipment[slot] = new InventoryItem(Get(Pieces[slot]), 1);
@@ -42,7 +42,8 @@ namespace TileMaster.Test
         public void Pieces_AreMadeLikeTheWoodenOnes_ButOfCactus()
         {
             var recipes = new CraftingManager().Recipes;
-            var wooden = new[] { Items.WoodenHelmet, Items.WoodenChestplate, Items.WoodenLeggings };
+            var wooden = new[] { Items.WoodenHelmet, Items.WoodenChestplate, Items.WoodenLeggings, Items.WoodenBoots, Items.WoodenGloves };
+            Assert.Equal(wooden.Length, Pieces.Length);
             foreach (var (cactus, wood) in Pieces.Zip(wooden))
             {
                 Assert.Equal((Get(wood).EquipmentType, Get(wood).Defense, Get(wood).StackSize), (Get(cactus).EquipmentType, Get(cactus).Defense, Get(cactus).StackSize));
@@ -56,19 +57,11 @@ namespace TileMaster.Test
             }
         }
 
-        [Fact]
-        public void Boots_AreMadeOfCactus()
-        {
-            var recipe = Assert.Single(new CraftingManager().Recipes, r => r.OutputItemId == (int)Items.CactusBoots);
-            Assert.Equal("Crafting Table", recipe.RequiredStation);
-            Assert.Equal(((int)Items.Cactus, 4), (Assert.Single(recipe.Ingredients).ItemId, recipe.Ingredients[0].Quantity));
-        }
-
         [Theory]
         [InlineData(0, 0, 0)]
         [InlineData(2, 2, 0)] // not the whole set
-        [InlineData(3, 3, 0)] // without the boots
-        [InlineData(4, 6, 1)]
+        [InlineData(4, 4, 0)] // without the gloves
+        [InlineData(5, 7, 1)]
         public void WholeSet_AddsDefense_AndHurtsAttackers(int pieces, int defense, int returned)
         {
             Wear(pieces);

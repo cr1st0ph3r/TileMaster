@@ -80,7 +80,7 @@ namespace TileMaster.Test
             Assert.Equal(new Dictionary<string, int>
             {
                 ["Slime Slayer"] = 3,
-                ["Cactus Helmet"] = 5, ["Cactus Chestplate"] = 5, ["Cactus Leggings"] = 5, ["Cactus Boots"] = 5,
+                ["Cactus Helmet"] = 5, ["Cactus Chestplate"] = 5, ["Cactus Leggings"] = 5, ["Cactus Boots"] = 5, ["Cactus Gloves"] = 5,
                 ["Greater Healing Potion"] = 8, ["Lava Ward Potion"] = 10
             }, locked);
         }

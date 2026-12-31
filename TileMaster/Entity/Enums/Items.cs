@@ -183,5 +183,8 @@
         ScrollOfWrath = 178,
         ScrollOfVitality = 179,
         ScrollOfProspecting = 180,
+        WoodenBoots = 181,
+        WoodenGloves = 182,
+        CactusGloves = 183,
     }
 }

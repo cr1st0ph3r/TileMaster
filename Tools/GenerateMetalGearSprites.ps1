@@ -156,8 +156,8 @@ function Get-ItemPath([string]$name) {
 }
 function Get-IconPath([string]$name) { return Join-Path $ContentDir "UI\UI$($name.Replace(' ', '')).png" }
 
-function Save-Armor([string]$metal, [string]$prefix = $metal, [string[]]$made = $pieces.Keys) {
-    foreach ($piece in $made) {
+function Save-Armor([string]$metal, [string]$prefix = $metal) {
+    foreach ($piece in $pieces.Keys) {
         $rows = if ($metal -eq 'Cactus') { Add-Spines $pieces[$piece] } else { $pieces[$piece] }
         Save-Sprite $rows 1 $metals[$metal] (Get-ItemPath "$prefix $piece")
         Save-Sprite $rows 2 $metals[$metal] (Get-IconPath "$prefix $piece")
@@ -197,8 +197,8 @@ function Save-Recolored([string]$original, [string]$metal, [string]$name) {
 
 foreach ($metal in 'Iron', 'Copper', 'Bronze') { Save-Armor $metal }
 Save-Armor 'DarkVoid' 'Void'
-Save-Armor 'Wood' 'Wooden' @('Helmet', 'Chestplate', 'Leggings')
-Save-Armor 'Cactus' 'Cactus' @('Helmet', 'Chestplate', 'Leggings', 'Boots')
+Save-Armor 'Wood' 'Wooden'
+Save-Armor 'Cactus'
 Save-Recolored 'Steel Sword' 'Wood' 'Wooden Sword'
 foreach ($metal in 'Copper', 'Tin', 'Bronze', 'Void') { Save-Recolored 'Iron Ingot' $metal "$metal Ingot" }
 foreach ($metal in 'Iron', 'Copper', 'Bronze', 'Void') {
