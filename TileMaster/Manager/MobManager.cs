@@ -441,13 +441,14 @@ namespace TileMaster.Manager
             }
         }
 
-        /// <summary>The lights carried and worn by mobs, for <see cref="TileShadeManager.Update"/>. A new list each time.</summary>
+        /// <summary>The lights carried and worn by mobs, and the glow of the enemies while the player has <see cref="Bonuses.RevealsEnemies"/>, for <see cref="TileShadeManager.Update"/>. A new list each time.</summary>
         public List<LightSource> GetLights()
         {
             var lights = new List<LightSource>();
+            bool revealsEnemies = player?.ActiveBonuses.RevealsEnemies ?? false;
             foreach (var mob in mobs)
             {
-                lights.AddRange(mob.GetLights());
+                lights.AddRange(mob.GetLights(revealsEnemies));
             }
             return lights;
         }

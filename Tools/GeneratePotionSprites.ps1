@@ -116,6 +116,25 @@ $ore = @(
     '................',
     '................')
 
+# Eyes that shine in the liquid of the square bottle
+$eyes = @(
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '.....Y...Y......',
+    '.....YY.YY......',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................')
+
 function Set-Liquid([System.Drawing.Color]$light, [System.Drawing.Color]$middle, [System.Drawing.Color]$dark) {
     $colors['L'] = $light; $colors['l'] = $middle; $colors['d'] = $dark
 }
@@ -153,6 +172,8 @@ Set-Liquid (New-Color 255 255 236) (New-Color 250 240 150) (New-Color 214 190 84
 Save-Icon 'GlowPotion' @(, $square)
 Set-Liquid (New-Color 206 176 255) (New-Color 140 90 214) (New-Color 86 48 150)
 Save-Icon 'SpelunkerPotion' @($square, $ore)
+Set-Liquid (New-Color 196 72 72) (New-Color 122 26 40) (New-Color 70 14 32)
+Save-Icon 'HunterPotion' @($square, $eyes)
 Set-Liquid (New-Color 255 214 96) (New-Color 250 120 30) (New-Color 186 52 20)
 Save-Icon 'LavaWardPotion' @(, $big)
 # Those made from fish

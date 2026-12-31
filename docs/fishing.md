@@ -22,7 +22,7 @@ A fishing rod is made at the crafting table from 8 wood of any kind. There is on
 | Scarab | 35 | Desert |
 | Frost Moth | 35 | Tundra forest |
 | Fungus Beetle | 40 | Fungal caves |
-| Firefly | 45 | Forest, at night. It also gives a little light, in the air and in the hand |
+| Firefly | 45 | Forest, at night. It also gives a little light, in the air and in the hand, and is used for the [hunter potion](equipment-and-combat.md#potions) |
 | Glowing Snail | 50 | The dark of the caverns |
 | Void Moth | 60 | The void |
 

@@ -67,7 +67,7 @@ namespace TileMaster.Test
         [InlineData(Items.Bomb, "Explosive", "Damage: up to 60", "Explodes: 3 s after it touches something", "Used to make: Sticky Bomb, Water Bomb, Dirt Bomb, Stone Bomb")]
         [InlineData(Items.StoneBomb, "Explosive", "Creates: 20 blocks of stone", "Explodes: 3 s after it touches something")]
         [InlineData(Items.StickyBlueGlowstick, "Glowstick", "Shines: 5 min after throwing it, also underwater")]
-        [InlineData(Items.AlchemyTable, "Crafting station", "Size: 2 x 2 blocks", "Makes: Healing Potion, Swiftness Potion, Ironskin Potion, Glow Potion, Spelunker Potion, Greater Healing Potion, Lava Ward Potion, Mana Potion, Angler Potion, Thorns Potion, Calm Potion, Clarity Potion")]
+        [InlineData(Items.AlchemyTable, "Crafting station", "Size: 2 x 2 blocks", "Makes: Healing Potion, Swiftness Potion, Ironskin Potion, Glow Potion, Spelunker Potion, Greater Healing Potion, Lava Ward Potion, Mana Potion, Angler Potion, Thorns Potion, Calm Potion, Clarity Potion, Hunter Potion")]
         [InlineData(Items.HealingPotion, "Potion", "Heals: 40", "Next healing after: 30 s")]
         [InlineData(Items.ManaPotion, "Potion", "Restores: 50 mana")]
         [InlineData(Items.ArcaneTome, "Spell book", "Damage: 11", "Knockback: 2", "Range: up to 60 blocks", "Mana: 6", "Use time: 0.5 s", "Used to make: Angler Tome")]

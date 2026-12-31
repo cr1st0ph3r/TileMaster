@@ -886,6 +886,12 @@
     "Output": "Clarity Potion"
   },
   {
+    "Name": "Hunter Potion",
+    "Station": "Alchemy Table",
+    "Ingredients": { "Glass Bottle": 1, "Paleroot": 2, "Firefly": 1 },
+    "Output": "Hunter Potion"
+  },
+  {
     "Name": "Rockfish Maul",
     "Station": "Anvil",
     "Experience": 40,

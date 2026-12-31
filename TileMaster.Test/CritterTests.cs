@@ -85,6 +85,27 @@ namespace TileMaster.Test
             Assert.Single(mobs.GetLights());
         }
 
+        [Fact]
+        public void HunterPotion_MakesEnemiesGlow_ButNotCritters()
+        {
+            var map = CreateMap(Color.Black, GroundRow - 60);
+            var player = new StillPlayer();
+            var mobs = new MobManager(map, player, null);
+            mobs.Spawn(Reference(Mobs.Snail), new Vector2(200, 200));
+            mobs.Spawn(Reference(Mobs.Slime), new Vector2(600, 200));
+            Assert.Empty(mobs.GetLights());
+
+            player.AddEffect(StatusEffect.Hunter, 1f);
+            var light = Assert.Single(mobs.GetLights());
+            Assert.Equal((Mob.EnemyGlow, (600 + Reference(Mobs.Slime).HitboxWidth / 2) / Tile), (light.Item, light.X));
+
+            // Red around the enemy, and still dark further away
+            map.tileShadeMgr.ComputeLighting(new Rectangle(0, 0, map.TilesWide, map.TilesHigh), Layer.Caverns, 0, Color.Black, mobs.GetLights());
+            var glow = map.GetTileAt(light.X, light.Y).GetLight();
+            Assert.True(glow.R > 100 && glow.R > 2 * glow.B);
+            Assert.Equal(0, map.GetTileAt(light.X + 15, light.Y).GetLight().R);
+        }
+
         private static Map.Map CreateMapAt(float time, Weather weather = Weather.Sunny, TileType ground = TileType.Dirt)
         {
             var map = CreateMap(Color.White, ground: ground);

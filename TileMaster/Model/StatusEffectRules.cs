@@ -67,7 +67,8 @@ namespace TileMaster.Model
             [StatusEffect.Angling] = new StatusEffectRules("UIAnglerPotion") { FishingPower = 25 },
             [StatusEffect.Thorns] = new StatusEffectRules("UIThornsPotion") { AttackerDamage = 6 },
             [StatusEffect.Calm] = new StatusEffectRules("UICalmPotion") { SpawnRateFactor = 0.5f },
-            [StatusEffect.Clarity] = new StatusEffectRules("UIClarityPotion") { ManaRegeneration = 3, MagicDamage = 3 }
+            [StatusEffect.Clarity] = new StatusEffectRules("UIClarityPotion") { ManaRegeneration = 3, MagicDamage = 3 },
+            [StatusEffect.Hunter] = new StatusEffectRules("UIHunterPotion") { RevealsEnemies = true }
         };
 
         public static StatusEffectRules For(StatusEffect effect) => Rules[effect];

@@ -62,6 +62,9 @@ namespace TileMaster.Entity
         /// <summary>See <see cref="ReferenceMob.Family"/>.</summary>
         public MobFamily? Family { get; private set; }
 
+        /// <summary>The light of the enemies while the player has <see cref="Bonuses.RevealsEnemies"/>. Red for danger, and with little reach, so that caves still need a torch.</summary>
+        public static readonly Item EnemyGlow = new Item { Name = "Enemy Glow", IsLightSource = true, LightColor = new Color(255, 90, 70), LightIntensity = 0.6f };
+
         /// <summary>How strong it is for its kind, see <see cref="LevelRules"/>. Always 1 for critters.</summary>
         public int Level { get; private set; } = 1;
 
@@ -198,6 +201,13 @@ namespace TileMaster.Entity
         {
             if (_immuneToLava && effect == StatusEffect.Burning) return;
             base.AddEffect(effect, seconds);
+        }
+
+        /// <summary>Its lights, also those it only has for a player who sees enemies glow.</summary>
+        public IEnumerable<LightSource> GetLights(bool revealsEnemies)
+        {
+            foreach (var light in GetLights()) yield return light;
+            if (revealsEnemies && MobType == MobType.Enemy) yield return CreateLight(EnemyGlow);
         }
 
         /// <param name="content">Where the sprites are loaded from, or null to run without graphics.</param>

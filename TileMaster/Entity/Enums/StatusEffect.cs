@@ -26,6 +26,8 @@ namespace TileMaster.Entity.Enums
         Angling = 14,
         Thorns = 15,
         Calm = 16,
-        Clarity = 17
+        Clarity = 17,
+        /// <summary>From the hunter potion: enemies give off light.</summary>
+        Hunter = 18
     }
 }

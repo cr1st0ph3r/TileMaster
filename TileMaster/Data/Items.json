@@ -2489,5 +2489,13 @@
     "LightColorName": "DodgerBlue",
     "LightIntensity": 2.0,
     "Description": "A light post with sapphires instead of glass, which turn everything around it blue."
+  },
+  {
+    "Id": 225,
+    "Name": "Hunter Potion",
+    "UIIcon": "UIHunterPotion",
+    "Description": "Everything that wants to hurt you glows red, even in the darkest cave.",
+    "StackSize": 20,
+    "Potion": { "Effect": "Hunter", "Seconds": 180 }
   }
 ]

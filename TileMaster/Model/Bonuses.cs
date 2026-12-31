@@ -88,6 +88,9 @@ namespace TileMaster.Model
         /// <summary>How many tiles around the player the ores glow, see <see cref="OreGlow"/>. 0 for not at all.</summary>
         public int OreGlowRadius { get; init; }
 
+        /// <summary>Whether enemies give off light, see <see cref="Mob.EnemyGlow"/>. Critters are not affected.</summary>
+        public bool RevealsEnemies { get; init; }
+
         /// <summary>Multiplies how often enemies appear around the player. Critters are not affected.</summary>
         public float SpawnRateFactor { get; init; } = 1f;
 
@@ -189,6 +192,7 @@ namespace TileMaster.Model
                 JumpHeightFactor = all.Aggregate(1f, (factor, b) => factor * b.JumpHeightFactor),
                 StopsLava = all.Any(b => b.StopsLava),
                 OreGlowRadius = all.Select(b => b.OreGlowRadius).DefaultIfEmpty().Max(),
+                RevealsEnemies = all.Any(b => b.RevealsEnemies),
                 SpawnRateFactor = all.Aggregate(1f, (factor, b) => factor * b.SpawnRateFactor),
                 FishingPower = all.Sum(b => b.FishingPower),
                 BaitSaving = all.Sum(b => b.BaitSaving),

@@ -40,6 +40,7 @@ namespace TileMaster.UI
             if (GetChange(bonuses.JumpHeightFactor) is int jump and not 0) yield return $"{jump:+0;-0}% jump height";
             if (bonuses.StopsLava) yield return "immune to lava";
             if (bonuses.OreGlowRadius > 0) yield return $"ores glow up to {bonuses.OreGlowRadius} tiles away";
+            if (bonuses.RevealsEnemies) yield return "enemies glow";
             if (GetChange(bonuses.SpawnRateFactor) is int spawnRate and not 0) yield return $"{spawnRate:+0;-0}% enemy spawn rate";
             if (bonuses.FishingPower != 0) yield return $"{bonuses.FishingPower:+0;-0} bait power";
             if (bonuses.BaitSaving > 0) yield return $"{MathF.Round(bonuses.BaitSaving * 100f)}% chance to keep the bait";

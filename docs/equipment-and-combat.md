@@ -136,6 +136,7 @@ Items (`Items.json`), item sets (`ItemSets.json`), [skills](progression.md#skill
 | `JumpHeightFactor` | Multiplies the height of jumps | Multiplies |
 | `StopsLava` | Lava does nothing to the player | |
 | `OreGlowRadius` | The ores up to this many tiles away glow | The longest |
+| `RevealsEnemies` | Enemies give off a red light (`Mob.EnemyGlow`). Not the critters | |
 | `SpawnRateFactor` | Multiplies how often enemies appear, on top of the [difficulty](mobs.md#difficulty). Not how many there can be, nor the critters | Multiplies |
 | `FishingPower` | Added to the power of the [bait](fishing.md#fishing), up to 100 together | Adds up |
 | `BaitSaving` | How likely what bites is to leave the bait, from 0 to 1 | Adds up |
@@ -261,6 +262,7 @@ Potions are brewed at the alchemy table from [wild plants](plants.md#wild-plants
 | Ironskin | 2 paleroot, 1 iron ore | +4 defense for 3 minutes |
 | Glow | 2 paleroot, 1 fungus | The player gives off light for 4 minutes |
 | Spelunker | 2 paleroot, 1 copper ore | Ores up to 20 tiles away glow faintly for 3 minutes, also inside the rock |
+| Hunter | 2 paleroot, 1 [firefly](fishing.md#fishing) | Enemies glow red for 3 minutes, also in the dark. Critters don't |
 | Greater healing | 1 emberbloom, 2 sunpetal | +80 health. Needs level 8 |
 | Lava ward | 2 emberbloom, 1 paleroot | Lava does nothing for 30 seconds. Needs level 10 |
 
@@ -281,7 +283,7 @@ Status effects help or hinder the player for a while. They are shown above the h
 - **Broken armor**: the player has half the defense, rounded down, also of that from sets and potions. The hits of the sand slime and the quartz guardian give it for 8 seconds, and those of the fungal brute for 4. The hit that gives it still counts the whole defense. `Tools/GenerateBrokenArmorSprites.ps1` draws its icon.
 - **Burning**: who has it, the player or a mob, is covered in flames that give light, and loses 4 health per second. Armor doesn't help, but unlike a hit it doesn't stop other hits from hurting. [Lava](weather-and-liquids.md#lava) always gives it, for as long as it is touched and 3 seconds more; while in it, only the lava itself hurts. Fire arrows and the fire tome give it to mobs. It goes out, and can't start, when the middle of the body is under water or while rain falls on the body: a roof or a wall behind keeps the rain off, and snow doesn't count. Lava still hurts in the rain, and the lava ward potion keeps lava from giving it. `FlameManager` draws the flames, which fade in and out at random places of the body, more of them on larger ones, and `Tools/GenerateBurningSprites.ps1` their sprites and the icon.
 - **Void flames**: the same as burning, but purple, and they take 8 health per second. Water and rain put them out too. Void arrows give them to mobs. Who also burns loses health to both.
-- **Swiftness, Ironskin, Glow, Spelunker and Lava ward**: from [potions](#potions).
+- **Swiftness, Ironskin, Glow, Spelunker, Hunter and Lava ward**: from [potions](#potions).
 - **Well fed, Hearty and Feasted**: from [meals](fishing.md#what-fish-are-good-for), only one at a time. **Angling, Thorns, Calm and Clarity**: from the potions made with fish.
 - **Warm**: more health comes back each second. From being near a [campfire](items-and-crafting.md#campfire).
 - **Ores that glow**: those with `"IsOre": true` in `Tiles.json`. `OreGlow` has how bright they are, and the light fades over the last 5 tiles.

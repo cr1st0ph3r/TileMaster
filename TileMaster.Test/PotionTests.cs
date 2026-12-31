@@ -92,6 +92,7 @@ namespace TileMaster.Test
         [InlineData(Items.IronskinPotion, StatusEffect.Ironskin, 180)]
         [InlineData(Items.GlowPotion, StatusEffect.Glow, 240)]
         [InlineData(Items.SpelunkerPotion, StatusEffect.Spelunker, 180)]
+        [InlineData(Items.HunterPotion, StatusEffect.Hunter, 180)]
         [InlineData(Items.LavaWardPotion, StatusEffect.LavaWard, 30)]
         public void OtherPotions_GiveTheirEffect_AlsoAtFullHealth(Items potion, StatusEffect effect, float seconds)
         {
@@ -157,6 +158,7 @@ namespace TileMaster.Test
         [InlineData(Items.IronskinPotion, Items.Paleroot, 2, Items.IronOre, 1)]
         [InlineData(Items.GlowPotion, Items.Paleroot, 2, Items.Fungus, 1)]
         [InlineData(Items.SpelunkerPotion, Items.Paleroot, 2, Items.CopperOre, 1)]
+        [InlineData(Items.HunterPotion, Items.Paleroot, 2, Items.Firefly, 1)]
         [InlineData(Items.ManaPotion, Items.Sunpetal, 1, Items.Paleroot, 1)]
         [InlineData(Items.GreaterHealingPotion, Items.Emberbloom, 1, Items.Sunpetal, 2)]
         [InlineData(Items.LavaWardPotion, Items.Emberbloom, 2, Items.Paleroot, 1)]

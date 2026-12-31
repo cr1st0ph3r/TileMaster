@@ -227,5 +227,6 @@
         GreenLightPost = 222,
         RedLightPost = 223,
         BlueLightPost = 224,
+        HunterPotion = 225,
     }
 }

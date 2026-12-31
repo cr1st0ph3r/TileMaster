@@ -53,6 +53,7 @@ namespace TileMaster.Test
             [nameof(Bonuses.JumpHeightFactor)] = new() { JumpHeightFactor = 1.5f },
             [nameof(Bonuses.StopsLava)] = new() { StopsLava = true },
             [nameof(Bonuses.OreGlowRadius)] = new() { OreGlowRadius = 5 },
+            [nameof(Bonuses.RevealsEnemies)] = new() { RevealsEnemies = true },
             [nameof(Bonuses.SpawnRateFactor)] = new() { SpawnRateFactor = 1.5f },
             [nameof(Bonuses.FishingPower)] = new() { FishingPower = 25 },
             [nameof(Bonuses.BaitSaving)] = new() { BaitSaving = 0.2f },
