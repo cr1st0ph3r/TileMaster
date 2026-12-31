@@ -421,6 +421,7 @@ namespace TileMaster.Test
         [InlineData(Mobs.FungalZombie)]
         [InlineData(Mobs.FungalSlime)]
         [InlineData(Mobs.FungalBat)]
+        [InlineData(Mobs.FungalBrute)]
         public void FungalMobs_OnlyAppearInTheirBiome_AlsoInTheLightOfTheGrass_AndLeaveFungus(Mobs id)
         {
             const int GroundRow = 60;

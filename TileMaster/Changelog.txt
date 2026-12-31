@@ -401,3 +401,4 @@
 			Add the king's greatsword, slow but with a long reach, and the crown of the skeleton king, which protects from skeletons. Only the king leaves them.
 			Add the Regicide achievement, for defeating the skeleton king.
 			The bones of all the skeletons now rattle while they walk and when they are hit, and fall apart when they are defeated.
+			Add the fungal brute, a rare and strong enemy of the fungal caves with a huge mushroom on its back. It throws globs of amber sap from a distance, and its hits break the armor. It leaves plenty of fungus, and sometimes ores or a ring.

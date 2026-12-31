@@ -182,6 +182,7 @@ namespace TileMaster.Test
         [InlineData(Mobs.RaincoatZombie, 20, true)]
         [InlineData(Mobs.EvilSnowman, 20, true)]
         [InlineData(Mobs.QuartzGuardian, 20, true)]
+        [InlineData(Mobs.FungalBrute, 20, true)]
         [InlineData(Mobs.Zombie, 7, false)]
         [InlineData(Mobs.GreenSlime, 20, false)]
         [InlineData(Mobs.Snail, 20, false)]

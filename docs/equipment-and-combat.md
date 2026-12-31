@@ -71,6 +71,7 @@ The rings are accessories, so up to three can be worn at once, also several of t
 | Miner zombies | Might, War, Resilience |
 | Bats | Swiftness |
 | Evil snowmen | Resilience |
+| Fungal brutes (1%) | Resilience |
 | The quartz guardian (1%) | Might, Resilience |
 
 The ring of the guardian can't be made. It only comes from the quartz guardian, with a chance of 2%.
@@ -258,7 +259,7 @@ Left click drinks the selected one, wherever the cursor is, once per click. Righ
 Status effects help or hinder the player for a while. They are shown above the health bar as icons with the time left: green boxes for the good ones and red for the harmful ones, the debuffs. Getting one again starts its time over, but doesn't make it stronger. Different ones add up. They are not saved, and end when the player respawns. Mobs can have them too (`Entity.AddEffect`), but only their light, their `Tint`, their `SpeedFactor` and their `DamagePerSecond` do something to them.
 
 - **Frozen**: the player turns blue, walks at half speed and jumps half as high, which is still enough to get onto a block. The hits of the ice slime give it for 4 seconds, and those of the frozen zombie for 3. The spells of the ice tome give it to mobs, which also turn blue and move at half speed, but jump as high as always.
-- **Broken armor**: the player has half the defense, rounded down, also of that from sets and potions. The hits of the sand slime and the quartz guardian give it for 8 seconds. The hit that gives it still counts the whole defense. `Tools/GenerateBrokenArmorSprites.ps1` draws its icon.
+- **Broken armor**: the player has half the defense, rounded down, also of that from sets and potions. The hits of the sand slime and the quartz guardian give it for 8 seconds, and those of the fungal brute for 4. The hit that gives it still counts the whole defense. `Tools/GenerateBrokenArmorSprites.ps1` draws its icon.
 - **Burning**: who has it, the player or a mob, is covered in flames that give light, and loses 4 health per second. Armor doesn't help, but unlike a hit it doesn't stop other hits from hurting. [Lava](weather-and-liquids.md#lava) always gives it, for as long as it is touched and 3 seconds more; while in it, only the lava itself hurts. Fire arrows and the fire tome give it to mobs. It goes out, and can't start, when the middle of the body is under water or while rain falls on the body: a roof or a wall behind keeps the rain off, and snow doesn't count. Lava still hurts in the rain, and the lava ward potion keeps lava from giving it. `FlameManager` draws the flames, which fade in and out at random places of the body, more of them on larger ones, and `Tools/GenerateBurningSprites.ps1` their sprites and the icon.
 - **Void flames**: the same as burning, but purple, and they take 8 health per second. Water and rain put them out too. Void arrows give them to mobs. Who also burns loses health to both.
 - **Swiftness, Ironskin, Glow, Spelunker and Lava ward**: from [potions](#potions).

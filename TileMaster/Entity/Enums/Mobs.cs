@@ -32,6 +32,7 @@
         SkeletonArcher = 27,
         SkeletonPyromancer = 28,
         SkeletonCryomancer = 29,
-        SkeletonKing = 30
+        SkeletonKing = 30,
+        FungalBrute = 31
     }
 }

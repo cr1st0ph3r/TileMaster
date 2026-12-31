@@ -34,7 +34,7 @@ The raincoat zombie (id 21) appears on the surface of the forest only while it [
 
 The cave bat (id 14) appears on the surface at night and while it rains, like the zombie, and in dark caves at any time. On the surface it leaves at dawn, except those that hang from a ceiling of blocks. It is weak, with 15 health, 5 attack and no defense, but it is fast and passes over the player again and again. Half of them (`RoostChance`) appear hanging from a ceiling, or from a horizontal branch of a tree (`TreeAutotile.IsHorizontalBranch`). They stay there until the player is within 10 tiles (`Fly.WakeDistance`), something hurts them or the block or branch above is gone, and from then on they never stop flying. At most `MobManager.MaxRoosting` hang at once. They don't count as enemies for `MaxEnemies` until they wake, and are not removed for being off-screen.
 
-The fungal bat (id 15) is its variant of the [fungal caves](biomes.md#fungal-caves), and only appears there. It is a bit slower but stronger, with 22 health, 8 attack and 1 defense, and half of the time it leaves a fungus.
+The fungal bat (id 15) is its variant of the [fungal caves](biomes.md#fungal-caves), and only appears there. It is a bit slower but stronger, with 22 health, 8 attack and 1 defense, and half of the time it leaves a fungus. The strongest mob of those caves is the [fungal brute](biomes.md#fungal-caves) (id 31).
 
 A mob that is hurt, also a critter, has a small health bar under it (`MobHealthBar`), which goes from green through yellow to red as it loses health. Mobs with all their health have none.
 

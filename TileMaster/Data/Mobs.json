@@ -1160,5 +1160,50 @@
       { "Item": "Copper Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
       { "Item": "Tin Ore", "Chance": 0.35, "Min": 1, "Max": 3 }
     ]
+  },
+  {
+    "Id": 31,
+    "Name": "Fungal Brute",
+    "Description": "It carried a mushroom home once. The mushroom liked it there, and now it does the carrying.",
+    "Movement": "Walk",
+    "MoveSpeed": 60,
+    "JumpVelocity": 400,
+    "WalkFrames": 8,
+    "WalkFrameSpeed": 0.13,
+    "HurtSound": "DigDirt",
+    "FallSound": "HumanoidFall",
+    "DamageFrames": 1,
+    "HitboxWidth": 30,
+    "HitboxHeight": 46,
+    "MobType": 0,
+    "Health": 120,
+    "AttackPower": 26,
+    "Defense": 7,
+    "DoorDamage": 10,
+    "KnockbackFactor": 0.5,
+    "HitDebuff": { "Type": "BrokenArmor", "Seconds": 4 },
+    "Throw": {
+      "Name": "Amber Glob",
+      "Damage": 14,
+      "Speed": 340,
+      "Interval": 3,
+      "MinDistance": 5,
+      "MaxDistance": 20,
+      "StartY": 23,
+      "Sound": "SwordSwing"
+    },
+    "Spawn": {
+      "Chance": 0.04,
+      "MaxLight": 0.8,
+      "TopLayer": "Caverns",
+      "Biome": "Fungal"
+    },
+    "Drops": [
+      { "Item": "Fungus", "Min": 3, "Max": 6 },
+      { "Item": "Copper Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
+      { "Item": "Tin Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
+      { "Item": "Iron Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
+      { "Item": "Ring of Resilience", "Chance": 0.01 }
+    ]
   }
 ]
