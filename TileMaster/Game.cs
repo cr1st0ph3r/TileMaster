@@ -702,7 +702,7 @@ namespace TileMaster
             map.weather.Update(step, playerBiome);
             using (_timings.Measure(TimedPart.Plants)) map.UpdatePlants(step.ElapsedGameTime.TotalSeconds, Global.updatePlayerChunkOnly ? player.OnChunk : null);
 
-            if (map.stations.Update(step.ElapsedGameTime.TotalSeconds, CraftingManager.Recipes))
+            if (map.stations.Update(step.ElapsedGameTime.TotalSeconds, CraftingManager.StationRecipes))
             {
                 // A fire was lit or went out
                 map.tileShadeMgr.MarkDirty();

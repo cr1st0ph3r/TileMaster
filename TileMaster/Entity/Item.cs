@@ -242,6 +242,9 @@ namespace TileMaster.Entity
         /// <summary>Whether it is an ingot, which a good blacksmith can save, see <see cref="Bonuses.IngotSaving"/>.</summary>
         public bool IsIngot { get; set; }
 
+        /// <summary>Whether it is a material that the fire leaves, so smelting what is made of it gives some back, see <see cref="SmeltingRules"/>.</summary>
+        public bool SurvivesSmelting { get; set; }
+
         /// <summary>Whether it is a fish, of those in <see cref="FishingCatch"/>.</summary>
         public bool IsFish { get; set; }
 

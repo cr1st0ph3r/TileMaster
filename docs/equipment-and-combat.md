@@ -103,7 +103,7 @@ The table is made at the crafting table from 10 wood, 5 amethyst and 2 iron ingo
 - Those of armor and rings work while they are worn, and those of weapons for the attacks with them, also if another one is in the hand when the shot hits. Siphon doesn't count critters, nor enemies that burn to death or die from thorns.
 - The point of a skill is a gift: it works without having learned the skill or reached its level, goes over its maximum, and doesn't count for the tree.
 - The name of enchanted gear is violet in its details, and so is its number in the slots.
-- Enchanted gear is never used up as an ingredient.
+- Enchanted gear is never used up as an ingredient, nor [smelted](items-and-crafting.md#smelting-crafted-items).
 
 What gear is enchanted with is in its `InventoryItem`, not in the `Item`, which all of the same kind share. So code that moves items has to pass on `Enchantment` with the item and the quantity, or it is lost. It is saved with the name in `Enchantment`.
 

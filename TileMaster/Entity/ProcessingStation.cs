@@ -77,31 +77,42 @@ namespace TileMaster.Entity
         private bool CanMake(Recipe recipe)
         {
             return recipe.RequiredStation == Type && recipe.Ingredients.Count > 0
-                && recipe.Ingredients.All(i => Inputs.Values.Where(slot => slot != null && i.Accepts(slot.ItemId)).Sum(slot => slot.Quantity) >= i.Quantity)
-                && FindOutputSlot(recipe) != null;
+                && recipe.Ingredients.All(i => Inputs.Values.Where(slot => IsUsable(slot, i)).Sum(slot => slot.Quantity) >= i.Quantity)
+                && FindOutputSlots(recipe) != null;
         }
 
-        /// <summary>The slot that has room for everything a recipe gives, or null.</summary>
-        private int? FindOutputSlot(Recipe recipe)
+        /// <summary>Enchanted gear is never used up, like when crafting.</summary>
+        private static bool IsUsable(InventoryItem slot, Ingredient ingredient) =>
+            slot != null && slot.Enchantment == null && ingredient.Accepts(slot.ItemId);
+
+        /// <summary>The slot for each thing a recipe gives, or null if there isn't room for all of them.</summary>
+        private Dictionary<int, RecipeOutput> FindOutputSlots(Recipe recipe)
         {
-            int stackSize = Global.ReferenceItems[recipe.OutputItemId].StackSize;
-            foreach (var (index, slot) in Outputs)
+            var found = new Dictionary<int, RecipeOutput>();
+            foreach (var output in recipe.Outputs)
             {
-                if (slot == null || (slot.ItemId == recipe.OutputItemId && slot.Quantity + recipe.OutputQuantity <= stackSize)) return index;
+                int stackSize = Global.ReferenceItems[output.ItemId].StackSize;
+                // A stack that was started goes before an empty slot
+                int? index = Outputs.Where(o => o.Value != null && o.Value.ItemId == output.ItemId && o.Value.Quantity + output.Quantity <= stackSize)
+                    .Concat(Outputs.Where(o => o.Value == null && !found.ContainsKey(o.Key)))
+                    .Select(o => (int?)o.Key)
+                    .FirstOrDefault();
+                if (index == null) return null;
+                found[index.Value] = output;
             }
-            return null;
+            return found;
         }
 
         private void Make(Recipe recipe)
         {
-            int output = FindOutputSlot(recipe).Value;
+            var outputs = FindOutputSlots(recipe);
             foreach (var ingredient in recipe.Ingredients)
             {
                 int remaining = ingredient.Quantity;
                 foreach (int index in Inputs.Keys.ToList())
                 {
                     var slot = Inputs[index];
-                    if (slot == null || !ingredient.Accepts(slot.ItemId)) continue;
+                    if (!IsUsable(slot, ingredient)) continue;
 
                     int used = Math.Min(remaining, slot.Quantity);
                     slot.Quantity -= used;
@@ -110,8 +121,11 @@ namespace TileMaster.Entity
                 }
             }
 
-            if (Outputs[output] == null) Outputs[output] = new InventoryItem(Global.ReferenceItems[recipe.OutputItemId], recipe.OutputQuantity);
-            else Outputs[output].Quantity += recipe.OutputQuantity;
+            foreach (var (index, output) in outputs)
+            {
+                if (Outputs[index] == null) Outputs[index] = new InventoryItem(Global.ReferenceItems[output.ItemId], output.Quantity);
+                else Outputs[index].Quantity += output.Quantity;
+            }
         }
     }
 }

@@ -62,8 +62,17 @@ Stations are placed items that make things over time, like the furnace: right-cl
 
 Besides bricks, glass and ingots, the furnace makes coal: one from each wood of any kind. It is an ingredient of [bombs](equipment-and-combat.md#bombs).
 
+### Smelting crafted items
+
+The furnace also takes crafted items apart, like the armor that mobs leave, in 3 seconds each. It gives back half of each ingredient, rounded down (`SmeltingRules`): a copper helmet of 4 ingots gives 2, and boots of 3 give 1. The details of an item say what it "Smelts into".
+
+- Only materials with `"SurvivesSmelting": true` in `Items.json` come back: ingots, stone, stone bricks, granite, glass, quartz and gemstones. Everything else burns away, so the wood of a sword is lost, and gear of wood or cactus can't be smelted at all.
+- The single gemstone of a ring is lost too, because half of one is none.
+- Not smelted are the materials themselves, bombs, scrolls, what can't be crafted, and [enchanted](equipment-and-combat.md#enchanting) gear, which stays in its slot.
+- It follows from `Recipes.json`, so new gear needs no recipe for it. A new material that should come back needs `SurvivesSmelting`. An item can have at most as many of them as there are output slots.
+
 - **New recipe**: add it to `Recipes.json` with the `Station` and a `Time` in seconds (see [Recipes](#recipes)). It can have several ingredients if the station has enough input slots.
-- **New station**: add an item with `"InteractionType": 2` to `Items.json`. `ActiveTextureName` is drawn over it while it works, and `LightsOnlyWhenActive` ties its light to that. `ProcessingStation` takes the number of input and output slots; every station has two inputs (`StationManager.InputSlots`) and one output.
+- **New station**: add an item with `"InteractionType": 2` to `Items.json`. `ActiveTextureName` is drawn over it while it works, and `LightsOnlyWhenActive` ties its light to that. `ProcessingStation` takes the number of input and output slots; every station has two inputs (`StationManager.InputSlots`) and two outputs (`StationManager.OutputSlots`).
 - **Sprites**: `Tools/GenerateFurnaceSprites.ps1` draws the furnace, its fire and the stone brick, and `Tools/GenerateCoalSprites.ps1` the coal.
 
 The [enchanting table](equipment-and-combat.md#enchanting) (`"InteractionType": 4`) is a crafting station with a second window.

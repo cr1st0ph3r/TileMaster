@@ -33,6 +33,7 @@
   {
     "Id": 2,
     "Name": "Stone",
+    "SurvivesSmelting": true,
     "Description": "A common rock, used for crafting.",
     "TextureName": "UIStone",
     "UIIcon": "UIStone",
@@ -158,6 +159,7 @@
   {
     "Id": 11,
     "Name": "Stone Brick",
+    "SurvivesSmelting": true,
     "Description": "Stone baked in a furnace. Harder than stone.",
     "TextureName": "UIStoneBrick",
     "UIIcon": "UIStoneBrick",
@@ -201,6 +203,7 @@
   {
     "Id": 15,
     "Name": "Granite",
+    "SurvivesSmelting": true,
     "TextureName": "UIGranite",
     "UIIcon": "UIGranite",
     "Description": "A hard rock found deep underground.",
@@ -351,6 +354,7 @@
   {
     "Id": 27,
     "Name": "Iron Ingot",
+    "SurvivesSmelting": true,
     "TextureName": "IronIngot",
     "UIIcon": "UIIronIngot",
     "IsIngot": true,
@@ -664,6 +668,7 @@
   {
     "Id": 54,
     "Name": "Copper Ingot",
+    "SurvivesSmelting": true,
     "TextureName": "CopperIngot",
     "UIIcon": "UICopperIngot",
     "IsIngot": true,
@@ -672,6 +677,7 @@
   {
     "Id": 55,
     "Name": "Tin Ingot",
+    "SurvivesSmelting": true,
     "TextureName": "TinIngot",
     "UIIcon": "UITinIngot",
     "IsIngot": true,
@@ -680,6 +686,7 @@
   {
     "Id": 56,
     "Name": "Bronze Ingot",
+    "SurvivesSmelting": true,
     "TextureName": "BronzeIngot",
     "UIIcon": "UIBronzeIngot",
     "IsIngot": true,
@@ -881,6 +888,7 @@
   {
     "Id": 73,
     "Name": "Glass",
+    "SurvivesSmelting": true,
     "TextureName": "UIGlass",
     "UIIcon": "UIGlass",
     "Description": "Sand melted in a furnace. Lets the light through, and shows what is behind it.",
@@ -1247,7 +1255,7 @@
       "THE HAMMER\nIt shapes blocks instead of breaking them. Each blow turns a block into the next of its four slopes, and then back into a full block. Use it to make ramps, stairs and roofs.",
       "The hammer also removes the walls of the background, where no block is in front. Press B to work on the background, and hit the wall with it. Press B again to go back. In that mode you can also place blocks as walls.",
       "You can not make a hammer. Look for the workshop, an abandoned building on the surface: there is one in the chest, next to a furnace and an anvil that you can use.",
-      "METAL\nLook for copper ore in the rocks among the dirt, not far below the surface. The furnace, made from 20 stone, smelts 2 ore into an ingot. The anvil, also from 20 stone, turns ingots into weapons, armor and pickaxes.",
+      "METAL\nLook for copper ore in the rocks among the dirt, not far below the surface. The furnace, made from 20 stone, smelts 2 ore into an ingot. The anvil, also from 20 stone, turns ingots into weapons, armor and pickaxes. Put those that you no longer need in the furnace to get half of the ingots back.",
       "Deeper down there is tin, to make bronze with copper, and then iron. The deeper you go the stronger the enemies are, so get better gear first.",
       "THE WAY BACK UP\nBefore you go down, make shears at the anvil and carry them while you take down some trees, which then leave their leaves too: 2 make a rope. Hang it from a ceiling or a platform, and use more on it to make it longer.",
       "MAGIC\nThe crafting table also makes tomes, which cast a spell at the cursor when you use them. Spells need no ammunition, but use up mana, the blue bar. It comes back with time, or at once with a potion.",
@@ -1383,6 +1391,7 @@
   {
     "Id": 121,
     "Name": "Void Ingot",
+    "SurvivesSmelting": true,
     "TextureName": "VoidIngot",
     "UIIcon": "UIVoidIngot",
     "IsIngot": true,
@@ -1546,6 +1555,7 @@
   {
     "Id": 134,
     "Name": "Quartz",
+    "SurvivesSmelting": true,
     "TextureName": "UIQuartz",
     "UIIcon": "UIQuartz",
     "Description": "Clear quartz, from the walls of a geode.",
@@ -1557,6 +1567,7 @@
   {
     "Id": 135,
     "Name": "Amethyst",
+    "SurvivesSmelting": true,
     "TextureName": "UIAmethyst",
     "UIIcon": "UIAmethyst",
     "Description": "Purple quartz, from the walls of a geode.",
@@ -1568,6 +1579,7 @@
   {
     "Id": 136,
     "Name": "Citrine",
+    "SurvivesSmelting": true,
     "TextureName": "UICitrine",
     "UIIcon": "UICitrine",
     "Description": "Golden quartz, from the walls of a geode.",
@@ -1704,36 +1716,42 @@
   {
     "Id": 148,
     "Name": "Ruby",
+    "SurvivesSmelting": true,
     "UIIcon": "UIRuby",
     "Description": "A deep red stone, warm to the touch."
   },
   {
     "Id": 149,
     "Name": "Topaz",
+    "SurvivesSmelting": true,
     "UIIcon": "UITopaz",
     "Description": "An orange stone that seems to hold the light of a fire."
   },
   {
     "Id": 150,
     "Name": "Emerald",
+    "SurvivesSmelting": true,
     "UIIcon": "UIEmerald",
     "Description": "A clear green stone, like a leaf against the sun."
   },
   {
     "Id": 151,
     "Name": "Sapphire",
+    "SurvivesSmelting": true,
     "UIIcon": "UISapphire",
     "Description": "A blue stone, as hard as it is calm."
   },
   {
     "Id": 152,
     "Name": "Diamond",
+    "SurvivesSmelting": true,
     "UIIcon": "UIDiamond",
     "Description": "Clear quartz cut until nothing dull was left. It throws back every light."
   },
   {
     "Id": 153,
     "Name": "Onyx",
+    "SurvivesSmelting": true,
     "UIIcon": "UIOnyx",
     "Description": "A black stone. The light goes in, and does not come out."
   },

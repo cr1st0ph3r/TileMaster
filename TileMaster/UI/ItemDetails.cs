@@ -87,6 +87,11 @@ namespace TileMaster.UI
 
             AddNames(stats, "Makes", recipes.Where(r => r.RequiredStation == item.Name).Select(r => GetName(r.OutputItemId, items)));
             AddNames(stats, "Used to make", recipes.Where(r => r.Ingredients.Any(i => i.Accepts(item.Id))).Select(r => GetName(r.OutputItemId, items)));
+            // Enchanted gear is never used up
+            if (enchantment == null && SmeltingRules.For(item, recipes, items) is Recipe smelting)
+            {
+                AddNames(stats, "Smelts into", smelting.Outputs.Select(o => $"{o.Quantity} {GetName(o.ItemId, items)}"));
+            }
 
             return new ItemDetails(item.Name, GetKind(item), stats, string.IsNullOrWhiteSpace(item.Description) ? null : item.Description);
         }

@@ -11,6 +11,8 @@ namespace TileMaster.Manager
     public class CraftingManager
     {
         public List<Recipe> Recipes { get; private set; }
+        /// <summary>What the stations that work over time can make: the <see cref="Recipes"/>, and smelting crafted items, see <see cref="SmeltingRules"/>.</summary>
+        public IReadOnlyList<Recipe> StationRecipes { get; }
         private readonly Random _random;
 
         /// <summary>Loads the recipes. <see cref="Global.ReferenceItems"/> must be loaded first.</summary>
@@ -19,6 +21,7 @@ namespace TileMaster.Manager
         {
             _random = random ?? Random.Shared;
             Recipes = DataLoader.LoadRecipes(Global.ReferenceItems);
+            StationRecipes = Recipes.Concat(SmeltingRules.GetRecipes(Recipes, Global.ReferenceItems)).ToList();
         }
 
         /// <summary>

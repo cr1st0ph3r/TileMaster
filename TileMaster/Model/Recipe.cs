@@ -9,6 +9,10 @@ namespace TileMaster.Model
         public List<Ingredient> Ingredients { get; set; }
         public int OutputItemId { get; set; }
         public int OutputQuantity { get; set; }
+        /// <summary>What it gives besides the output, each a different item. Only in a <see cref="Entity.ProcessingStation"/>.</summary>
+        public List<RecipeOutput> ExtraOutputs { get; } = new List<RecipeOutput>();
+        /// <summary>Everything it gives.</summary>
+        public IEnumerable<RecipeOutput> Outputs => ExtraOutputs.Prepend(new RecipeOutput(OutputItemId, OutputQuantity));
         /// <summary>Name of the item it is made at (e.g., "Anvil"), or null if it is crafted by hand.</summary>
         public string RequiredStation { get; set; }
         /// <summary>
@@ -30,6 +34,9 @@ namespace TileMaster.Model
             Ingredients = new List<Ingredient>();
         }
     }
+
+    /// <summary>An item that a recipe gives, and how many of it.</summary>
+    public readonly record struct RecipeOutput(int ItemId, int Quantity);
 
     public class Ingredient
     {
