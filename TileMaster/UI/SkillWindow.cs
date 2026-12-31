@@ -11,7 +11,7 @@ using TileMaster.Model;
 
 namespace TileMaster.UI
 {
-    /// <summary>The trees of skills, one for each <see cref="CombatStyle"/>, side by side. A click on a skill spends a point on it.</summary>
+    /// <summary>Each <see cref="SkillTree"/>, side by side. A click on a skill spends a point on it.</summary>
     public class SkillWindow : Window
     {
         private const int TreeWidth = 270;
@@ -26,7 +26,7 @@ namespace TileMaster.UI
         private const string DoneLineColor = "#e0b030";
 
         private readonly Label _pointsLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-        private readonly Dictionary<CombatStyle, Label> _treeLabels = new Dictionary<CombatStyle, Label>();
+        private readonly Dictionary<SkillTree, Label> _treeLabels = new Dictionary<SkillTree, Label>();
         private readonly Dictionary<Skill, SkillBox> _boxes = new Dictionary<Skill, SkillBox>();
         private Player _player;
         // What is shown, to change it only when that does
@@ -43,7 +43,7 @@ namespace TileMaster.UI
             Closed += (sender, args) => Visible = false;
 
             var trees = new HorizontalStackPanel { Spacing = Margin, HorizontalAlignment = HorizontalAlignment.Center };
-            foreach (var style in Enum.GetValues<CombatStyle>()) trees.Widgets.Add(CreateTree(style));
+            foreach (var tree in Enum.GetValues<SkillTree>()) trees.Widgets.Add(CreateTree(tree));
 
             var content = new VerticalStackPanel
             {
@@ -56,15 +56,15 @@ namespace TileMaster.UI
             Content = content;
         }
 
-        private VerticalStackPanel CreateTree(CombatStyle style)
+        private VerticalStackPanel CreateTree(SkillTree kind)
         {
             var tree = new VerticalStackPanel { Width = TreeWidth };
             var title = new Label { HorizontalAlignment = HorizontalAlignment.Center, TextColor = CommonComponents.BorderColor, Margin = new Thickness(0, 0, 0, 6) };
-            _treeLabels.Add(style, title);
+            _treeLabels.Add(kind, title);
             tree.Widgets.Add(title);
 
             Panel line = null;
-            foreach (var skill in SkillRules.GetTree(style))
+            foreach (var skill in SkillRules.GetTree(kind))
             {
                 if (line != null) tree.Widgets.Add(line);
                 var box = CreateBox(skill, line);
@@ -122,7 +122,7 @@ namespace TileMaster.UI
         {
             var rules = SkillRules.For(skill);
             if (player.Skills.GetValueOrDefault(skill) >= rules.MaxPoints) return "Mastered";
-            return player.IsUnlocked(skill) ? null : $"Needs {rules.RequiredPoints} points in {rules.Style}";
+            return player.IsUnlocked(skill) ? null : $"Needs {rules.RequiredPoints} points in {rules.Tree}";
         }
 
         /// <summary>Call every frame.</summary>
@@ -141,7 +141,7 @@ namespace TileMaster.UI
             _shown = GetState(_player);
             _pointsLabel.Text = _player.SkillPoints > 0 ? $"{DescribePoints(_player.SkillPoints)} to spend" : "Each level gives a skill point";
             _pointsLabel.TextColor = _player.SkillPoints > 0 ? Color.Gold : Color.White;
-            foreach (var (style, label) in _treeLabels) label.Text = $"{style} ({_player.GetSpentPoints(style)})";
+            foreach (var (tree, label) in _treeLabels) label.Text = $"{tree} ({_player.GetSpentPoints(tree)})";
             foreach (var (skill, box) in _boxes) Refresh(skill, box);
         }
 

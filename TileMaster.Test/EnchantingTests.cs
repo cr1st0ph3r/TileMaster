@@ -159,7 +159,7 @@ namespace TileMaster.Test
             Wear(Items.IronGloves, Enchantment.Thrift);
             Assert.Equal(0.1f, _player.ActiveBonuses.AmmoSaving, 3);
             Assert.Empty(_player.Skills);
-            Assert.Equal(0, _player.GetSpentPoints(CombatStyle.Ranged));
+            Assert.Equal(0, _player.GetSpentPoints(SkillTree.Ranged));
 
             _player.RestoreLevel(10);
             int points = _player.SkillPoints;

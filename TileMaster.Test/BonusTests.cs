@@ -55,6 +55,8 @@ namespace TileMaster.Test
             [nameof(Bonuses.OreGlowRadius)] = new() { OreGlowRadius = 5 },
             [nameof(Bonuses.SpawnRateFactor)] = new() { SpawnRateFactor = 1.5f },
             [nameof(Bonuses.FishingPower)] = new() { FishingPower = 25 },
+            [nameof(Bonuses.BaitSaving)] = new() { BaitSaving = 0.2f },
+            [nameof(Bonuses.DoubleCatchChance)] = new() { DoubleCatchChance = 0.2f },
         };
 
         private void Wear(int slot, Item item) => _player.Equipment[slot] = new InventoryItem(item, 1);

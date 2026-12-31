@@ -94,6 +94,12 @@ namespace TileMaster.Model
         /// <summary>What is added to the <see cref="Item.BaitPower"/> of the bait, up to 100 together.</summary>
         public int FishingPower { get; init; }
 
+        /// <summary>How likely what bites is to leave the bait, from 0 to 1.</summary>
+        public float BaitSaving { get; init; }
+
+        /// <summary>How likely a caught fish is to come with another of its kind, from 0 to 1.</summary>
+        public float DoubleCatchChance { get; init; }
+
         /// <summary>What is added to the damage of an attack to this mob, see <see cref="Damage"/> and <see cref="BonusDamage"/>.</summary>
         public int GetBonusDamage(Mob mob) =>
             Damage + (mob.Family is MobFamily family && BonusDamage != null ? BonusDamage.GetValueOrDefault(family) : 0);
@@ -148,7 +154,9 @@ namespace TileMaster.Model
                 StopsLava = all.Any(b => b.StopsLava),
                 OreGlowRadius = all.Select(b => b.OreGlowRadius).DefaultIfEmpty().Max(),
                 SpawnRateFactor = all.Aggregate(1f, (factor, b) => factor * b.SpawnRateFactor),
-                FishingPower = all.Sum(b => b.FishingPower)
+                FishingPower = all.Sum(b => b.FishingPower),
+                BaitSaving = all.Sum(b => b.BaitSaving),
+                DoubleCatchChance = all.Sum(b => b.DoubleCatchChance)
             };
         }
 

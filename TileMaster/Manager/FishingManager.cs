@@ -100,7 +100,10 @@ namespace TileMaster.Manager
             var caught = State == FishingState.Biting ? _hooked : null;
             End();
             // From there it flies to the inventory, or falls if there is no room
-            if (caught != null) _map.pickups.Spawn(GetCenter(), caught, 1, _player);
+            if (caught == null) return;
+
+            _map.pickups.Spawn(GetCenter(), caught, 1, _player);
+            if (caught.IsFish && Happens(_player.ActiveBonuses.DoubleCatchChance)) _map.pickups.Spawn(GetCenter(), caught, 1, _player);
         }
 
         /// <summary>Takes the line away. What is on it is lost.</summary>
@@ -229,13 +232,15 @@ namespace TileMaster.Manager
             var bite = FishingRules.Pick(Global.FishingCatches, GetBiome(tile), _map.GetLayer(tile.Y), water, power, _random);
             if (bite == null) return;
 
-            // It eats the bait, whether it is caught or not
-            _player.ConsumeItem(bait.Id, 1);
+            // It eats the bait, whether it is caught or not, unless a bonus saves it
+            if (!Happens(_player.ActiveBonuses.BaitSaving)) _player.ConsumeItem(bait.Id, 1);
             _hooked = Global.ReferenceItems[bite.ItemId];
             State = FishingState.Biting;
             _timer = FishingRules.BiteSeconds;
             Bitten?.Invoke(Position);
         }
+
+        private bool Happens(float chance) => chance > 0f && _random.NextDouble() < chance;
 
         private void Wait() => _timer = MathHelper.Lerp(FishingRules.MinWait, FishingRules.MaxWait, (float)_random.NextDouble());
 

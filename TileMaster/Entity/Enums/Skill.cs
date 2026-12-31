@@ -11,6 +11,9 @@ namespace TileMaster.Entity.Enums
         Deadeye = 5,
         ArcanePower = 6,
         Meditation = 7,
-        SpellMastery = 8
+        SpellMastery = 8,
+        TemptingLure = 9,
+        LightNibble = 10,
+        DoubleCatch = 11
     }
 }

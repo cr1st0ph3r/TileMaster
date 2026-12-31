@@ -42,6 +42,8 @@ namespace TileMaster.UI
             if (bonuses.OreGlowRadius > 0) yield return $"ores glow up to {bonuses.OreGlowRadius} tiles away";
             if (GetChange(bonuses.SpawnRateFactor) is int spawnRate and not 0) yield return $"{spawnRate:+0;-0}% enemy spawn rate";
             if (bonuses.FishingPower != 0) yield return $"{bonuses.FishingPower:+0;-0} bait power";
+            if (bonuses.BaitSaving > 0) yield return $"{MathF.Round(bonuses.BaitSaving * 100f)}% chance to keep the bait";
+            if (bonuses.DoubleCatchChance > 0) yield return $"{MathF.Round(bonuses.DoubleCatchChance * 100f)}% chance to catch two fish";
         }
 
         /// <summary>The name of an enchantment and what it does, e.g. "Ward: +2 defense".</summary>

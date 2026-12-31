@@ -43,17 +43,17 @@ On hard they are 1 to 3 levels higher than that. The values in `Mobs.json` are t
 
 ## Skills
 
-Each level after the first gives a skill point. From level 3 on (`SkillRules.UnlockLevel`) the K key, or the button at the top of the screen, opens the skills, where a click spends a point. Points from before are kept until then. There is a tree for each way to fight, and further down it takes some points spent in the same tree:
+Each level after the first gives a skill point. From level 3 on (`SkillRules.UnlockLevel`) the K key, or the button at the top of the screen, opens the skills, where a click spends a point. Points from before are kept until then. There is a tree for each way to fight and one for [fishing](fishing.md), and further down it takes some points spent in the same tree:
 
-| Needs | Melee | Ranged | Magic |
-|---|---|---|---|
-| | Sharp Edge (5): +1 damage | Steady Aim (5): +1 damage | Arcane Power (5): +1 damage |
-| 3 points | Thick Skin (3): +1 defense | Thrift (3): 10% chance to save ammunition | Meditation (3): +20 mana, +1 mana per second |
-| 6 points | Battle Fury (3): +10% damage | Deadeye (3): +10% damage | Spell Mastery (3): +10% damage |
+| Needs | Melee | Ranged | Magic | Fishing |
+|---|---|---|---|---|
+| | Sharp Edge (5): +1 damage | Steady Aim (5): +1 damage | Arcane Power (5): +1 damage | Tempting Lure (5): +5 bait power |
+| 3 points | Thick Skin (3): +1 defense | Thrift (3): 10% chance to save ammunition | Meditation (3): +20 mana, +1 mana per second | Light Nibble (3): 15% chance to keep the bait |
+| 6 points | Battle Fury (3): +10% damage | Deadeye (3): +10% damage | Spell Mastery (3): +10% damage | Double Catch (3): 10% chance to catch two fish |
 
-In brackets is how many points each takes, and what follows is for each point. All together take 33, and level 30 gives 29, so nobody masters everything. Points can't be taken back. Gloves can be [enchanted](equipment-and-combat.md#enchanting) to give one more point of some skills, which the window shows apart.
+In brackets is how many points each takes, and what follows is for each point. All together take 44, and level 30 gives 29, so nobody masters everything. Points can't be taken back. Gloves can be [enchanted](equipment-and-combat.md#enchanting) to give one more point of some skills, which the window shows apart.
 
-- **New skill**: add it to `Skill`, and to `SkillRules` in the order of its tree, with any of the [bonuses](equipment-and-combat.md#bonuses) for each point. A tree with more than three needs a higher `WindowLayout.SkillsHeight`.
+- **New skill**: add it to `Skill`, and to `SkillRules` in the order of its tree, with any of the [bonuses](equipment-and-combat.md#bonuses) for each point. A tree with more than three needs a higher `WindowLayout.SkillsHeight`. The trees are in `SkillTree`; there is no room for a fifth on small screens.
 - **Saves**: only the points spent on each skill are saved, by its name in `Skill`; those left follow from the level. Worlds from before there were skills have all of them left to spend.
 - **Testing**: `set level` gives the points of that level. If it is too low for those already spent, they are all given back.
 

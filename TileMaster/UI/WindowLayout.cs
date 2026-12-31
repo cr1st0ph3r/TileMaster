@@ -22,11 +22,11 @@ namespace TileMaster.UI
         public const int EquipmentWidth = 120;
         public const int EquipmentHeight = InventoryHeight;
         public const int StatsHeight = 140;
-        /// <summary>Three trees of 270 with their margins.</summary>
-        public const int SkillsWidth = 866;
+        /// <summary>Four trees of 270 with their margins. Nearly as wide as the game on a 1366 x 768 display, so a fifth doesn't fit.</summary>
+        public const int SkillsWidth = 1146;
         public const int SkillsHeight = 452;
-        /// <summary>As wide as the skills, and as high as fits on a 1366 x 768 display.</summary>
-        public const int AlmanacWidth = SkillsWidth;
+        /// <summary>As high as fits on a 1366 x 768 display.</summary>
+        public const int AlmanacWidth = 866;
         public const int AlmanacHeight = 496;
         private const int MaxCraftingHeight = 500;
 
@@ -64,7 +64,7 @@ namespace TileMaster.UI
         /// <summary>In the middle, over the player and the other windows like the map, but not over the bars.</summary>
         public static Point Skills(int screenWidth, int screenHeight) => InTheMiddle(screenWidth, screenHeight, SkillsWidth, SkillsHeight);
 
-        /// <summary>In the same place as the skills.</summary>
+        /// <summary>In the middle, like the skills.</summary>
         public static Point Almanac(int screenWidth, int screenHeight) => InTheMiddle(screenWidth, screenHeight, AlmanacWidth, AlmanacHeight);
 
         private static Point InTheMiddle(int screenWidth, int screenHeight, int width, int height) =>

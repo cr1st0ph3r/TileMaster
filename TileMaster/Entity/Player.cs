@@ -267,10 +267,10 @@ namespace TileMaster.Entity
         public int SkillPoints => SkillRules.GetPoints(Level) - _skills.Values.Sum();
 
         /// <summary>The points spent in one of the trees.</summary>
-        public int GetSpentPoints(CombatStyle tree) => _skills.Where(skill => SkillRules.For(skill.Key).Style == tree).Sum(skill => skill.Value);
+        public int GetSpentPoints(SkillTree tree) => _skills.Where(skill => SkillRules.For(skill.Key).Tree == tree).Sum(skill => skill.Value);
 
         /// <summary>Whether enough was spent in its tree to learn a skill, also without points left.</summary>
-        public bool IsUnlocked(Skill skill) => HasSkillTrees && GetSpentPoints(SkillRules.For(skill).Style) >= SkillRules.For(skill).RequiredPoints;
+        public bool IsUnlocked(Skill skill) => HasSkillTrees && GetSpentPoints(SkillRules.For(skill).Tree) >= SkillRules.For(skill).RequiredPoints;
 
         public bool CanLearn(Skill skill) => SkillPoints > 0 && IsUnlocked(skill) && _skills.GetValueOrDefault(skill) < SkillRules.For(skill).MaxPoints;
 

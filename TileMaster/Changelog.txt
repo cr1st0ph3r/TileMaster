@@ -414,3 +414,4 @@
 			Every fish now has a use. Right-click a campfire to cook meals, which bring health back faster for minutes. Only the last meal counts.
 			Add four potions made with fish: the angler potion makes any bait better, the thorns potion hurts attackers, the calm potion keeps enemies away, and the clarity potion is for mages.
 			Add the rockfish maul, which throws enemies far away, the icefin blade, which can freeze them, and the angler tome, which can burn them with void flames.
+			Add a fourth tree of skills, for fishing: better bait, a chance to keep it, and a chance to catch two fish at once.

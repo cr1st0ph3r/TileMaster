@@ -333,6 +333,43 @@ namespace TileMaster.Test
             Assert.Equal(drinks, bites.Contains(Get(Items.GoldenCarp)));
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void Skills_SaveBait_AndCatchTwoFishAtOnce(bool isSkilled)
+        {
+            const int Bites = 400;
+            Give(1, Items.Snail, 1000);
+            _player.RestoreLevel(LevelRules.MaxLevel);
+            if (isSkilled)
+            {
+                foreach (var skill in SkillRules.GetTree(SkillTree.Fishing))
+                    while (_player.Learn(skill)) { }
+            }
+
+            int fish = 0, others = 0;
+            var before = _map.pickups.GetItems().Count;
+            for (int i = 0; i < Bites; i++)
+            {
+                Click();
+                Assert.True(WaitForBite());
+                Click();
+                var items = _map.pickups.GetItems().Skip(before).ToList();
+                before += items.Count;
+                Assert.Single(items.Select(item => item.Stack.Item).Distinct());
+                if (items[0].Stack.Item.IsFish) fish += items.Count - 1;
+                else others += items.Count - 1;
+            }
+
+            Assert.Equal(0, others);
+            if (isSkilled)
+            {
+                Assert.InRange((1000 - Count(Items.Snail)) / (double)Bites, 0.47, 0.63);
+                Assert.InRange(fish / (double)Bites, 0.2, 0.35);
+            }
+            else Assert.Equal((Bites, 0), (1000 - Count(Items.Snail), fish));
+        }
+
         [Fact]
         public void EveryFish_CanBeCaught() =>
             Assert.All(Global.ReferenceItems.Where(item => item.IsFish), fish => Assert.Contains(Global.FishingCatches, c => c.ItemId == fish.Id));

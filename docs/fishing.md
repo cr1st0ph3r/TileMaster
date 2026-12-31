@@ -9,6 +9,7 @@ A fishing rod is made at the crafting table from 8 wood of any kind. There is on
 - **Bait** is used like ammunition: the first one in the action bar, then in the inventory. The higher its power, the more often something bites, and some fish only come for good bait. Without any the line isn't cast.
 - **The size of the water** counts too (`WaterManager.GetVolume`): below 15 full tiles (`MinWater`) nothing bites, and from there the chance grows until 200 (`MaxWater`). A small pond has 40% of the chance of a large lake. It is measured each time, so lakes that the player digs and fills work as well.
 - **The place** decides what bites: the [biome](biomes.md) around the float and its layer.
+- **Skills**: the [fishing tree](progression.md#skills) makes the bait better, sometimes keeps it, and sometimes catches two fish at once. Only fish come in twos, not the other catches.
 - **Lava** burns the line, but the bait is kept.
 
 | Bait | Power | From |

@@ -59,13 +59,13 @@ namespace TileMaster.Test
             Learn(Skill.ArcanePower, 3);
             Assert.Null(SkillWindow.GetHint(_player, Skill.Meditation));
             Learn(Skill.Meditation, 1);
-            Assert.Equal((0, 5, 4), (_player.GetSpentPoints(CombatStyle.Melee), _player.GetSpentPoints(CombatStyle.Ranged), _player.GetSpentPoints(CombatStyle.Magic)));
+            Assert.Equal((0, 5, 4), (_player.GetSpentPoints(SkillTree.Melee), _player.GetSpentPoints(SkillTree.Ranged), _player.GetSpentPoints(SkillTree.Magic)));
         }
 
         [Fact]
         public void EverySkill_CanBeMastered_ButNotAllByOnePlayer()
         {
-            foreach (var tree in Enum.GetValues<CombatStyle>())
+            foreach (var tree in Enum.GetValues<SkillTree>())
             {
                 _player.RestoreLevel(1);
                 _player.RestoreLevel(LevelRules.MaxLevel);
@@ -132,6 +132,22 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void FishingSkills_NeedPointsInFishing_AndAddUp()
+        {
+            _player.RestoreLevel(LevelRules.MaxLevel);
+            Learn(Skill.SharpEdge, 5);
+            Assert.Equal("Needs 3 points in Fishing", SkillWindow.GetHint(_player, Skill.LightNibble));
+            Learn(Skill.TemptingLure, 5);
+            Learn(Skill.LightNibble, 3);
+            Learn(Skill.DoubleCatch, 3);
+
+            var bonuses = _player.ActiveBonuses;
+            Assert.Equal((11, 25), (_player.GetSpentPoints(SkillTree.Fishing), bonuses.FishingPower));
+            Assert.Equal(0.45f, bonuses.BaitSaving, 0.001f);
+            Assert.Equal(0.3f, bonuses.DoubleCatchChance, 0.001f);
+        }
+
+        [Fact]
         public void Thrift_SavesSomeOfTheAmmunition()
         {
             const int Shots = 1000;
@@ -180,7 +196,7 @@ namespace TileMaster.Test
             _player.RestoreLevel(8);
             Learn(Skill.SharpEdge, 5);
             _player.RestoreLevel(6);
-            Assert.Equal((5, 0), (_player.GetSpentPoints(CombatStyle.Melee), _player.SkillPoints));
+            Assert.Equal((5, 0), (_player.GetSpentPoints(SkillTree.Melee), _player.SkillPoints));
             _player.RestoreLevel(4);
             Assert.Empty(_player.Skills);
             Assert.Equal(3, _player.SkillPoints);

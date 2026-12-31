@@ -138,6 +138,8 @@ Items (`Items.json`), item sets (`ItemSets.json`), [skills](progression.md#skill
 | `OreGlowRadius` | The ores up to this many tiles away glow | The longest |
 | `SpawnRateFactor` | Multiplies how often enemies appear, on top of the [difficulty](mobs.md#difficulty). Not how many there can be, nor the critters | Multiplies |
 | `FishingPower` | Added to the power of the [bait](fishing.md#fishing), up to 100 together | Adds up |
+| `BaitSaving` | How likely what bites is to leave the bait, from 0 to 1 | Adds up |
+| `DoubleCatchChance` | How likely a caught fish is to come with another of its kind, from 0 to 1 | Adds up |
 
 What is worn gives its bonuses while it is worn, a set while it is complete, and a weapon while it is in the hand. Those of ammunition only count for its own hits, so it can only have `BonusDamage`. A shot keeps the bonuses that the player had when shooting. An item with a bonus that would do nothing, like a material, is reported when the game starts, and so are unknown properties.
 
