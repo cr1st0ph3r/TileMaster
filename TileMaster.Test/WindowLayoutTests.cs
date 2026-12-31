@@ -49,12 +49,16 @@ namespace TileMaster.Test
         [Theory]
         [InlineData(1266, 668)]
         [InlineData(1920, 1080)]
-        public void Skills_AreInTheMiddle_AndDontCoverTheBars(int width, int height)
+        public void SkillsAndAlmanac_AreInTheMiddle_AndDontCoverTheBars(int width, int height)
         {
             var skills = new Rectangle(WindowLayout.Skills(width, height), new Point(WindowLayout.SkillsWidth, WindowLayout.SkillsHeight));
+            var almanac = new Rectangle(WindowLayout.Almanac(width, height), new Point(WindowLayout.AlmanacWidth, WindowLayout.AlmanacHeight));
 
-            Assert.True(new Rectangle(0, 0, width, height - WindowLayout.BottomBarsHeight).Contains(skills));
-            Assert.Equal(width / 2, skills.Center.X);
+            Assert.All(new[] { skills, almanac }, window =>
+            {
+                Assert.True(new Rectangle(0, 0, width, height - WindowLayout.BottomBarsHeight).Contains(window));
+                Assert.Equal(width / 2, window.Center.X);
+            });
         }
 
         [Theory]

@@ -69,6 +69,9 @@ namespace TileMaster.Map
         /// <summary>How many of the buildings of the caves have a light still burning, which is seen from afar, from 0 to 1.</summary>
         private const double LightChance = 0.6;
 
+        /// <summary>How many of the lights of the dungeons are still burning, from 0 to 1. The rest of the places stay dark.</summary>
+        private const double DungeonLightChance = 0.4;
+
         /// <summary>The lights they can have, all of them as likely.</summary>
         private static readonly Items[] Lights = { Items.Torch, Items.Lantern };
 
@@ -309,7 +312,7 @@ namespace TileMaster.Map
                 {
                     var tile = map.GetTileAt(x, y);
                     if (tile == null || tile.Water > 0 || tile.PlacedItem != null || tile.MultiTileOffset != Point.Zero) return false;
-                    if (WorldGeneration.Geode.IsQuartz(tile.TileId)) return false; // geodes are left untouched
+                    if (WorldGeneration.Geode.IsQuartz(tile.TileId) || tile.TileId == (int)TileType.DungeonBrick) return false; // geodes and dungeons are left untouched
                     if (FallingBlockManager.Falls(tile.TileId) || tile.TileId == (int)TileType.FungalGrass) return false;
                 }
             }
@@ -433,6 +436,32 @@ namespace TileMaster.Map
                     var tile = map.GetTileAt(x, y);
                     int rootSide = SpikeAutotile.GetRootSide(tile?.TileId);
                     if (rootSide != 0 && !SpikeAutotile.CanHold(map.GetTileAt(x, y + rootSide), rootSide)) map.SetTileAsAir(tile);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Puts the chests and the lights into the dungeons. Must be called at the same time as <see cref="GenerateUnderground"/>.
+        /// </summary>
+        /// <param name="addBackground">Called with the chunks where something is placed, which must have their background after it.</param>
+        public static void FurnishDungeons(Map map, Random random, IEnumerable<WorldGeneration.Dungeon> dungeons, Action<Chunk> addBackground = null)
+        {
+            bool Place(Point place, Items item)
+            {
+                AddBackgrounds(map, new Rectangle(place.X, place.Y, 1, 1), addBackground);
+                var target = map.GetTileAt(place.X, place.Y);
+                return map.PlaceItem(target.ChunkId, target.GlobalId, Global.ReferenceItems[(int)item]);
+            }
+
+            foreach (var dungeon in dungeons)
+            {
+                foreach (var chest in dungeon.Chests)
+                {
+                    if (Place(chest, Items.Chest)) FillChest(map.containers.GetContainer(map.GetTileAt(chest.X, chest.Y).ContainerId.Value), map.GetLayer(chest.Y), random);
+                }
+                foreach (var light in dungeon.Lights)
+                {
+                    if (random.NextDouble() < DungeonLightChance) Place(light, Lights[random.Next(Lights.Length)]);
                 }
             }
         }

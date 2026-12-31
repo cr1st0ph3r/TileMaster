@@ -90,7 +90,8 @@ namespace TileMaster.Helper
             [TileType.AshTrunk] = new Color(80, 46, 38),
             [TileType.AshLeaf] = new Color(255, 140, 50),
             [TileType.AshWoodBlock] = new Color(150, 138, 131),
-            [TileType.BasaltBrick] = new Color(130, 36, 30)
+            [TileType.BasaltBrick] = new Color(130, 36, 30),
+            [TileType.DungeonBrick] = new Color(20, 80, 110)
         };
 
         private static Color GetMapColor(CollisionTile tile) => GetMapColor(tile.IsLava ? (int)TileType.Lava : tile.Water > 0 ? (int)TileType.Water : tile.TileId);

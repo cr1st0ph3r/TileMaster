@@ -2005,5 +2005,49 @@
     "Name": "BasaltBrickSlope3",
     "X": 1,
     "Y": 60
+  },
+  {
+    "Id": 318,
+    "Name": "DungeonBrick1",
+    "X": 0,
+    "Y": 71,
+    "Alt": [ 318, 318, 318, 319, 320 ]
+  },
+  {
+    "Id": 319,
+    "Name": "DungeonBrick2",
+    "X": 1,
+    "Y": 71
+  },
+  {
+    "Id": 320,
+    "Name": "DungeonBrick3",
+    "X": 2,
+    "Y": 71
+  },
+  {
+    "Id": 321,
+    "Name": "DungeonBrickSlope",
+    "X": 2,
+    "Y": 60,
+    "Alt": [ 321, 322, 323, 324 ]
+  },
+  {
+    "Id": 322,
+    "Name": "DungeonBrickSlope1",
+    "X": 3,
+    "Y": 60
+  },
+  {
+    "Id": 323,
+    "Name": "DungeonBrickSlope2",
+    "X": 4,
+    "Y": 60
+  },
+  {
+    "Id": 324,
+    "Name": "DungeonBrickSlope3",
+    "X": 5,
+    "Y": 60
   }
 ]

@@ -24,10 +24,10 @@ namespace TileMaster.Map
         /// <summary>The least fungal grass around a place that makes it the fungal biome. Mud alone is found anywhere.</summary>
         public const int MinFungalGrass = 10;
 
-        /// <summary>The same as <see cref="GetBiome"/>, but null in the caves, also in the fungal biome, the geodes and the underworld.</summary>
+        /// <summary>The same as <see cref="GetBiome"/>, but null in the caves, also in the fungal biome, the geodes, the underworld and the dungeon.</summary>
         public static Biome? GetSurfaceBiome(Map map, int x, int y) => map.GetLayer(y) == Layer.Surface ? GetBiome(map, x, y) : null;
 
-        /// <returns>The biome, or null in the sky and where nothing tells of one. The fungal one, the geodes and the underworld are only below the surface layer, the void anywhere under the sky, and the others only on the surface layer.</returns>
+        /// <returns>The biome, or null in the sky and where nothing tells of one. The fungal one, the geodes, the underworld and the dungeon, which only its background tells, are only below the surface layer, the void anywhere under the sky, and the others only on the surface layer.</returns>
         public static Biome? GetBiome(Map map, int x, int y)
         {
             var layer = map.GetLayer(y);
@@ -37,6 +37,7 @@ namespace TileMaster.Map
             if (wall == TileType.Quartz) return Biome.Geode;
             if (wall == TileType.VoidDirt) return Biome.Void;
             if (wall == TileType.Ash) return Biome.Underworld;
+            if (wall == TileType.DungeonBrick) return Biome.Dungeon;
 
             var counts = new Dictionary<TileType, int>();
             var mostCommon = TileType.Air;

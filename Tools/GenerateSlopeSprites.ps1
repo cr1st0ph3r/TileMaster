@@ -47,7 +47,8 @@ $blocks = @(
     @{ Name = 'Amethyst'; X = 0; Y = 65; Trim = (New-Color 230 204 252) },
     @{ Name = 'Citrine'; X = 0; Y = 66; Trim = (New-Color 255 236 176) },
     @{ Name = 'Basalt'; X = 0; Y = 69; Trim = (New-Color 98 86 88) },
-    @{ Name = 'BasaltBrick'; X = 5; Y = 70; Trim = (New-Color 116 98 98) })
+    @{ Name = 'BasaltBrick'; X = 5; Y = 70; Trim = (New-Color 116 98 98) },
+    @{ Name = 'DungeonBrick'; X = 0; Y = 71; Trim = (New-Color 104 142 152) })
 
 # The slope as it is seen: 0 is /, 1 is \, 2 and 3 are the same upside down
 function Get-Slope($atlas, $block, [int]$rotation) {

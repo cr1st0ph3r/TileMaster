@@ -125,6 +125,30 @@ Crystal trees grow on the platform and the islands (`TreeShape.Crystal`, `WorldD
 - **Sprites**: `Tools/GenerateQuartzSprites.ps1` draws the blocks, the seed, the sapling and their icons, and `Tools/GenerateSlopeSprites.ps1`, run after it, the slopes. `Tools/GenerateQuartzGuardianSprites.ps1` draws the guardian and its shard.
 - **New color**: add its block like any other (see [World Generation](world-generation.md#world-generation)), with its colors in `GenerateQuartzSprites.ps1`, and to `Geode.Colors`, `BiomeFinder.GetGround` and `MossPocketPass`. Its trees need a crystal in `TileType`, `Data/Tiles.json` (with its light), `ImageHelper.MapColors` and `ExploredMap.BlockColors`, and in `TreeSpecies.Crystals` (in the order of `Geode.Colors`), `TreeSpecies.IsLeaf`, `TreeAutotile.CrystalTypes` and `GetPalette`, and `SoundManager.GetHitSound`.
 
+## The dungeon
+
+A dungeon is a maze of rooms of dungeon brick, sealed in the rock between the dirt and the underworld. Every new world has one where there is room, and big worlds two (`DungeonSitePass`). It has no entrance, and no cave leads to it. The only way in is to dig through its walls, at least four tiles thick, and dungeon brick needs the [iron pickaxe](blocks.md#mining) or a better one, and withstands bombs. Worlds made before it was added have none.
+
+No two are the same. They are put together from prefabs, pieces with openings that fit each other (`DungeonPrefab`):
+
+| Prefab | What it is |
+|---|---|
+| Great hall | The biggest room, with balconies. Every dungeon starts with one in the middle |
+| Hall, gallery, tower, chamber | Rooms of all sizes, some with ways up or down |
+| Library, crypt, treasury, cellar | Rooms that can have a chest. The cellar is always the end of the way |
+| Corridor, stairs, shaft | The passages between rooms, of any length. Shafts have platforms to climb |
+
+`DungeonPlanner` joins one after another to the openings of those already there, mostly a passage after a room and a room after a passage, also mirrored, until no more fit in the ellipse of the dungeon. Then it links openings that face each other, so there is often more than one way around, walls up the ones that are left, and removes passages that lead nowhere. All rooms can be reached on foot from any other. `DungeonPass` builds it all, with a background of the same brick.
+
+Up to a third of the rooms have a chest, first those at the end of the way, with the loot of its depth (see [Structures](world-generation.md#structures)). Some torches and lanterns still burn (`StructureGenerator.FurnishDungeons`), and there are bones and cobwebs. There is no water, lava or moss.
+
+For `BiomeFinder` a place with dungeon brick behind it is the dungeon. No mob appears there yet, as those from elsewhere keep out like in the void and the underworld: a mob with `"Biome": "Dungeon"` in its `Spawn` rule would. It has no music of its own.
+
+Dungeon brick can be taken and placed elsewhere, also in the background, and made into [slopes](blocks.md#slopes). There is no recipe for it.
+
+- **New room**: draw it in `DungeonPrefab.Rooms`, whose summary explains the characters and how to place the openings and the platforms. The tests check that it is well made and can be crossed on foot.
+- **Sprites**: `Tools/GenerateDungeonSprites.ps1` draws the brick and its icon, and `Tools/GenerateSlopeSprites.ps1`, run after it, its slopes.
+
 ## Landscapes
 
 The forest, the tundra forest, the desert and the void each have a landscape behind the surface, in three layers: `Hills_Back`, `Hills_Middle` and `Hills_Front`. It fades into the next one when the player changes biome (`SceneryFade`), while the sky and the clouds stay the same. Caves and the sky keep the last one.

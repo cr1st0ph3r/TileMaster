@@ -391,3 +391,6 @@
 			Add three scrolls for rings, made at the enchanting table: wrath gives damage with any weapon, vitality more health, and prospecting makes the ores nearby glow.
 			Wearing the whole void armor now changes the player: the eyes glow, a purple edge pulses around the body, dark wisps rise from it, and it gives off a faint purple light.
 			Add wooden boots and gloves, and cactus gloves, made at the crafting table. The bonus of the cactus armor now also needs the gloves.
+			Add the mob almanac, opened with the L key or the button at the top. After defeating 50 enemies of a kind, or a boss once, it tells all about them: their stats, where they appear, and what they drop with the chances.
+			Add the dungeon: a maze of halls, chambers, stairs and corridors deep in the rock of new worlds, with chests, and different in each of them. It has no entrance, and its brick needs at least an iron pickaxe.
+			The Explorer achievement now also needs a visit to the dungeon.

@@ -2,6 +2,7 @@
   {
     "Id": 0,
     "Name": "Slime",
+    "Description": "The most common creature of the surface. It has no bones, no brain and no idea why you are hitting it.",
     "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 100,
@@ -53,6 +54,7 @@
   {
     "Id": 2,
     "Name": "Zombie",
+    "Description": "It comes out at night and wants to come in. Close the door.",
     "Family": "Zombie",
     "Movement": "Walk",
     "MoveSpeed": 90,
@@ -93,6 +95,7 @@
   {
     "Id": 3,
     "Name": "Green Slime",
+    "Description": "Quicker than its blue cousin. The seeds inside it are from its last meal, or perhaps its last home.",
     "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 130,
@@ -127,6 +130,7 @@
   {
     "Id": 4,
     "Name": "Red Slime",
+    "Description": "Always in a hurry and always angry. The torches it swallows may have something to do with it.",
     "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 170,
@@ -160,6 +164,7 @@
   {
     "Id": 5,
     "Name": "Purple Slime",
+    "Description": "Rare, heavy and hard to impress. It jumps higher than anything without legs should.",
     "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 140,
@@ -194,6 +199,7 @@
   {
     "Id": 6,
     "Name": "Sand Slime",
+    "Description": "It rolled in the sand until the sand stayed. Its coarse skin wears armor down.",
     "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 120,
@@ -231,6 +237,7 @@
   {
     "Id": 7,
     "Name": "Ice Slime",
+    "Description": "Cold to the touch, so avoid the touch. It would melt if it ever left the tundra.",
     "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 110,
@@ -267,6 +274,7 @@
   {
     "Id": 8,
     "Name": "Miner Zombie",
+    "Description": "Its shift ended long ago, but nobody told it. The lamp on its helmet still works.",
     "Family": "Zombie",
     "Movement": "Walk",
     "MoveSpeed": 90,
@@ -304,6 +312,7 @@
   {
     "Id": 9,
     "Name": "Fungal Zombie",
+    "Description": "The mushrooms do most of the thinking now. It is an improvement.",
     "Family": "Zombie",
     "Movement": "Walk",
     "MoveSpeed": 80,
@@ -338,6 +347,7 @@
   {
     "Id": 10,
     "Name": "Fungal Slime",
+    "Description": "Half slime, half mushroom. Neither half likes visitors.",
     "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 120,
@@ -392,6 +402,7 @@
   {
     "Id": 12,
     "Name": "Frozen Zombie",
+    "Description": "Slow and stiff, but its cold hands slow you down as well.",
     "Family": "Zombie",
     "Movement": "Walk",
     "MoveSpeed": 75,
@@ -429,6 +440,7 @@
   {
     "Id": 13,
     "Name": "Evil Snowman",
+    "Description": "Somebody built it, gave it a smile and left it out in the cold. It has been practicing its aim since then.",
     "Movement": "Walk",
     "MoveSpeed": 65,
     "WalkFrames": 4,
@@ -472,6 +484,7 @@
   {
     "Id": 14,
     "Name": "Cave Bat",
+    "Description": "It sleeps hanging from ceilings and branches. Wake it up and it never sits still again.",
     "Movement": "Fly",
     "MoveSpeed": 170,
     "WalkFrames": 4,
@@ -503,6 +516,7 @@
   {
     "Id": 15,
     "Name": "Fungal Bat",
+    "Description": "The mushroom on its head is not a hat. Do not ask about it.",
     "Movement": "Fly",
     "MoveSpeed": 160,
     "WalkFrames": 4,
@@ -535,6 +549,7 @@
   {
     "Id": 16,
     "Name": "Void Slime",
+    "Description": "What is left of a slime when the light has gone out of it. It hits far harder than it looks.",
     "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 170,
@@ -569,6 +584,7 @@
   {
     "Id": 17,
     "Name": "Void Zombie",
+    "Description": "It walked into the void and something else walked out. The strongest of its kind.",
     "Family": "Zombie",
     "Movement": "Walk",
     "MoveSpeed": 110,
@@ -603,6 +619,7 @@
   {
     "Id": 18,
     "Name": "Void Bat",
+    "Description": "You hear the wings before you see it, and usually that is too late.",
     "Movement": "Fly",
     "MoveSpeed": 210,
     "WalkFrames": 4,
@@ -633,6 +650,7 @@
   {
     "Id": 19,
     "Name": "Quartz Slime",
+    "Description": "It swallowed so many crystals that it became one. Very pretty, and very sharp.",
     "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 130,
@@ -670,6 +688,7 @@
   {
     "Id": 20,
     "Name": "Quartz Guardian",
+    "Description": "Older than the geode around it. It guards the crystals, and throws them at those who come for them.",
     "Movement": "Walk",
     "MoveSpeed": 75,
     "JumpVelocity": 420,
@@ -721,6 +740,7 @@
   {
     "Id": 21,
     "Name": "Raincoat Zombie",
+    "Description": "It never goes out without its raincoat, nor without the rain. Mother would be proud.",
     "Family": "Zombie",
     "Movement": "Walk",
     "MoveSpeed": 100,
@@ -757,6 +777,7 @@
   {
     "Id": 22,
     "Name": "Giant Slime",
+    "Description": "Four times the slime. When it is in trouble it calls its children, who were inside it all along.",
     "Family": "Slime",
     "IsBoss": true,
     "Movement": "Hop",
@@ -795,6 +816,7 @@
   {
     "Id": 23,
     "Name": "Lava Slime",
+    "Description": "It bathes in lava and is happy to share the warmth.",
     "Family": "Slime",
     "Movement": "Hop",
     "MoveSpeed": 160,
@@ -831,6 +853,7 @@
   {
     "Id": 24,
     "Name": "Lava Zombie",
+    "Description": "Well done on the outside, and still hungry on the inside.",
     "Family": "Zombie",
     "Movement": "Walk",
     "MoveSpeed": 105,
@@ -867,6 +890,7 @@
   {
     "Id": 25,
     "Name": "Lava Bat",
+    "Description": "A spark with wings. It sets on fire whatever it bumps into.",
     "Movement": "Fly",
     "MoveSpeed": 200,
     "WalkFrames": 4,

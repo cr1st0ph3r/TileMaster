@@ -333,6 +333,11 @@ namespace TileMaster
             mobManager = new MobManager(map, player, Content) { Difficulty = Settings.Difficulty };
             mobManager.SoundMade += (mob, sound) => soundManager.PlayAt(sound, mob.GetRectangle().Center.ToVector2(), player.GetRectangle().Center.ToVector2());
             mobManager.MobDamaged += ShowDamage;
+            mobManager.AddedToAlmanac += mob =>
+            {
+                _mainPanel.AchievementToast.Add($"New in the almanac: {mob.Name}", "Press L to read all about it");
+                soundManager.Play(Sound.LevelUp);
+            };
             projectiles = new ProjectileManager(map, player, mobManager.Mobs);
             projectiles.Shot += weapon =>
             {
@@ -565,6 +570,7 @@ namespace TileMaster
             _mainPanel.HealthBar.SetLevel(player.Level, player.Experience);
             _mainPanel.ManaBar.SetMana(player.Mana, player.MaxMana);
             _mainPanel.UpdateSkills(player);
+            _mainPanel.UpdateAlmanac(player, Settings.Difficulty, gameTime);
             _mainPanel.EffectBar.SetEffects(player.Effects);
             _mainPanel.AchievementToast.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
             rainManager.Update(gameTime, camera.VisibleArea, map.weather.RainAmount);
@@ -953,6 +959,10 @@ namespace TileMaster
             {
                 if (player.HasSkillTrees) _mainPanel.ToggleSkills();
                 else LogMessage($"Skills can be learned from level {SkillRules.UnlockLevel} on", Color.Yellow);
+            }
+            else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.L) && _lastKeyboardState.IsKeyUp(Keys.L))
+            {
+                _mainPanel.ToggleAlmanac();
             }
             else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.Q) && _lastKeyboardState.IsKeyUp(Keys.Q))
             {

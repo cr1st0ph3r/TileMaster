@@ -41,18 +41,18 @@ namespace TileMaster.WorldGeneration
         /// more than <see cref="MaxDetour"/> away from the target, and less the closer it gets.
         /// It also stays inside the border of the map, where a stretch that can't be carved would cut it in two.
         /// </summary>
-        /// <param name="aroundGeodes">Whether it goes around the geodes in its way, and ends next to the one its target is in.</param>
-        public static void Tunnel(WorldGenContext context, float x, float y, float targetX, float targetY, float minRadius, float maxRadius, int seed, Action<int, int> paint, bool aroundGeodes = true)
+        /// <param name="aroundEnclaves">Whether it goes around the geodes and dungeons in its way, and ends next to the one its target is in.</param>
+        public static void Tunnel(WorldGenContext context, float x, float y, float targetX, float targetY, float minRadius, float maxRadius, int seed, Action<int, int> paint, bool aroundEnclaves = true)
         {
             const int Margin = WorldGenContext.Border + 2;
             targetX = Math.Clamp(targetX, Margin, context.Width - 1 - Margin);
             targetY = Math.Clamp(targetY, 0, context.Height - 1 - Margin);
-            if (aroundGeodes)
+            if (aroundEnclaves)
             {
-                foreach (var geode in context.Geodes)
+                foreach (var enclave in context.Enclaves)
                 {
-                    geode.PushOut(ref x, ref y);
-                    geode.PushOut(ref targetX, ref targetY);
+                    enclave.PushOut(ref x, ref y);
+                    enclave.PushOut(ref targetX, ref targetY);
                 }
             }
 
@@ -69,9 +69,9 @@ namespace TileMaster.WorldGeneration
                 float angle = MathF.Atan2(dy, dx) + detour * Math.Min(1, distance / 25);
                 x += MathF.Cos(angle);
                 y += MathF.Sin(angle);
-                if (aroundGeodes)
+                if (aroundEnclaves)
                 {
-                    foreach (var geode in context.Geodes) geode.GoAround(ref x, ref y, targetX, targetY);
+                    foreach (var enclave in context.Enclaves) enclave.GoAround(ref x, ref y, targetX, targetY);
                 }
 
                 // the target is inside as well, so this never moves away from it

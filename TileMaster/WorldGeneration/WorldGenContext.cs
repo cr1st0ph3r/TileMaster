@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TileMaster.Entity.Enums;
 
 namespace TileMaster.WorldGeneration
@@ -57,6 +58,10 @@ namespace TileMaster.WorldGeneration
         public List<UnderworldCavern> UnderworldCaverns { get; } = new List<UnderworldCavern>();
         /// <summary>None of the caves open them, nor the rock right around them, see <see cref="Carve"/>.</summary>
         public List<Geode> Geodes { get; } = new List<Geode>();
+        /// <summary>Sealed like the geodes.</summary>
+        public List<Dungeon> Dungeons { get; } = new List<Dungeon>();
+        /// <summary>Everything that the caves keep out of.</summary>
+        public IEnumerable<Enclave> Enclaves => Geodes.Concat<Enclave>(Dungeons);
         /// <summary>Middle of each sealed air pocket with moss.</summary>
         public List<(int X, int Y)> MossPockets { get; } = new List<(int X, int Y)>();
         /// <summary>Columns where a cave opens to the surface.</summary>
@@ -88,13 +93,13 @@ namespace TileMaster.WorldGeneration
 
         public bool IsGround(int x, int y) => Contains(x, y) && y >= Surface[x];
 
-        /// <summary>Marks a tile as cave, unless it is on the border of the map, in the sky or next to a geode.</summary>
+        /// <summary>Marks a tile as cave, unless it is on the border of the map, in the sky, or in or next to a geode or a dungeon.</summary>
         public void Carve(int x, int y)
         {
             if (x < Border || x >= Width - Border || y >= Height - Border || !IsGround(x, y)) return;
-            foreach (var geode in Geodes)
+            foreach (var enclave in Enclaves)
             {
-                if (geode.Contains(x, y, Geode.Rind)) return;
+                if (enclave.Contains(x, y, Enclave.Rind)) return;
             }
             Caves[x, y] = true;
         }

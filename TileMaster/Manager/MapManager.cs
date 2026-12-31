@@ -366,6 +366,7 @@ namespace TileMaster.Manager
             }
             var underground = StructureGenerator.GenerateUnderground(map, random, AddMissingBackground);
             StructureGenerator.GenerateUnderworld(map, random, world.UnderworldCaverns.Select(cavern => cavern.Bounds), underground, AddMissingBackground);
+            StructureGenerator.FurnishDungeons(map, random, world.Dungeons, AddMissingBackground);
             var buildings = StructureGenerator.GetReservedAreas(underground);
 
             reportProgress?.Invoke("Planting trees");

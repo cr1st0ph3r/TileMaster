@@ -120,7 +120,7 @@ namespace TileMaster.UI
         }
 
         /// <summary>A name like "VoidFlames" as "void flames".</summary>
-        private static string ToWords(string name) => Regex.Replace(name, "(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant();
+        public static string ToWords(string name) => Regex.Replace(name, "(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant();
 
         /// <summary>What an item worn there is called.</summary>
         public static string GetName(EquipmentType type) => type switch

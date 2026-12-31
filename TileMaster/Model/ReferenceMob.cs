@@ -8,6 +8,8 @@ namespace TileMaster.Model
     {
         public int Id { get; set; }
         public string Name { get; set; }
+        /// <summary>What the almanac says about it, or null for nothing. See <see cref="MobAlmanac"/>.</summary>
+        public string Description { get; set; }
         public string Movement { get; set; }
         /// <summary>Whether it flies, and so needs no ground to appear on.</summary>
         [JsonIgnore]

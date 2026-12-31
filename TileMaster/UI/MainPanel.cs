@@ -29,6 +29,7 @@ namespace TileMaster.UI
         private readonly EnchantingWindow _enchantingWindow = new EnchantingWindow();
         private readonly BookWindow _bookWindow = new BookWindow();
         private readonly SkillWindow _skillWindow = new SkillWindow();
+        private readonly AlmanacWindow _almanacWindow;
         /// <summary>Where the placed item is that each window was opened from.</summary>
         private readonly Dictionary<Window, Point> _itemPositions = new Dictionary<Window, Point>();
         private readonly ItemInfoPanel _itemInfoPanel = new ItemInfoPanel();
@@ -48,12 +49,14 @@ namespace TileMaster.UI
         {
             _game = game;
             _debugWindow = new DebugWindow(game);
+            _almanacWindow = new AlmanacWindow(game.Content);
             BuildUI();
 
             _debugButton.PressedChanged += _button1_PressedChanged;
             _openInventoryButton.PressedChanged += _openInventoryButton_PressedChanged;
 
             _skillsButton.Click += (s, e) => ToggleSkills();
+            _almanacButton.Click += (s, e) => ToggleAlmanac();
 
             _startButton.Click += (s, e) => OpenWorldMenu();
             _quitButtonMenu.Click += (s, e) => QuitGame();
@@ -419,9 +422,29 @@ namespace TileMaster.UI
         /// <summary>Opens or closes the trees of skills. The player needs a level for them, see <see cref="Player.HasSkillTrees"/>.</summary>
         public void ToggleSkills()
         {
-            if (_skillWindow.Visible) _skillWindow.Close();
-            else _skillWindow.Show(Desktop, WindowLayout.Skills(Global.WindowWidth, Global.WindowHeight));
+            if (_skillWindow.Visible)
+            {
+                _skillWindow.Close();
+                return;
+            }
+            if (_almanacWindow.Visible) _almanacWindow.Close();
+            _skillWindow.Show(Desktop, WindowLayout.Skills(Global.WindowWidth, Global.WindowHeight));
         }
+
+        /// <summary>Opens or closes the almanac of enemies, in the place of the skills.</summary>
+        public void ToggleAlmanac()
+        {
+            if (_almanacWindow.Visible)
+            {
+                _almanacWindow.Close();
+                return;
+            }
+            if (_skillWindow.Visible) _skillWindow.Close();
+            _almanacWindow.Show(Desktop, WindowLayout.Almanac(Global.WindowWidth, Global.WindowHeight));
+        }
+
+        /// <summary>Call every frame.</summary>
+        public void UpdateAlmanac(Player player, Difficulty difficulty, GameTime gameTime) => _almanacWindow.Update(player, difficulty, gameTime);
 
         /// <summary>Updates the trees of skills and their button. Call every frame.</summary>
         public void UpdateSkills(Player player)
@@ -445,7 +468,7 @@ namespace TileMaster.UI
         public bool CloseAll()
         {
             bool anyOpen = _openInventoryButton.IsPressed || _debugButton.IsPressed || _craftingWindow.Visible
-                || _containerInventoryWindow.Visible || _stationWindow.Visible || _enchantingWindow.Visible || _bookWindow.Visible || _skillWindow.Visible || CommandBox.Visible || _worldMapPanel.Visible;
+                || _containerInventoryWindow.Visible || _stationWindow.Visible || _enchantingWindow.Visible || _bookWindow.Visible || _skillWindow.Visible || _almanacWindow.Visible || CommandBox.Visible || _worldMapPanel.Visible;
 
             // The windows of these two follow their buttons
             _openInventoryButton.IsPressed = false;
@@ -457,6 +480,7 @@ namespace TileMaster.UI
             if (_enchantingWindow.Visible) _enchantingWindow.Close();
             if (_bookWindow.Visible) _bookWindow.Close();
             if (_skillWindow.Visible) _skillWindow.Close();
+            if (_almanacWindow.Visible) _almanacWindow.Close();
             CloseWorldMap();
 
             if (CommandBox.Visible)

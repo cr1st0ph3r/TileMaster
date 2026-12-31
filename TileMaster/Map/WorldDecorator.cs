@@ -171,7 +171,7 @@ namespace TileMaster.Map
         private const int MaxCobwebSize = 3;
 
         /// <summary>
-        /// Hangs cobwebs in the corners between the ceilings and the walls of the caves of the underworld.
+        /// Hangs cobwebs in the corners between the ceilings and the walls of the caves of the underworld, and of the dungeons at any depth.
         /// Must be called after everything else that grows in the caves, which needs the room.
         /// </summary>
         /// <returns>The number of tiles with cobweb.</returns>
@@ -184,10 +184,11 @@ namespace TileMaster.Map
             int hung = 0;
             for (int y = 1; y < map.TilesHigh; y++)
             {
-                if (map.GetLayer(y) != Layer.Underworld) continue;
+                bool isUnderworld = map.GetLayer(y) == Layer.Underworld;
                 for (int x = 0; x < map.TilesWide; x++)
                 {
                     if (!IsOpen(map, x, y) || !IsWall(x, y - 1)) continue;
+                    if (!isUnderworld && map.GetTileAt(x, y - 1).TileId != (int)TileType.DungeonBrick) continue;
                     bool wallOnLeft = IsWall(x - 1, y);
                     if (!wallOnLeft && !IsWall(x + 1, y)) continue;
                     if (random.NextDouble() >= CobwebChance) continue;
@@ -445,7 +446,8 @@ namespace TileMaster.Map
                 {
                     // The ground under the open sky is for AddSlopes
                     if (y <= surface[x] || !IsFullBlock(map, x, y)) continue;
-                    if (!smooth[x] && !IsLoose(map.GetTileAt(x, y))) continue;
+                    // The stairs of the dungeons are always smooth
+                    if (!smooth[x] && !IsLoose(map.GetTileAt(x, y)) && map.GetTileAt(x, y).TileId != (int)TileType.DungeonBrick) continue;
                     if (GetCaveSlope(map, x, y) is not int rotation) continue;
                     if (isSurfaceLayer && reserved?[x] == true) continue;
                     if (buildings?.Any(area => area.Contains(x, y)) == true) continue;
@@ -584,7 +586,9 @@ namespace TileMaster.Map
                        // Nor do stones of another color belong in the geodes, the void and the underworld
                        !WorldGeneration.Geode.IsQuartz(tile.TileId) &&
                        (TileType)tile.TileId is not (TileType.VoidDirt or TileType.VoidStone or TileType.VoidGranite or TileType.VoidOre or TileType.VoidGrass
-                           or TileType.Ash or TileType.Basalt or TileType.AshGrass);
+                           or TileType.Ash or TileType.Basalt or TileType.AshGrass
+                           // Nor in the rooms of the dungeon, which were built
+                           or TileType.DungeonBrick);
             }
             return false; // Out of bounds is not solid for attachment purposes usually
         }

@@ -103,6 +103,7 @@
         AshTrunk = 97,
         AshLeaf = 98,
         AshWoodBlock = 99,
-        BasaltBrick = 100
+        BasaltBrick = 100,
+        DungeonBrick = 101
     }
 }

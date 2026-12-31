@@ -127,7 +127,8 @@ namespace TileMaster.Map
             [TileType.AshTrunk] = new Color(66, 46, 42),
             [TileType.AshLeaf] = new Color(222, 96, 34),
             [TileType.AshWoodBlock] = new Color(118, 107, 103),
-            [TileType.BasaltBrick] = new Color(96, 44, 36)
+            [TileType.BasaltBrick] = new Color(96, 44, 36),
+            [TileType.DungeonBrick] = new Color(44, 78, 92)
         };
 
         /// <summary>The color of every possible cell.</summary>

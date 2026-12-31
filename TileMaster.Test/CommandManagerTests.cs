@@ -44,6 +44,21 @@ namespace TileMaster.Test
             Assert.Equal(0, new CraftingManager().GetTotalItemQuantity(_player, (int)Items.Stone));
         }
 
+        [Theory]
+        [InlineData("set defeated 2 50", 50, 0)]
+        [InlineData("set defeated all 7", 7, 7)]
+        [InlineData("set defeated 999 50", 0, 0)]
+        [InlineData("set defeated 2", 0, 0)]
+        [InlineData("set defeated 2 -1", 0, 0)]
+        public void SetDefeated_ChangesHowManyWereDefeated(string command, int zombies, int slimes)
+        {
+            _commands.Run(command, Cursor);
+
+            Assert.Equal(zombies, _player.Records.Defeated.GetValueOrDefault((int)Mobs.Zombie));
+            Assert.Equal(slimes, _player.Records.Defeated.GetValueOrDefault((int)Mobs.Slime));
+            Assert.Single(_messages);
+        }
+
         [Fact]
         public void AddTile_ChangesTheTile()
         {

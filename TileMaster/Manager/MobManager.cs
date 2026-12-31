@@ -107,6 +107,9 @@ namespace TileMaster.Manager
         /// <summary>Raised when one of the mobs loses health, see <see cref="Entity.Entity.Damaged"/>.</summary>
         public event Action<Entity.Entity, int> MobDamaged;
 
+        /// <summary>Raised with the enemy whose defeat was the last one the player needed to know all about its kind, see <see cref="MobAlmanac"/>.</summary>
+        public event Action<Mob> AddedToAlmanac;
+
         /// <param name="content">Where the sprites are loaded from, or null to run without graphics.</param>
         public MobManager(Map.Map map, Player player, ContentManager content, Random random = null)
         {
@@ -178,6 +181,7 @@ namespace TileMaster.Manager
                     {
                         player.AddExperience(LevelRules.GetExperience(mob, player.Level));
                         player.Records.AddDefeat(mob.ReferenceId);
+                        if (mob.MobType == MobType.Enemy && player.Records.Defeated[mob.ReferenceId] == MobAlmanac.GetDefeatsNeeded(mob.IsBoss)) AddedToAlmanac?.Invoke(mob);
                     }
                     map.Notify($"{mob.Name} defeated", Color.OrangeRed, 1.7f);
                     continue;
@@ -611,7 +615,7 @@ namespace TileMaster.Manager
             return false;
         }
 
-        /// <summary>Whether a mob belongs to the biome of a tile, or to that of the player if its rule says so. Those without a biome belong everywhere but in the void and the underworld, which only have their own.</summary>
+        /// <summary>Whether a mob belongs to the biome of a tile, or to that of the player if its rule says so. Those without a biome belong everywhere but in the void, the underworld and the dungeon, which only have their own.</summary>
         private bool IsAtHome(ReferenceMob reference, int x, int y)
         {
             if (reference.Spawn.UsesPlayerBiome && player != null)
@@ -620,7 +624,7 @@ namespace TileMaster.Manager
                 (x, y) = ((int)place.X / Global.TileSize, (int)place.Y / Global.TileSize);
             }
             var biome = Map.BiomeFinder.GetBiome(map, x, y);
-            return reference.Spawn.Biome is Biome home ? biome == home : biome is not (Biome.Void or Biome.Underworld);
+            return reference.Spawn.Biome is Biome home ? biome == home : biome is not (Biome.Void or Biome.Underworld or Biome.Dungeon);
         }
 
         /// <summary>Whether a mob fits in <paramref name="bounds"/> (world pixels), standing on a block, out of the water and of cacti, and in the dark.</summary>

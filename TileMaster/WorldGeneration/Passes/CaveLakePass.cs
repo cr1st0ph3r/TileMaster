@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace TileMaster.WorldGeneration.Passes
 {
@@ -39,7 +40,7 @@ namespace TileMaster.WorldGeneration.Passes
 
         private static void Fill(WorldGenContext context, int x, int y, int maxDepth, int maxSize)
         {
-            if (context.Geodes.Exists(geode => geode.Contains(x, y))) return; // they have their own
+            if (context.Enclaves.Any(enclave => enclave.Contains(x, y))) return; // geodes have their own, and dungeons are dry
 
             var lake = Lake.FindDeepest(context, x, y, maxDepth, maxSize);
             if (lake == null || lake.Tiles.Count < MinSize) return;

@@ -13,6 +13,8 @@ namespace TileMaster.Entity.Enums
         /// <summary>The inside of a geode, of any color. Only underground.</summary>
         Geode = 5,
         /// <summary>The caverns of ash and fire at the very bottom of the world. Not the same as <see cref="Layer.Underworld"/>, which is all of the depths.</summary>
-        Underworld = 6
+        Underworld = 6,
+        /// <summary>The sealed rooms of dungeon brick in the rock. Only underground.</summary>
+        Dungeon = 7
     }
 }

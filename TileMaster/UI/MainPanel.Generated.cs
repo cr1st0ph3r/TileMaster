@@ -28,6 +28,8 @@ namespace TileMaster.UI
             // Its text is set while playing
             _skillsButton = new Button { Content = new Label(), Visible = false };
 
+            _almanacButton = new Button { Content = new Label { Text = "Almanac" } };
+
             CommandBox = new TextBox();
             CommandBox.Visible = false;
             CommandBox.Top = 50;
@@ -65,6 +67,7 @@ namespace TileMaster.UI
             horizontalStackPanel1.Spacing = 8;
             horizontalStackPanel1.Widgets.Add(_debugButton);
             horizontalStackPanel1.Widgets.Add(_openInventoryButton);
+            horizontalStackPanel1.Widgets.Add(_almanacButton);
             horizontalStackPanel1.Widgets.Add(_skillsButton);
 
             HealthBar = new HealthBar();
@@ -147,6 +150,7 @@ namespace TileMaster.UI
         public ToggleButton _debugButton;  
         public static ToggleButton _openInventoryButton;
         private Button _skillsButton;
+        private Button _almanacButton;
         public Button _startButton;
         public Button _settingsButton;
         public Button _quitButtonMenu;

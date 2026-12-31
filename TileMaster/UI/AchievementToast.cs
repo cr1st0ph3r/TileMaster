@@ -8,7 +8,7 @@ using TileMaster.Model;
 
 namespace TileMaster.UI
 {
-    /// <summary>Tells the player about unlocked achievements, one after the other, at the top right corner and above the windows.</summary>
+    /// <summary>Tells the player about unlocked achievements and new entries of the almanac, one after the other, at the top right corner and above the windows.</summary>
     public class AchievementToast : VerticalStackPanel
     {
         private readonly Queue<Banner> _waiting = new Queue<Banner>();
@@ -33,7 +33,9 @@ namespace TileMaster.UI
         }
 
         public void Add(Achievement achievement) =>
-            _waiting.Enqueue(new Banner($"Achievement unlocked: {achievement.Name}", achievement.Description));
+            Add($"Achievement unlocked: {achievement.Name}", achievement.Description);
+
+        public void Add(string title, string description) => _waiting.Enqueue(new Banner(title, description));
 
         /// <summary>Forgets those of the last world.</summary>
         public void Clear()

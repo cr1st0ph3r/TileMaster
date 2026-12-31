@@ -27,8 +27,6 @@ namespace TileMaster.WorldGeneration.Passes
 
         /// <summary>Tiles kept between a geode and other biomes, the fungal chambers, the lava and the edges of the map.</summary>
         private const int Margin = 14;
-        /// <summary>Tiles between two of them.</summary>
-        private const int Spacing = 30;
 
         public void Apply(WorldGenContext context, Random random)
         {
@@ -58,11 +56,8 @@ namespace TileMaster.WorldGeneration.Passes
 
         private static bool IsSuitable(WorldGenContext context, List<Geode> geodes, Geode geode)
         {
-            bool IsClose(int x, int y, int radiusX, int radiusY, int gap) =>
-                Math.Abs(x - geode.X) < radiusX + geode.RadiusX + gap && Math.Abs(y - geode.Y) < radiusY + geode.RadiusY + gap;
-
-            if (geodes.Exists(other => IsClose(other.X, other.Y, other.RadiusX, other.RadiusY, Spacing))) return false;
-            if (context.FungalCaverns.Exists(chamber => IsClose(chamber.X, chamber.Y, chamber.RadiusX, chamber.RadiusY, Margin))) return false;
+            if (geodes.Exists(other => geode.IsClose(other.X, other.Y, other.RadiusX, other.RadiusY, Enclave.Spacing))) return false;
+            if (context.FungalCaverns.Exists(chamber => geode.IsClose(chamber.X, chamber.Y, chamber.RadiusX, chamber.RadiusY, Margin))) return false;
 
             for (int x = geode.X - geode.RadiusX - Margin; x <= geode.X + geode.RadiusX + Margin; x += 4)
             {

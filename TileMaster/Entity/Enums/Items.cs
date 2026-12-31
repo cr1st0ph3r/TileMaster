@@ -186,5 +186,6 @@
         WoodenBoots = 181,
         WoodenGloves = 182,
         CactusGloves = 183,
+        DungeonBrick = 184,
     }
 }

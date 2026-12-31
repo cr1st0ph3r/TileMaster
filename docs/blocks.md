@@ -24,7 +24,7 @@ Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which brea
 | 4 | up to 80 | Granite, stone and sandstone bricks, ipe trunks, quartz of any color |
 | 5 | up to 100 | Void stone, basalt bricks, leaves of the void and ash trees |
 | 6 | up to 120 | Basalt |
-| 7 | up to 140 | Void granite |
+| 7 | up to 140 | Void granite, dungeon brick |
 | 20 | up to 400 | Trunks of the ash trees |
 | 25 | up to 500 | Trunks of the void trees |
 
@@ -40,6 +40,8 @@ Ores have to be mined in order, each with at least the pickaxe of the metal befo
 | Void | 140 | Iron | 3 |
 
 The rule is `RequiredToolPower` in `Tiles.json`, the least `ToolPower` that can mine the block. It also counts for ores that the player placed, but not for those in the background, which the hammer removes. Pickaxes found in chests skip steps.
+
+The brick of [the dungeon](biomes.md#the-dungeon) follows the same rule: it needs the iron pickaxe, which breaks it with 3 blows. Bombs do nothing to it.
 
 [Bombs](equipment-and-combat.md#bombs) break blocks too: the hardness says how far they dig, and `RequiredToolPower` which ores withstand them.
 

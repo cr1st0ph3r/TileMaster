@@ -4,14 +4,15 @@ The passes that build a world, and what is put in it afterwards.
 
 ## World Generation
 
-A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, tundra forest, the void, clay and mud patches, fungal chambers, the places of the geodes, the caverns of the underworld, the other caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, geodes, surface lakes, the lava of the underworld, lava lakes, cave lakes, the lava lakes of the void, the beds of the ones under the open sky, fungal caves, ores, grass, moss pockets, the sandstone that holds the sand over caves and the openings in the walls of large caverns. The same seed always gives the same blocks, caves and lakes.
+A world is built by the passes listed in `WorldGeneration/WorldGenerator.cs`, in order: terrain, rock layer, desert, dirt and rock patches, tundra forest, the void, clay and mud patches, fungal chambers, the places of the geodes and of the dungeons, the caverns of the underworld, the other caverns, tunnels, fissures, burrows, surface entrances, cave smoothing and carving, geodes, dungeons, surface lakes, the lava of the underworld, lava lakes, cave lakes, the lava lakes of the void, the beds of the ones under the open sky, fungal caves, ores, grass, moss pockets, the sandstone that holds the sand over caves and the openings in the walls of large caverns. The same seed always gives the same blocks, caves and lakes.
 
 - **New block or ore**: add it to `TileType` and `Data/Tiles.json`, then add a rule to `WorldGenRules` saying which blocks it replaces, in which layers, how often and how large. A color in `ImageHelper.MapColors` makes it show in `GeneratedMap.png`, the image that debug builds save in the folder of the game when a world is created, and one in `ExploredMap.BlockColors` in the map of the player.
 - **New kind of feature**: implement `IWorldGenPass` and add it to `WorldGenerator.CreateDefaultPasses`. Passes that open caves draw with `WorldGenContext.Carve` and go before the smoothing pass.
+- **New sealed place**, that no cave may open: derive it from `Enclave`, like `Geode` and `Dungeon`, and add it to `WorldGenContext.Enclaves`. Caves, tunnels and lakes then keep out of it. Leave `Enclave.Spacing` between any two of them.
 
 ## Slopes
 
-Many steps of one tile in the ground of new worlds are [slopes](blocks.md#slopes), in stretches of 20 to 60 tiles that alternate with others that stay blocky. Sand, snow, clay and mud are always smooth. The surface has them (`WorldDecorator.AddSlopes`), and so do the floors and ceilings of the caves and moss pockets (`WorldDecorator.AddCaveSlopes`). Higher steps stay as they are, and so do blocks that hold a tree, a stalactite or a stalagmite, those of buildings, and steps in the floor under a ceiling too low to walk up them. Worlds made before cave slopes were added only have those of the surface.
+Many steps of one tile in the ground of new worlds are [slopes](blocks.md#slopes), in stretches of 20 to 60 tiles that alternate with others that stay blocky. Sand, snow, clay and mud are always smooth. The surface has them (`WorldDecorator.AddSlopes`), and so do the floors and ceilings of the caves and moss pockets (`WorldDecorator.AddCaveSlopes`). Higher steps stay as they are, and so do blocks that hold a tree, a stalactite or a stalagmite, those of buildings, and steps in the floor under a ceiling too low to walk up them. The steps of [the dungeon](biomes.md#the-dungeon) are always smooth. Worlds made before cave slopes were added only have those of the surface.
 
 ## Structures
 
@@ -49,7 +50,7 @@ Rocks, bones, crystals and the like lie on the ground of new worlds only to be l
 | Dead wood | grass | the surface |
 | Sandstone rocks | sand and sandstone | everywhere |
 | Ice rocks | snow and ice | everywhere |
-| Bones | sand and sandstone; stone, dirt, granite, ash and basalt only in the caves | everywhere |
+| Bones | sand and sandstone; stone, dirt, granite, ash, basalt and dungeon brick only in the caves | everywhere |
 | Rubble, granite rubble | stone and dirt, granite | everywhere |
 | Relics of miners | stone and dirt | the caverns and the underground |
 | Crystals | stone and granite | the underground and the underworld |

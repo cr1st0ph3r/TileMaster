@@ -4,7 +4,7 @@ using TileMaster.Entity.Enums;
 
 namespace TileMaster.Model
 {
-    /// <summary>What the player has done in a world, for the <see cref="Achievement"/>s. Saved with the player as it is.</summary>
+    /// <summary>What the player has done in a world, for the <see cref="Achievement"/>s and the <see cref="MobAlmanac"/>. Saved with the player as it is.</summary>
     public class PlayerRecords
     {
         /// <summary>How many mobs of each kind the player defeated, by <see cref="ReferenceMob.Id"/>.</summary>

@@ -55,7 +55,7 @@ namespace TileMaster.Manager
         {
             if (commandParts.Length < 2)
             {
-                _map.Notify("Usage: set <tile|time|weather|level> <value>", Color.Red);
+                _map.Notify("Usage: set <tile|time|weather|level|defeated> <value>", Color.Red);
                 return;
             }
 
@@ -87,6 +87,10 @@ namespace TileMaster.Manager
                     _map.Notify($"Usage: set level <1 to {LevelRules.MaxLevel}>", Color.Red);
                 }
             }
+            else if (commandParts[0] == "defeated")
+            {
+                SetDefeated(commandParts.Skip(1).ToArray());
+            }
             else if (commandParts[0] == "weather")
             {
                 if (Enum.TryParse(commandParts[1], ignoreCase: true, out Weather weather) && Enum.IsDefined(weather))
@@ -100,6 +104,27 @@ namespace TileMaster.Manager
                 }
             }
         }
+        /// <summary>"set defeated 2 50" or "set defeated all 50": changes how many mobs of a kind the player defeated.</summary>
+        private void SetDefeated(string[] commandParts)
+        {
+            int mobId = -1;
+            bool isAll = commandParts[0] == "all";
+            if (commandParts.Length != 2 || !int.TryParse(commandParts[1], out int defeats) || defeats < 0
+                || !isAll && (!int.TryParse(commandParts[0], out mobId) || Global.ReferenceMobs.All(mob => mob.Id != mobId)))
+            {
+                _map.Notify("Usage: set defeated <mob id|all> <amount>", Color.Red);
+                return;
+            }
+
+            foreach (var mob in Global.ReferenceMobs.Where(mob => isAll || mob.Id == mobId))
+            {
+                // None is the same as never having met it
+                if (defeats == 0) _player.Records.Defeated.Remove(mob.Id);
+                else _player.Records.Defeated[mob.Id] = defeats;
+            }
+            _map.Notify($"Defeated set to {defeats}", Color.Green);
+        }
+
         private void AddTile(string[] commandParts, Point cursor)
         {
             if (commandParts.Length < 2)

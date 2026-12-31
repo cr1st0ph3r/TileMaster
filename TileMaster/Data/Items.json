@@ -2060,5 +2060,16 @@
     "StackSize": 1,
     "EquipmentType": "Hands",
     "Defense": 1
+  },
+  {
+    "Id": 184,
+    "Name": "Dungeon Brick",
+    "TextureName": "UIDungeonBrick",
+    "UIIcon": "UIDungeonBrick",
+    "Description": "Somebody went to great lengths to wall something in. Or everybody else out.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 101,
+    "UseTime": 200
   }
 ]

@@ -1,6 +1,6 @@
 # Progression
 
-Ages, levels, skills and achievements.
+Ages, levels, skills, achievements and the almanac.
 
 ## Ages
 
@@ -74,7 +74,7 @@ Achievements are things to accomplish, once in each world. They give nothing but
 | Zombie Slayer | Defeating one of each type of zombie |
 | Meltdown | Defeating an evil snowman |
 | Monster Hunter | Defeating 100 enemies |
-| Explorer | Visiting every biome, also the fungal caves, the void, the underworld and a geode |
+| Explorer | Visiting every biome, also the fungal caves, the void, the underworld, a geode and a [dungeon](biomes.md#the-dungeon) |
 | Rock Bottom | Reaching the depths (`Layer.Underworld`), also outside the caverns of [the underworld](biomes.md#the-underworld) |
 | Veteran | Reaching level 10 |
 | Legend | Reaching level 30 |
@@ -83,3 +83,15 @@ Like for experience, enemies that only lava or cacti hurt don't count. An unlock
 
 - **New achievement**: add it to `Achievement.All`, with its progress and its goal. `AchievementManager` compares them twice per second. New slimes, zombies, ores and biomes become part of the goals on their own, but not bosses.
 - **What the player has done** is in `Player.Records` (`PlayerRecords`), which is saved with the player. Add there what a new achievement has to count.
+
+## Almanac
+
+The almanac tells all there is to know about the enemies. The L key, or the button at the top of the screen, opens it (`AlmanacWindow`). There is a card for each kind of enemy, with the bosses at the end and without critters. It starts as a shadow with how many were defeated, and its name is hidden until the first one. After defeating 50 of a kind (`MobAlmanac.DefeatsNeeded`), or a [boss](mobs.md#bosses) once (`BossDefeatsNeeded`), it is added to the almanac, and a box at the top right corner tells so. A click on its card then shows its description, health, attack, defense, where it appears, what else it can do, and everything it drops with the chances.
+
+Everything comes from `Mobs.json` (`MobDetails`), so it is always up to date. The attack and the drop chances are those of the current [difficulty](mobs.md#difficulty). A chance like "100% +50%" is certain, with 50% to leave it twice. Drops of a later [age](#ages) say which one they need. The health and the attack are those of level 1, because the player is not shown the levels of enemies.
+
+As for the achievements, enemies that only lava or cacti hurt don't count.
+
+- **New enemy**: it gets its card on its own. Give it a `Description` in `Mobs.json`.
+- **Saves**: it follows from `Player.Records.Defeated`, which also counted before there was an almanac. Enemies that were already defeated often enough are in it right away.
+- **Testing**: the command `set defeated 2 50` sets how many zombies were defeated, and `set defeated all 50` does it for every mob.
