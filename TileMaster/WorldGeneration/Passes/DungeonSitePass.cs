@@ -15,11 +15,11 @@ namespace TileMaster.WorldGeneration.Passes
         private const int TilesPerDungeon = 2000000;
         private const int Attempts = 3000;
 
-        private const int MinRadiusX = 100, MaxRadiusX = 125;
+        private const int MinRadiusX = 142, MaxRadiusX = 177;
         /// <summary>Height as a fraction of the width.</summary>
         private const float Flatness = 0.5f;
         /// <summary>How small they get, as a fraction of the size, when there is no room for the others.</summary>
-        private const float LeastSize = 0.6f;
+        private const float LeastSize = 0.42f;
 
         /// <summary>Tiles kept between a dungeon and other biomes, the fungal chambers, the underworld and the edges of the map.</summary>
         private const int Margin = 14;

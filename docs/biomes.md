@@ -129,7 +129,7 @@ Crystal trees grow on the platform and the islands (`TreeShape.Crystal`, `WorldD
 
 ## The dungeon
 
-A dungeon is a maze of rooms of dungeon brick, sealed in the rock between the dirt and the underworld. Every new world has one where there is room, and big worlds two (`DungeonSitePass`). It has no entrance, and no cave leads to it. The only way in is to dig through its walls, at least four tiles thick, and dungeon brick needs the [iron pickaxe](blocks.md#mining) or a better one, and withstands bombs. Worlds made before it was added have none.
+A dungeon is a maze of rooms of dungeon brick, sealed in the rock between the dirt and the underworld. Every new world has one where there is room, and big worlds two (`DungeonSitePass`). It is about 300 tiles wide and over 100 high, with some 45 rooms besides the passages, but smaller where that doesn't fit, which is common in small worlds. It has no entrance, and no cave leads to it. The only way in is to dig through its walls, at least four tiles thick, and dungeon brick needs the [iron pickaxe](blocks.md#mining) or a better one, and withstands bombs. Worlds made before it was added have none.
 
 No two are the same. They are put together from prefabs, pieces with openings that fit each other (`DungeonPrefab`):
 

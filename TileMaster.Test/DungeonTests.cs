@@ -102,7 +102,8 @@ namespace TileMaster.Test
             {
                 Draw(world, dungeon);
                 _output.WriteLine($"{dungeon.Rooms.Count} rooms, {dungeon.Rooms.Select(room => room.Prefab.Name).Distinct().Count()} kinds, {dungeon.Chests.Count} chests, {dungeon.RadiusX} x {dungeon.RadiusY}");
-                Assert.True(dungeon.Rooms.Count >= 12, $"only {dungeon.Rooms.Count} rooms");
+                // In a small world there is less room for it
+                Assert.True(dungeon.Rooms.Count >= (width > 48 ? 40 : 20), $"only {dungeon.Rooms.Count} rooms");
                 Assert.True(dungeon.Rooms.Select(room => room.Prefab.Name).Distinct().Count() >= 6);
                 Assert.NotEmpty(dungeon.Chests);
                 Assert.NotNull(dungeon.Throne);
@@ -130,13 +131,14 @@ namespace TileMaster.Test
         /// Walks, falls and jumps like the player, who is 3 tiles high and jumps a bit higher than 3. Up and down, so that there is always a way back.
         /// </summary>
         [Theory]
-        [InlineData(1)]
-        [InlineData(4321)]
-        [InlineData(73210455)]
-        [InlineData(5)]
-        public void EveryRoom_CanBeReachedOnFoot_FromAnyOther(int seed)
+        [InlineData(1, 48, 24)]
+        [InlineData(4321, 48, 24)]
+        [InlineData(73210455, 48, 24)]
+        [InlineData(5, 48, 24)]
+        [InlineData(7, 72, 32)]
+        public void EveryRoom_CanBeReachedOnFoot_FromAnyOther(int seed, int width, int height)
         {
-            var world = Generate(seed);
+            var world = Generate(seed, width, height);
             foreach (var dungeon in world.Dungeons)
             {
                 bool IsFree(int x, int y) => Enumerable.Range(0, 3).All(up => !IsBrick(world, x, y - up) && !IsBrick(world, x + 1, y - up));
@@ -191,7 +193,7 @@ namespace TileMaster.Test
         {
             static string Describe(int seed)
             {
-                var dungeon = new Dungeon(200, 100, 110, 55);
+                var dungeon = new Dungeon(200, 100, 155, 77);
                 DungeonPlanner.AddRooms(dungeon, new Random(seed));
                 return string.Join(", ", dungeon.Rooms.Select(room => $"{room.Prefab.Name} {room.Area}"));
             }
