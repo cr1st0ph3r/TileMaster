@@ -380,6 +380,19 @@ namespace TileMaster.Map
         }
 
         /// <summary>
+        /// Sows grass on its bare soil, also on a slope, from where it spreads. Either the block or the open tile above it can be given.
+        /// </summary>
+        /// <returns>True if the soil turned to grass.</returns>
+        public bool SowGrass(Tile tile, TileType sown)
+        {
+            if (tile != null && !tile.IsSolid) tile = GetTileAt(tile.X, tile.Y + 1);
+            if (tile == null || !grass.CanSow(tile, sown)) return false;
+
+            grass.SetGrass(tile, true);
+            return true;
+        }
+
+        /// <summary>
         /// Plants a segment of cactus on a full block of sand, which grows like a sapling. Either the sand or the open tile
         /// above it can be given.
         /// </summary>

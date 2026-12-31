@@ -13,6 +13,22 @@ There are four kinds, each on its own soil, and none turns into another: common 
 
 The chances and distances are `SpreadChance`, `TallGrassChance` and `LavaRange`. When the ticks happen, also for chunks that were not loaded, is in [Plants growing](#plants-growing).
 
+### Grass seeds
+
+Each kind of grass has a seed, to bring it to soil that has none of it nearby. Used on its bare soil, or on the open tile above it, the seed turns that block into grass at once, also on a slope, and it spreads from there. The soil has to be where the grass can live by the rules above: it touches air, and there is no lava close to common and fungal grass (`GrassManager.CanSow`).
+
+The enemies of the biome of each grass leave its seed, each with a chance of 0.5% that follows the [difficulty](mobs.md#difficulty). Mining grass gives none.
+
+| Seed | Sown on | Left by |
+|---|---|---|
+| Grass | dirt | green slime, giant slime, raincoat zombie |
+| Fungal grass | mud | fungal zombie, slime, bat and brute |
+| Void grass | void dirt | void slime, zombie and bat |
+| Ash grass | ash | lava slime, zombie and bat |
+
+- **Sprites**: `Tools/GenerateGrassSeedSprites.ps1` draws the four icons, the same drawing with other colors.
+- **Seed for a new grass**: add an item with the grass in `Sows` to `Items.json` and its id to `Items`, its colors to the script, and the item to the `Drops` of the mobs of its biome.
+
 ## Plants growing
 
 `GrowthManager` gives each loaded chunk a tick of grass, moss and [wild plants](#wild-plants) every 5 seconds (`Interval`), a few chunks at a time so the game doesn't stutter. Chunks that are not loaded don't grow, but it keeps when each one last did (`WorldData.LastGrown`, in seconds played). Once loaded again, they make up for that time in up to 10 passes (`MaxCatchUpPasses`), each with the chances of several ticks, so grass and moss spread up to 10 tiles however long the player was away. Saplings, sprouts and cacti count their own time, see [trees](#trees).

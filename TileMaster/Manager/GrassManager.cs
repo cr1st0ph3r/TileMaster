@@ -60,7 +60,7 @@ namespace TileMaster.Manager
         public static bool IsFungal(int tileId) => (TileType)tileId is TileType.Mud or TileType.FungalGrass;
 
         /// <summary>Whether a tile is the soil or one of the plants of the void or the underworld, which lava does not harm.</summary>
-        private static bool IsLavaProof(int tileId) =>
+        internal static bool IsLavaProof(int tileId) =>
             (TileType)tileId is TileType.VoidDirt or TileType.VoidGrass or TileType.TallVoidGrass or TileType.Ash or TileType.AshGrass or TileType.TallAshGrass;
 
         public static bool IsGrass(int tileId) => GetSoilOf(tileId) != null;
@@ -124,6 +124,10 @@ namespace TileMaster.Manager
             changed |= CleanupTallGrass(chunk);
             return changed;
         }
+
+        /// <summary>Whether grass can be sown on a block: it is the bare soil of that grass, and the grass would live there.</summary>
+        public bool CanSow(Tile tile, TileType grass) =>
+            GetGrassOf(tile.TileId) == grass && IsExposed(tile) == true && !IsKilledByLava(tile);
 
         /// <summary>
         /// Whether the tile touches air (any non-solid tile that isn't under water) on its top, left or right,

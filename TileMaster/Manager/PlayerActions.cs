@@ -106,6 +106,10 @@ namespace TileMaster.Manager
                     // Once per click, or holding the button would throw the whole stack
                     if (isClick) Throw(cursor, item, slotIndex);
                 }
+                else if (item.Sows is TileType grass)
+                {
+                    SowGrass(cursor, item, grass, slotIndex);
+                }
                 else if (item.IsTile)
                 {
                     PlaceTile(cursor, item, slotIndex);
@@ -301,6 +305,26 @@ namespace TileMaster.Manager
             else if (_map.GetTileByGlobalId(cursor.TileId) is Tile tile && _map.IsSomeoneInTheWay(tile, item.TileId))
             {
                 Hint("Someone is in the way.");
+            }
+        }
+
+        private void SowGrass(MapCursor cursor, Item seed, TileType grass, int slotIndex)
+        {
+            if (!CheckReach(cursor.Grid)) return;
+
+            var tile = _map.GetTileByGlobalId(cursor.TileId);
+            if (_map.SowGrass(tile, grass))
+            {
+                _player.RemoveItemFromSlot(slotIndex, 1);
+                _map.tileShadeMgr.MarkDirty();
+                _player.UseCooldown = seed.UseTime;
+            }
+            // While the button is held, the cursor is still on what was just sown
+            else if (tile?.TileId != (int)grass)
+            {
+                var soil = Global.ReferenceItems.First(item => item.IsTile && item.TileId == (int)GrassManager.GetSoilOf((int)grass));
+                string lava = GrassManager.IsLavaProof((int)grass) ? "" : ", away from lava";
+                Hint($"{seed.Name}s only grow on {soil.Name.ToLowerInvariant()} that touches air{lava}.");
             }
         }
 

@@ -122,7 +122,7 @@ namespace TileMaster.UI
             if (IsBlock(item)) return "Block";
             if (IsPlatform(item)) return "Platform";
             if (item.IsTile && Global.ReferenceTiles[item.TileId].IsClimbable) return "Rope";
-            if (item.IsTile) return "Plant";
+            if (item.IsTile || item.Sows != null) return "Plant";
             if (item.IsLightSource) return "Light source";
             if (item.IsPlaceable) return "Placeable";
             return item.IsTool ? "Tool" : "Material";

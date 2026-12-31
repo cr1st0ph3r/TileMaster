@@ -431,3 +431,4 @@
 			The desert, the tundra forest and the void now grow with the size of new worlds, instead of getting lost in the larger ones.
 			The furnace now also smelts crafted items, like the copper helmets that enemies leave, and gives back half of their ingots, stone, glass and gemstones. Wood and cactus burn away. Enchanted gear is safe.
 			The furnace has a second slot for what comes out.
+			Add seeds for grass, fungal grass, void grass and ash grass, which the enemies of their biomes leave very rarely. Use them on bare dirt, mud, void dirt or ash, and the grass spreads from there.

@@ -239,6 +239,9 @@ namespace TileMaster.Entity
         /// <summary>Whether using it throws it and uses it up.</summary>
         public bool IsThrown => Explosive != null || Glow != null;
 
+        /// <summary>For grass seeds: the grass that the bare soil turns into when they are used on it, or null if it is not one. It is not a block, so grass never gives them.</summary>
+        public TileType? Sows { get; set; }
+
         /// <summary>Whether it is an ingot, which a good blacksmith can save, see <see cref="Bonuses.IngotSaving"/>.</summary>
         public bool IsIngot { get; set; }
 

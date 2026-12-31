@@ -9,6 +9,7 @@ using System.Linq;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
+using TileMaster.Manager;
 using TileMaster.Model;
 
 namespace TileMaster.Data
@@ -174,6 +175,7 @@ namespace TileMaster.Data
                 {
                     throw new System.IO.InvalidDataException($"Item \"{item.Name}\": its Explosive must create water or a solid block, and an Amount above 0.");
                 }
+                if (item.Sows is TileType sown && !GrassManager.IsGrass((int)sown)) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": what it Sows must be a kind of grass.");
                 items.Add(item);
             }
             return items;

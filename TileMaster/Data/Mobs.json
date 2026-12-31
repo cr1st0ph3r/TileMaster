@@ -126,7 +126,8 @@
       { "Item": "Tin Ore", "Chance": 0.05 },
       { "Item": "Iron Ore", "Chance": 0.05 },
       { "Item": "Ring of Vigor", "Chance": 0.005 },
-      { "Item": "Ring of Peace", "Chance": 0.005 }
+      { "Item": "Ring of Peace", "Chance": 0.005 },
+      { "Item": "Grass Seed", "Chance": 0.005 }
     ]
   },
   {
@@ -343,7 +344,8 @@
       { "Item": "Tin Ore", "Chance": 0.08 },
       { "Item": "Iron Ore", "Chance": 0.08 },
       { "Item": "Ring of Might", "Chance": 0.005 },
-      { "Item": "Ring of War", "Chance": 0.005 }
+      { "Item": "Ring of War", "Chance": 0.005 },
+      { "Item": "Fungal Grass Seed", "Chance": 0.005 }
     ]
   },
   {
@@ -379,7 +381,8 @@
       { "Item": "Tin Ore", "Chance": 0.05 },
       { "Item": "Iron Ore", "Chance": 0.05 },
       { "Item": "Ring of Vigor", "Chance": 0.005 },
-      { "Item": "Ring of Peace", "Chance": 0.005 }
+      { "Item": "Ring of Peace", "Chance": 0.005 },
+      { "Item": "Fungal Grass Seed", "Chance": 0.005 }
     ]
   },
   {
@@ -547,7 +550,8 @@
       { "Item": "Copper Ore", "Chance": 0.05 },
       { "Item": "Tin Ore", "Chance": 0.05 },
       { "Item": "Iron Ore", "Chance": 0.05 },
-      { "Item": "Ring of Swiftness", "Chance": 0.005 }
+      { "Item": "Ring of Swiftness", "Chance": 0.005 },
+      { "Item": "Fungal Grass Seed", "Chance": 0.005 }
     ]
   },
   {
@@ -582,7 +586,8 @@
       { "Item": "Tin Ore", "Chance": 0.25, "Min": 1, "Max": 3 },
       { "Item": "Iron Ore", "Chance": 0.25, "Min": 1, "Max": 3 },
       { "Item": "Ring of Vigor", "Chance": 0.01 },
-      { "Item": "Ring of Peace", "Chance": 0.01 }
+      { "Item": "Ring of Peace", "Chance": 0.01 },
+      { "Item": "Void Grass Seed", "Chance": 0.005 }
     ]
   },
   {
@@ -617,7 +622,8 @@
       { "Item": "Tin Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
       { "Item": "Iron Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
       { "Item": "Ring of Might", "Chance": 0.01 },
-      { "Item": "Ring of War", "Chance": 0.01 }
+      { "Item": "Ring of War", "Chance": 0.01 },
+      { "Item": "Void Grass Seed", "Chance": 0.005 }
     ]
   },
   {
@@ -648,7 +654,8 @@
       { "Item": "Copper Ore", "Chance": 0.2, "Min": 1, "Max": 3 },
       { "Item": "Tin Ore", "Chance": 0.2, "Min": 1, "Max": 3 },
       { "Item": "Iron Ore", "Chance": 0.2, "Min": 1, "Max": 3 },
-      { "Item": "Ring of Swiftness", "Chance": 0.01 }
+      { "Item": "Ring of Swiftness", "Chance": 0.01 },
+      { "Item": "Void Grass Seed", "Chance": 0.005 }
     ]
   },
   {
@@ -781,7 +788,8 @@
       { "Item": "Tin Ore", "Chance": 0.08 },
       { "Item": "Iron Ore", "Chance": 0.08 },
       { "Item": "Ring of Might", "Chance": 0.005 },
-      { "Item": "Ring of War", "Chance": 0.005 }
+      { "Item": "Ring of War", "Chance": 0.005 },
+      { "Item": "Grass Seed", "Chance": 0.005 }
     ]
   },
   {
@@ -820,7 +828,8 @@
       { "Item": "Tin Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
       { "Item": "Iron Ore", "Chance": 0.35, "Min": 1, "Max": 3 },
       { "Item": "Ring of Vigor", "Chance": 0.01 },
-      { "Item": "Ring of Peace", "Chance": 0.01 }
+      { "Item": "Ring of Peace", "Chance": 0.01 },
+      { "Item": "Grass Seed", "Chance": 0.005 }
     ]
   },
   {
@@ -857,7 +866,8 @@
       { "Item": "Tin Ore", "Chance": 0.2, "Min": 1, "Max": 3 },
       { "Item": "Iron Ore", "Chance": 0.2, "Min": 1, "Max": 3 },
       { "Item": "Ring of Vigor", "Chance": 0.01 },
-      { "Item": "Ring of Peace", "Chance": 0.01 }
+      { "Item": "Ring of Peace", "Chance": 0.01 },
+      { "Item": "Ash Grass Seed", "Chance": 0.005 }
     ]
   },
   {
@@ -894,7 +904,8 @@
       { "Item": "Tin Ore", "Chance": 0.3, "Min": 1, "Max": 3 },
       { "Item": "Iron Ore", "Chance": 0.3, "Min": 1, "Max": 3 },
       { "Item": "Ring of Might", "Chance": 0.01 },
-      { "Item": "Ring of War", "Chance": 0.01 }
+      { "Item": "Ring of War", "Chance": 0.01 },
+      { "Item": "Ash Grass Seed", "Chance": 0.005 }
     ]
   },
   {
@@ -927,7 +938,8 @@
       { "Item": "Copper Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
       { "Item": "Tin Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
       { "Item": "Iron Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
-      { "Item": "Ring of Swiftness", "Chance": 0.01 }
+      { "Item": "Ring of Swiftness", "Chance": 0.01 },
+      { "Item": "Ash Grass Seed", "Chance": 0.005 }
     ]
   },
   {
@@ -1213,7 +1225,8 @@
       { "Item": "Copper Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
       { "Item": "Tin Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
       { "Item": "Iron Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
-      { "Item": "Ring of Resilience", "Chance": 0.01 }
+      { "Item": "Ring of Resilience", "Chance": 0.01 },
+      { "Item": "Fungal Grass Seed", "Chance": 0.005 }
     ]
   },
   {

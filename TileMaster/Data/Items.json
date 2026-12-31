@@ -2515,5 +2515,37 @@
     "Description": "Everything that wants to hurt you glows red, even in the darkest cave.",
     "StackSize": 20,
     "Potion": { "Effect": "Hunter", "Seconds": 180 }
+  },
+  {
+    "Id": 226,
+    "Name": "Grass Seed",
+    "UIIcon": "UIGrassSeed",
+    "Description": "Use it on bare dirt that touches air. Grass grows there and spreads to the dirt around it.",
+    "Sows": "DirtWithGrass",
+    "UseTime": 200
+  },
+  {
+    "Id": 227,
+    "Name": "Fungal Grass Seed",
+    "UIIcon": "UIFungalGrassSeed",
+    "Description": "Use it on bare mud that touches air. Fungal grass grows there and spreads, also over ceilings.",
+    "Sows": "FungalGrass",
+    "UseTime": 200
+  },
+  {
+    "Id": 228,
+    "Name": "Void Grass Seed",
+    "UIIcon": "UIVoidGrassSeed",
+    "Description": "Use it on bare void dirt that touches air. Void grass grows there and spreads, even next to lava.",
+    "Sows": "VoidGrass",
+    "UseTime": 200
+  },
+  {
+    "Id": 229,
+    "Name": "Ash Grass Seed",
+    "UIIcon": "UIAshGrassSeed",
+    "Description": "Use it on bare ash that touches air. Ash grass grows there and spreads, even next to lava.",
+    "Sows": "AshGrass",
+    "UseTime": 200
   }
 ]
