@@ -41,6 +41,8 @@ The fungal bat (id 15) is its variant of the [fungal caves](biomes.md#fungal-cav
 
 A mob that is hurt, also a critter, has a small health bar under it (`MobHealthBar`), which goes from green through yellow to red as it loses health. Mobs with all their health have none.
 
+A mob that is defeated, also a critter or a boss, vanishes in a puff of smoke (`SmokeManager`), larger for larger mobs. It needs nothing in `Mobs.json`. Mobs that despawn, leave or are caught with the bug net leave none: only `MobManager.Defeated` makes it.
+
 - **New enemy**: add it to `Mobs.json` with its hitbox size and a `Spawn` rule, and its sprites to `Content/Entities/<Name>`. Its `Description` is for the [almanac](progression.md#almanac). Enemies with `AttackPower` hurt the player on contact.
 - **New slime color**: add it to `Tools/GenerateSlimeSprites.ps1`, which recolors the blue slime and enlarges the green one for the giant slime, and run it. Then add the mob to `Mobs.json` and its sprites to `Content.mgcb`.
 - **Mob that lives in lava**: set `ImmuneToLava` in `Mobs.json`. Neither lava nor burning hurts it.

@@ -129,6 +129,9 @@ namespace TileMaster.Manager
         /// <summary>Raised when one of the mobs loses health, see <see cref="Entity.Entity.Damaged"/>.</summary>
         public event Action<Entity.Entity, int> MobDamaged;
 
+        /// <summary>Raised when one of the mobs is removed because it has no health left. Those that despawn, leave or are caught don't count.</summary>
+        public event Action<Mob> Defeated;
+
         /// <summary>Raised with the enemy whose defeat was the last one the player needed to know all about its kind, see <see cref="MobAlmanac"/>.</summary>
         public event Action<Mob> AddedToAlmanac;
 
@@ -263,6 +266,7 @@ namespace TileMaster.Manager
                         player.Records.AddDefeat(mob.ReferenceId);
                         if (mob.MobType == MobType.Enemy && player.Records.Defeated[mob.ReferenceId] == MobAlmanac.GetDefeatsNeeded(mob.IsBoss)) AddedToAlmanac?.Invoke(mob);
                     }
+                    Defeated?.Invoke(mob);
                     map.Notify($"{mob.Name} defeated", Color.OrangeRed, 1.7f);
                     continue;
                 }

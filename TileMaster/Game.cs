@@ -81,6 +81,7 @@ namespace TileMaster
         private ExplosionManager explosions;
         private FlameManager flames;
         private TrailManager trails;
+        private SmokeManager smoke;
         private PlayerActions actions;
         private CommandManager commands;
         private AchievementManager achievements;
@@ -400,6 +401,8 @@ namespace TileMaster
             explosions = new ExplosionManager(Content);
             flames = new FlameManager(Content);
             trails = new TrailManager();
+            smoke = new SmokeManager();
+            mobManager.Defeated += mob => smoke.Add(mob.GetRectangle());
             bombs.Exploded += (center, explosive) =>
             {
                 explosions.Add(center, explosive);
@@ -637,6 +640,7 @@ namespace TileMaster
             fogManager.Update(gameTime);
             leafManager.Update(gameTime, camera.VisibleArea);
             explosions.Update(gameTime);
+            smoke.Update(gameTime);
             flames.Update(gameTime);
             soundManager.UpdateWalks(gameTime, mobManager.Mobs, player.GetRectangle().Center.ToVector2());
             player.UpdateLook(gameTime);
@@ -827,6 +831,7 @@ namespace TileMaster
                 leafManager.Draw(spriteBatch);
                 mobManager.Draw(spriteBatch, GetLight);
                 foreach (var mob in mobManager.Mobs) flames.Draw(spriteBatch, mob);
+                smoke.Draw(spriteBatch, map.GetLightAt);
                 companions.Draw(spriteBatch, GetLight);
                 trails.Draw(spriteBatch, map.GetLightAt);
                 projectiles.Draw(spriteBatch, GetLight);
