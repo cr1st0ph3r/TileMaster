@@ -247,5 +247,7 @@
         RoyalJelly = 242,
         RoyalLure = 243,
         BottledSlime = 244,
+        BatFang = 245,
+        FangWhistle = 246,
     }
 }

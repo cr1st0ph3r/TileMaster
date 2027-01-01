@@ -787,6 +787,30 @@
 /processorParam:TextureFormat=Color
 /build:Entities/Giant Slime/Walk.png
 
+#begin Entities/Familiar/Familiar.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Familiar/Familiar.png
+
+#begin Entities/Familiar/Walk.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Familiar/Walk.png
+
 #begin Entities/Slimeling/Slimeling.png
 /importer:TextureImporter
 /processor:TextureProcessor

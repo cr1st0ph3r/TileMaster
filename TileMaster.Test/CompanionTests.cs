@@ -13,7 +13,7 @@ using Xunit;
 
 namespace TileMaster.Test
 {
-    /// <summary>The slimeling, and the rules that keep companions from getting stuck. The ground is at row 60 and the player at column 96.</summary>
+    /// <summary>The slimeling, the familiar, and the rules that keep companions from getting stuck. The ground is at row 60 and the player at column 96.</summary>
     public class CompanionTests : IDisposable
     {
         private const int GroundRow = 60;
@@ -54,9 +54,9 @@ namespace TileMaster.Test
                 for (int y = top; y <= bottom; y++) _map.SetTile(_map.GetTileAt(x, y), (int)type);
         }
 
-        private Companion Call()
+        private Companion Call(Items item = Items.BottledSlime)
         {
-            Assert.True(_player.ToggleCompanion(_bottle));
+            Assert.True(_player.ToggleCompanion(Global.ReferenceItems[(int)item]));
             Run(1 / 60f);
             return Assert.Single(_companions.Companions);
         }
@@ -298,6 +298,119 @@ namespace TileMaster.Test
             var bat = SpawnEnemy(Mobs.CaveBat, Start, GroundRow - 3);
             Run(10);
             Assert.True(bat.Health < bat.MaxHealth);
+        }
+
+        [Fact]
+        public void Familiar_FliesAroundThePlayer_WithoutTouchingBlocks()
+        {
+            var familiar = Call(Items.FangWhistle);
+            float highest = 0;
+            Run(Companion.HangDelay - 0.5f);
+            Run(20, () =>
+            {
+                Assert.False(familiar.IsReturning);
+                Assert.False(familiar.IsRoosting); // there is no ceiling
+                Assert.False(IsInBlock(familiar));
+                highest = Math.Max(highest, GetDistance(familiar));
+            });
+            Assert.InRange(highest, 1, Companion.NearDistance);
+        }
+
+        [Fact]
+        public void Familiar_KeepsUpWithThePlayer()
+        {
+            var familiar = Call(Items.FangWhistle);
+            Run(4, () =>
+            {
+                PlacePlayer(_player.GetPosition().X / Tile + Player.WalkSpeed / 60f / Tile, GroundRow);
+                Assert.False(familiar.IsReturning);
+                Assert.InRange(GetDistance(familiar), 0, Companion.NearDistance + 2);
+            });
+        }
+
+        [Fact]
+        public void Familiar_HangsFromTheCeiling_WhileThePlayerStays()
+        {
+            Build(Start - 20, Start + 20, GroundRow - 8, GroundRow - 7);
+            var familiar = Call(Items.FangWhistle);
+            Run(Companion.HangDelay - 0.5f, () => Assert.False(familiar.IsRoosting));
+            Run(6);
+            Assert.True(familiar.IsRoosting);
+            Assert.Equal((GroundRow - 6) * Tile, familiar.GetRectangle().Top);
+            Vector2 place = familiar.GetPosition();
+            Run(10);
+            Assert.Equal(place, familiar.GetPosition());
+
+            PlacePlayer(Start + Companion.StayDistance + 2, GroundRow);
+            Run(0.5f);
+            Assert.False(familiar.IsRoosting);
+            Assert.NotEqual(place, familiar.GetPosition());
+        }
+
+        [Fact]
+        public void Familiar_ThatHangs_WakesForAnEnemy()
+        {
+            Build(Start - 20, Start + 20, GroundRow - 8, GroundRow - 7);
+            var familiar = Call(Items.FangWhistle);
+            Run(Companion.HangDelay + 6);
+            Assert.True(familiar.IsRoosting);
+            var enemy = SpawnEnemy(Mobs.Slime, Start + 8);
+            Run(8);
+            Assert.Equal(0, enemy.Health);
+        }
+
+        [Fact]
+        public void Familiar_ReturnsThroughWalls_AndStopsInTheAir()
+        {
+            Build(90, 90, 20, GroundRow - 1);
+            var familiar = Call(Items.FangWhistle);
+            Put(familiar, 70, GroundRow);
+            Run(1 / 60f);
+            Assert.True(familiar.IsReturning);
+            Run(3);
+            AssertIsBesidePlayer(familiar);
+
+            // No ground is needed, unlike for those that hop
+            PlacePlayer(Start, GroundRow - 35);
+            Run(Companion.MaxTimeApart + 3);
+            AssertIsBesidePlayer(familiar);
+        }
+
+        [Fact]
+        public void Familiar_DoesMoreDamageThanTheSlimeling()
+        {
+            float Measure(Items item)
+            {
+                Call(item);
+                var enemy = SpawnEnemy(Mobs.Slime, Start + 6);
+                enemy.Movement = new Entity.MobMovement.Walk { CanJump = false };
+                int damage = 0;
+                void Count(Entity.Entity _, int amount) => damage += amount;
+                enemy.Damaged += Count;
+                float time = 0;
+                while (enemy.Health > 0 && time < 30)
+                {
+                    Run(1 / 60f);
+                    time += 1 / 60f;
+                }
+                _player.ToggleCompanion(Global.ReferenceItems[(int)item]);
+                Run(1 / 60f);
+                return damage / time;
+            }
+            float slimeling = Enumerable.Range(0, 20).Average(_ => Measure(Items.BottledSlime));
+            float familiar = Enumerable.Range(0, 20).Average(_ => Measure(Items.FangWhistle));
+            Assert.True(familiar > slimeling * 1.3f, $"{familiar} and {slimeling} per second");
+        }
+
+        [Fact]
+        public void EveryBatLeavesAFang_AndTheWhistleCanNotBeSmelted()
+        {
+            var droppers = Global.ReferenceMobs.Where(mob => mob.Drops.Any(drop => drop.ItemId == (int)Items.BatFang && drop.Chance == 0.01)).Select(mob => mob.Name);
+            Assert.Equal(new[] { "Cave Bat", "Fungal Bat", "Void Bat", "Lava Bat" }, droppers);
+
+            var recipes = new CraftingManager().Recipes;
+            Assert.Contains(recipes.Single(r => r.OutputItemId == (int)Items.FangWhistle).Ingredients, i => i.Accepts((int)Items.BatFang) && i.Quantity == 3);
+            Assert.Null(SmeltingRules.For(Global.ReferenceItems[(int)Items.FangWhistle], recipes, Global.ReferenceItems));
         }
 
         [Fact]

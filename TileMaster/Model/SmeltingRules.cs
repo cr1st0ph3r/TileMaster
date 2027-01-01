@@ -24,8 +24,8 @@ namespace TileMaster.Model
         /// <summary>The recipe that smelts an item, or null if that gives nothing back.</summary>
         public static Recipe For(Item item, IReadOnlyList<Recipe> recipes, IReadOnlyList<Item> items)
         {
-            // Materials, like gemstones, are not taken apart, and bombs and scrolls don't belong in a fire
-            if (item.SurvivesSmelting || item.IsThrown || item.Enchantment != null) return null;
+            // Materials, like gemstones, are not taken apart, bombs and scrolls don't belong in a fire, and a companion would be lost for a few ingots
+            if (item.SurvivesSmelting || item.IsThrown || item.Enchantment != null || item.Companion != null) return null;
 
             // What a station makes over time was only smelted, not put together
             var made = recipes.FirstOrDefault(r => r.OutputItemId == item.Id && r.ProcessingTime <= 0);

@@ -313,7 +313,7 @@ namespace TileMaster.Data
             {
                 if (mob.HitDebuff is { IsValid: false }) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the Seconds of HitDebuff must be above 0, and its Chance above 0 and up to 1.");
                 if (mob.MobType == MobType.Companion && !(mob.AttackPower > 0 && mob.MaxAttackPower >= mob.AttackPower)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the AttackPower of a companion must be above 0, and its MaxAttackPower can't be less than it.");
-                if (mob.MobType == MobType.Companion && (mob.Movement != "Hop" || mob.Spawn != null || mob.IsBoss)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": a companion must have the Movement \"Hop\", and can't have a Spawn rule or be a boss.");
+                if (mob.MobType == MobType.Companion && (mob.Movement is not ("Hop" or "Fly") || mob.Spawn != null || mob.IsBoss)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": a companion must have the Movement \"Hop\" or \"Fly\", and can't have a Spawn rule or be a boss.");
                 if (mob.Throw is MobThrow thrown)
                 {
                     Exception InvalidThrow(string problem) => new System.IO.InvalidDataException($"Mob \"{mob.Name}\", Throw: {problem}");

@@ -68,7 +68,7 @@ The furnace also takes crafted items apart, like the armor that mobs leave, in 3
 
 - Only materials with `"SurvivesSmelting": true` in `Items.json` come back: ingots, stone, stone bricks, granite, glass, quartz and gemstones. Everything else burns away, so the wood of a sword is lost, and gear of wood or cactus can't be smelted at all.
 - The single gemstone of a ring is lost too, because half of one is none.
-- Not smelted are the materials themselves, bombs, scrolls, what can't be crafted, and [enchanted](equipment-and-combat.md#enchanting) gear, which stays in its slot.
+- Not smelted are the materials themselves, bombs, scrolls, the items of [companions](mobs.md#companions), what can't be crafted, and [enchanted](equipment-and-combat.md#enchanting) gear, which stays in its slot.
 - It follows from `Recipes.json`, so new gear needs no recipe for it. A new material that should come back needs `SurvivesSmelting`. An item can have at most as many of them as there are output slots.
 
 - **New recipe**: add it to `Recipes.json` with the `Station` and a `Time` in seconds (see [Recipes](#recipes)). It can have several ingredients if the station has enough input slots.

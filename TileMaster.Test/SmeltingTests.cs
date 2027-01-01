@@ -114,8 +114,8 @@ namespace TileMaster.Test
                 Assert.All(made, r => Assert.All(recipe.Outputs, o =>
                     Assert.True(o.Quantity * r.OutputQuantity * 2 <= r.Ingredients.Single(i => i.Accepts(o.ItemId)).Quantity, recipe.Name)));
             });
-            // All metal gear can be smelted
-            var gear = _crafting.Recipes.Where(r => Global.ReferenceItems[r.OutputItemId].StackSize == 1 && r.Ingredients.Any(i => Global.ReferenceItems[i.ItemId].IsIngot));
+            // All metal gear can be smelted, but not the items of companions
+            var gear = _crafting.Recipes.Where(r => Global.ReferenceItems[r.OutputItemId].StackSize == 1 && Global.ReferenceItems[r.OutputItemId].Companion == null && r.Ingredients.Any(i => Global.ReferenceItems[i.ItemId].IsIngot));
             Assert.All(gear, r => Assert.Contains(smelting, s => s.Ingredients[0].ItemId == r.OutputItemId));
             Assert.Equal(_crafting.StationRecipes.Count, _crafting.StationRecipes.Select(r => r.Name).Distinct().Count());
         }

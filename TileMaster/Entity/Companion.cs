@@ -45,11 +45,34 @@ namespace TileMaster.Entity
         private const float JumpAtDistance = 48f;
         private const float JumpAtInterval = 0.9f;
 
+        /// <summary>How sharply those that fly turn, see <see cref="Fly.DefaultAcceleration"/>. Much more than bats, or they would take long to come back to an enemy.</summary>
+        public const float FlyAcceleration = 5f;
+
+        /// <summary>The part of its speed with which one that flies goes around the player while there is nothing to do.</summary>
+        private const float IdleSpeedFactor = 0.35f;
+
+        /// <summary>How far (pixels) above the head of the player it flies then.</summary>
+        private const int HoverHeight = 12;
+
+        /// <summary>Seconds the player has to stay around the same place for one that flies to hang from the ceiling, and how far (tiles) they can move meanwhile.</summary>
+        public const float HangDelay = 4f;
+        public const int StayDistance = 3;
+
+        /// <summary>How high (tiles) above the head of the player a ceiling can be for it to hang there.</summary>
+        private const int MaxCeilingHeight = 5;
+
         private static readonly Vector2 Knockback = new Vector2(90f, -80f);
 
         private readonly int _minDamage;
         private readonly int _maxDamage;
-        private readonly Movement _hop;
+        private readonly Movement _ownMovement;
+        // The same, or null if it hops
+        private readonly Fly _fly;
+        // A place to fly to, instead of someone
+        private readonly Entity _place = new Entity();
+        private readonly float _ownSpeed;
+        private Vector2 _playerPlace;
+        private float _playerStayTime;
         private readonly Movement _glide = new Glide();
         private float _timeApart;
         private float _hitCooldown;
@@ -70,7 +93,9 @@ namespace TileMaster.Entity
             _minDamage = reference.AttackPower;
             _maxDamage = reference.MaxAttackPower;
             Load(content, center - new Vector2(reference.HitboxWidth, reference.HitboxHeight) / 2f, reference);
-            _hop = Movement;
+            _ownMovement = Movement;
+            _fly = Movement as Fly;
+            _ownSpeed = MoveSpeed;
         }
 
         private Vector2 Center => GetRectangle().Center.ToVector2();
@@ -90,7 +115,7 @@ namespace TileMaster.Entity
 
             if (IsReturning)
             {
-                if (isNear && !isInBlock && CanComeDown(map, player)) StopReturning();
+                if (isNear && !isInBlock && (_fly != null ? IsDry(map) : CanComeDown(map, player))) StopReturning();
             }
             Mob enemy = IsReturning ? null : FindEnemy(map, player, mobs);
             if (!IsReturning)
@@ -105,13 +130,76 @@ namespace TileMaster.Entity
                 }
             }
 
-            Movement = IsReturning ? _glide : _hop;
+            Movement = IsReturning ? _glide : _ownMovement;
             _isResting = isNear && distance <= (_isResting ? FollowDistance : RestDistance);
             Target = IsReturning ? player : enemy ?? (_isResting ? null : (Entity)player);
-            if (enemy != null) JumpAt(enemy);
+            if (_fly != null) Fly(map, player, enemy, isNear && distance <= FollowDistance, dt);
+            else if (enemy != null) JumpAt(enemy);
             base.Update(gameTime, map);
             HitEnemy(mobs, random);
         }
+
+        /// <summary>For those that fly: without an enemy it flutters around the head of the player, and hangs from the ceiling above while they stay there.</summary>
+        private void Fly(Map.Map map, Player player, Mob enemy, bool isBeside, float dt)
+        {
+            Vector2 playerCenter = player.GetRectangle().Center.ToVector2();
+            _playerStayTime += dt;
+            if (Vector2.Distance(playerCenter, _playerPlace) > StayDistance * Global.TileSize)
+            {
+                _playerPlace = playerCenter;
+                _playerStayTime = 0f;
+            }
+
+            bool wantsToHang = !IsReturning && enemy == null && _playerStayTime >= HangDelay;
+            if (_fly.IsRoosting)
+            {
+                // One that comes near wakes it, so it has none
+                if (wantsToHang) Target = null;
+                else _fly.Wake();
+            }
+            MoveSpeed = enemy == null && isBeside ? _ownSpeed * IdleSpeedFactor : _ownSpeed;
+            if (_fly.IsRoosting || IsReturning || enemy != null) return;
+
+            Rectangle bounds = player.GetRectangle();
+            int column = bounds.Center.X / Global.TileSize;
+            if (wantsToHang && FindCeiling(map, column, bounds.Top / Global.TileSize) is int ceiling)
+            {
+                var perch = new Vector2((column + 0.5f) * Global.TileSize, ceiling + HitboxHeight / 2f);
+                if (Vector2.Distance(Center, perch) < Global.TileSize / 2f)
+                {
+                    SetPosition(perch - new Vector2(HitboxWidth, HitboxHeight) / 2f);
+                    _fly.Roost();
+                    Target = null;
+                    return;
+                }
+                _place.SetPosition(perch);
+                Target = _place;
+            }
+            else if (isBeside)
+            {
+                var above = new Vector2(bounds.Center.X, bounds.Top - HoverHeight);
+                // Under a low ceiling it flies to the player
+                if (map.GetTileAt((int)above.X / Global.TileSize, (int)above.Y / Global.TileSize)?.IsOccupied != false) return;
+                _place.SetPosition(above);
+                Target = _place;
+            }
+        }
+
+        /// <summary>The height, in world pixels, of the lower side of the first block above a tile, or null if there is none near or it is a slope.</summary>
+        private static int? FindCeiling(Map.Map map, int x, int y)
+        {
+            // Right above the head it would be in the way
+            for (int row = y - 1; row >= y - 1 - MaxCeilingHeight; row--)
+            {
+                var tile = map.GetTileAt(x, row);
+                if (tile == null) return null;
+                if (tile.IsOccupied) return tile.IsSlope || row == y - 1 ? null : (row + 1) * Global.TileSize;
+                if (tile.Water > 0) return null;
+            }
+            return null;
+        }
+
+        private bool IsDry(Map.Map map) => map.GetTileAt((int)Center.X / Global.TileSize, (int)Center.Y / Global.TileSize) is { Water: <= 0 };
 
         private void StopReturning()
         {
@@ -128,7 +216,7 @@ namespace TileMaster.Entity
         {
             int x = (int)Center.X / Global.TileSize;
             int y = (int)Center.Y / Global.TileSize;
-            if (map.GetTileAt(x, y) is not { Water: <= 0 }) return false;
+            if (!IsDry(map)) return false;
 
             int lowest = (player.GetRectangle().Bottom - 1) / Global.TileSize + 1 + MaxDrop;
             for (y++; y <= lowest; y++)

@@ -89,14 +89,18 @@ A companion follows the player and attacks enemies. Using its item calls it, and
 
 The slimeling (id 46) comes from the bottled slime of the [giant slime](#bosses). It is weak: 3 to 5 damage for what it touches, before the defense of the enemy, at most every 0.6 seconds. Its hits count as those of the player, for experience, the almanac and achievements.
 
-- **Attacking**: it goes for the enemy closest to the player, up to 15 tiles from them (`Companion.AttackRange`), if it sees it. It leaves critters alone, and what hangs from a ceiling asleep. It jumps at enemies right above it.
-- **Following**: without an enemy it stays near the player, and rests once it is beside them.
-- **Never stuck**: when it is more than 25 tiles away (`MaxDistance`), inside a block, or for 5 seconds (`MaxTimeApart`) neither sees the player from within 8 tiles (`NearDistance`) nor has an enemy in sight, it returns. It then flies straight to the player through everything, half see-through, and faster the further away it is.
-- **Coming down**: it stops flying once it is near the player, sees them, and has ground or water below it, about as high as where the player stands. Without the last condition it would fall and return over and over while the player hangs on a rope. Until then it hovers beside them, also while they dive.
+The familiar (id 47) is the next one: a pale blue bat with 7 to 10 damage, called with the fang whistle. Every bat, of any biome, leaves a bat fang with a chance of 1%, and the whistle is made from 3 of them at the anvil, with 5 iron ingots and a rope. It swoops through an enemy and turns back for the next pass, also in the air and on ledges that the slimeling doesn't reach.
 
-- **New companion**: add it to `Mobs.json` with `"MobType": 2`, the movement `Hop`, no `Spawn`, and `AttackPower` and `MaxAttackPower` for the least and the most damage. Then add an item with its name in `Companion`. Its sprites are `<Name>` and `Walk`.
+The items of companions can't be smelted, so nobody loses one for a few ingots.
+
+- **Attacking**: it goes for the enemy closest to the player, up to 15 tiles from them (`Companion.AttackRange`), if it sees it. It leaves critters alone, and what hangs from a ceiling asleep. The slimeling jumps at enemies right above it.
+- **Following**: without an enemy it stays near the player, and rests once it is beside them. The familiar flutters around their head instead. When they stay within 3 tiles for 4 seconds (`HangDelay`), it hangs from the ceiling, if there is one up to 5 tiles above their head, until they go on or an enemy comes.
+- **Never stuck**: when it is more than 25 tiles away (`MaxDistance`), inside a block, or for 5 seconds (`MaxTimeApart`) neither sees the player from within 8 tiles (`NearDistance`) nor has an enemy in sight, it returns. It then flies straight to the player through everything, half see-through, and faster the further away it is.
+- **Coming down**: it stops going through blocks once it is near the player and sees them, and is not in water. One that hops also needs ground or water below it, about as high as where the player stands. Without the last condition it would fall and return over and over while the player hangs on a rope. Until then it hovers beside them, also while they dive.
+
+- **New companion**: add it to `Mobs.json` with `"MobType": 2`, the movement `Hop` or `Fly`, no `Spawn`, and `AttackPower` and `MaxAttackPower` for the least and the most damage. Then add an item with its name in `Companion`. Its sprites are `<Name>` and `Walk`.
 - **Room for more**: what should let the player have more of them goes in `Player.MaxCompanions`.
-- **Sprites**: `Tools/GenerateSlimelingSprites.ps1` draws the slimeling, from the blue slime, and the icons of the royal jelly, the royal lure and the bottled slime.
+- **Sprites**: `Tools/GenerateCaveBatSprites.ps1` draws the familiar, the bat fang and the fang whistle. `Tools/GenerateSlimelingSprites.ps1` draws the slimeling, from the blue slime, and the icons of the royal jelly, the royal lure and the bottled slime.
 
 ## Difficulty
 

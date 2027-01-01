@@ -48,6 +48,7 @@
         Hornet = 43,
         VineSpider = 44,
         Treant = 45,
-        Slimeling = 46
+        Slimeling = 46,
+        Familiar = 47
     }
 }

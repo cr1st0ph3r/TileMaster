@@ -1,5 +1,5 @@
 # Generates the sprites of the cave bat, of the fungal one: the same with other colors, a mushroom for a hat and spots on the wings,
-# and of the void and lava ones, which only have other colors.
+# and of the void and lava ones and the familiar, the companion, which only have other colors. Also the icons of the bat fang and its whistle.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateCaveBatSprites.ps1
 # Sprites face right, like every other mob.
 #
@@ -64,6 +64,17 @@ $lavaColors['w'] = New-Color 190 62 20
 $lavaColors['W'] = New-Color 255 150 48
 $lavaColors['e'] = New-Color 255 236 120
 $lavaColors['t'] = New-Color 255 244 220
+
+# Bright, to tell the friend from the enemies
+$familiarColors = [System.Collections.Generic.Dictionary[string, System.Drawing.Color]]::new()
+$familiarColors['o'] = New-Color 38 52 92
+$familiarColors['b'] = New-Color 150 166 200
+$familiarColors['f'] = New-Color 204 216 236
+$familiarColors['F'] = New-Color 246 250 255
+$familiarColors['w'] = New-Color 62 126 204
+$familiarColors['W'] = New-Color 118 190 246
+$familiarColors['e'] = New-Color 40 60 130
+$familiarColors['t'] = New-Color 255 255 255
 
 $roosting = @(
     '.............oo.oo..............',
@@ -197,3 +208,68 @@ Save-Bat 'Fungal Bat' $fungalColors `
     (Add-Fungi $up $hat 1 @(@(3, 3), @(7, 6), @(26, 3), @(23, 6))) `
     (Add-Fungi $level $hat 1 @(@(3, 6), @(8, 7), @(27, 6), @(22, 7))) `
     (Add-Fungi $down $hat 0 @(@(6, 9), @(9, 7), @(25, 9), @(22, 7)))
+
+# Nothing hurts it, so it has no Damage.png
+$folder = (New-Item -ItemType Directory -Force (Join-Path $EntitiesDir 'Familiar')).FullName
+Save-Sprite (Join-Path $folder 'Familiar.png') @(, $roosting) $familiarColors $false
+Save-Sprite (Join-Path $folder 'Walk.png') @($up, $level, $down, $level) $familiarColors $false
+
+$iconColors = [System.Collections.Generic.Dictionary[string, System.Drawing.Color]]::new()
+$iconColors['o'] = New-Color 70 52 44       # outline
+$iconColors['d'] = New-Color 186 166 132    # bone, from dark to light
+$iconColors['n'] = New-Color 232 218 186
+$iconColors['l'] = New-Color 255 250 232
+$iconColors['r'] = New-Color 176 52 60      # gum
+$iconColors['i'] = New-Color 62 126 204     # blue ring of the whistle
+$iconColors['I'] = New-Color 150 206 250
+$iconColors['c'] = New-Color 150 106 62     # cord
+$iconColors['h'] = New-Color 30 22 24       # hole
+$icons = [ordered]@{
+    'BatFang' = @(
+        '................',
+        '....oooooo......',
+        '...orrrrrro.....',
+        '...orrnnrrro....',
+        '...olnnnnndo....',
+        '...ollnnnndo....',
+        '...ollnnnnddo...',
+        '....olnnnnddo...',
+        '....olnnnnddo...',
+        '.....olnnnddo...',
+        '.....olnnnddo...',
+        '......olnndo....',
+        '.......olndo....',
+        '........oldo....',
+        '.........oo.....',
+        '................')
+    'FangWhistle' = @(
+        '.....cccc.......',
+        '...cc....cc.....',
+        '..c........c....',
+        '..c.........c...',
+        '..c.........c...',
+        '...c.......c....',
+        '...c..oooooc....',
+        '....coIIIIIo....',
+        '.....oiiiiio....',
+        '.....olnnnndo...',
+        '.....olnhhndo...',
+        '......olhhndo...',
+        '......olnnndo...',
+        '.......olnndo...',
+        '........olndo...',
+        '.........ooo....')
+}
+foreach ($name in $icons.Keys) {
+    $icon = [System.Drawing.Bitmap]::new(32, 32)
+    for ($y = 0; $y -lt 32; $y++) {
+        $row = $icons[$name][[Math]::Floor($y / 2)]
+        if ($row.Length -ne 16) { throw "This row is not 16 wide: $row" }
+        for ($x = 0; $x -lt 32; $x++) {
+            $letter = [string]$row[[Math]::Floor($x / 2)]
+            if ($letter -cne '.') { $icon.SetPixel($x, $y, $iconColors[$letter]) }
+        }
+    }
+    $icon.Save((Join-Path $EntitiesDir "..\UI\UI$name.png"))
+    $icon.Dispose()
+}

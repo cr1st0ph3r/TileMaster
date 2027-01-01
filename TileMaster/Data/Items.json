@@ -2704,5 +2704,22 @@
     "StackSize": 1,
     "Companion": "Slimeling",
     "UseTime": 300
+  },
+  {
+    "Id": 245,
+    "Name": "Bat Fang",
+    "UIIcon": "UIBatFang",
+    "Description": "Hollow, and as sharp as a needle. Blow into it, and every bat around turns its head."
+  },
+  {
+    "Id": 246,
+    "Name": "Fang Whistle",
+    "Age": "Iron",
+    "Quality": "Rare",
+    "UIIcon": "UIFangWhistle",
+    "Description": "You can't hear it, but your familiar can. Blow it to call the bat, which swoops at your enemies, and again to send it away.",
+    "StackSize": 1,
+    "Companion": "Familiar",
+    "UseTime": 300
   }
 ]

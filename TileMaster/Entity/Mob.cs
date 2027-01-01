@@ -289,7 +289,7 @@ namespace TileMaster.Entity
             Movement = reference.Movement switch
             {
                 "Hop" => new Hop(reference.HopInterval),
-                "Fly" => new Fly(),
+                "Fly" => new Fly(MobType == MobType.Companion ? Companion.FlyAcceleration : Fly.DefaultAcceleration),
                 "Flutter" => new Flutter(),
                 "Snail" => new Snail(),
                 "Ambush" => new Ambush(),

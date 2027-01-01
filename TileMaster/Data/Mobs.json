@@ -524,7 +524,8 @@
       { "Item": "Copper Ore", "Chance": 0.05 },
       { "Item": "Tin Ore", "Chance": 0.05 },
       { "Item": "Iron Ore", "Chance": 0.05 },
-      { "Item": "Ring of Swiftness", "Chance": 0.005 }
+      { "Item": "Ring of Swiftness", "Chance": 0.005 },
+      { "Item": "Bat Fang", "Chance": 0.01 }
     ]
   },
   {
@@ -558,7 +559,8 @@
       { "Item": "Tin Ore", "Chance": 0.05 },
       { "Item": "Iron Ore", "Chance": 0.05 },
       { "Item": "Ring of Swiftness", "Chance": 0.005 },
-      { "Item": "Fungal Grass Seed", "Chance": 0.005 }
+      { "Item": "Fungal Grass Seed", "Chance": 0.005 },
+      { "Item": "Bat Fang", "Chance": 0.01 }
     ]
   },
   {
@@ -663,7 +665,8 @@
       { "Item": "Tin Ore", "Chance": 0.2, "Min": 1, "Max": 3 },
       { "Item": "Iron Ore", "Chance": 0.2, "Min": 1, "Max": 3 },
       { "Item": "Ring of Swiftness", "Chance": 0.01 },
-      { "Item": "Void Grass Seed", "Chance": 0.005 }
+      { "Item": "Void Grass Seed", "Chance": 0.005 },
+      { "Item": "Bat Fang", "Chance": 0.01 }
     ]
   },
   {
@@ -951,7 +954,8 @@
       { "Item": "Tin Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
       { "Item": "Iron Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
       { "Item": "Ring of Swiftness", "Chance": 0.01 },
-      { "Item": "Ash Grass Seed", "Chance": 0.005 }
+      { "Item": "Ash Grass Seed", "Chance": 0.005 },
+      { "Item": "Bat Fang", "Chance": 0.01 }
     ]
   },
   {
@@ -1632,5 +1636,21 @@
     "Health": 1,
     "AttackPower": 3,
     "MaxAttackPower": 5
+  },
+  {
+    "Id": 47,
+    "Name": "Familiar",
+    "Movement": "Fly",
+    "MoveSpeed": 280,
+    "WalkFrames": 4,
+    "WalkFrameSpeed": 0.07,
+    "HitboxWidth": 16,
+    "HitboxHeight": 16,
+    "MobType": 2,
+    "ImmuneToContactDamage": true,
+    "ImmuneToLava": true,
+    "Health": 1,
+    "AttackPower": 7,
+    "MaxAttackPower": 10
   }
 ]

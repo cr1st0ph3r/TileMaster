@@ -996,5 +996,11 @@
     "Name": "Royal Lure",
     "Ingredients": { "Royal Jelly": 1, "Gel": 20 },
     "Output": "Royal Lure"
+  },
+  {
+    "Name": "Fang Whistle",
+    "Station": "Anvil",
+    "Ingredients": { "Bat Fang": 3, "Iron Ingot": 5, "Rope": 1 },
+    "Output": "Fang Whistle"
   }
 ]

@@ -15,7 +15,8 @@ namespace TileMaster.Entity.MobMovement
         public static float WakeDistance => 10 * Global.TileSize;
 
         /// <summary>The most its speed changes, in pixels per second each second, as a part of <see cref="Entity.MoveSpeed"/>. The lower, the wider its turns.</summary>
-        private const float AccelerationFactor = 1.8f;
+        public const float DefaultAcceleration = 1.8f;
+        private readonly float _acceleration;
         /// <summary>It is never slower than this part of <see cref="Entity.MoveSpeed"/>, not even while it turns around.</summary>
         public const float MinSpeedFactor = 0.35f;
         /// <summary>The part of its speed that is left after flying into a block.</summary>
@@ -43,8 +44,10 @@ namespace TileMaster.Entity.MobMovement
         // Seconds left of the detour. Below 0, those since it ended
         private float _detourTimer = -RetryTime;
 
-        public Fly()
+        /// <param name="acceleration">See <see cref="DefaultAcceleration"/>.</param>
+        public Fly(float acceleration = DefaultAcceleration)
         {
+            _acceleration = acceleration;
             CanJump = false;
         }
 
@@ -126,10 +129,10 @@ namespace TileMaster.Entity.MobMovement
         }
 
         /// <summary>Changes the speed towards the one it wants, by no more than its acceleration allows, and without ever stopping.</summary>
-        private static void Steer(Mob mob, Vector2 heading, float dt)
+        private void Steer(Mob mob, Vector2 heading, float dt)
         {
             Vector2 change = heading * mob.MoveSpeed - mob.velocity;
-            float maxChange = mob.MoveSpeed * AccelerationFactor * dt;
+            float maxChange = mob.MoveSpeed * _acceleration * dt;
             if (change.Length() > maxChange) change = Vector2.Normalize(change) * maxChange;
             mob.velocity += change;
 
