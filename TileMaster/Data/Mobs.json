@@ -1242,6 +1242,7 @@
       { "Item": "Tin Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
       { "Item": "Iron Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
       { "Item": "Ring of Resilience", "Chance": 0.01 },
+      { "Item": "Ring of Foxfire", "Chance": 0.02 },
       { "Item": "Fungal Grass Seed", "Chance": 0.005 }
     ]
   },

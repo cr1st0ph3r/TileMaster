@@ -2721,5 +2721,17 @@
     "StackSize": 1,
     "Companion": "Familiar",
     "UseTime": 300
+  },
+  {
+    "Id": 247,
+    "Name": "Ring of Foxfire",
+    "Quality": "Rare",
+    "UIIcon": "UIRingOfFoxfire",
+    "Description": "A mushroom took root in the silver and never stopped glowing. Whoever wears it shines with its green light.",
+    "StackSize": 1,
+    "EquipmentType": "Accessory",
+    "IsLightSource": true,
+    "LightColorName": "LightGreen",
+    "LightIntensity": 0.5
   }
 ]

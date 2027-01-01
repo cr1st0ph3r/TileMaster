@@ -458,3 +458,4 @@
 			Add companions, which follow you and fight at your side. The first is the slimeling, a small slime that the giant slime sometimes leaves in a bottle. Use the bottle to let it out, and again to call it back. You can have one companion at a time.
 			Companions never get lost. When they are too far away or stuck, they fly back to you through the blocks.
 			Add the familiar, a second and stronger companion: a pale bat that swoops at your enemies, also in the air, and hangs from the ceiling while you stay in one place. Any bat can leave a rare fang, and three of them make the whistle that calls it, at the anvil.
+			Add the ring of foxfire, a rare ring that makes you shine with a green light, half as bright as a torch. Fungal brutes rarely leave it.

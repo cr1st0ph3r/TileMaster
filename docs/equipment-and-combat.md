@@ -58,6 +58,7 @@ Items are normal, magical or rare (`Quality` in `Items.json`). Magical ones have
 | Ring of Peace | | Enemies appear 10% less often |
 | Ring of War | | Enemies appear 10% more often |
 | Ring of the Guardian (rare) | | +3 defense |
+| Ring of Foxfire (rare) | | The player shines with a steady green light, half as bright as a torch |
 | Crown of the Skeleton King (rare) | Iron Helmet | -6 damage from skeletons. Left by [the skeleton king](mobs.md#bosses) |
 
 The slime slayer is made at the crafting table from a wooden sword and 10 gel, from level 3.
@@ -75,6 +76,8 @@ The rings are accessories, so up to three can be worn at once, also several of t
 | The quartz guardian (1%) | Might, Resilience |
 
 The ring of the guardian can't be made. It only comes from the quartz guardian, with a chance of 2%.
+
+The ring of foxfire can't be made either. It only comes from the fungal brute, with a chance of 2%. Its light is that of a [worn light source](#other-armor), so it works underwater and with something else in the hand, and several of them don't shine brighter.
 
 - **New variant**: add an item to `Items.json` with an `Id`, a `Name`, `"VariantOf": "Wooden Sword"` and `"Quality": "Magical"`, and its id to `Items.cs`. Give it a recipe or a drop, because it doesn't take those of the other item. It takes everything else from that item, also its textures and icon, so only write what is different. A variant can't be of another variant.
 - **Attributes**: any of the [bonuses](#bonuses).

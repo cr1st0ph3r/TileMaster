@@ -1,7 +1,8 @@
 # Generates the icons of the magical rings.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateRingSprites.ps1
 #
-# UIRingOf<Name>.png  a gold or silver ring with a stone, each of its own color. That of the guardian has three crystals instead
+# UIRingOf<Name>.png  a gold or silver ring with a stone, each of its own color. That of the guardian has three crystals instead,
+#                     and that of foxfire a glowing mushroom
 param(
     [string]$ContentDir = (Join-Path $PSScriptRoot '..\TileMaster\Content'))
 
@@ -39,6 +40,15 @@ $crystals = @(
     '..oabooaboobco..',
     '...oabobcobco...') + $ring[6..15]
 
+# The same ring, with a mushroom instead of the stone
+$mushroom = @(
+    '.....oooooo.....',
+    '....oawaabbo....',
+    '...oawaabbbco...',
+    '...obbbbbbcco...',
+    '....ooowaooo....',
+    '...olloabomdo...') + $ring[6..15]
+
 $gold = @((255, 226, 128), (222, 170, 62), (150, 100, 34))
 $silver = @((236, 240, 246), (168, 176, 192), (98, 104, 124))
 
@@ -51,6 +61,7 @@ $rings = [ordered]@{
     Peace      = @{ Metal = $gold;   Stone = @((255, 255, 255), (214, 232, 244), (150, 176, 200)) }
     War        = @{ Metal = $silver; Stone = @((128, 104, 140), (58, 40, 70), (28, 16, 36)) }
     TheGuardian = @{ Metal = $gold; Stone = @((232, 190, 255), (164, 92, 226), (92, 40, 150)); Shape = $crystals }
+    Foxfire    = @{ Metal = $silver; Stone = @((214, 255, 170), (120, 232, 96), (40, 140, 60)); Shape = $mushroom }
 }
 
 foreach ($name in $rings.Keys) {

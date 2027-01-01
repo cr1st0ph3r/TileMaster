@@ -249,5 +249,6 @@
         BottledSlime = 244,
         BatFang = 245,
         FangWhistle = 246,
+        RingOfFoxfire = 247,
     }
 }

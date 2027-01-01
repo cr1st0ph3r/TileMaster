@@ -49,6 +49,7 @@ namespace TileMaster.Test
 
         [Theory]
         [InlineData(Items.RingOfTheGuardian, "Defense: 3", ItemQuality.Rare)]
+        [InlineData(Items.RingOfFoxfire, "Light: light green, only while worn", ItemQuality.Rare)]
         [InlineData(Items.RingOfVigor, "+1 health per second")]
         [InlineData(Items.RingOfMight, "+1 damage")]
         [InlineData(Items.RingOfSwiftness, "+1 walking speed")]
@@ -151,6 +152,31 @@ namespace TileMaster.Test
             Assert.Equal((int)Mobs.QuartzGuardian, mob.Id);
             Assert.InRange(drop.Chance, 0.001, 0.02);
             Assert.DoesNotContain(Global.LootTiers.SelectMany(tier => tier.Items), item => item.ItemId == (int)Items.RingOfTheGuardian);
+        }
+
+        [Fact]
+        public void RingOfFoxfire_ShinesGreenWhileWorn_HalfAsBrightAsATorch()
+        {
+            var ring = Global.ReferenceItems[(int)Items.RingOfFoxfire];
+            _player.HeldItem = ring;
+            Assert.Empty(_player.GetLights());
+
+            Wear(Items.RingOfFoxfire);
+            var light = Assert.Single(_player.GetLights()).Item;
+            Assert.Equal(Global.ReferenceItems[(int)Items.Torch].LightIntensity / 2, light.LightIntensity);
+            Assert.Equal(Global.ReferenceItems[(int)Items.GreenTorch].LightColor, light.LightColor);
+            Assert.False(light.IsFlickeringLight);
+        }
+
+        [Fact]
+        public void RingOfFoxfire_OnlyComesFromTheFungalBrute()
+        {
+            var (mob, drop) = Assert.Single(DataLoader.LoadMobs(Global.ReferenceItems).SelectMany(mob => mob.Drops.Select(drop => (mob, drop))),
+                pair => pair.drop.ItemId == (int)Items.RingOfFoxfire);
+            Assert.Equal((int)Mobs.FungalBrute, mob.Id);
+            Assert.InRange(drop.Chance, 0.001, 0.02);
+            Assert.DoesNotContain(Global.LootTiers.SelectMany(tier => tier.Items), item => item.ItemId == (int)Items.RingOfFoxfire);
+            Assert.DoesNotContain(new CraftingManager().Recipes, recipe => recipe.OutputItemId == (int)Items.RingOfFoxfire);
         }
 
         [Fact]
