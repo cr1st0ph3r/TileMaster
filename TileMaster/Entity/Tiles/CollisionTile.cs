@@ -15,6 +15,17 @@ namespace TileMaster.Entity.Tiles
         /// </summary>
         public bool IsLava { get; set; }
 
+        /// <summary>
+        /// The colors of the wires in the tile, a bit for each <see cref="Enums.WireColor"/>. They stay when the block changes.
+        /// Change them with <see cref="Manager.WiringManager"/>.
+        /// </summary>
+        public ushort Wires { get; set; }
+
+        /// <summary>Whether the lever placed here was pulled to its other side. It only changes how it looks.</summary>
+        public bool IsLeverPulled { get; set; }
+
+        protected override bool ShowsPulledLever => IsLeverPulled;
+
         /// <summary>Whether water covers most of the tile.</summary>
         public bool IsSubmerged => Water >= Manager.WaterManager.Full / 2;
 

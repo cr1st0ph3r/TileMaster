@@ -938,5 +938,51 @@
     "Experience": 40,
     "Ingredients": { "Iron Ingot": 5, "Sapphire": 3 },
     "Output": "Blue Light Post"
+  },
+  {
+    "Name": "Pliers",
+    "Station": "Anvil",
+    "Experience": 30,
+    "Ingredients": { "Iron Ingot": 3, "Any Wood": 1 },
+    "Output": "Pliers"
+  },
+  {
+    "Name": "Wire",
+    "Station": "Anvil",
+    "Experience": 5,
+    "Ingredients": { "Copper Ingot": 1 },
+    "Output": "Wire",
+    "OutputQuantity": 20
+  },
+  {
+    "Name": "Pressure Plate",
+    "Station": "Crafting Table",
+    "Ingredients": { "Stone Brick": 2 },
+    "Output": "Pressure Plate"
+  },
+  {
+    "Name": "Dart Trap",
+    "Station": "Anvil",
+    "Experience": 20,
+    "Ingredients": { "Stone Brick": 5, "Iron Ingot": 2 },
+    "Output": "Dart Trap"
+  },
+  {
+    "Name": "Boulder Trap",
+    "Station": "Crafting Table",
+    "Ingredients": { "Stone": 25, "Rope": 1 },
+    "Output": "Boulder Trap"
+  },
+  {
+    "Name": "Explosive Trap",
+    "Station": "Crafting Table",
+    "Ingredients": { "Bomb": 2, "Stone Brick": 3 },
+    "Output": "Explosive Trap"
+  },
+  {
+    "Name": "Lever",
+    "Station": "Crafting Table",
+    "Ingredients": { "Stone Brick": 1, "Any Wood": 1 },
+    "Output": "Lever"
   }
 ]

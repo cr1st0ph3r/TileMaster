@@ -66,6 +66,7 @@ namespace TileMaster
         private float _autosaveTimer = AutosaveTime;
         private readonly MobHealthBar _mobHealthBar = new MobHealthBar();
         private readonly BlockHighlight _blockHighlight = new BlockHighlight();
+        private readonly Misc.WireRenderer _wireRenderer = new Misc.WireRenderer();
         private readonly AltTap _altTap = new AltTap();
         /// <summary>The landscape behind the menu. Apart from the one of the world, which is replaced each time one is entered.</summary>
         private BackgroundManager _menuBackground;
@@ -162,6 +163,8 @@ namespace TileMaster
         {
             SaveSettings();
             if (mobManager != null) mobManager.Difficulty = Settings.Difficulty;
+            if (projectiles != null) projectiles.Difficulty = Settings.Difficulty;
+            if (bombs != null) bombs.Difficulty = Settings.Difficulty;
         }
 
         private void SaveSettings()
@@ -302,6 +305,9 @@ namespace TileMaster
             _mainPanel.ShowMenuMessage(message);
         }
 
+        private void PlayAtTile(Sound sound, Point tile) =>
+            soundManager.PlayAt(sound, (tile.ToVector2() + new Vector2(0.5f)) * Global.TileSize, player.GetRectangle().Center.ToVector2());
+
         /// <summary>
         /// Replaces everything that belongs to a world, so that nothing of the last one is left in the next,
         /// not even the chunks that are still being loaded on other threads.
@@ -349,7 +355,7 @@ namespace TileMaster
                 _mainPanel.AchievementToast.Add($"New in the almanac: {mob.Name}", "Press L to read all about it");
                 soundManager.Play(Sound.LevelUp);
             };
-            projectiles = new ProjectileManager(map, player, mobManager.Mobs);
+            projectiles = new ProjectileManager(map, player, mobManager.Mobs) { Difficulty = Settings.Difficulty };
             projectiles.Shot += weapon =>
             {
                 if (SoundManager.GetShotSound(weapon) is Sound sound) soundManager.Play(sound);
@@ -364,7 +370,18 @@ namespace TileMaster
                 if (projectile.AmmunitionItem.Trail is Trail trail) trails.Add(trail, from, to);
             };
             mobManager.Thrown += projectiles.Add;
-            bombs = new BombManager(map, player, mobManager.Mobs);
+            map.wiring.PlatePressed += plate => PlayAtTile(Sound.MenuClick, plate);
+            map.wiring.LeverPulled += lever => PlayAtTile(Sound.MenuClick, lever);
+            map.wiring.DartShot += (trap, direction) =>
+            {
+                projectiles.ShootDart(trap, direction);
+                PlayAtTile(Sound.BowShot, trap);
+            };
+            bombs = new BombManager(map, player, mobManager.Mobs) { Difficulty = Settings.Difficulty };
+            map.wiring.BoulderReleased += bombs.DropBoulder;
+            map.wiring.FuseLit += trap => PlayAtTile(Sound.FireCast, trap);
+            map.wiring.TrapExploded += bombs.ExplodeTrap;
+            bombs.Crumbled += center => soundManager.PlayAt(Sound.MineRock, center, player.GetRectangle().Center.ToVector2());
             explosions = new ExplosionManager(Content);
             flames = new FlameManager(Content);
             trails = new TrailManager();
@@ -393,8 +410,7 @@ namespace TileMaster
             _mainPanel.AchievementToast.Clear();
             map.BlockHit += (tileId, position) =>
             {
-                if (SoundManager.GetHitSound(tileId) is Sound sound)
-                    soundManager.PlayAt(sound, (position.ToVector2() + new Vector2(0.5f)) * Global.TileSize, player.GetRectangle().Center.ToVector2());
+                if (SoundManager.GetHitSound(tileId) is Sound sound) PlayAtTile(sound, position);
             };
             rainManager = new RainManager(map);
             snowManager = new SnowManager(map);
@@ -597,6 +613,8 @@ namespace TileMaster
             _mainPanel.UpdateSkills(player);
             _mainPanel.UpdateAlmanac(player, Settings.Difficulty, gameTime);
             _mainPanel.EffectBar.SetEffects(player.Effects);
+            _mainPanel.UpdateWirePicker(player);
+            actions.WireColor = _mainPanel.WireColor;
             _mainPanel.AchievementToast.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
             rainManager.Update(gameTime, camera.VisibleArea, map.weather.RainAmount);
             snowManager.Update(gameTime, camera.VisibleArea, map.weather.SnowAmount);
@@ -685,6 +703,7 @@ namespace TileMaster
             {
                 RespawnPlayer();
             }
+            map.wiring.Update(step, mobManager.Mobs.Prepend<Entity.Entity>(player));
             //update projectiles
             projectiles.Update(step);
             bombs.Update(step);
@@ -816,6 +835,7 @@ namespace TileMaster
                     spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, camera.Transform);
                 }
 
+                if (drawMap && player.HasPliers) _wireRenderer.Draw(spriteBatch, map, visibleTiles);
                 if (drawMap && _state == GameState.Running && !_desktop.IsMouseOverGUI
                     && actions.GetAutoSelected(_cursor, _mainPanel.SelectedItem) is MapCursor selected)
                 {
@@ -914,7 +934,8 @@ namespace TileMaster
                 // The item is used in the next step of the game
                 bool isUsing = !_waitForLeftRelease && current_mouse.LeftButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false;
                 _stepInput.SetUse(isUsing, isUsing && previous_mouse.LeftButton == ButtonState.Released);
-                if (!isUsing && current_mouse.RightButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false && previous_mouse.RightButton == ButtonState.Released)
+                bool isRightDown = !isUsing && current_mouse.RightButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false;
+                if (isRightDown && !(_state == GameState.Running && actions.CutWire(_cursor, _mainPanel.SelectedItem)) && previous_mouse.RightButton == ButtonState.Released)
                 {
                     if (actions.Interact(_cursor) is Entity.Tiles.Tile tile) OpenWindow(tile);
                 }

@@ -2547,5 +2547,101 @@
     "Description": "Use it on bare ash that touches air. Ash grass grows there and spreads, even next to lava.",
     "Sows": "AshGrass",
     "UseTime": 200
+  },
+  {
+    "Id": 230,
+    "Name": "Pliers",
+    "Age": "Iron",
+    "Description": "Shows the wires while you carry it. Lays wire with the left button and cuts it with the right one, in the color picked beside the action bar.",
+    "TextureName": "Pliers",
+    "UIIcon": "UIPliers",
+    "StackSize": 1,
+    "IsTool": true,
+    "ToolAction": 9,
+    "UseTime": 50,
+    "SwingTime": 150
+  },
+  {
+    "Id": 231,
+    "Name": "Wire",
+    "UIIcon": "UIWire",
+    "Description": "Carries the signal of a pressure plate to a trap. Only pliers can lay it, and only who carries them sees it."
+  },
+  {
+    "Id": 232,
+    "Name": "Pressure Plate",
+    "TextureName": "UIPressurePlate",
+    "UIIcon": "UIPressurePlate",
+    "Description": "Sends a signal through the wires in its place when anyone steps on it, friend or foe. Needs a flat floor.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 105,
+    "UseTime": 200
+  },
+  {
+    "Id": 233,
+    "Name": "Dart Trap",
+    "Age": "Iron",
+    "TextureName": "UIDartTrap",
+    "UIIcon": "UIDartTrap",
+    "Description": "Shoots a dart out of every open side when a wire brings a signal. It doesn't care who it hits.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 106,
+    "UseTime": 200
+  },
+  {
+    "Id": 234,
+    "Name": "Dart",
+    "Description": "What the dart traps shoot. It breaks on whatever it hits.",
+    "TextureName": "Dart",
+    "UIIcon": "UIDart",
+    "AmmoType": 2,
+    "AffectedByGravity": false
+  },
+  {
+    "Id": 235,
+    "Name": "Boulder Trap",
+    "TextureName": "UIBoulderTrap",
+    "UIIcon": "UIBoulderTrap",
+    "Description": "Lets go of a boulder when a wire brings a signal. It needs a gap two blocks wide below, and works only once.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 107,
+    "UseTime": 200
+  },
+  {
+    "Id": 236,
+    "Name": "Explosive Trap",
+    "Age": "Iron",
+    "TextureName": "UIExplosiveTrap",
+    "UIIcon": "UIExplosiveTrap",
+    "Description": "Blows up a moment after a wire brings a signal, with everything around it. Run when you hear it hiss.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 108,
+    "UseTime": 200
+  },
+  {
+    "Id": 237,
+    "Name": "Boulder",
+    "Description": "What the boulder traps drop. It crumbles when it stops rolling.",
+    "TextureName": "Boulder",
+    "UIIcon": "UIBoulder"
+  },
+  {
+    "Id": 238,
+    "Name": "Lever",
+    "TextureName": "Lever",
+    "UprightTextureName": "LeverUpright",
+    "OpenTextureName": "LeverPulled",
+    "UIIcon": "UILever",
+    "Description": "Right-click it to send a signal through the wires behind it. Opens and closes doors, and sets off traps.",
+    "IsPlaceable": true,
+    "PlaceableOnBackground": true,
+    "AttachesToBlocks": true,
+    "IsInteractive": true,
+    "InteractionType": 6,
+    "Hardness": 10
   }
 ]

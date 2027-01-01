@@ -28,6 +28,8 @@ namespace TileMaster.Entity
         public float MaxDistance { get; private set; }
         /// <summary>What it does to any mob. What <see cref="Bonuses"/> has for the mob is added to it.</summary>
         public int Damage { get; set; }
+        /// <summary>What it does to <see cref="TargetPlayer"/>, if that is not the same as <see cref="Damage"/>.</summary>
+        public int? PlayerDamage { get; init; }
         /// <summary>Which of the <see cref="Bonuses"/> count for it.</summary>
         public CombatStyle Style { get; init; } = CombatStyle.Ranged;
         /// <summary>Those of who shot it at that moment, of the weapon and of the ammunition.</summary>
@@ -41,7 +43,10 @@ namespace TileMaster.Entity
         /// <summary>The player who shot it, or null. The rest of what the hits of their attacks do is up to them, see <see cref="Player.FinishHit"/>.</summary>
         public Player Shooter { get; init; }
 
-        /// <summary>The player it can hit, for those thrown by mobs, or null.</summary>
+        /// <summary>Whether a trap shot it. The player gets no experience for the mobs it kills.</summary>
+        public bool IsFromTrap { get; init; }
+
+        /// <summary>The player it can hit, for those thrown by mobs or shot by traps, or null.</summary>
         public Player TargetPlayer { get; init; }
 
         /// <summary>It hit a block, a mob or the player. Not raised when it only flew too far.</summary>
@@ -179,7 +184,7 @@ namespace TileMaster.Entity
 
             // While nothing can hurt the player, it gives no debuff either
             bool hurts = !TargetPlayer.IsImmune;
-            TargetPlayer.TakeDamage(Damage, GetKnockback(TargetPlayer));
+            TargetPlayer.TakeDamage(PlayerDamage ?? Damage, GetKnockback(TargetPlayer));
             if (hurts) AmmunitionItem.HitDebuff?.Apply(TargetPlayer, map, Random);
             return true;
         }
@@ -201,7 +206,8 @@ namespace TileMaster.Entity
                 {
                     int damage = Bonuses.GetDamage(Damage, Style, mob);
                     bool wasAlive = mob.Health > 0;
-                    mob.TakeDamage(damage, GetKnockback(mob));
+                    if (IsFromTrap) mob.TakeTrapDamage(damage, GetKnockback(mob));
+                    else mob.TakeDamage(damage, GetKnockback(mob));
                     Shooter?.FinishHit(mob, wasAlive, Bonuses, map, Random);
                     AmmunitionItem.HitDebuff?.Apply(mob, map, Random);
                     return true;

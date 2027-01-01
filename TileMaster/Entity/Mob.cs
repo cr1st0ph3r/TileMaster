@@ -532,6 +532,9 @@ namespace TileMaster.Entity
             LoseHealth(damage, knockback);
         }
 
+        /// <summary>For what hurts it on its own, like traps. The player learns nothing from it.</summary>
+        public void TakeTrapDamage(int damage, Vector2 knockback) => LoseHealth(damage, knockback);
+
         private void LoseHealth(int damage, Vector2 knockback)
         {
             base.TakeDamage(damage, knockback);

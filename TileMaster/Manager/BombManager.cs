@@ -4,12 +4,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TileMaster.Entity;
+using TileMaster.Entity.Enums;
 using TileMaster.Map;
 using TileMaster.Model;
 
 namespace TileMaster.Manager
 {
-    /// <summary>The bombs and glowsticks that were thrown, and what bombs do when they go off. They are not saved.</summary>
+    /// <summary>The bombs and glowsticks that were thrown, the boulders of traps, and what explodes. They are not saved.</summary>
     public class BombManager
     {
         /// <summary>In pixels per second. Gets about 15 tiles far on flat ground.</summary>
@@ -17,12 +18,24 @@ namespace TileMaster.Manager
         /// <summary>How fast a blast at full force throws the player and mobs away, in pixels per second.</summary>
         private const float KnockbackSpeed = 450f;
 
+        /// <summary>How fast a boulder pushes away who it hits, in pixels per second.</summary>
+        private const float BoulderKnockback = 250f;
+
+        /// <summary>What an explosive trap does. Stronger than a bomb, because it is hidden behind a block, but dungeon brick withstands it too.</summary>
+        public static readonly Explosive TrapExplosive = new Explosive { Power = 170, Damage = 90, MiningPower = 40 };
+
         private readonly Map.Map _map;
         private readonly Player _player;
         private readonly IReadOnlyList<Mob> _mobs;
         private readonly List<Throwable> _thrown = new List<Throwable>();
 
         public IReadOnlyList<Throwable> Thrown => _thrown;
+
+        /// <summary>Decides how much traps hurt the player. Bombs always hurt the same.</summary>
+        public Difficulty Difficulty { get; set; } = Difficulty.Normal;
+
+        /// <summary>Raised when a boulder breaks, with where, in world pixels.</summary>
+        public event Action<Vector2> Crumbled;
 
         /// <summary>Raised by each bomb that goes off, with where, in world pixels, and what it was.</summary>
         public event Action<Vector2, Explosive> Exploded;
@@ -47,20 +60,53 @@ namespace TileMaster.Manager
             _thrown.Add(item.Glow != null ? new Glowstick(item, start, velocity) : new Bomb(item, start, velocity));
         }
 
+        /// <summary>Drops the boulder of a trap, which then rolls towards the player.</summary>
+        /// <param name="center">In world pixels.</param>
+        public void DropBoulder(Vector2 center) =>
+            _thrown.Add(new Boulder(Global.ReferenceItems[(int)Items.Boulder], center, GetCenter(_player).X < center.X ? -1 : 1));
+
+        /// <summary>Lets an explosive trap go off. Its tile must be empty, or it would take most of the force.</summary>
+        public void ExplodeTrap(Point trap) => Explode((trap.ToVector2() + new Vector2(0.5f)) * Global.TileSize, TrapExplosive, isTrap: true);
+
+        private void HitWithBoulder(Boulder boulder)
+        {
+            int damage = WiringManager.GetBoulderDamage(_map.GetLayer((int)boulder.Center.Y / Global.TileSize));
+            foreach (var entity in _mobs.Prepend<Entity.Entity>(_player).ToList())
+            {
+                if (!boulder.TryHit(entity)) continue;
+                var away = new Vector2(GetCenter(entity).X < boulder.Center.X ? -1f : 1f, -0.4f);
+                HurtByTrap(entity, damage, Vector2.Normalize(away) * BoulderKnockback);
+            }
+        }
+
+        /// <summary>The difficulty only counts for the player, who on peaceful isn't hurt at all.</summary>
+        private void HurtByTrap(Entity.Entity entity, int damage, Vector2 knockback)
+        {
+            if (entity is Mob mob)
+            {
+                mob.TakeTrapDamage(damage, knockback);
+                return;
+            }
+            damage = DifficultyRules.Of(Difficulty).GetDamage(damage);
+            if (damage > 0) entity.TakeDamage(damage, knockback);
+        }
+
         public void Update(GameTime step)
         {
             for (int i = _thrown.Count - 1; i >= 0; i--)
             {
                 var thrown = _thrown[i];
                 thrown.Update(step, _map);
+                if (thrown is Boulder boulder) HitWithBoulder(boulder);
                 if (!thrown.IsSpent) continue;
 
                 _thrown.RemoveAt(i);
                 if (thrown is Bomb) Explode(thrown.Center, thrown.Item.Explosive);
+                else if (thrown is Boulder) Crumbled?.Invoke(thrown.Center);
             }
         }
 
-        private void Explode(Vector2 center, Explosive explosive)
+        private void Explode(Vector2 center, Explosive explosive, bool isTrap = false)
         {
             if (explosive.Creates != null)
             {
@@ -69,14 +115,14 @@ namespace TileMaster.Manager
             else
             {
                 // Before the blocks are gone, which protect those behind them
-                Hurt(_player, center, explosive);
-                foreach (var mob in _mobs.ToList()) Hurt(mob, center, explosive);
+                Hurt(_player, center, explosive, isTrap);
+                foreach (var mob in _mobs.ToList()) Hurt(mob, center, explosive, isTrap);
                 _map.Explode(center, explosive);
             }
             Exploded?.Invoke(center, explosive);
         }
 
-        private void Hurt(Entity.Entity entity, Vector2 center, Explosive explosive)
+        private void Hurt(Entity.Entity entity, Vector2 center, Explosive explosive, bool isTrap)
         {
             if (entity.Health <= 0) return;
 
@@ -88,7 +134,10 @@ namespace TileMaster.Manager
             if (direction != Vector2.Zero) direction.Normalize();
             direction.Y -= 0.4f; // a bit upwards, off the ground
             direction.Normalize();
-            entity.TakeDamage(Math.Max(1, (int)MathF.Round(explosive.Damage * strength)), direction * KnockbackSpeed * strength);
+            int damage = Math.Max(1, (int)MathF.Round(explosive.Damage * strength));
+            Vector2 knockback = direction * KnockbackSpeed * strength;
+            if (isTrap) HurtByTrap(entity, damage, knockback);
+            else entity.TakeDamage(damage, knockback);
         }
 
         private static Vector2 GetCenter(Entity.Entity entity)

@@ -124,6 +124,34 @@ namespace TileMaster.Test
             Assert.Equal(isDestroyed, _pickups.GetItems().Count == 0);
         }
 
+        [Theory]
+        [InlineData(WaterManager.MinDepth, false)]
+        [InlineData(WaterManager.Full / 2, false)]
+        [InlineData(WaterManager.Full / 2 + 10, false)] // not settled exactly at half
+        [InlineData(WaterManager.Full * 5 / 8, true)]
+        public void OnlyLavaOverHalfOfATile_DestroysItems(int amount, bool isDestroyed)
+        {
+            _map.water.SetWater(_map.GetTileAt(20, FloorY - 1), amount, lava: true);
+            _pickups.Spawn(new Vector2(20.5f, 15.5f) * Global.TileSize, Wood, 3, _player);
+            Run();
+
+            Assert.Equal(isDestroyed, _pickups.GetItems().Count == 0);
+        }
+
+        [Fact]
+        public void BucketOfLavaInAHoleOfTwoTiles_DoesNotDestroyItems()
+        {
+            SetStone(19, FloorY - 1);
+            SetStone(22, FloorY - 1);
+            _map.SetTile(_map.GetTileAt(20, FloorY - 1), (int)TileType.Lava);
+            for (int i = 0; i < 20000 && _map.water.AwakeCount > 0; i++) _map.water.Step();
+            Assert.True(_map.GetTileAt(21, FloorY - 1).IsLava);
+            foreach (float x in new[] { 20.5f, 21.5f }) _pickups.Spawn(new Vector2(x, 15.5f) * Global.TileSize, Wood, 3, _player);
+            Run();
+
+            Assert.Equal(6, _pickups.GetItems().Sum(item => item.Stack.Quantity));
+        }
+
         [Fact]
         public void ItemNextToLava_IsNotDestroyed()
         {

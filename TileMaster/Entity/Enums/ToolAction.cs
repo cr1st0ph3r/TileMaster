@@ -41,5 +41,9 @@
         /// Catches the critters touched by the item while it is swung, see <see cref="Model.ReferenceMob.CaughtItem"/>. Needs a SwingTime
         /// </summary>
         CatchCritter = 8,
+        /// <summary>
+        /// Lays and cuts wires, which are only seen by who carries the tool, see <see cref="Manager.WiringManager"/>
+        /// </summary>
+        LayWire = 9,
     }
 }

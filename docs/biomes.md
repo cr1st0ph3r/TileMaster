@@ -146,7 +146,7 @@ No two are the same. They are put together from prefabs, pieces with openings th
 
 `DungeonPlanner` joins one after another to the openings of those already there, mostly a passage after a room and a room after a passage, also mirrored, until no more fit in the ellipse of the dungeon. Then it links openings that face each other, so there is often more than one way around, walls up the ones that are left, and removes passages that lead nowhere. All rooms can be reached on foot from any other. `DungeonPass` builds it all, with a background of the same brick.
 
-Up to a third of the rooms have a chest, first those at the end of the way, with the loot of its depth (see [Structures](world-generation.md#structures)). Some torches and lanterns still burn (`StructureGenerator.FurnishDungeons`), and there are bones and cobwebs. There is no water, lava or moss.
+Up to a third of the rooms have a chest, first those at the end of the way, with the loot of its depth (see [Structures](world-generation.md#structures)). Some torches and lanterns still burn (`StructureGenerator.FurnishDungeons`), and there are bones and cobwebs. There is no water, lava or moss. Most rooms have a [trap](wiring.md#traps-in-the-world).
 
 For `BiomeFinder` a place with dungeon brick behind it is the dungeon. Mobs from elsewhere keep out, like in the void and the underworld. It has no music of its own.
 

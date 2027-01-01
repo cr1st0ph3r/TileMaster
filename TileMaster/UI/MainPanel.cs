@@ -45,6 +45,9 @@ namespace TileMaster.UI
         private readonly BackgroundModeToggle _backgroundModeToggle = new BackgroundModeToggle();
         /// <summary>Whether blocks are placed in the background, and the hammer removes them from there.</summary>
         public bool IsBackgroundMode => _backgroundModeToggle.IsOn;
+        private readonly WirePicker _wirePicker = new WirePicker();
+        /// <summary>The color of the wire that the pliers lay and cut.</summary>
+        public WireColor WireColor => _wirePicker.SelectedColor;
         public MainPanel(Game game)
         {
             _game = game;
@@ -101,6 +104,7 @@ namespace TileMaster.UI
             ActionBarPanel.Top = Global.WindowHeight - ActionBarPanel.Height.Value;
             _backgroundModeToggle.Left = ActionBarPanel.Left + ActionBarPanel.Width.Value + 4;
             _backgroundModeToggle.Top = ActionBarPanel.Top;
+            _wirePicker.SetPosition(ActionBarPanel.Left - _wirePicker.Width.Value - 4, ActionBarPanel.Top);
             HealthBar.UpdateLayout();
             ManaBar.UpdateLayout();
             EffectBar.UpdateLayout();
@@ -174,6 +178,11 @@ namespace TileMaster.UI
             if (!Widgets.Contains(ActionBarPanel)) Widgets.Add(ActionBarPanel);
 
             if (!Widgets.Contains(_backgroundModeToggle)) Widgets.Add(_backgroundModeToggle);
+            if (!Widgets.Contains(_wirePicker))
+            {
+                Widgets.Add(_wirePicker);
+                Widgets.Add(_wirePicker.Palette);
+            }
 
             //set the first action bar button as selected
             ActionBarPanel.Widgets.First(x => x.Id == "ActionBarButton0").Background = new SolidBrush(CommonComponents.ButtonPressedColor);
@@ -323,6 +332,7 @@ namespace TileMaster.UI
             _backgroundModeToggle.Visible = running;
             if (!running)
             {
+                _wirePicker.Update(false, 0);
                 _itemInfoPanel.Visible = false;
                 _statsPanel.Visible = false;
                 CloseWorldMap();
@@ -395,6 +405,9 @@ namespace TileMaster.UI
         }
 
         public void ToggleBackgroundMode() => _backgroundModeToggle.Toggle();
+
+        /// <summary>Shows the color of the wire while the player has pliers.</summary>
+        public void UpdateWirePicker(Player player) => _wirePicker.Update(player.HasPliers, player.CountItem((int)Items.Wire));
 
         /// <summary>Opens or closes the map of the explored world.</summary>
         public void ToggleWorldMap()
@@ -483,6 +496,7 @@ namespace TileMaster.UI
             if (_skillWindow.Visible) _skillWindow.Close();
             if (_almanacWindow.Visible) _almanacWindow.Close();
             CloseWorldMap();
+            if (_wirePicker.ClosePalette()) anyOpen = true;
 
             if (CommandBox.Visible)
             {

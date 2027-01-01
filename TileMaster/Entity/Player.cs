@@ -100,6 +100,9 @@ namespace TileMaster.Entity
         public IEnumerable<Item> OwnedItems => ActionBar.Values.Concat(Inventory.Values).Concat(Equipment.Values)
             .Where(stack => stack?.Item != null).Select(stack => stack.Item);
 
+        /// <summary>Whether the player sees the wires and can choose their color. Also while the pliers are at the cursor.</summary>
+        public bool HasPliers => CursorItem?.Item?.ToolAction == ToolAction.LayWire || OwnedItems.Any(item => item.ToolAction == ToolAction.LayWire);
+
         /// <summary>What the player has done in this world, with the achievements.</summary>
         public PlayerRecords Records { get; set; } = new PlayerRecords();
 
@@ -836,6 +839,10 @@ namespace TileMaster.Entity
             }
             return quantity;
         }
+
+        /// <summary>How many of an item the player carries in the action bar and the inventory, which <see cref="ConsumeItem"/> can use up.</summary>
+        public int CountItem(int itemId) => ActionBar.Values.Concat(Inventory.Values)
+            .Where(stack => stack?.Item?.Id == itemId && stack.Enchantment == null).Sum(stack => stack.Quantity);
 
         /// <summary>Uses up an ingredient. Enchanted gear is never one, or it could be lost by accident.</summary>
         public void ConsumeItem(int itemId, int quantity)

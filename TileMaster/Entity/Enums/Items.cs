@@ -232,5 +232,14 @@
         FungalGrassSeed = 227,
         VoidGrassSeed = 228,
         AshGrassSeed = 229,
+        Pliers = 230,
+        Wire = 231,
+        PressurePlate = 232,
+        DartTrap = 233,
+        Dart = 234,
+        BoulderTrap = 235,
+        ExplosiveTrap = 236,
+        Boulder = 237,
+        Lever = 238,
     }
 }

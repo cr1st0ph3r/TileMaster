@@ -80,6 +80,8 @@ namespace TileMaster.Test
             TestHelper.Initialize();
             return Global.ReferenceItems
                 .Where(i => i.IsTile && Global.ReferenceTiles[i.TileId].IsSolid)
+                // Traps need their flat sides to shoot
+                .Where(i => !WiringManager.IsTrap(i.TileId))
                 .SelectMany(i => Enumerable.Range(1, 4).Select(hits => new object[] { (TileType)i.TileId, hits }));
         }
 

@@ -212,7 +212,13 @@ namespace TileMaster.Entity
         /// <summary>Whether it is a door: once placed, it blocks the way while it is closed.</summary>
         public bool IsDoor => IsInteractive && InteractionType == InteractionType.Door;
 
-        /// <summary>For doors: drawn instead of <see cref="TextureName"/> while it is open.</summary>
+        /// <summary>Whether it sends a signal when it is used, see <see cref="Manager.WiringManager.Pull"/>.</summary>
+        public bool IsLever => IsInteractive && InteractionType == InteractionType.Lever;
+
+        /// <summary>
+        /// Drawn instead of <see cref="TextureName"/> by doors while they are open, and by levers at the side of a block after they
+        /// were pulled. On the floor, pulled levers are drawn mirrored.
+        /// </summary>
         public string OpenTextureName { get; set; }
 
         [NonSerialized]

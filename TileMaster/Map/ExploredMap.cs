@@ -131,7 +131,12 @@ namespace TileMaster.Map
             [TileType.DungeonBrick] = new Color(44, 78, 92),
             [TileType.RubyOre] = new Color(216, 40, 56),
             [TileType.EmeraldOre] = new Color(48, 186, 84),
-            [TileType.SapphireOre] = new Color(52, 110, 220)
+            [TileType.SapphireOre] = new Color(52, 110, 220),
+            // Like stone, or the map would give the traps away
+            [TileType.PressurePlate] = new Color(122, 121, 121),
+            [TileType.DartTrap] = new Color(122, 121, 121),
+            [TileType.BoulderTrap] = new Color(122, 121, 121),
+            [TileType.ExplosiveTrap] = new Color(122, 121, 121)
         };
 
         /// <summary>The color of every possible cell.</summary>

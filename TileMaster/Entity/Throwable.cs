@@ -16,7 +16,7 @@ namespace TileMaster.Entity
         /// <summary>It stays on the ground when it falls slower than this, in pixels per second.</summary>
         private const float MinBounceSpeed = 120f;
         /// <summary>What rolling takes from its speed each second.</summary>
-        private const float RollingFriction = 350f;
+        protected virtual float RollingFriction => 350f;
 
         /// <summary>The item that was thrown.</summary>
         public Item Item { get; }

@@ -108,6 +108,10 @@
         // Stone with gemstones in it
         RubyOre = 102,
         EmeraldOre = 103,
-        SapphireOre = 104
+        SapphireOre = 104,
+        PressurePlate = 105,
+        DartTrap = 106,
+        BoulderTrap = 107,
+        ExplosiveTrap = 108
     }
 }

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
+using TileMaster.Manager;
 using TileMaster.Model;
 
 namespace TileMaster.UI
@@ -118,7 +119,10 @@ namespace TileMaster.UI
             if (item.Glow != null) return "Glowstick";
             if (item.IsContainer) return "Container";
             if (item.IsDoor) return "Door";
+            if (item.IsLever) return "Trigger";
             if (item.IsInteractive) return "Crafting station";
+            if (item.IsTile && WiringManager.IsTrap(item.TileId)) return "Trap";
+            if (item.IsTile && WiringManager.IsPlate(item.TileId)) return "Trigger";
             if (IsBlock(item)) return "Block";
             if (IsPlatform(item)) return "Platform";
             if (item.IsTile && Global.ReferenceTiles[item.TileId].IsClimbable) return "Rope";

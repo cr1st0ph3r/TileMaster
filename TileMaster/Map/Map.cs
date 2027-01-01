@@ -24,6 +24,8 @@ namespace TileMaster.Map
         public SaplingManager saplings;
         public FallingBlockManager falling;
         public TileShadeManager tileShadeMgr;
+        /// <summary>The wires, and what they connect.</summary>
+        public readonly WiringManager wiring;
         public readonly DayNightCycle dayNight = new DayNightCycle();
         public readonly WeatherCycle weather;
         public MapManager mapManager;
@@ -97,6 +99,7 @@ namespace TileMaster.Map
             water = new WaterManager(this);
             saplings = new SaplingManager(this);
             falling = new FallingBlockManager(this);
+            wiring = new WiringManager(this);
             tileInspector = new TileInspector(this);
             mapManager = new MapManager(this);
             tileShadeMgr = new TileShadeManager(this);
@@ -331,6 +334,7 @@ namespace TileMaster.Map
             if (PlantSpecies.FromSprout(referenceTileId) is PlantSpecies plant) return PlantSeed(targetTile, plant.GrowsOn, plant.Sprout);
             if (referenceTileId == (int)TileType.Cactus) return PlantCactus(targetTile);
             if (RopeHelper.IsRope(Global.ReferenceTiles[referenceTileId])) return HangRope(targetTile, referenceTileId);
+            if (WiringManager.IsPlate(referenceTileId)) return PlacePlate(targetTile, referenceTileId);
             if (!IsOpenForBlock(targetTile) || IsSomeoneInTheWay(targetTile, referenceTileId)) return false;
             return SetTile(chunkId, globalId, referenceTileId);
         }
@@ -378,6 +382,19 @@ namespace TileMaster.Map
             if (ground == null || !growsOn(ground.TileId) || ground.IsSlope) return false;
             return SetTile(tile.ChunkId, tile.GlobalId, (int)planted);
         }
+
+        /// <summary>Lays a pressure plate on the flat top of a block. Either the block or the open tile above it can be given.</summary>
+        private bool PlacePlate(CollisionTile tile, int plateId)
+        {
+            if (tile.IsSolid) tile = GetTileAt(tile.X, tile.Y - 1);
+            if (tile == null || !IsOpenForBlock(tile) || !CanHoldPlate(GetTileAt(tile.X, tile.Y + 1))) return false;
+            return SetTile(tile.ChunkId, tile.GlobalId, plateId);
+        }
+
+        /// <summary>Whether a pressure plate can't be laid at an open tile because there is no flat block below.</summary>
+        public bool IsPlateWithoutFloor(Tile tile) => IsOpenForBlock(tile) && !CheckTileForPlacedItem(tile) && !CanHoldPlate(GetTileAt(tile.X, tile.Y + 1));
+
+        private static bool CanHoldPlate(Tile floor) => floor is { IsSolid: true, IsSlope: false };
 
         /// <summary>
         /// Sows grass on its bare soil, also on a slope, from where it spreads. Either the block or the open tile above it can be given.
@@ -531,7 +548,7 @@ namespace TileMaster.Map
                     }
 
                     // Check if already occupied by a solid block or another item
-                    if ((currentTile.IsSolid && currentTile.TileId != (int)TileType.Air) || PlatformHelper.IsPlatform(currentTile) || PlantSpecies.IsPlant(currentTile.TileId) || currentTile.TileId == (int)TileType.Cobweb || RopeHelper.IsRope(currentTile) || currentTile.PlacedItem != null
+                    if ((currentTile.IsSolid && currentTile.TileId != (int)TileType.Air) || PlatformHelper.IsPlatform(currentTile) || PlantSpecies.IsPlant(currentTile.TileId) || WiringManager.IsPlate(currentTile.TileId) || currentTile.TileId == (int)TileType.Cobweb || RopeHelper.IsRope(currentTile) || currentTile.PlacedItem != null
                         || (currentTile.MultiTileOffset != Point.Zero && !DecorationKind.IsDecoration(currentTile.TileId))
                         || (item.AttachesToBlocks && !IsOpenForAttachedItem(currentTile)) || (item.IsDoor && !IsOpenForBlock(currentTile)))
                     {
@@ -630,6 +647,7 @@ namespace TileMaster.Map
                     }
 
                     currentTile.ContainerId = containerId;
+                    currentTile.IsLeverPulled = false;
                     currentTile.IsOccupied = isClosedDoor; // Item-only tile is not a block, unless it is a closed door
                     currentTile.IsSolid = false;    // Items don't block movement normally
                     currentTile.MiningProgress = 0;
@@ -675,11 +693,12 @@ namespace TileMaster.Map
             new Rectangle(x * Global.TileSize, y * Global.TileSize, item.Width * Global.TileSize, item.Height * Global.TileSize)) == true;
 
         /// <summary>Opens a closed door, or closes an open one.</summary>
-        /// <returns>False if it can't close because someone is in the way.</returns>
+        /// <returns>False if it can't close because someone is in the way, or if a part of it isn't loaded, which would stay as it is.</returns>
         public bool ToggleDoor(Tile tile)
         {
             var door = FindDoor(tile);
             if (door == null || (!door.IsOccupied && IsInUse(door.X, door.Y, door.PlacedItem))) return false;
+            if (GetTileAt(door.X + door.PlacedItem.Width - 1, door.Y + door.PlacedItem.Height - 1) == null) return false;
 
             SetDoorClosed(door.X, door.Y, door.PlacedItem, !door.IsOccupied);
             return true;
@@ -1179,7 +1198,7 @@ namespace TileMaster.Map
             }
         }
 
-        /// <summary>Brings down the tree, sapling, plant, decoration, stalactite or stalagmite that stood on, or was held by, a block that was mined.</summary>
+        /// <summary>Brings down the tree, sapling, plant, pressure plate, decoration, stalactite or stalagmite that stood on, or was held by, a block that was mined.</summary>
         /// <param name="minedId">What the tile was before.</param>
         /// <param name="keepsLeaves">Whether the leaves of the tree drop too, those that shears cut.</param>
         private void DropUnsupported(CollisionTile mined, int minedId, bool keepsLeaves = false)
@@ -1191,7 +1210,7 @@ namespace TileMaster.Map
             var unsupported = TreeFelling.FindFalling(this, new Point(mined.X, mined.Y), minedId);
             var above = GetTileAt(mined.X, mined.Y - 1);
             DecorationKind.Remove(this, above);
-            if (TreeSpecies.IsSapling(above?.TileId) || PlantSpecies.IsPlant(above?.TileId)) unsupported.Add(above);
+            if (TreeSpecies.IsSapling(above?.TileId) || PlantSpecies.IsPlant(above?.TileId) || WiringManager.IsPlate(above?.TileId)) unsupported.Add(above);
 
             foreach (var tile in unsupported)
             {
@@ -1199,6 +1218,15 @@ namespace TileMaster.Map
                 if (keepsLeaves && TreeSpecies.IsFoliage(tile.TileId)) _fallen.Add(new FallenItem(Global.ReferenceItems[(int)Items.Leaves], 1, new Point(tile.X, tile.Y)));
                 SetTileAsAir(tile);
             }
+        }
+
+        /// <summary>Removes a trap that is gone after it was used, with what stood on it. It gives nothing.</summary>
+        internal void UseUpTrap(CollisionTile trap)
+        {
+            int trapId = trap.TileId;
+            SetTileAsAir(trap);
+            DropUnsupported(trap, trapId);
+            tileShadeMgr.MarkDirty();
         }
 
         /// <summary>
@@ -1243,7 +1271,7 @@ namespace TileMaster.Map
 
         /// <summary>
         /// Turns a full block into a slope, a slope into the next one, and the last slope back into a full block.
-        /// Blocks without a slope texture don't change. Tall grass and decorations over the block are removed, or they would float, and a plant drops what it gives.
+        /// Blocks without a slope texture don't change. Tall grass and decorations over the block are removed, or they would float, and a plant or a pressure plate drops what it gives.
         /// So are the stalactite or stalagmite on a side that is no longer flat.
         /// </summary>
         public void HammerTile(Tile targetTile)
@@ -1266,7 +1294,7 @@ namespace TileMaster.Map
             var above = GetTileAt(targetTile.X, targetTile.Y - 1);
             DecorationKind.Remove(this, above);
             if (above != null && GrassManager.IsTallGrass(above.TileId)) SetTileAsAir(above);
-            if (PlantSpecies.IsPlant(above?.TileId))
+            if (PlantSpecies.IsPlant(above?.TileId) || WiringManager.IsPlate(above?.TileId))
             {
                 foreach (var (item, quantity) in RollDrops(above.TileId)) _fallen.Add(new FallenItem(item, quantity, new Point(above.X, above.Y)));
                 SetTileAsAir(above);
@@ -1387,7 +1415,8 @@ namespace TileMaster.Map
         {
             var wall = GetBackgroundTileByGlobalId(globalId);
             if (wall == null || wall.TileId != (int)TileType.Air || !Global.ReferenceTiles[referenceTileId].IsSolid) return false;
-            if (FallingBlockManager.Falls(referenceTileId)) return false; // nothing would hold it there
+            // Nothing would hold it there, or what it does would be of no use
+            if (FallingBlockManager.Falls(referenceTileId) || WiringManager.IsTrap(referenceTileId)) return false;
             if (HidesBackground(GetTileByGlobalId(globalId))) return false;
 
             SetBackgroundTile(wall, referenceTileId);
@@ -1642,7 +1671,8 @@ namespace TileMaster.Map
         }
 
         /// <summary>Whether any part of an area in world pixels is below the surface of lava.</summary>
-        public bool IsTouchingLava(Rectangle area)
+        /// <param name="minDepth">Tiles where the lava is less deep than this, in pixels, don't count.</param>
+        public bool IsTouchingLava(Rectangle area, int minDepth = 0)
         {
             for (int y = area.Top / Global.TileSize; y <= (area.Bottom - 1) / Global.TileSize; y++)
             {
@@ -1650,7 +1680,8 @@ namespace TileMaster.Map
                 {
                     var tile = GetTileAt(x, y);
                     if (tile == null || !tile.IsLava) continue;
-                    if (area.Bottom > (y + 1) * Global.TileSize - WaterRenderer.GetDepth(tile, GetTileAt(x, y - 1))) return true;
+                    int depth = WaterRenderer.GetDepth(tile, GetTileAt(x, y - 1));
+                    if (depth >= minDepth && area.Bottom > (y + 1) * Global.TileSize - depth) return true;
                 }
             }
             return false;

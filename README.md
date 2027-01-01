@@ -114,6 +114,7 @@ The game features standard platformer controls:
 - **Put back the item at the cursor**: Q key. It returns to the action bar or the inventory, and what doesn't fit is dropped on the ground
 - **Crafting**: C key, for recipes that need no station
 - **Background mode**: B key, or the button next to the action bar
+- **Wires**: with pliers in the hand, left click lays wire and right click cuts it. The button at the left of the action bar chooses the color (see [Wiring](docs/wiring.md#pliers))
 - **Automatic block selection**: Alt key. The pickaxe mines the nearest block in the way, towards the side the cursor is at (see [Mining](docs/blocks.md#automatic-selection))
 - **Skills**: K key, or the button at the top, from level 3 on (see [Skills](docs/progression.md#skills))
 - **Mob almanac**: L key, or the button at the top. Tells all about the enemies the player has defeated 50 times, and the bosses defeated once (see [Almanac](docs/progression.md#almanac))
@@ -142,6 +143,7 @@ How each part of the game works, and how to add to it:
 - [Weather and liquids](docs/weather-and-liquids.md): rain and snow, water, buckets and lava.
 - [Plants](docs/plants.md): everything that grows: grass, trees, moss and wild plants.
 - [Blocks](docs/blocks.md): mining, the background layer, building blocks and ores.
+- [Wiring and traps](docs/wiring.md): wires, pliers, pressure plates, levers, wired doors, and the traps of the caves and the dungeon.
 - [Items and crafting](docs/items-and-crafting.md): recipes, stations, dropped items, light sources, the campfire and books.
 - [Equipment and combat](docs/equipment-and-combat.md): what the player wears, enchants, shoots, casts and drinks, and the bonuses it gives.
 - [Mobs](docs/mobs.md): enemies and critters: spawning, behavior, drops and difficulty.

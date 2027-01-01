@@ -329,6 +329,55 @@ namespace TileMaster.Manager
 
             WriteWater(writer, chunk);
             WriteClosedDoors(writer, chunk);
+            WriteWires(writer, chunk);
+            WritePulledLevers(writer, chunk);
+        }
+
+        /// <summary>Which wires are in the tiles that have any. After the doors, because saves from before wires were added end there.</summary>
+        private static void WriteWires(BinaryWriter writer, Chunk chunk)
+        {
+            var wired = Enumerable.Range(0, chunk.Tiles.Length).Where(i => chunk.Tiles[i] is { Wires: > 0 }).ToList();
+            writer.Write((ushort)wired.Count);
+            foreach (int i in wired)
+            {
+                writer.Write((ushort)i);
+                writer.Write(chunk.Tiles[i].Wires);
+            }
+        }
+
+        private static void ReadWires(BinaryReader reader, Chunk chunk)
+        {
+            var count = reader.ReadBytes(sizeof(ushort));
+            if (count.Length < sizeof(ushort)) return;
+
+            for (int left = System.BitConverter.ToUInt16(count); left > 0; left--)
+            {
+                var tile = chunk.Tiles[reader.ReadUInt16()];
+                ushort wires = reader.ReadUInt16();
+                if (tile != null) tile.Wires = wires;
+            }
+        }
+
+        /// <summary>The tiles of the levers that were pulled. After the wires, because saves from before levers were added end there.</summary>
+        private static void WritePulledLevers(BinaryWriter writer, Chunk chunk)
+        {
+            var pulled = Enumerable.Range(0, chunk.Tiles.Length)
+                .Where(i => chunk.Tiles[i] is { IsLeverPulled: true, PlacedItem.IsLever: true })
+                .ToList();
+            writer.Write((ushort)pulled.Count);
+            foreach (int i in pulled) writer.Write((ushort)i);
+        }
+
+        private static void ReadPulledLevers(BinaryReader reader, Chunk chunk)
+        {
+            var count = reader.ReadBytes(sizeof(ushort));
+            if (count.Length < sizeof(ushort)) return;
+
+            for (int left = System.BitConverter.ToUInt16(count); left > 0; left--)
+            {
+                var tile = chunk.Tiles[reader.ReadUInt16()];
+                if (tile != null) tile.IsLeverPulled = true;
+            }
         }
 
         /// <summary>
@@ -648,6 +697,8 @@ namespace TileMaster.Manager
 
             ReadWater(reader, chunk);
             ReadClosedDoors(reader, chunk);
+            ReadWires(reader, chunk);
+            ReadPulledLevers(reader, chunk);
 
             chunk.InitializeTextures();
 

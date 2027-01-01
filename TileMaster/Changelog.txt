@@ -432,3 +432,11 @@
 			The furnace now also smelts crafted items, like the copper helmets that enemies leave, and gives back half of their ingots, stone, glass and gemstones. Wood and cactus burn away. Enchanted gear is safe.
 			The furnace has a second slot for what comes out.
 			Add seeds for grass, fungal grass, void grass and ash grass, which the enemies of their biomes leave very rarely. Use them on bare dirt, mud, void dirt or ash, and the grass spreads from there.
+01-01-2027 Lava now only destroys dropped items where it covers more than half of a block. In shallower lava they can be picked up again.
+			Add traps to the caves and the dungeon of new worlds: pressure plates on the floor, wired to dart traps hidden in the walls and ceilings. Watch your step, or lure the enemies onto them.
+			Add wire in ten colors, which carries the signal of a pressure plate to a trap. Wires of different colors can cross.
+			Add pliers, which show the wires while you carry them. Lay wire with the left button and cut it with the right one. A new button at the left of the action bar chooses the color.
+			Add recipes for pliers, wire, pressure plates and dart traps, to build your own.
+			Add boulder traps and explosive traps, also to the caves and the dungeon of new worlds. A boulder falls from the ceiling and rolls after you, and when you hear a hiss, run. Both work only once, and can be crafted.
+			Add levers. Right-click one to send a signal through its wires, as often as you like.
+			Doors now open and close when a wire brings them a signal, from a lever or a pressure plate.

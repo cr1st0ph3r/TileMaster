@@ -60,3 +60,7 @@ Crystals and fungal rocks give off a faint light. Each kind has five sprites, of
 
 - **Sprites**: `Tools/GenerateDecorationSprites.ps1` draws them.
 - **New decoration**: draw it in that script, and add it to `TileType`, `Data/Tiles.json` and `ExploredMap.BlockColors`. Add its sprites to `Data/TileMap.json`, with the name of the type and a number, and their `Width` and `Height` in tiles. Then add it to `DecorationKind.All`, with its ground, its layers and its chance, and to `SoundManager.GetHitSound` if it sounds like rock.
+
+## Traps
+
+Pressure plates wired to hidden traps are set in the caves and the dungeon when everything else is finished, see [Traps in the world](wiring.md#traps-in-the-world).

@@ -46,6 +46,9 @@ namespace TileMaster.Manager
         /// <summary>Whether the pickaxe chooses the block to mine by itself, see <see cref="GetAutoSelected"/>.</summary>
         public bool IsAutoSelecting { get; private set; }
 
+        /// <summary>The color of the wire that the pliers lay and cut.</summary>
+        public WireColor WireColor { get; set; }
+
         public void ToggleAutoSelect()
         {
             IsAutoSelecting = !IsAutoSelecting;
@@ -207,6 +210,9 @@ namespace TileMaster.Manager
                 case InteractionType.Door:
                     if (!_map.ToggleDoor(tile)) Hint("Something is in the way of the door.");
                     return null;
+                case InteractionType.Lever:
+                    _map.wiring.Pull(new Point(tile.X, tile.Y));
+                    return null;
                 case InteractionType.Throne:
                     ThroneTouched?.Invoke(tile);
                     return null;
@@ -257,6 +263,10 @@ namespace TileMaster.Manager
             {
                 Hint($"{item.Name} does not hold in the background.");
             }
+            else if (WiringManager.IsTrap(item.TileId))
+            {
+                Hint("Traps don't work in the background.");
+            }
         }
 
         private void RemoveBackgroundTile(MapCursor cursor, Item hammer)
@@ -275,7 +285,8 @@ namespace TileMaster.Manager
             bool isPlanted = TreeSpecies.FromSapling(item.TileId) != null || PlantSpecies.FromSprout(item.TileId) != null || item.TileId == (int)TileType.Cactus;
             // So does a rope, which can also be used on what holds it
             bool isRope = RopeHelper.IsRope(Global.ReferenceTiles[item.TileId]);
-            if (!isPlanted && !isRope && !CheckSupport(cursor.Grid, false)) return;
+            bool isPlate = WiringManager.IsPlate(item.TileId);
+            if (!isPlanted && !isRope && !isPlate && !CheckSupport(cursor.Grid, false)) return;
 
             if (_map.PlaceTile(cursor.ChunkId, cursor.TileId, item.TileId))
             {
@@ -297,6 +308,10 @@ namespace TileMaster.Manager
             else if (item.TileId == (int)TileType.Cactus)
             {
                 Hint("Cacti can only be planted on flat sand, with nothing above it and no other cactus next to it.");
+            }
+            else if (isPlate)
+            {
+                if (_map.GetTileByGlobalId(cursor.TileId) is Tile place && _map.IsPlateWithoutFloor(place)) Hint("Pressure plates need the flat top of a block.");
             }
             else if (isRope)
             {
@@ -428,6 +443,10 @@ namespace TileMaster.Manager
                 }
                 _projectiles.Cast(item, cursor.Position, enchantment);
             }
+            else if (item.ToolAction == ToolAction.LayWire)
+            {
+                if (!LayWire(cursor, item)) return;
+            }
             else if (item.ToolAction is ToolAction.MeleeWeapon or ToolAction.CatchCritter)
             {
                 // The damage is dealt during the swing, see Player.HitMobs, and critters are caught, see MobManager.CatchCritters
@@ -447,6 +466,39 @@ namespace TileMaster.Manager
                 useTime = GetToolTime(useTime);
             }
             _player.UseCooldown = useTime;
+        }
+
+        private bool LayWire(MapCursor cursor, Item pliers)
+        {
+            var tile = _map.GetTileAt(cursor.GridX, cursor.GridY);
+            // While the button is held, the cursor is still on what was just laid
+            if (tile == null || WiringManager.HasWire(tile, WireColor) || !CheckReach(cursor.Grid)) return false;
+            if (_player.CountItem((int)Items.Wire) == 0)
+            {
+                Hint("You have no wire left.");
+                return false;
+            }
+
+            _map.wiring.Lay(cursor.Grid, WireColor);
+            _player.ConsumeItem((int)Items.Wire, 1);
+            _player.Swing(pliers, cursor.TileCenter);
+            return true;
+        }
+
+        /// <summary>Cuts the wire under the cursor with the pliers in use, if it has the <see cref="WireColor"/>, and gives it back. Can be called all the time while the button is held.</summary>
+        /// <param name="selectedSlot">The selected slot of the action bar.</param>
+        /// <returns>False if there is nothing to cut, so the button does what it does without pliers.</returns>
+        public bool CutWire(MapCursor cursor, int selectedSlot)
+        {
+            var pliers = _player.GetItemInSlot(_player.GetSlotInUse(selectedSlot))?.Item;
+            if (pliers?.ToolAction != ToolAction.LayWire || !WiringManager.HasWire(_map.GetTileAt(cursor.GridX, cursor.GridY), WireColor)) return false;
+            if (_player.UseCooldown > 0 || !CheckReach(cursor.Grid)) return true;
+
+            _map.wiring.Cut(cursor.Grid, WireColor);
+            Return(new InventoryItem(Global.ReferenceItems[(int)Items.Wire], 1));
+            _player.Swing(pliers, cursor.TileCenter);
+            _player.UseCooldown = pliers.UseTime;
+            return true;
         }
 
         /// <summary>The time a pickaxe, a hammer or shears take, in milliseconds.</summary>

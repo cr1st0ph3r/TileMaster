@@ -425,6 +425,10 @@ namespace TileMaster.Manager
 
             reportProgress?.Invoke("Hanging cobwebs");
             WorldDecorator.HangCobwebs(map, random);
+
+            // Last, because nothing may change the ground they need anymore
+            reportProgress?.Invoke("Setting traps");
+            TrapGenerator.Generate(map, random, world.Dungeons);
         }
 
         /// <summary>Creates the tiles of a matrix of blocks, by their global id.</summary>

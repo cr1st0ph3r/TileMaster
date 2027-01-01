@@ -32,6 +32,9 @@ namespace TileMaster.Entity.Tiles
         /// <summary>Whether water has put out the light placed on it.</summary>
         public virtual bool IsPlacedLightOut => false;
 
+        /// <summary>Whether the lever placed on it is drawn as pulled.</summary>
+        protected virtual bool ShowsPulledLever => false;
+
         /// <param name="light">The light at the corners of the tile, see <see cref="CornerLight"/>.</param>
         /// <param name="pose">How the placed item is drawn, if it has a texture for each pose. See <see cref="Map.Map.GetAttachedPose"/>.</param>
         /// <param name="itemOffsetX">Moves the placed item sideways, in pixels. See <see cref="Map.Map.GetAttachedOffset"/>.</param>
@@ -63,6 +66,8 @@ namespace TileMaster.Entity.Tiles
                 var itemTexture = PlacedItem.GetTexture(IsPlacedLightOut, isUpright: pose == AttachedPose.Upright);
                 // Only closed doors occupy their tiles
                 if (PlacedItem.IsDoor && !IsOccupied && PlacedItem.OpenTexture != null) itemTexture = PlacedItem.OpenTexture;
+                bool isPulled = PlacedItem.IsLever && ShowsPulledLever;
+                if (isPulled && pose != AttachedPose.Upright && PlacedItem.OpenTexture != null) itemTexture = PlacedItem.OpenTexture;
 
                 // Calculate total area size in pixels
                 float targetWidth = PlacedItem.Width * Global.TileSize;
@@ -89,7 +94,7 @@ namespace TileMaster.Entity.Tiles
                 // Lights glow on their own, everything else is lit like the tile it is on
                 var itemColor = PlacedItem.IsLightSource && !PlacedItem.LightsOnlyWhenActive && !IsPlacedLightOut ? Microsoft.Xna.Framework.Color.White : getColor();
                 batch.Draw(itemTexture, itemPosition - itemHalfSize, itemPosition + itemHalfSize, null, new QuadLight(itemColor),
-                    mirrored: hasPoses && pose == AttachedPose.OnRightBlock);
+                    mirrored: hasPoses && (pose == AttachedPose.OnRightBlock || (isPulled && pose == AttachedPose.Upright)));
 
                 if (PlacedItem.ActiveTexture != null && isItemActive)
                 {

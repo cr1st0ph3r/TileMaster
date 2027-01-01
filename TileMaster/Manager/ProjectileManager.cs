@@ -16,12 +16,20 @@ namespace TileMaster.Manager
         /// <summary>How far they get with weapons that don't say it, in pixels.</summary>
         private const float DefaultDistance = 2000f;
 
+        /// <summary>How far the darts of the traps get, in tiles, and how fast they are, in pixels per second.</summary>
+        private const int DartDistance = 40;
+        private const float DartSpeed = 420f;
+        private const float DartKnockback = 1f;
+
         private readonly Map.Map _map;
         private readonly Player _player;
         private readonly IReadOnlyList<Mob> _mobs;
         private readonly List<Projectile> _projectiles = new List<Projectile>();
 
         public IReadOnlyList<Projectile> Projectiles => _projectiles;
+
+        /// <summary>Decides how much traps hurt the player. Mobs have their own.</summary>
+        public Difficulty Difficulty { get; set; } = Difficulty.Normal;
 
         /// <summary>The player shot this weapon, or cast the spell of this book. Not raised for what mobs throw.</summary>
         public event Action<Item> Shot;
@@ -64,6 +72,20 @@ namespace TileMaster.Manager
             Add(new Projectile(flying, start, direction * weapon.RangedVelocity * VelocityScale, maxDistance, damage, knockback)
                 { Shooter = _player, Targets = _mobs, Style = style, Bonuses = bonuses });
             Shot?.Invoke(weapon);
+        }
+
+        /// <summary>Shoots a dart from a trap, which hurts whoever is in the way: mobs, and the player except on peaceful.</summary>
+        /// <param name="trap">The tile of the trap.</param>
+        /// <param name="direction">To one of its four sides, whose tile must be open.</param>
+        public void ShootDart(Point trap, Point direction)
+        {
+            var dart = Global.ReferenceItems[(int)Items.Dart];
+            int damage = WiringManager.GetDartDamage(_map.GetLayer(trap.Y));
+            int playerDamage = DifficultyRules.Of(Difficulty).GetDamage(damage);
+            // The hitbox starts in the middle of the open tile, and its position is its corner
+            var start = ((trap + direction).ToVector2() + new Vector2(0.5f)) * Global.TileSize - new Vector2(2f);
+            Add(new Projectile(dart, start, direction.ToVector2() * DartSpeed, DartDistance * Global.TileSize, damage, DartKnockback)
+                { Targets = _mobs, TargetPlayer = playerDamage > 0 ? _player : null, PlayerDamage = playerDamage, IsFromTrap = true });
         }
 
         /// <summary>Adds one that is already flying, like those thrown by mobs.</summary>

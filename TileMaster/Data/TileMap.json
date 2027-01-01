@@ -2106,5 +2106,29 @@
     "Name": "SapphireOre3",
     "X": 5,
     "Y": 71
+  },
+  {
+    "Id": 334,
+    "Name": "DartTrap1",
+    "X": 0,
+    "Y": 72
+  },
+  {
+    "Id": 335,
+    "Name": "PressurePlate1",
+    "X": 1,
+    "Y": 72
+  },
+  {
+    "Id": 336,
+    "Name": "BoulderTrap1",
+    "X": 2,
+    "Y": 72
+  },
+  {
+    "Id": 337,
+    "Name": "ExplosiveTrap1",
+    "X": 3,
+    "Y": 72
   }
 ]
