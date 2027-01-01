@@ -516,7 +516,7 @@ namespace TileMaster.Manager
             else map.Notify($"{mob.Name} hits the {item.Name.ToLower()}: {door.MiningProgress}/{item.Hardness}", Color.Orange, 0.8f);
         }
 
-        /// <summary>The closed door the mob is touching on the side of its target, or null.</summary>
+        /// <summary>The closed door the mob is touching on the side of its target, or null. They take secret ones for a wall.</summary>
         private Tile FindDoorInTheWay(Mob mob)
         {
             const int Reach = 2; // pixels
@@ -525,7 +525,7 @@ namespace TileMaster.Manager
             int x = (goesLeft ? bounds.Left - Reach : bounds.Right - 1 + Reach) / Global.TileSize;
             for (int y = bounds.Top / Global.TileSize; y <= (bounds.Bottom - 1) / Global.TileSize; y++)
             {
-                if (map.FindDoor(map.GetTileAt(x, y)) is Tile door && door.IsOccupied) return door;
+                if (map.FindDoor(map.GetTileAt(x, y)) is Tile door && door.IsOccupied && !door.PlacedItem.IsSecret) return door;
             }
             return null;
         }

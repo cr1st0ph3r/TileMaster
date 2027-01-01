@@ -95,6 +95,40 @@ namespace TileMaster.WorldGeneration
             _ => new DungeonRoom(prefab, room.Left + opening.X - entrance.X, room.Area.Bottom)
         };
 
+        /// <summary>Rooms, without the passages, for each vault.</summary>
+        private const int RoomsPerVault = 12;
+
+        /// <summary>Joins rooms behind secret doors to openings that lead nowhere. Must be called when the others are finished.</summary>
+        public static void AddVaults(Dungeon dungeon, Random random)
+        {
+            int wanted = Math.Max(1, dungeon.Rooms.Count(room => !room.Prefab.IsPassage) / RoomsPerVault);
+            // Not in the hall of the skeleton king, where there is no time to look around
+            var places = (from room in dungeon.Rooms.Skip(1)
+                          where !room.Prefab.IsPassage
+                          from opening in room.Prefab.Openings
+                          where opening.Side is DungeonSide.Left or DungeonSide.Right && !room.Used.Contains(opening)
+                          select (room, opening)).ToArray();
+            random.Shuffle(places);
+            foreach (var (host, opening) in places)
+            {
+                if (dungeon.Vaults.Count == wanted) return;
+                if (dungeon.Vaults.Exists(vault => vault.Host == host)) continue;
+
+                foreach (var prefab in DungeonPrefab.Vaults.Select(vault => opening.Side == DungeonSide.Right ? vault : vault.Mirror()))
+                {
+                    var entrance = prefab.Openings[0];
+                    var room = Join(host, opening, prefab, entrance);
+                    if (!Fits(dungeon, room.Area) || dungeon.Vaults.Exists(vault => vault.Room.Area.Intersects(room.Area))) continue;
+
+                    host.Used.Add(opening);
+                    room.Used.Add(entrance);
+                    // The door is a tile lower than the opening
+                    dungeon.Vaults.Add(new DungeonVault(room, host, new Point(host.Left + opening.X, host.Top + opening.Y + 1)));
+                    break;
+                }
+            }
+        }
+
         /// <summary>Whether an area is free, and inside the dungeon with the shell around it.</summary>
         private static bool Fits(Dungeon dungeon, Rectangle area)
         {

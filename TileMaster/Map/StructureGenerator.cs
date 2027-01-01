@@ -75,6 +75,13 @@ namespace TileMaster.Map
         /// <summary>The lights they can have, all of them as likely.</summary>
         private static readonly Items[] Lights = { Items.Torch, Items.Lantern };
 
+        /// <summary>What is hard to find elsewhere. Each chest behind a secret door has one of these, all of them as likely.</summary>
+        public static readonly Items[] VaultTreasures =
+        {
+            Items.ArcaneTome, Items.FireTome, Items.IceTome, Items.SteelSword,
+            Items.RingOfVigor, Items.RingOfMight, Items.RingOfSwiftness, Items.RingOfResilience, Items.RingOfPeace, Items.RingOfWar
+        };
+
         /// <summary>The light stands at most this many tiles inside, so that it also lights the cave.</summary>
         private const int MaxLightDepth = 3;
 
@@ -461,11 +468,24 @@ namespace TileMaster.Map
                 {
                     if (Place(chest, Items.Chest)) FillChest(map.containers.GetContainer(map.GetTileAt(chest.X, chest.Y).ContainerId.Value), map.GetLayer(chest.Y), random);
                 }
+                foreach (var vault in dungeon.Vaults)
+                {
+                    Place(vault.Door, Items.SecretDoor);
+                    if (Place(vault.Chest, Items.Chest)) FillVaultChest(map.containers.GetContainer(map.GetTileAt(vault.Chest.X, vault.Chest.Y).ContainerId.Value), random);
+                }
                 foreach (var light in dungeon.Lights)
                 {
                     if (random.NextDouble() < DungeonLightChance) Place(light, Lights[random.Next(Lights.Length)]);
                 }
             }
+        }
+
+        /// <summary>A treasure, and the best loot at any depth.</summary>
+        private static void FillVaultChest(Entity.Container container, Random random)
+        {
+            container.Items[0] = new InventoryItem(Global.ReferenceItems[(int)VaultTreasures[random.Next(VaultTreasures.Length)]], 1);
+            var loot = Global.LootTiers[^1].Roll(random);
+            for (int slot = 0; slot < loot.Count; slot++) container.Items[slot + 1] = loot[slot];
         }
 
         private static void FillChest(Entity.Container container, Layer layer, Random random)

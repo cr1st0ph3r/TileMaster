@@ -2877,6 +2877,30 @@
 /processorParam:TextureFormat=Color
 /build:Items/Boulder/Boulder.png
 
+#begin Items/Secret Door/SecretDoor.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Secret Door/SecretDoor.png
+
+#begin Items/Secret Door/SecretDoorOpen.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Secret Door/SecretDoorOpen.png
+
 #begin Items/Lever/Lever.png
 /importer:TextureImporter
 /processor:TextureProcessor

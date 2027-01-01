@@ -6,6 +6,7 @@
 # Pliers.png  the pliers in the hand, pointing to the top left like every tool
 # Dart.png    the dart in flight, pointing to the right
 # Lever.png, LeverUpright.png, LeverPulled.png  the lever in the world. Its icon is UILever.png
+# SecretDoor.png, SecretDoorOpen.png  the brick of the dungeon, closed and pulled up into the ceiling. Run GenerateDungeonSprites.ps1 before
 # Boulder.png the boulder that rolls
 # atlas.png   gets a 73rd row with the traps and the plate; nothing else in it changes
 param(
@@ -19,6 +20,7 @@ $TrapColumn = 0
 $PlateColumn = 1
 $BoulderTrapColumn = 2
 $ExplosiveTrapColumn = 3
+$DungeonBrickRow = 71
 
 function New-Color([int]$r, [int]$g, [int]$b) { return [System.Drawing.Color]::FromArgb(255, $r, $g, $b) }
 
@@ -325,5 +327,24 @@ Set-Sprite $atlas $trap ($TrapColumn * $Tile) ($Row * $Tile) 1
 Set-Sprite $atlas $boulderTrap ($BoulderTrapColumn * $Tile) ($Row * $Tile) 1
 Set-Sprite $atlas $explosiveTrap ($ExplosiveTrapColumn * $Tile) ($Row * $Tile) 1
 Set-Sprite $atlas $plate ($PlateColumn * $Tile) ($Row * $Tile) 1
+
+# The secret door is the whole brick of the dungeon, three times. Only its lower edge is seen while it is open
+function Save-SecretDoor([int]$width, [int]$height, [int]$visible, [int]$scale, [string]$path) {
+    $door = [System.Drawing.Bitmap]::new($width, $height)
+    for ($y = 0; $y -lt $visible; $y++) {
+        for ($x = 0; $x -lt $width; $x++) {
+            $pixelY = [Math]::Floor($y / $scale) % $Tile
+            $door.SetPixel($x, $y, $atlas.GetPixel([Math]::Floor($x / $scale) % $Tile, $DungeonBrickRow * $Tile + $pixelY))
+        }
+    }
+    $path = Join-Path $ContentDir $path
+    New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
+    $door.Save($path)
+    $door.Dispose()
+}
+Save-SecretDoor 16 48 48 1 'Items\Secret Door\SecretDoor.png'
+Save-SecretDoor 16 48 4 1 'Items\Secret Door\SecretDoorOpen.png'
+Save-SecretDoor 32 32 20 2 'UI\UISecretDoor.png'
+
 $atlas.Save($atlasPath)
 $atlas.Dispose()

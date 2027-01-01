@@ -63,4 +63,4 @@ Crystals and fungal rocks give off a faint light. Each kind has five sprites, of
 
 ## Traps
 
-Pressure plates wired to hidden traps are set in the caves and the dungeon when everything else is finished, see [Traps in the world](wiring.md#traps-in-the-world).
+The levers of the secret doors are wired (`SecretDoorWirer`) and pressure plates wired to hidden traps are set in the caves and the dungeon when everything else is finished, see [Traps in the world](wiring.md#traps-in-the-world).

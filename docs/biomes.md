@@ -146,7 +146,7 @@ No two are the same. They are put together from prefabs, pieces with openings th
 
 `DungeonPlanner` joins one after another to the openings of those already there, mostly a passage after a room and a room after a passage, also mirrored, until no more fit in the ellipse of the dungeon. Then it links openings that face each other, so there is often more than one way around, walls up the ones that are left, and removes passages that lead nowhere. All rooms can be reached on foot from any other. `DungeonPass` builds it all, with a background of the same brick.
 
-Up to a third of the rooms have a chest, first those at the end of the way, with the loot of its depth (see [Structures](world-generation.md#structures)). Some torches and lanterns still burn (`StructureGenerator.FurnishDungeons`), and there are bones and cobwebs. There is no water, lava or moss. Most rooms have a [trap](wiring.md#traps-in-the-world).
+Up to a third of the rooms have a chest, first those at the end of the way, with the loot of its depth (see [Structures](world-generation.md#structures)). Some torches and lanterns still burn (`StructureGenerator.FurnishDungeons`), and there are bones and cobwebs. There is no water, lava or moss. Each dungeon also has [secret rooms](#secret-rooms). Most rooms have a [trap](wiring.md#traps-in-the-world).
 
 For `BiomeFinder` a place with dungeon brick behind it is the dungeon. Mobs from elsewhere keep out, like in the void and the underworld. It has no music of its own.
 
@@ -168,6 +168,14 @@ Dungeon brick can be taken and placed elsewhere, also in the background, and mad
 - **New room**: draw it in `DungeonPrefab.Rooms`, whose summary explains the characters and how to place the openings and the platforms. The tests check that it is well made and can be crossed on foot.
 - **New mob of the dungeon**: give it `"Biome": "Dungeon"` in its `Spawn` rule. In the middle of the dungeon most of it is on the screen, where nothing appears, so its `Chance` has to be higher than elsewhere.
 - **Sprites**: `Tools/GenerateSkeletonSprites.ps1` draws the skeletons, `Tools/GenerateDungeonSprites.ps1` the brick and its icon, and `Tools/GenerateSlopeSprites.ps1`, run after it, its slopes.
+
+### Secret rooms
+
+One in every 12 rooms, and at least one in each dungeon, has a secret door in its wall, with a sealed room behind it (`DungeonPlanner.AddVaults`). Its chest has the loot of the underworld, whatever its depth, and a treasure: a steel sword, a tome or a ring (`StructureGenerator.VaultTreasures`).
+
+The door looks like the wall. Only a lever opens it, which is at the wall of another room, at most 45 tiles to the side and 30 up or down, or in the same room if there is no place (`SecretDoorWirer`). Who carries [pliers](wiring.md#pliers) can follow the wire from one to the other. Until then the room stays black, also on the map. Digging around the door with an iron pickaxe works too. How the door behaves is in [Wiring](wiring.md#secret-doors).
+
+- **New secret room**: draw it in `DungeonPrefab.Vaults`, with one opening in the left wall and a chest. The first that fits is used.
 
 ## Landscapes
 

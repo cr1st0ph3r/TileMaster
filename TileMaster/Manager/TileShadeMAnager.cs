@@ -192,6 +192,7 @@ namespace TileMaster.Manager
             sunQueue.Clear();
             backgroundSunQueue.Clear();
             lightSources.Clear();
+            var secretDoors = new List<Point>();
             bool hasFlicker = false;
 
             // 0. Snapshot the region once so the passes below don't repeat tile lookups
@@ -202,7 +203,9 @@ namespace TileMaster.Manager
                 {
                     int i = ly * w + lx;
                     var tile = map.GetTileAt(rx + lx, ry + ly);
-                    solid[i] = Map.Map.BlocksLight(tile);
+                    bool isSecretDoor = map.IsClosedSecretDoor(tile);
+                    if (isSecretDoor) secretDoors.Add(new Point(rx + lx, ry + ly));
+                    solid[i] = Map.Map.BlocksLight(tile) || isSecretDoor;
 
                     var bgTile = map.GetBackgroundTileAt(rx + lx, ry + ly);
                     skyHole[i] = !map.IsBelowSky(ry + ly) && (bgTile == null || bgTile.TileId == 0 || Map.Map.IsTransparent(bgTile));
@@ -257,7 +260,7 @@ namespace TileMaster.Manager
                 for (int y = 0; y < ry && currentIntensity > 0f; y++)
                 {
                     var tile = map.GetTileAt(x, y);
-                    if (Map.Map.BlocksLight(tile))
+                    if (Map.Map.BlocksLight(tile) || map.IsClosedSecretDoor(tile))
                     {
                         currentIntensity -= 0.25f;
                     }
@@ -353,6 +356,26 @@ namespace TileMaster.Manager
             PropagateSun(backgroundSunQueue, backgroundSun, solid, w, h, 0.02f, Global.LightDecayBackgroundAir, Global.LightDecayOnBackground, stopAtSolid: false);
             Propagate(backgroundLightQueue, backgroundLight, solid, w, h, 0.02f, Global.LightDecayBackgroundAir, Global.LightDecayOnBackground, stopAtSolid: false);
 
+            // 2.6. Except into the rooms behind secret doors, which it would give away. They only have the light inside them
+            var secretRooms = FindSecretRooms(secretDoors).Where(region.Contains).Select(place => (place.Y - ry) * w + (place.X - rx)).ToList();
+            foreach (int i in secretRooms)
+            {
+                backgroundSun[i] = sun[i];
+                backgroundLight[i] = light[i];
+            }
+            // Behind the walls around them too, because the light of neighbouring tiles is blended
+            var edges = secretRooms.SelectMany(i => GetAround(i, w, h).Where(around => solid[around]).Select(wall => (Wall: wall, Inside: i))).ToList();
+            foreach (var (wall, _) in edges)
+            {
+                backgroundSun[wall] = 0f;
+                backgroundLight[wall] = Vector3.Zero;
+            }
+            foreach (var (wall, inside) in edges)
+            {
+                backgroundSun[wall] = Math.Max(backgroundSun[wall], sun[inside]);
+                RaiseTo(ref backgroundLight[wall], light[inside]);
+            }
+
             // 3. Apply light to tiles: the brightest of the coloured sunlight and the placed lights
             Vector3 sunColor = sunlight.ToVector3();
             for (int ly = 0; ly < h; ly++)
@@ -398,6 +421,56 @@ namespace TileMaster.Manager
             }
 
             lastPassHadFlicker = hasFlicker;
+        }
+
+        /// <summary>The indexes of the tiles around one, also diagonally, that are inside the region.</summary>
+        private static IEnumerable<int> GetAround(int index, int width, int height)
+        {
+            int left = index % width, top = index / width;
+            for (int y = Math.Max(0, top - 1); y <= Math.Min(height - 1, top + 1); y++)
+            {
+                for (int x = Math.Max(0, left - 1); x <= Math.Min(width - 1, left + 1); x++)
+                {
+                    if (x != left || y != top) yield return y * width + x;
+                }
+            }
+        }
+
+        /// <summary>The most open tiles that a room behind a secret door can have to be kept dark. What is bigger is the way to the door.</summary>
+        private const int MaxSecretRoom = 150;
+
+        /// <summary>The open tiles of the rooms that are closed by secret doors, without any other way out.</summary>
+        /// <param name="doors">The tiles of closed secret doors.</param>
+        private HashSet<Point> FindSecretRooms(List<Point> doors)
+        {
+            var hidden = new HashSet<Point>();
+            foreach (var start in doors.SelectMany(door => new[] { new Point(door.X - 1, door.Y), new Point(door.X + 1, door.Y) }))
+            {
+                if (hidden.Contains(start) || IsWall(start) != false) continue;
+
+                var room = new HashSet<Point> { start };
+                var next = new Queue<Point>(room);
+                bool isClosed = true;
+                while (isClosed && next.TryDequeue(out var place))
+                {
+                    foreach (var side in new[] { new Point(place.X - 1, place.Y), new Point(place.X + 1, place.Y), new Point(place.X, place.Y - 1), new Point(place.X, place.Y + 1) })
+                    {
+                        bool? isWall = IsWall(side);
+                        if (isWall == null) isClosed = false;
+                        else if (isWall == false && room.Add(side)) next.Enqueue(side);
+                    }
+                    if (room.Count > MaxSecretRoom) isClosed = false;
+                }
+                if (isClosed) hidden.UnionWith(room);
+            }
+            return hidden;
+        }
+
+        /// <returns>Null where the map isn't loaded.</returns>
+        private bool? IsWall(Point place)
+        {
+            var tile = map.GetTileAt(place.X, place.Y);
+            return tile == null ? null : Map.Map.BlocksLight(tile) || map.IsClosedSecretDoor(tile);
         }
 
         private void AddPlacedLight(CollisionTile tile, Rectangle region)

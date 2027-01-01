@@ -184,9 +184,10 @@ namespace TileMaster.Map
 
                     var wall = map.GetBackgroundTileAt(x, y);
                     // The background gets more light than the blocks, but can only be seen where there is none in front
-                    if (!IsLit(tile) && (tile.IsSolid || wall == null || !IsLit(wall))) continue;
+                    if (!IsLit(tile) && (tile.IsSolid || map.IsClosedSecretDoor(tile) || wall == null || !IsLit(wall))) continue;
 
-                    byte cell = GetCell(tile, wall, map.IsBelowSky(y));
+                    // A secret door stays one on the map
+                    byte cell = map.IsClosedSecretDoor(tile) ? (byte)(FirstBlock + (int)TileType.DungeonBrick) : GetCell(tile, wall, map.IsBelowSky(y));
                     int i = y * Width + x;
                     if (_cells[i] == cell) continue;
 

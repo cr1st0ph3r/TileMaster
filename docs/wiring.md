@@ -36,6 +36,12 @@ A signal that reaches any tile of a [door](blocks.md#doors) opens it if it is cl
 
 A door doesn't know which side a lever is on, so two levers can share one. A pressure plate at each side lets who walks through open it with the first and close it with the second. Enemies step on plates too, so a door that should keep them out is better with a lever.
 
+### Secret doors
+
+The secret door looks like dungeon brick, also on the map. Only signals move it, and no light gets through while it is closed. It is as tough as the brick: it needs an iron pickaxe, withstands bombs, and the zombies don't touch it. The light that shows other caves through their walls doesn't show the room behind it, until the door opens or there is another way in (`TileShadeManager.FindSecretRooms`). That is for rooms of up to 150 open tiles, and light inside them works as always. New [dungeons](biomes.md#secret-rooms) have some. There is no recipe, but who mines one can place it at home.
+
+- **New secret door**: an item like any other [door](blocks.md#doors), with `"IsSecret": true`, and `RequiredToolPower` if not any pickaxe should take it down. The map shows all of them as dungeon brick (`ExploredMap.Reveal`).
+
 ## Signals
 
 A signal goes through the wires of every color in the tile it starts from, all at once (`WiringManager.Signal`). Everything on the way reacts, once for each signal even if several wires lead there. It doesn't get to the parts of the world that aren't loaded, far from the player.
@@ -67,6 +73,8 @@ Traps are mined like any other block. Dart traps are made at the anvil from ston
 New worlds have pressure plates on the floor of the caves, from the caverns down, and in most rooms of [the dungeon](biomes.md#the-dungeon) except for the hall of the skeleton king. Half of them are wired to a dart trap in the wall at one side or in the ceiling above, and the others to a boulder in the ceiling or an explosive trap, which is in a wall close by or under the floor. Where a kind doesn't fit there is another one. `TrapGenerator` sets them after everything else is finished, because nothing may change the ground they need. Each trap has a color that touches no other wire, so a plate never sets off the trap of another.
 
 The plates are as gray as stone and can be seen by who looks where they walk. They can be jumped over, or mined and kept, and so can the traps. Worlds made before they were added have none.
+
+The levers of the [secret rooms](biomes.md#secret-rooms) are wired before the traps, which keep away from their wires.
 
 - **How many there are**: `TilesPerTrap` and `RoomChance` in `TrapGenerator`.
 - **Which ones there are**: `Kinds` in `TrapGenerator`, and where each goes in `FindPlaces`.

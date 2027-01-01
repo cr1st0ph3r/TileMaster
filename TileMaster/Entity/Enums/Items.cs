@@ -241,5 +241,6 @@
         ExplosiveTrap = 236,
         Boulder = 237,
         Lever = 238,
+        SecretDoor = 239,
     }
 }

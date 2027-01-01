@@ -129,6 +129,8 @@ The wooden door is made at the crafting table from 6 of any wood. It is one tile
 
 On hard [difficulty](mobs.md#difficulty), zombies hit the closed door between them and the player once a second. Each blow takes their `DoorDamage` (`Mobs.json`) from its `Hardness` (`Items.json`): eight of them destroy it, and leave nothing. The blows add up, also with those of the pickaxe, until the door is taken down or its part of the world is unloaded.
 
+The [secret door](wiring.md#secret-doors) of the dungeon only opens with a signal.
+
 - **New door**: add an item with `"IsInteractive": true` and `"InteractionType": 3` to `Items.json`, with an `OpenTextureName` for when it is open.
 - **Sprites**: `Tools/GenerateWoodenDoorSprites.ps1` draws the door, closed and open, and its icon.
 

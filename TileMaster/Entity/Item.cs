@@ -212,6 +212,12 @@ namespace TileMaster.Entity
         /// <summary>Whether it is a door: once placed, it blocks the way while it is closed.</summary>
         public bool IsDoor => IsInteractive && InteractionType == InteractionType.Door;
 
+        /// <summary>For doors: whether it passes for a part of the wall. Then only signals open it, and no light gets through while it is closed.</summary>
+        public bool IsSecret { get; set; }
+
+        /// <summary>For placed items: the least <see cref="ToolPower"/> that takes it down, also for bombs. 0 if any will do.</summary>
+        public int RequiredToolPower { get; set; }
+
         /// <summary>Whether it sends a signal when it is used, see <see cref="Manager.WiringManager.Pull"/>.</summary>
         public bool IsLever => IsInteractive && InteractionType == InteractionType.Lever;
 

@@ -428,6 +428,7 @@ namespace TileMaster.Manager
 
             // Last, because nothing may change the ground they need anymore
             reportProgress?.Invoke("Setting traps");
+            SecretDoorWirer.Generate(map, random, world.Dungeons);
             TrapGenerator.Generate(map, random, world.Dungeons);
         }
 

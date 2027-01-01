@@ -192,7 +192,7 @@ namespace TileMaster.Map
             return null;
         }
 
-        private static bool IsOpen(Tile tile) => tile is { TileId: (int)TileType.Air, IsOccupied: false, PlacedItem: null } && tile.MultiTileOffset == Point.Zero;
+        internal static bool IsOpen(Tile tile) => tile is { TileId: (int)TileType.Air, IsOccupied: false, PlacedItem: null } && tile.MultiTileOffset == Point.Zero;
 
         private static bool IsGround(Tile tile, HashSet<TileType> ground) => tile is { IsSlope: false } && ground.Contains((TileType)tile.TileId);
 
@@ -212,14 +212,18 @@ namespace TileMaster.Map
             return path;
         }
 
-        /// <summary>A color that doesn't touch the wires of the other traps, or null if there is none or another trap is in the way.</summary>
-        private static WireColor? PickColor(Map map, Random random, List<Point> path)
+        private static bool IsSameDoor(Map map, Tile tile, Point? other) =>
+            other is Point place && map.FindDoor(tile) is Tile door && door == map.FindDoor(map.GetTileAt(place.X, place.Y));
+
+        /// <summary>A color for a wire that doesn't touch the others, or null if there is none or something that reacts to signals is in the way.</summary>
+        /// <param name="door">A tile of the door that it is for, or null for anything else.</param>
+        internal static WireColor? PickColor(Map map, Random random, List<Point> path, Point? door = null)
         {
             var free = WiringManager.Colors.ToList();
             foreach (var position in path)
             {
                 var tile = map.GetTileAt(position.X, position.Y);
-                if (tile == null || WiringManager.IsPlate(tile.TileId) || WiringManager.IsTrap(tile.TileId)) return null;
+                if (tile == null || (map.wiring.IsDevice(tile) && !IsSameDoor(map, tile, door))) return null;
                 foreach (var place in _sides.Select(side => position + side).Append(position))
                 {
                     free.RemoveAll(color => WiringManager.HasWire(map.GetTileAt(place.X, place.Y), color));

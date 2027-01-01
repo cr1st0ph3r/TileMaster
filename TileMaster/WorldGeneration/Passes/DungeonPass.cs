@@ -23,10 +23,13 @@ namespace TileMaster.WorldGeneration.Passes
             foreach (var dungeon in context.Dungeons)
             {
                 DungeonPlanner.AddRooms(dungeon, random);
-                foreach (var room in dungeon.Rooms) BuildShell(context, room);
-                FillGaps(context, dungeon);
-                foreach (var room in dungeon.Rooms) Open(context, dungeon, room);
                 PlaceChests(dungeon, random);
+                DungeonPlanner.AddVaults(dungeon, random);
+                var rooms = dungeon.Rooms.Concat(dungeon.Vaults.Select(vault => vault.Room)).ToList();
+                foreach (var room in rooms) BuildShell(context, room);
+                FillGaps(context, dungeon);
+                foreach (var room in rooms) Open(context, dungeon, room);
+                foreach (var vault in dungeon.Vaults) FitToDoor(context, vault);
             }
         }
 
@@ -97,14 +100,21 @@ namespace TileMaster.WorldGeneration.Passes
             }
         }
 
+        /// <summary>Lowers the opening of a vault to the height of its door, in the walls of both rooms.</summary>
+        private static void FitToDoor(WorldGenContext context, DungeonVault vault)
+        {
+            int inner = vault.Door.X < vault.Room.Left ? vault.Door.X + 1 : vault.Door.X - 1;
+            context.Tiles[vault.Door.X, vault.Door.Y - 1] = (int)TileType.DungeonBrick;
+            context.Tiles[inner, vault.Door.Y - 1] = (int)TileType.DungeonBrick;
+        }
+
         /// <summary>Chooses which rooms have a chest: first those at the end of the way, which are worth it then.</summary>
         private static void PlaceChests(Dungeon dungeon, Random random)
         {
             int count = Math.Max(MinChests, dungeon.Rooms.Count(room => !room.Prefab.IsPassage) / RoomsPerChest);
             foreach (var room in dungeon.Rooms.Where(room => room.Prefab.Rows.Any(row => row.Contains('C'))).OrderBy(room => room.Used.Count).ThenBy(_ => random.Next()).Take(count))
             {
-                int row = Array.FindIndex(room.Prefab.Rows, line => line.Contains('C'));
-                dungeon.Chests.Add(new Point(room.Left + room.Prefab.Rows[row].IndexOf('C'), room.Top + row));
+                dungeon.Chests.Add(room.FindFirst('C').Value);
             }
         }
     }

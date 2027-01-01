@@ -2643,5 +2643,21 @@
     "IsInteractive": true,
     "InteractionType": 6,
     "Hardness": 10
+  },
+  {
+    "Id": 239,
+    "Name": "Secret Door",
+    "TextureName": "SecretDoor",
+    "OpenTextureName": "SecretDoorOpen",
+    "UIIcon": "UISecretDoor",
+    "Description": "Looks like a wall of the dungeon, and lets no light through. Only a signal opens it, from a lever or a pressure plate.",
+    "IsPlaceable": true,
+    "IsInteractive": true,
+    "InteractionType": 3,
+    "IsSecret": true,
+    "RequiredToolPower": 50,
+    "Width": 1,
+    "Height": 3,
+    "Hardness": 90
   }
 ]

@@ -50,8 +50,11 @@ namespace TileMaster.Entity.Tiles
 
         /// <summary>The weakest tool that can mine it, or null if any will do.</summary>
         [JsonIgnore]
-        public Item RequiredTool => RequiredToolPower <= 0 ? null : Global.ReferenceItems
-            .Where(item => item.IsTool && !item.IsPlaceable && item.ToolAction == ToolAction.MineBlock && item.ToolPower >= RequiredToolPower)
+        public Item RequiredTool => FindTool(RequiredToolPower);
+
+        /// <summary>The weakest tool that mines what needs a power, or null if any will do.</summary>
+        public static Item FindTool(int power) => power <= 0 ? null : Global.ReferenceItems
+            .Where(item => item.IsTool && !item.IsPlaceable && item.ToolAction == ToolAction.MineBlock && item.ToolPower >= power)
             .MinBy(item => item.ToolPower);
 
         /// <summary>

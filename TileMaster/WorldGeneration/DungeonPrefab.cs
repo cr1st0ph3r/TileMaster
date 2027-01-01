@@ -139,6 +139,31 @@ namespace TileMaster.WorldGeneration
             "################vvvv################"
         });
 
+        /// <summary>The rooms behind secret doors, from the best to the smallest. They have one opening, and a chest.</summary>
+        public static readonly DungeonPrefab[] Vaults =
+        {
+            new DungeonPrefab("Vault", 1, new[]
+            {
+                "############",
+                "#..........#",
+                "#..........#",
+                "<..........#",
+                "<..........#",
+                "<......CC..#",
+                "<......CC..#",
+                "############"
+            }),
+            new DungeonPrefab("Niche", 1, new[]
+            {
+                "########",
+                "<......#",
+                "<......#",
+                "<...CC.#",
+                "<...CC.#",
+                "########"
+            })
+        };
+
         /// <summary>The rooms. They are also built mirrored.</summary>
         public static readonly DungeonPrefab[] Rooms =
         {

@@ -24,7 +24,7 @@ namespace TileMaster.Test
 
         private static IEnumerable<DungeonPrefab> AllPrefabs()
         {
-            var prefabs = new List<DungeonPrefab>(DungeonPrefab.Rooms);
+            var prefabs = new List<DungeonPrefab>(DungeonPrefab.Rooms.Concat(DungeonPrefab.Vaults));
             for (int length = 2; length <= 24; length++) prefabs.Add(DungeonPrefab.Corridor(length));
             for (int length = 2; length <= 24; length++) prefabs.Add(DungeonPrefab.Shaft(length));
             for (int drop = 1; drop <= 12; drop++) prefabs.Add(DungeonPrefab.Stairs(drop));
@@ -101,12 +101,13 @@ namespace TileMaster.Test
             foreach (var dungeon in world.Dungeons)
             {
                 Draw(world, dungeon);
-                _output.WriteLine($"{dungeon.Rooms.Count} rooms, {dungeon.Rooms.Select(room => room.Prefab.Name).Distinct().Count()} kinds, {dungeon.Chests.Count} chests, {dungeon.RadiusX} x {dungeon.RadiusY}");
+                _output.WriteLine($"{dungeon.Rooms.Count} rooms, {dungeon.Rooms.Select(room => room.Prefab.Name).Distinct().Count()} kinds, {dungeon.Chests.Count} chests, {dungeon.Vaults.Count} vaults, {dungeon.RadiusX} x {dungeon.RadiusY}");
                 // In a small world there is less room for it
                 Assert.True(dungeon.Rooms.Count >= (width > 48 ? 40 : 20), $"only {dungeon.Rooms.Count} rooms");
                 Assert.True(dungeon.Rooms.Select(room => room.Prefab.Name).Distinct().Count() >= 6);
                 Assert.NotEmpty(dungeon.Chests);
                 Assert.NotNull(dungeon.Throne);
+                Assert.NotEmpty(dungeon.Vaults);
                 Assert.All(dungeon.Rooms, room => Assert.True(!room.Prefab.IsPassage || room.Used.Count >= 2));
 
                 var inside = FindInside(world, dungeon);
@@ -300,7 +301,7 @@ namespace TileMaster.Test
                     found++;
                     var bounds = new Rectangle((int)position.X, (int)position.Y, skeleton.HitboxWidth, skeleton.HitboxHeight);
                     Assert.False(screen.Intersects(bounds));
-                    Assert.Contains(dungeon.Rooms, other => other.Area.Contains(bounds.Center.X / Global.TileSize, bounds.Center.Y / Global.TileSize));
+                    Assert.Contains(dungeon.Rooms.Concat(dungeon.Vaults.Select(vault => vault.Room)), other => other.Area.Contains(bounds.Center.X / Global.TileSize, bounds.Center.Y / Global.TileSize));
                 }
                 _output.WriteLine($"{room.Prefab.Name} {room.Area}: {found}");
                 // Fewer in the middle, where the screen shows most of the dungeon

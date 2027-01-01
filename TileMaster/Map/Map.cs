@@ -688,6 +688,9 @@ namespace TileMaster.Map
             return tile?.PlacedItem?.IsDoor == true ? tile : null;
         }
 
+        /// <summary>Whether a tile is part of a closed door that passes for a wall. See <see cref="Item.IsSecret"/>.</summary>
+        public bool IsClosedSecretDoor(Tile tile) => tile is { IsOccupied: true, IsSolid: false } && FindDoor(tile)?.PlacedItem.IsSecret == true;
+
         /// <summary>Whether the player or a mob is where an item is, or would be.</summary>
         private bool IsInUse(int x, int y, Item item) => falling.IsAreaInUse?.Invoke(
             new Rectangle(x * Global.TileSize, y * Global.TileSize, item.Width * Global.TileSize, item.Height * Global.TileSize)) == true;
@@ -915,6 +918,8 @@ namespace TileMaster.Map
         /// <param name="tile">The top left tile, if it is an item.</param>
         internal static int GetHardness(Tile tile) => tile.PlacedItem?.Hardness ?? Global.ReferenceTiles[tile.TileId].Hardness;
 
+        private static int GetRequiredToolPower(Tile tile) => tile.PlacedItem?.RequiredToolPower ?? Global.ReferenceTiles[tile.TileId].RequiredToolPower;
+
         /// <summary>The top left tile of the item that a tile is part of, or else the tile itself. Null if that part is not loaded.</summary>
         public CollisionTile GetMasterTile(CollisionTile tile) =>
             tile.MultiTileOffset == Point.Zero ? tile : GetTileAt(tile.X + tile.MultiTileOffset.X, tile.Y + tile.MultiTileOffset.Y);
@@ -935,7 +940,7 @@ namespace TileMaster.Map
                 if (master == null || (master.PlacedItem == null && master.TileId == (int)TileType.Air)) continue;
                 if (master.PlacedItem?.IsUnbreakable == true) continue;
                 if (master.PlacedItem != null && containers.HasItems(master.ContainerId)) continue;
-                if (master.PlacedItem == null && Global.ReferenceTiles[master.TileId].RequiredToolPower > explosive.MiningPower) continue;
+                if (GetRequiredToolPower(master) > explosive.MiningPower) continue;
 
                 // They give what is under the grass or the moss
                 if (GrassManager.IsGrass(tile.TileId)) grass.SetGrass(tile, false);
@@ -1061,10 +1066,10 @@ namespace TileMaster.Map
                 if (masterTile != null && (masterTile.TileId != (int)TileType.Air || masterTile.PlacedItem != null))
                 {
                     int damage = tool?.ToolPower ?? 100;
-                    var reference = Global.ReferenceTiles[masterTile.TileId];
-                    if (masterTile.PlacedItem == null && damage < reference.RequiredToolPower)
+                    int required = GetRequiredToolPower(masterTile);
+                    if (damage < required)
                     {
-                        Notify($"You need at least the {reference.RequiredTool?.Name.ToLower()} to mine this!", Color.Yellow, 1.7f);
+                        Notify($"You need at least the {ReferenceTile.FindTool(required)?.Name.ToLower()} to mine this!", Color.Yellow, 1.7f);
                         return droppedItems;
                     }
 
@@ -1400,7 +1405,7 @@ namespace TileMaster.Map
         /// <summary>Whether a tile is see-through, like glass. See <see cref="ReferenceTile.IsTransparent"/>.</summary>
         public static bool IsTransparent(Tile tile) => Global.ReferenceTiles[tile.TileId].IsTransparent;
 
-        /// <summary>Whether a tile is a block that light doesn't go through.</summary>
+        /// <summary>Whether a tile is a block that light doesn't go through. Secret doors also stop it, see <see cref="IsClosedSecretDoor"/>.</summary>
         public static bool BlocksLight(Tile tile) => tile != null && tile.IsSolid && !IsTransparent(tile);
 
         /// <summary>Whether a block covers the whole background behind it, so it can't be seen.</summary>
@@ -1559,7 +1564,7 @@ namespace TileMaster.Map
 
             cornerLight.Update(visibleTiles, GetTileAt);
             // Blocks cast a shadow on the background around them, or both look the same when they are of the same type
-            backgroundCornerLight.Update(visibleTiles, GetBackgroundTileAt, (x, y) => BlocksLight(GetTileAt(x, y)));
+            backgroundCornerLight.Update(visibleTiles, GetBackgroundTileAt, (x, y) => BlocksLight(GetTileAt(x, y)) || IsClosedSecretDoor(GetTileAt(x, y)));
 
             int cs = Global.ChunkSize;
             int firstChunkX = visibleTiles.Left / cs;

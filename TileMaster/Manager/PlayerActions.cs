@@ -207,6 +207,9 @@ namespace TileMaster.Manager
                 case InteractionType.Processing:
                 case InteractionType.Enchanting:
                     return tile;
+                case InteractionType.Door when tile.PlacedItem.IsSecret:
+                    Hint("It doesn't move. Something else must open it.");
+                    return null;
                 case InteractionType.Door:
                     if (!_map.ToggleDoor(tile)) Hint("Something is in the way of the door.");
                     return null;

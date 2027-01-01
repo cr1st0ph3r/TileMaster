@@ -440,3 +440,4 @@
 			Add boulder traps and explosive traps, also to the caves and the dungeon of new worlds. A boulder falls from the ceiling and rolls after you, and when you hear a hiss, run. Both work only once, and can be crafted.
 			Add levers. Right-click one to send a signal through its wires, as often as you like.
 			Doors now open and close when a wire brings them a signal, from a lever or a pressure plate.
+			Add secret rooms to the dungeons of new worlds. Their doors look like the wall, and only a lever hidden in another room opens them. Until then no light shows what is behind. The chest inside always has a treasure.
