@@ -141,5 +141,49 @@ namespace TileMaster.Test
             var enemies = DataLoader.LoadMobs(Global.ReferenceItems).Where(m => m.MobType == MobType.Enemy);
             Assert.All(enemies, m => Assert.NotEmpty(m.Drops));
         }
+
+        /// <summary>What 1000 defeated mobs leave for a player who lost this much.</summary>
+        private (int Hearts, int Stars) CountOrbs(int damage, int spentMana, MobType type = MobType.Enemy)
+        {
+            var random = new Random(1);
+            var reference = MobWith();
+            reference.MobType = type;
+            for (int i = 0; i < 1000; i++)
+            {
+                // A new one each time, because levels give health
+                var player = new Player();
+                if (damage > 0) player.TakeDamage(damage, Vector2.Zero);
+                Assert.True(player.TrySpendMana(spentMana));
+                Assert.Empty(Defeat(reference, new MobManager(_map, player, null, random)));
+            }
+
+            var orbs = _map.pickups.GetOrbs();
+            return (orbs.Count(orb => orb == Orb.Heart), orbs.Count(orb => orb == Orb.ManaStar));
+        }
+
+        [Fact]
+        public void Enemies_LeaveHearts_WhileHealthIsLow()
+        {
+            var (hearts, stars) = CountOrbs(damage: 51, spentMana: 0);
+            Assert.InRange(hearts, 150, 250);
+            Assert.Equal(0, stars);
+        }
+
+        [Fact]
+        public void Enemies_LeaveManaStars_WhileManaIsLow()
+        {
+            var (hearts, stars) = CountOrbs(damage: 0, spentMana: 51);
+            Assert.Equal(0, hearts);
+            Assert.InRange(stars, 150, 250);
+        }
+
+        [Fact]
+        public void Enemies_LeaveNoOrbs_AtHalfOrMore() => Assert.Equal((0, 0), CountOrbs(damage: 50, spentMana: 50));
+
+        [Fact]
+        public void Critters_LeaveNoOrbs() => Assert.Equal((0, 0), CountOrbs(damage: 60, spentMana: 60, MobType.Critter));
+
+        [Fact]
+        public void Enemies_LeaveNoOrbs_ForADefeatedPlayer() => Assert.Equal((0, 0), CountOrbs(damage: 1000, spentMana: 60));
     }
 }

@@ -46,6 +46,7 @@ namespace TileMaster.Helper
             [TileType.EmeraldOre] = Color.Lime,
             [TileType.SapphireOre] = Color.RoyalBlue,
             [TileType.DartTrap] = Color.Red,
+            [TileType.PiercingDartTrap] = Color.Red,
             [TileType.BoulderTrap] = Color.Firebrick,
             [TileType.ExplosiveTrap] = Color.DarkRed,
             [TileType.PressurePlate] = Color.OrangeRed,

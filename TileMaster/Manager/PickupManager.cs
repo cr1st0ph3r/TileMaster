@@ -14,11 +14,18 @@ namespace TileMaster.Manager
     /// <summary>
     /// Items that were dropped, e.g. by mined blocks and defeated mobs. They fall to the ground and wait there
     /// until the player comes near with room for them, and then fly to the player. Lava that covers more than half of a tile destroys them, except while they fly.
+    /// Also the hearts and mana stars of defeated enemies (<see cref="Orb"/>), which come from further away and are used at once instead of going into the inventory.
     /// </summary>
     public class PickupManager
     {
         /// <summary>How near the hitbox of the player has to be to pick something up, in pixels.</summary>
         public static readonly int PickupRange = 2 * Global.TileSize;
+
+        /// <summary>The same for hearts and mana stars.</summary>
+        public static readonly int OrbRange = 2 * PickupRange;
+
+        /// <summary>How much health a heart gives, and how much mana a star.</summary>
+        public const int OrbAmount = 20;
 
         private const float InitialSpeed = 100f;
         private const float Acceleration = 500f;
@@ -32,12 +39,19 @@ namespace TileMaster.Manager
             /// <summary>Before the last update.</summary>
             public Vector2 PreviousPosition;
             public Player Target;
+            /// <summary>Null for an <see cref="Orb"/>.</summary>
             public Item ItemRef;
+            /// <summary>Null for an item.</summary>
+            public Orb? Orb;
             public int Quantity;
             public Enchantment? Enchantment;
             /// <summary>Towards the player, or down while on the ground.</summary>
             public float Speed;
             public bool IsOnGround;
+
+            public bool IsNear => PickupManager.IsNear(Target, GetBounds(Position), Orb == null ? PickupRange : OrbRange);
+            /// <summary>Orbs always have it: they are used up even if the player needs nothing anymore.</summary>
+            public bool HasRoom => Orb != null || Target.GetRoomFor(ItemRef) > 0;
         }
 
         private readonly List<PickupEntity> _pickups = new List<PickupEntity>();
@@ -50,24 +64,32 @@ namespace TileMaster.Manager
         /// <summary>Raised when an item falls to the ground on its way because there is no room left for it.</summary>
         public event Action<Item> InventoryFull;
 
+        /// <summary>Raised when a heart or a mana star gets to the player, with how much it gave. That is 0 if nothing was missing.</summary>
+        public event Action<Orb, int> OrbUsed;
+
         /// <param name="enchantment">That of the item, or null.</param>
         public void Spawn(Vector2 startPos, Item item, int quantity, Player target, Enchantment? enchantment = null)
         {
-            bool isNear = IsNear(target, GetBounds(startPos));
-            lock (_lock)
-            {
-                _pickups.Add(new PickupEntity
-                {
-                    Position = startPos,
-                    PreviousPosition = startPos,
-                    Target = target,
-                    ItemRef = item,
-                    Quantity = quantity,
-                    Enchantment = enchantment,
-                    Speed = isNear ? InitialSpeed : 0f,
-                    IsOnGround = !isNear
-                });
-            }
+            Add(new PickupEntity { Position = startPos, Target = target, ItemRef = item, Quantity = quantity, Enchantment = enchantment });
+        }
+
+        /// <summary>Leaves a heart or a mana star.</summary>
+        public void Spawn(Vector2 startPos, Orb orb, Player target) =>
+            Add(new PickupEntity { Position = startPos, Target = target, Orb = orb, Quantity = 1 });
+
+        private void Add(PickupEntity pickup)
+        {
+            bool isNear = pickup.IsNear;
+            pickup.PreviousPosition = pickup.Position;
+            pickup.Speed = isNear ? InitialSpeed : 0f;
+            pickup.IsOnGround = !isNear;
+            lock (_lock) _pickups.Add(pickup);
+        }
+
+        /// <summary>The hearts and mana stars that the player didn't get yet. They are not saved.</summary>
+        public List<Orb> GetOrbs()
+        {
+            lock (_lock) return _pickups.Where(p => p.Orb != null).Select(p => p.Orb.Value).ToList();
         }
 
         /// <summary>The items that are not in the inventory yet, to be saved.</summary>
@@ -75,7 +97,7 @@ namespace TileMaster.Manager
         {
             lock (_lock)
             {
-                return _pickups.Select(p => new GroundItem { X = p.Position.X, Y = p.Position.Y, Stack = new InventoryItem(p.ItemRef, p.Quantity) { Enchantment = p.Enchantment } }).ToList();
+                return _pickups.Where(p => p.Orb == null).Select(p => new GroundItem { X = p.Position.X, Y = p.Position.Y, Stack = new InventoryItem(p.ItemRef, p.Quantity) { Enchantment = p.Enchantment } }).ToList();
             }
         }
 
@@ -120,7 +142,7 @@ namespace TileMaster.Manager
         {
             // Aim for center of player
             Vector2 center = GetCenter(pickup.Target);
-            if (pickup.Target.GetRoomFor(pickup.ItemRef) <= 0)
+            if (!pickup.HasRoom)
             {
                 // Items fly through blocks. Don't leave it inside of one
                 if (IsSolidAt(map, pickup.Position)) pickup.Position = center;
@@ -150,7 +172,7 @@ namespace TileMaster.Manager
                 return;
             }
 
-            if (IsNear(pickup.Target, GetBounds(pickup.Position)) && pickup.Target.GetRoomFor(pickup.ItemRef) > 0)
+            if (pickup.IsNear && pickup.HasRoom)
             {
                 pickup.IsOnGround = false;
                 pickup.Speed = InitialSpeed;
@@ -191,11 +213,13 @@ namespace TileMaster.Manager
 
         /// <summary>Whether something is close enough for the player to pick it up.</summary>
         /// <param name="bounds">Where it is, in world pixels.</param>
-        public static bool IsNear(Player player, Rectangle bounds)
+        public static bool IsNear(Player player, Rectangle bounds) => IsNear(player, bounds, PickupRange);
+
+        private static bool IsNear(Player player, Rectangle bounds, int range)
         {
             var size = player.GetRectangle().Size;
             var reach = new Rectangle(player.GetPosition().ToPoint(), size);
-            reach.Inflate(PickupRange, PickupRange);
+            reach.Inflate(range, range);
             return reach.Intersects(bounds);
         }
 
@@ -225,7 +249,7 @@ namespace TileMaster.Manager
                 foreach (var pickup in _pickups)
                 {
                     // Draw centered at Position
-                    var tex = ItemIcons.Get(pickup.ItemRef);
+                    var tex = pickup.Orb is Orb orb ? ItemIcons.Get("UI" + orb) : ItemIcons.Get(pickup.ItemRef);
                     Rectangle dest = GetBounds(Vector2.Lerp(pickup.PreviousPosition, pickup.Position, alpha));
 
                     spriteBatch.Draw(tex.Texture, dest, tex.Bounds, map.GetLightAt(pickup.Position));
@@ -235,6 +259,14 @@ namespace TileMaster.Manager
 
         private void OnPickup(PickupEntity pickup)
         {
+            if (pickup.Orb is Orb orb)
+            {
+                pickup.Quantity = 0;
+                int restored = orb == Orb.Heart ? pickup.Target.RestoreHealth(OrbAmount) : pickup.Target.RestoreMana(OrbAmount);
+                OrbUsed?.Invoke(orb, restored);
+                return;
+            }
+
             // What doesn't fit falls to the ground on the next update
             int left = pickup.Target.AddItem(pickup.ItemRef, pickup.Quantity, pickup.Enchantment);
             int added = pickup.Quantity - left;

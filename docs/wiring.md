@@ -59,12 +59,13 @@ A signal goes through the wires of every color in the tile it starts from, all a
 | Trap | What it does |
 |---|---|
 | Dart trap | Shoots a dart out of each of its four sides that is open, every two seconds at most |
+| Piercing dart trap | The same, with darts that go through everyone for half the damage |
 | Boulder trap | Lets go of a boulder, once |
 | Explosive trap | Blows up 0.7 seconds after the signal, once |
 
 Traps hurt everyone, also enemies, who can be lured into them. Explosive traps kill, see below. For the player the damage of the others depends on the [difficulty](mobs.md#difficulty) like the attacks of mobs, so on peaceful they don't hurt. The defense of who is hit is taken from it. What dies by a trap leaves its items, but gives no experience and doesn't count for the almanac (`Mob.TakeTrapDamage`).
 
-**Darts** fly straight for up to 40 tiles and break on what they hit. They do 20 damage in the caverns and above, 30 in the underground and 40 in the underworld (`WiringManager.GetDartDamage`); `ProjectileManager` has them.
+**Darts** fly straight for up to 40 tiles and break on what they hit. They do 20 damage in the caverns and above, 30 in the underground and 40 in the underworld (`WiringManager.GetDartDamage`); `ProjectileManager` has them. Those of the piercing dart trap do half of that, but go on through enemies, critters and the player until they hit a block, and hurt each of them once (`Projectile.Pierces`).
 
 **Boulders** (`Boulder`) are almost two blocks wide. The trap needs that much room below, or it keeps its boulder. Where it lands it rolls towards the player, bounces off walls and crumbles when it gets slow. It does twice the damage of a dart, but hurts everyone only once (`WiringManager.GetBoulderDamage`).
 
@@ -72,11 +73,11 @@ Traps hurt everyone, also enemies, who can be lured into them. Explosive traps k
 
 Whoever the blast reaches dies, whatever their health and defense, on every difficulty but peaceful, where it doesn't hurt the player (`BombManager.IsDeadlyTo`). Only the whole [void armor](equipment-and-combat.md#equipment) protects from that: it leaves up to 90 damage, which depends on the distance, the defense and the difficulty. Another set does the same with `"BlastProof": true` in `ItemSets.json`. Enemies and critters die too, but bosses only take the damage. The bombs that the player throws are not deadly like this. `BombManager` has both the boulders and the explosions. Neither a falling boulder nor a burning fuse is saved.
 
-Traps are mined like any other block. Dart traps are made at the anvil from stone bricks and iron, boulder traps at the crafting table from stone and a rope, and explosive ones there from bombs and stone bricks. They have no slopes and can't be placed in the background.
+Traps are mined like any other block. Dart traps are made at the anvil from stone bricks and iron, piercing ones with twice the iron, boulder traps at the crafting table from stone and a rope, and explosive ones there from bombs and stone bricks. They have no slopes and can't be placed in the background.
 
 ## Traps in the world
 
-New worlds have pressure plates on the floor of the caves, from the caverns down, and in most rooms of [the dungeon](biomes.md#the-dungeon) except for the hall of the skeleton king. Half of them are wired to a dart trap in the wall at one side or in the ceiling above, and the others to a boulder in the ceiling or an explosive trap, which is in a wall close by or under the floor. Where a kind doesn't fit there is another one. `TrapGenerator` sets them after everything else is finished, because nothing may change the ground they need. Each trap has a color that touches no other wire, so a plate never sets off the trap of another.
+New worlds have pressure plates on the floor of the caves, from the caverns down, and in most rooms of [the dungeon](biomes.md#the-dungeon) except for the hall of the skeleton king. Half of them are wired to a dart trap in the wall at one side or in the ceiling above, and the others to a boulder in the ceiling or an explosive trap, which is in a wall close by or under the floor. Where a kind doesn't fit there is another one. `TrapGenerator` sets them after everything else is finished, because nothing may change the ground they need. Each trap has a color that touches no other wire, so a plate never sets off the trap of another. Piercing dart traps are never there, they can only be crafted.
 
 The plates are as gray as stone and can be seen by who looks where they walk. They can be jumped over, or mined and kept, and so can the traps. Worlds made before they were added have none.
 

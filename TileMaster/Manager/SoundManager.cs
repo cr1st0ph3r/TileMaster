@@ -179,7 +179,7 @@ namespace TileMaster.Manager
                 or TileType.CrystalTrunk or TileType.QuartzCrystal or TileType.AmethystCrystal or TileType.CitrineCrystal or TileType.CrystalSapling
                 or TileType.StoneBrick or TileType.SandstoneBrick or TileType.ClayBrick or TileType.MudBrick or TileType.RoofTiles
                 or TileType.MossyRocks or TileType.Rubble or TileType.GraniteRubble or TileType.SandstoneRocks or TileType.IceRocks
-                or TileType.Crystals or TileType.FungalRocks or TileType.PressurePlate or TileType.DartTrap or TileType.BoulderTrap or TileType.ExplosiveTrap
+                or TileType.Crystals or TileType.FungalRocks or TileType.PressurePlate or TileType.DartTrap or TileType.PiercingDartTrap or TileType.BoulderTrap or TileType.ExplosiveTrap
                 // Moss is a thin cover on stone
                 or TileType.RedMoss or TileType.GreenMoss or TileType.PurpleMoss or TileType.TealMoss or TileType.BlueMoss or TileType.LavaMoss => Sound.MineRock,
             _ => null

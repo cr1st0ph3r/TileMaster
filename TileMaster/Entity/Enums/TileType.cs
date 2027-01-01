@@ -112,6 +112,7 @@
         PressurePlate = 105,
         DartTrap = 106,
         BoulderTrap = 107,
-        ExplosiveTrap = 108
+        ExplosiveTrap = 108,
+        PiercingDartTrap = 109
     }
 }

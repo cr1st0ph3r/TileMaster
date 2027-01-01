@@ -242,5 +242,6 @@
         Boulder = 237,
         Lever = 238,
         SecretDoor = 239,
+        PiercingDartTrap = 240,
     }
 }

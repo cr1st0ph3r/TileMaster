@@ -135,6 +135,7 @@ namespace TileMaster.Map
             // Like stone, or the map would give the traps away
             [TileType.PressurePlate] = new Color(122, 121, 121),
             [TileType.DartTrap] = new Color(122, 121, 121),
+            [TileType.PiercingDartTrap] = new Color(122, 121, 121),
             [TileType.BoulderTrap] = new Color(122, 121, 121),
             [TileType.ExplosiveTrap] = new Color(122, 121, 121)
         };

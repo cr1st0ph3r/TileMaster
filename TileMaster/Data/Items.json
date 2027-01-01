@@ -2659,5 +2659,17 @@
     "Width": 1,
     "Height": 3,
     "Hardness": 90
+  },
+  {
+    "Id": 240,
+    "Name": "Piercing Dart Trap",
+    "Age": "Iron",
+    "TextureName": "UIPiercingDartTrap",
+    "UIIcon": "UIPiercingDartTrap",
+    "Description": "Its darts go straight through everyone in a row, but hurt half as much as those of a dart trap. Good against a crowd.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 109,
+    "UseTime": 200
   }
 ]

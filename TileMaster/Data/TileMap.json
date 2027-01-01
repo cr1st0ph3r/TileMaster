@@ -2130,5 +2130,11 @@
     "Name": "ExplosiveTrap1",
     "X": 3,
     "Y": 72
+  },
+  {
+    "Id": 338,
+    "Name": "PiercingDartTrap1",
+    "X": 4,
+    "Y": 72
   }
 ]

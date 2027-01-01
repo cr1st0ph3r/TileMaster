@@ -46,6 +46,11 @@ namespace TileMaster.Entity
         /// <summary>Whether a trap shot it. The player gets no experience for the mobs it kills.</summary>
         public bool IsFromTrap { get; init; }
 
+        /// <summary>Whether it goes on through mobs and the player, and hurts each of them once. Blocks still stop it.</summary>
+        public bool Pierces { get; init; }
+        /// <summary>Those it already went through.</summary>
+        private readonly HashSet<Entity> _pierced = new HashSet<Entity>();
+
         /// <summary>The player it can hit, for those thrown by mobs or shot by traps, or null.</summary>
         public Player TargetPlayer { get; init; }
 
@@ -143,8 +148,9 @@ namespace TileMaster.Entity
                 rectangle = nextRectangle;
                 if (TryHitMob(map) || TryHitPlayer(map))
                 {
-                    IsActive = false;
                     Hit?.Invoke();
+                    if (Pierces) continue;
+                    IsActive = false;
                     return;
                 }
             }
@@ -182,6 +188,8 @@ namespace TileMaster.Entity
         {
             if (TargetPlayer == null || TargetPlayer.Health <= 0 || !rectangle.Intersects(TargetPlayer.GetRectangle())) return false;
 
+            if (Pierces && !_pierced.Add(TargetPlayer)) return false;
+
             // While nothing can hurt the player, it gives no debuff either
             bool hurts = !TargetPlayer.IsImmune;
             TargetPlayer.TakeDamage(PlayerDamage ?? Damage, GetKnockback(TargetPlayer));
@@ -204,6 +212,8 @@ namespace TileMaster.Entity
             {
                 if (rectangle.Intersects(mob.GetRectangle()))
                 {
+                    if (Pierces && !_pierced.Add(mob)) continue;
+
                     int damage = Bonuses.GetDamage(Damage, Style, mob);
                     bool wasAlive = mob.Health > 0;
                     if (IsFromTrap) mob.TakeTrapDamage(damage, GetKnockback(mob));

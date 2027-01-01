@@ -296,6 +296,55 @@ namespace TileMaster.Test
             Assert.Empty(_projectiles.Projectiles);
         }
 
+        [Theory]
+        [InlineData(TileType.DartTrap, 1)]
+        [InlineData(TileType.PiercingDartTrap, 2)]
+        public void Dart_OfAPiercingTrap_GoesThroughEveryone_ForHalfTheDamage(TileType trap, int expectedHits)
+        {
+            _map.wiring.DartShot += _projectiles.ShootDart;
+            var hurt = new List<(Entity.Entity Who, int Damage)>();
+            var zombies = new[] { X, X + 3 }.Select(x =>
+            {
+                var zombie = SpawnZombie(Vector2.Zero);
+                zombie.Teleport(new Vector2(x * Global.TileSize, Floor * Global.TileSize - zombie.GetRectangle().Height));
+                zombie.Damaged += (who, damage) => hurt.Add((who, damage));
+                return zombie;
+            }).ToList();
+            _player.Damaged += (who, damage) => hurt.Add((who, damage));
+            Set(X - 6, Floor - 2, TileType.Stone); // behind the player
+            Set(X + 7, Floor - 2, trap);
+            Lay(WireColor.Red, (X + 8, Floor - 2), (X + 7, Floor - 2));
+
+            _map.wiring.Signal(new Point(X + 8, Floor - 2));
+            for (int i = 0; i < 90; i++) _projectiles.Update(Step());
+
+            // From the closest to the furthest, and nobody twice. The player is the last
+            int full = WiringManager.GetDartDamage(_map.GetLayer(Floor - 2)) - zombies[0].Defense;
+            if (expectedHits == 1)
+            {
+                Assert.Equal(new (Entity.Entity, int)[] { (zombies[1], full) }, hurt);
+            }
+            else
+            {
+                int half = WiringManager.GetDartDamage(_map.GetLayer(Floor - 2)) / 2;
+                Assert.Equal(new (Entity.Entity, int)[] { (zombies[1], half - zombies[1].Defense), (zombies[0], half - zombies[0].Defense), (_player, half) }, hurt);
+            }
+            Assert.DoesNotContain(_projectiles.Projectiles, dart => dart.GetPosition().Y > (Floor - 2) * Global.TileSize && dart.GetPosition().Y < (Floor - 1) * Global.TileSize && dart.GetPosition().X < X * Global.TileSize);
+        }
+
+        [Fact]
+        public void PiercingDart_StopsAtABlock()
+        {
+            _map.wiring.DartShot += _projectiles.ShootDart;
+            Set(X + 7, Floor - 2, TileType.PiercingDartTrap);
+            Set(X, Floor - 2, TileType.Stone);
+            Lay(WireColor.Red, (X + 8, Floor - 2), (X + 7, Floor - 2));
+            int health = _player.Health;
+            _map.wiring.Signal(new Point(X + 8, Floor - 2));
+            for (int i = 0; i < 90; i++) _projectiles.Update(Step());
+            Assert.Equal(health, _player.Health);
+        }
+
         [Fact]
         public void Darts_AreWorseFurtherDown()
         {

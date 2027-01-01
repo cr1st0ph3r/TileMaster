@@ -38,6 +38,14 @@ namespace TileMaster.UI
         /// <summary>One for each <see cref="TimedPart"/>, in the same order.</summary>
         private readonly Label[] _timingLabels = Array.ConvertAll(Enum.GetValues<TimedPart>(), _ => new Label());
 
+        private const int MaxForcedEnemies = 500;
+        private const int ForcedEnemiesStep = 10;
+
+        private readonly Label _enemyCountLabel = new Label();
+        private readonly CheckButton _forceEnemiesCheck = new CheckButton();
+        private readonly Label _forceEnemiesLabel = new Label();
+        private readonly HorizontalSlider _forceEnemiesSlider = new HorizontalSlider { Minimum = 0, Maximum = MaxForcedEnemies, Value = 100, HorizontalAlignment = HorizontalAlignment.Stretch };
+
         private readonly Game _game;
 
         public DebugWindow(Game game)
@@ -53,6 +61,19 @@ namespace TileMaster.UI
                 var part = (TimedPart)i;
                 _timingLabels[i].Text = $"{GetTitle(part)}: {timings.GetSlowest(part):0.0} ms";
             }
+        }
+
+        public void UpdateEnemyCount(int count)
+        {
+            _enemyCountLabel.Text = $"Enemies alive: {count}";
+        }
+
+        /// <summary>The slider only counts while the check is on. Without it enemies appear as usual.</summary>
+        private void ApplyForcedEnemies()
+        {
+            int count = (int)Math.Round(_forceEnemiesSlider.Value / ForcedEnemiesStep) * ForcedEnemiesStep;
+            _forceEnemiesLabel.Text = $"Force enemies: {count}";
+            _game.ForcedEnemyCount = _forceEnemiesCheck.IsChecked ? count : null;
         }
 
         private static string GetTitle(TimedPart part) => part switch

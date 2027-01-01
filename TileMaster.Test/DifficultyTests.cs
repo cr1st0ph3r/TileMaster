@@ -99,6 +99,39 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void ForcedEnemyCount_ReplacesTheLimitAndTheChance()
+        {
+            var map = CreateMap();
+            var reference = CreateReference();
+            reference.Spawn = new MobSpawnRule { Chance = 0f, MaxEnemies = 1 };
+            Global.ReferenceMobs = new List<ReferenceMob> { reference };
+            var mobs = new MobManager(map, new Player(), null, new Random(1)) { Difficulty = Difficulty.Peaceful, ForcedEnemyCount = 60 };
+
+            void Run(int seconds)
+            {
+                for (int i = 0; i < seconds; i++)
+                {
+                    mobs.Update(Frame(1f), Screen, Everywhere);
+                    foreach (var mob in mobs.Mobs) mob.OffScreenTime = 0f;
+                }
+            }
+
+            Run(30);
+            Assert.Equal(60, mobs.EnemyCount);
+
+            // Back to the normal rules
+            mobs.Clear();
+            mobs.ForcedEnemyCount = null;
+            Run(30);
+            Assert.Equal(0, mobs.EnemyCount);
+
+            mobs.ForcedEnemyCount = 0;
+            reference.Spawn.Chance = 1f;
+            Run(30);
+            Assert.Equal(0, mobs.EnemyCount);
+        }
+
+        [Fact]
         public void Enemies_AppearMoreOften_TheHarderItIs()
         {
             var map = CreateMap();

@@ -134,6 +134,20 @@ namespace TileMaster.UI
                 grid1.Widgets.Add(_timingLabels[i]);
             }
 
+            // Enemies, for stress tests
+            UpdateEnemyCount(0);
+            _forceEnemiesCheck.Content = _forceEnemiesLabel;
+            _forceEnemiesCheck.IsCheckedChanged += (s, a) => ApplyForcedEnemies();
+            _forceEnemiesSlider.ValueChanged += (s, a) => ApplyForcedEnemies();
+            ApplyForcedEnemies();
+            int enemyRow = 5 + _timingLabels.Length;
+            foreach (var widget in new Widget[] { _enemyCountLabel, _forceEnemiesCheck, _forceEnemiesSlider })
+            {
+                Grid.SetRow(widget, enemyRow++);
+                Grid.SetColumn(widget, 3);
+                grid1.Widgets.Add(widget);
+            }
+
             // Tile Info Section
             var tileHeader = new Label { Text = "--- Tile Info ---", HorizontalAlignment = HorizontalAlignment.Center };
             Grid.SetRow(tileHeader, row);

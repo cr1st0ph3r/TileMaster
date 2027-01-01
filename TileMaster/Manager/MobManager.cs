@@ -25,6 +25,12 @@ namespace TileMaster.Manager
         /// <summary>No more enemies appear on their own while this many are alive, on normal difficulty.</summary>
         public const int MaxEnemies = 5;
 
+        /// <summary>The chance that a defeated enemy leaves a heart while the player has little health, and a star while there is little mana. The same on every difficulty.</summary>
+        public const double OrbChance = 0.2;
+
+        /// <summary>Below this part of the health or mana of the player, enemies can leave an <see cref="Orb"/>.</summary>
+        public const float OrbThreshold = 0.5f;
+
         /// <summary>No more critters appear on their own while this many are alive, on any difficulty. They take no room from the enemies.</summary>
         public const int MaxCritters = 5;
 
@@ -44,6 +50,9 @@ namespace TileMaster.Manager
         private const int PositionAttempts = 20;
 
         private const float SpawnInterval = 1f;
+
+        /// <summary>How many of each kind appear at most every <see cref="SpawnInterval"/> to reach <see cref="ForcedEnemyCount"/>.</summary>
+        private const int MaxForcedPerKind = 10;
 
         /// <summary>
         /// Seconds an enemy can be off-screen before it is removed. Enough to walk in from where it appeared; those stuck
@@ -94,6 +103,15 @@ namespace TileMaster.Manager
 
         /// <summary>Changes how often enemies appear, how hard they hit and what they leave. Can change at any time.</summary>
         public Difficulty Difficulty { get; set; } = Difficulty.Normal;
+
+        /// <summary>
+        /// For stress tests: how many enemies to keep alive, whatever the difficulty, the chances and the limits of each kind say.
+        /// They still need a place where they could appear. Null for the normal rules.
+        /// </summary>
+        public int? ForcedEnemyCount { get; set; }
+
+        /// <summary>The enemies alive, without those that still hang from a ceiling.</summary>
+        public int EnemyCount => Count(MobType.Enemy, roosting: false);
 
         private DifficultyRules Rules => DifficultyRules.Of(Difficulty);
 
@@ -212,6 +230,7 @@ namespace TileMaster.Manager
                 {
                     mobs.RemoveAt(i);
                     AddDrops(mob, drops);
+                    LeaveOrbs(mob);
                     if (mob.Throne is Point throne) crumblingThrones.Add(throne);
                     if (mob.WasAttacked && player != null)
                     {
@@ -270,7 +289,11 @@ namespace TileMaster.Manager
             {
                 spawnTimer = SpawnInterval;
                 if (IsBossAlive) BringBackBosses(visibleArea);
-                else SpawnMobs(visibleArea, persistenceArea);
+                else
+                {
+                    SpawnMobs(visibleArea, persistenceArea);
+                    if (ForcedEnemyCount != null) SpawnForcedEnemies(visibleArea, persistenceArea);
+                }
             }
             return drops;
         }
@@ -439,6 +462,16 @@ namespace TileMaster.Manager
                     drops.Add((item, random.Next(drop.Min, drop.Max + 1), position));
                 }
             }
+        }
+
+        /// <summary>Leaves a heart or a mana star, or both, if the player is running low and is lucky. Critters leave none.</summary>
+        private void LeaveOrbs(Mob mob)
+        {
+            if (player == null || player.Health <= 0 || mob.MobType == MobType.Critter) return;
+
+            Vector2 position = mob.GetRectangle().Center.ToVector2();
+            if (player.Health < player.MaxHealth * OrbThreshold && random.NextDouble() < OrbChance) map.pickups.Spawn(position, Orb.Heart, player);
+            if (player.Mana < player.MaxMana * OrbThreshold && random.NextDouble() < OrbChance) map.pickups.Spawn(position, Orb.ManaStar, player);
         }
 
         /// <summary>The lights carried and worn by mobs, and the glow of the enemies while the player has <see cref="Bonuses.RevealsEnemies"/>, for <see cref="TileShadeManager.Update"/>. A new list each time.</summary>
@@ -683,17 +716,46 @@ namespace TileMaster.Manager
 
                 // The difficulty and the bonuses of the player are only about the enemies
                 bool isCritter = reference.MobType == MobType.Critter;
+                if (!isCritter && ForcedEnemyCount != null) continue;
+
                 bool roosts = reference.Spawn.RoostChance > 0 && random.NextDouble() < reference.Spawn.RoostChance;
                 int limit = roosts ? Rules.GetEnemyLimit(MaxRoosting)
                     : isCritter ? MaxCritters
                     : Rules.GetEnemyLimit(Math.Min(MaxEnemies, reference.Spawn.MaxEnemies));
                 float chance = isCritter ? reference.Spawn.Chance : reference.Spawn.Chance * enemyChance;
-                if (reference.Spawn.MaxOfKind > 0 && mobs.FindAll(mob => mob.ReferenceId == reference.Id).Count >= reference.Spawn.MaxOfKind) continue;
+                if (HasMaxOfKind(reference)) continue;
                 if (Count(reference.MobType, roosts) >= limit || random.NextDouble() >= chance) continue;
 
                 if (TryFindSpawnPosition(reference, visibleArea, persistenceArea, out Vector2 position, roosts))
                 {
                     Spawn(reference, position, level: PickLevel(reference, position), roosts: roosts);
+                }
+            }
+        }
+
+        private bool HasMaxOfKind(ReferenceMob reference) =>
+            reference.Spawn.MaxOfKind > 0 && mobs.FindAll(mob => mob.ReferenceId == reference.Id).Count >= reference.Spawn.MaxOfKind;
+
+        /// <summary>Adds enemies of every kind that can appear here, in turns, until there are as many as <see cref="ForcedEnemyCount"/>.</summary>
+        private void SpawnForcedEnemies(Rectangle visibleArea, Rectangle persistenceArea)
+        {
+            int missing = ForcedEnemyCount.Value - EnemyCount;
+            if (missing <= 0) return;
+
+            var kinds = Global.ReferenceMobs.FindAll(reference => reference.Spawn != null && reference.MobType == MobType.Enemy);
+            for (int round = 0; round < MaxForcedPerKind && kinds.Count > 0; round++)
+            {
+                for (int i = kinds.Count - 1; i >= 0; i--)
+                {
+                    var reference = kinds[i];
+                    if (HasMaxOfKind(reference) || !TryFindSpawnPosition(reference, visibleArea, persistenceArea, out Vector2 position))
+                    {
+                        // Not tried again until the next time, because looking for a place in vain is slow
+                        kinds.RemoveAt(i);
+                        continue;
+                    }
+                    Spawn(reference, position, level: PickLevel(reference, position));
+                    if (--missing == 0) return;
                 }
             }
         }

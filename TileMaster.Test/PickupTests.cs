@@ -196,5 +196,67 @@ namespace TileMaster.Test
             Run();
             Assert.Empty(_pickups.GetItems());
         }
+
+        // The player starts at column 10 and is less than two tiles wide. The inventory is full in all of these
+        private void SpawnOrb(Orb orb, float column = 11.5f) =>
+            _pickups.Spawn(new Vector2(column, FloorY - 0.5f) * Global.TileSize, orb, _player);
+
+        [Fact]
+        public void Orbs_AreUsedAtOnce_WithoutRoomInTheInventory()
+        {
+            var used = new List<(Orb, int)>();
+            _pickups.OrbUsed += (orb, amount) => used.Add((orb, amount));
+            _player.TakeDamage(60, Vector2.Zero);
+            _player.TrySpendMana(70);
+            int health = _player.Health;
+
+            SpawnOrb(Orb.Heart);
+            Run();
+            Assert.Equal((health + 20, Player.BaseMana - 70), (_player.Health, _player.Mana));
+
+            SpawnOrb(Orb.ManaStar);
+            Run();
+            Assert.Equal((health + 20, Player.BaseMana - 50), (_player.Health, _player.Mana));
+            Assert.Equal(new[] { (Orb.Heart, 20), (Orb.ManaStar, 20) }, used);
+            Assert.Empty(_pickups.GetOrbs());
+        }
+
+        [Fact]
+        public void Orbs_NeverGiveMoreThanWhatIsMissing()
+        {
+            _player.TrySpendMana(5);
+            SpawnOrb(Orb.Heart);
+            SpawnOrb(Orb.ManaStar);
+            Run();
+
+            Assert.Equal((_player.MaxHealth, _player.MaxMana), (_player.Health, _player.Mana));
+            Assert.Empty(_pickups.GetOrbs());
+        }
+
+        [Fact]
+        public void Orbs_ComeFromTwiceAsFarAsItems_AndWaitBeyondThat()
+        {
+            _player.Inventory[0] = null!;
+            float right = (_player.GetPosition().X + _player.GetRectangle().Width) / Global.TileSize;
+
+            SpawnOrb(Orb.Heart, right + 4f);
+            _pickups.Spawn(new Vector2(right + 4f, FloorY - 0.5f) * Global.TileSize, Wood, 1, _player);
+            Run();
+            Assert.Empty(_pickups.GetOrbs());
+            Assert.Single(_pickups.GetItems());
+
+            SpawnOrb(Orb.Heart, right + 5f);
+            Run();
+            Assert.Single(_pickups.GetOrbs());
+        }
+
+        [Fact]
+        public void Orbs_AreNotSaved()
+        {
+            SpawnOrb(Orb.Heart, 20f);
+
+            Assert.Single(_pickups.GetOrbs());
+            Assert.Empty(_pickups.GetItems());
+        }
     }
 }

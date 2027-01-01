@@ -58,7 +58,7 @@ namespace TileMaster.Manager
         public static bool IsPlate(int? tileId) => tileId == (int)TileType.PressurePlate;
 
         /// <summary>Whether a tile is a block that does something when it gets a signal, see <see cref="Activate"/>.</summary>
-        public static bool IsTrap(int? tileId) => tileId is (int)TileType.DartTrap or (int)TileType.BoulderTrap or (int)TileType.ExplosiveTrap;
+        public static bool IsTrap(int? tileId) => tileId is (int)TileType.DartTrap or (int)TileType.PiercingDartTrap or (int)TileType.BoulderTrap or (int)TileType.ExplosiveTrap;
 
         /// <summary>Whether a wire in a tile has something to send a signal from or to.</summary>
         public bool IsDevice(CollisionTile tile) =>
@@ -197,6 +197,7 @@ namespace TileMaster.Manager
             switch ((TileType)_map.GetTileAt(position.X, position.Y).TileId)
             {
                 case TileType.DartTrap:
+                case TileType.PiercingDartTrap:
                     ShootDarts(position);
                     break;
                 case TileType.BoulderTrap:
@@ -246,6 +247,9 @@ namespace TileMaster.Manager
 
         /// <summary>How much a boulder hurts, before the defense and the difficulty. It is slower than a dart, and worse.</summary>
         public static int GetBoulderDamage(Layer layer) => 2 * GetDartDamage(layer);
+
+        /// <summary>How much the dart of a trap hurts, before the defense and the difficulty. One that pierces does half the damage.</summary>
+        public static int GetDartDamage(Layer layer, bool pierces) => pierces ? GetDartDamage(layer) / 2 : GetDartDamage(layer);
 
         /// <summary>How much a dart hurts, before the defense and the difficulty. The traps of the deep layers are worse.</summary>
         public static int GetDartDamage(Layer layer) => layer switch

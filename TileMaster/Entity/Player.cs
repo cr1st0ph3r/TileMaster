@@ -466,6 +466,26 @@ namespace TileMaster.Entity
             return true;
         }
 
+        /// <summary>Gives mana, up to <see cref="MaxMana"/>.</summary>
+        /// <returns>How much it was.</returns>
+        public int RestoreMana(int amount)
+        {
+            int restored = Math.Clamp(MaxMana - Mana, 0, amount);
+            Mana += restored;
+            return restored;
+        }
+
+        /// <summary>Gives health, up to <see cref="MaxHealth"/>, unless the player is defeated.</summary>
+        /// <returns>How much it was.</returns>
+        public int RestoreHealth(int amount)
+        {
+            if (Health <= 0) return 0;
+
+            int restored = Math.Clamp(MaxHealth - Health, 0, amount);
+            Health += restored;
+            return restored;
+        }
+
         private void RegenerateMana(float dt)
         {
             var bonuses = ActiveBonuses;

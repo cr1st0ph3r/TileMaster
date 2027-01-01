@@ -968,6 +968,13 @@
     "Output": "Dart Trap"
   },
   {
+    "Name": "Piercing Dart Trap",
+    "Station": "Anvil",
+    "Experience": 30,
+    "Ingredients": { "Stone Brick": 5, "Iron Ingot": 4 },
+    "Output": "Piercing Dart Trap"
+  },
+  {
     "Name": "Boulder Trap",
     "Station": "Crafting Table",
     "Ingredients": { "Stone": 25, "Rope": 1 },

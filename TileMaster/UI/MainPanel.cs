@@ -595,6 +595,7 @@ namespace TileMaster.UI
             _debugWindow.SPFramesPerSecond.Value = value;
         }
         public void UpdateTimings(Helper.FrameTimings timings) => _debugWindow.UpdateTimings(timings);
+        public void UpdateEnemyCount(int count) => _debugWindow.UpdateEnemyCount(count);
         public void UpdatePlayerPos(int x, int y)
         {
             _debugWindow.SPPlayerPositionX.Value = x;

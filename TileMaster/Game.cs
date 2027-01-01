@@ -167,6 +167,18 @@ namespace TileMaster
             if (bombs != null) bombs.Difficulty = Settings.Difficulty;
         }
 
+        /// <summary>Set in the debug window, see <see cref="MobManager.ForcedEnemyCount"/>. Kept when another world is opened, but not saved.</summary>
+        public int? ForcedEnemyCount
+        {
+            get => _forcedEnemyCount;
+            set
+            {
+                _forcedEnemyCount = value;
+                if (mobManager != null) mobManager.ForcedEnemyCount = value;
+            }
+        }
+        private int? _forcedEnemyCount;
+
         private void SaveSettings()
         {
             if (!Settings.Save(GameSettings.FileLocation)) LogMessage("The settings could not be saved", Color.Red);
@@ -341,13 +353,14 @@ namespace TileMaster
             player.Damaged += ShowDamage;
             map.Notified += LogMessage;
             map.pickups.PickedUp += ShowPickup;
+            map.pickups.OrbUsed += ShowOrb;
             map.pickups.InventoryFull += item => LogMessage($"Inventory full! No room for {item.Name}", Color.Yellow);
             map.falling.IsAreaInUse = map.water.IsAreaInUse = area => area.Intersects(player.GetRectangle()) || mobManager.Mobs.Any(mob => area.Intersects(mob.GetRectangle()));
 
             backgroundManager?.Dispose();
             backgroundManager = new BackgroundManager();
             backgroundManager.Load(Content, GraphicsDevice, player, map.dayNight, map.weather);
-            mobManager = new MobManager(map, player, Content) { Difficulty = Settings.Difficulty };
+            mobManager = new MobManager(map, player, Content) { Difficulty = Settings.Difficulty, ForcedEnemyCount = ForcedEnemyCount };
             mobManager.SoundMade += (mob, sound) => soundManager.PlayAt(sound, mob.GetRectangle().Center.ToVector2(), player.GetRectangle().Center.ToVector2());
             mobManager.MobDamaged += ShowDamage;
             mobManager.AddedToAlmanac += mob =>
@@ -750,6 +763,7 @@ namespace TileMaster
             //Frame rate figure
             _mainPanel.UpdateFPS((int)(Math.Round(1 / gameTime.ElapsedGameTime.TotalSeconds)));
             _mainPanel.UpdateTimings(_timings);
+            _mainPanel.UpdateEnemyCount(mobManager?.EnemyCount ?? 0);
         }
         void UpdateInputHandling(GameTime gameTime)
         {
@@ -1088,6 +1102,15 @@ namespace TileMaster
         {
             soundManager.Play(Sound.ItemPickup);
             DamageNumberManager.AddItem(GetPlaceOverPlayer(), item.Name, quantity, CommonComponents.GetNameColor(item.Quality));
+        }
+
+        private void ShowOrb(Orb orb, int amount)
+        {
+            soundManager.Play(Sound.ItemPickup);
+            if (amount <= 0) return;
+
+            var (name, color) = orb == Orb.Heart ? ("health", Color.LightGreen) : ("mana", Color.DeepSkyBlue);
+            DamageNumberManager.Add(GetPlaceOverPlayer(), $"+{amount} {name}", color);
         }
 
         /// <summary>Where the texts about what the player gets appear.</summary>

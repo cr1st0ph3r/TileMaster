@@ -74,18 +74,22 @@ namespace TileMaster.Manager
             Shot?.Invoke(weapon);
         }
 
-        /// <summary>Shoots a dart from a trap, which hurts whoever is in the way: mobs, and the player except on peaceful.</summary>
+        /// <summary>
+        /// Shoots a dart from a trap, which hurts whoever is in the way: mobs, and the player except on peaceful. That of a
+        /// <see cref="TileType.PiercingDartTrap"/> goes on through them.
+        /// </summary>
         /// <param name="trap">The tile of the trap.</param>
         /// <param name="direction">To one of its four sides, whose tile must be open.</param>
         public void ShootDart(Point trap, Point direction)
         {
             var dart = Global.ReferenceItems[(int)Items.Dart];
-            int damage = WiringManager.GetDartDamage(_map.GetLayer(trap.Y));
+            bool pierces = _map.GetTileAt(trap.X, trap.Y)?.TileId == (int)TileType.PiercingDartTrap;
+            int damage = WiringManager.GetDartDamage(_map.GetLayer(trap.Y), pierces);
             int playerDamage = DifficultyRules.Of(Difficulty).GetDamage(damage);
             // The hitbox starts in the middle of the open tile, and its position is its corner
             var start = ((trap + direction).ToVector2() + new Vector2(0.5f)) * Global.TileSize - new Vector2(2f);
             Add(new Projectile(dart, start, direction.ToVector2() * DartSpeed, DartDistance * Global.TileSize, damage, DartKnockback)
-                { Targets = _mobs, TargetPlayer = playerDamage > 0 ? _player : null, PlayerDamage = playerDamage, IsFromTrap = true });
+                { Targets = _mobs, TargetPlayer = playerDamage > 0 ? _player : null, PlayerDamage = playerDamage, IsFromTrap = true, Pierces = pierces });
         }
 
         /// <summary>Adds one that is already flying, like those thrown by mobs.</summary>

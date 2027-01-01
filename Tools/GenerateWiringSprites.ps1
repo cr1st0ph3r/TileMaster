@@ -1,7 +1,7 @@
 # Generates the sprites of the wiring: the pliers, the wire, the pressure plate, the lever, and the traps with what they shoot and drop.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateWiringSprites.ps1
 #
-# UIPliers.png, UIWire.png, UIPressurePlate.png, UIDartTrap.png, UIDart.png,
+# UIPliers.png, UIWire.png, UIPressurePlate.png, UIDartTrap.png, UIPiercingDartTrap.png, UIDart.png,
 # UIBoulderTrap.png, UIExplosiveTrap.png, UIBoulder.png  the icons
 # Pliers.png  the pliers in the hand, pointing to the top left like every tool
 # Dart.png    the dart in flight, pointing to the right
@@ -20,6 +20,7 @@ $TrapColumn = 0
 $PlateColumn = 1
 $BoulderTrapColumn = 2
 $ExplosiveTrapColumn = 3
+$PiercingTrapColumn = 4
 $DungeonBrickRow = 71
 
 function New-Color([int]$r, [int]$g, [int]$b) { return [System.Drawing.Color]::FromArgb(255, $r, $g, $b) }
@@ -57,6 +58,9 @@ $trap = @(
     'dhnnnndkkdnnnndd',
     'dddddddkkddddddd',
     'ddddddkkkkdddddd')
+
+# The same, with copper instead of iron
+$piercingTrap = $trap | ForEach-Object { $_ -creplace 'i', 'm' -creplace 'I', 'l' }
 
 $plate = @(
     '................',
@@ -300,6 +304,7 @@ Save-Sprite (Add-Outline $pliers) 1 'Items\Pliers\Pliers.png'
 Save-Sprite (Add-Outline $wire) 2 'UI\UIWire.png'
 Save-Sprite (Add-Outline $plateIcon) 2 'UI\UIPressurePlate.png'
 Save-Sprite $trap 2 'UI\UIDartTrap.png'
+Save-Sprite $piercingTrap 2 'UI\UIPiercingDartTrap.png'
 Save-Sprite (Add-Outline $dartIcon) 2 'UI\UIDart.png'
 Save-Sprite $boulderTrap 2 'UI\UIBoulderTrap.png'
 Save-Sprite $explosiveTrap 2 'UI\UIExplosiveTrap.png'
@@ -324,6 +329,7 @@ if ($atlas.Height -lt $height) {
     $atlas = $taller
 }
 Set-Sprite $atlas $trap ($TrapColumn * $Tile) ($Row * $Tile) 1
+Set-Sprite $atlas $piercingTrap ($PiercingTrapColumn * $Tile) ($Row * $Tile) 1
 Set-Sprite $atlas $boulderTrap ($BoulderTrapColumn * $Tile) ($Row * $Tile) 1
 Set-Sprite $atlas $explosiveTrap ($ExplosiveTrapColumn * $Tile) ($Row * $Tile) 1
 Set-Sprite $atlas $plate ($PlateColumn * $Tile) ($Row * $Tile) 1

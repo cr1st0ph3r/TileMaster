@@ -1210,5 +1210,15 @@
     "IsSolid": true,
     "Color": "White",
     "Hardness": 60
+  },
+  {
+    "Id": 109,
+    "Name": "PiercingDartTrap",
+    "TextureName": "PiercingDartTrap",
+    "TileId": 109,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 60
   }
 ]

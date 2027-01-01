@@ -444,3 +444,6 @@
 			Chests now send a signal through their wires when they are opened, like a lever.
 			Some chests of the caves and the dungeon of new worlds are trapped, most of them with explosives. Look for the wire with pliers, and cut it before you open them.
 			Explosive traps now kill everyone in their blast. Only the whole void armor lets you survive one, and bosses are just hurt.
+			Add a slider to the debug window that keeps up to 500 enemies around you, to test how the game runs with many of them.
+			Add piercing dart traps, made at the anvil. Their darts go through a whole row of enemies, for half the damage.
+			While you have less than half of your health, defeated enemies sometimes leave a heart that heals 20 health. It flies to you from further away than items, and is used at once. The same goes for mana, with a blue star.
