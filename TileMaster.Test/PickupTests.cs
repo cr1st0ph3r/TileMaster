@@ -100,6 +100,34 @@ namespace TileMaster.Test
             Assert.Empty(_pickups.GetItems());
         }
 
+        [Theory]
+        [InlineData(1)]  // right after it was dropped, like by the explosion that killed the player
+        [InlineData(10)] // inside the block on its way
+        public void FlyingItem_DoesNotFollowAPlayerWhoRespawns(int frames)
+        {
+            _player.Inventory[0] = null!;
+            SetStone(12, FloorY - 1);
+            _pickups.Spawn(new Vector2(13.1f, FloorY - 0.5f) * Global.TileSize, Wood, 3, _player);
+            _pickups.Spawn(new Vector2(13.1f, FloorY - 0.5f) * Global.TileSize, Orb.Heart, _player);
+            Run(frames);
+            Assert.Single(_pickups.GetItems());
+
+            _pickups.DropFlying(_map);
+            _player.Respawn(new Vector2(40, 5) * Global.TileSize);
+            Run();
+
+            var item = Assert.Single(_pickups.GetItems());
+            Assert.InRange(item.X, 13 * Global.TileSize, 14 * Global.TileSize);
+            Assert.Equal(FloorY * Global.TileSize - 8, item.Y);
+            Assert.Single(_pickups.GetOrbs());
+
+            // It is still there for who comes back
+            _player.SetPosition(new Vector2(13, 18) * Global.TileSize);
+            Run();
+            Assert.Empty(_pickups.GetItems());
+            Assert.Equal(3, _player.Inventory[0].Quantity);
+        }
+
         [Fact]
         public void ItemInsideABlock_IsLeftAtThePlayer()
         {

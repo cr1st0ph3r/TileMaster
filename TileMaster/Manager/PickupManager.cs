@@ -38,6 +38,8 @@ namespace TileMaster.Manager
             public Vector2 Position;
             /// <summary>Before the last update.</summary>
             public Vector2 PreviousPosition;
+            /// <summary>Where it began to fly to the player.</summary>
+            public Vector2 FlightStart;
             public Player Target;
             /// <summary>Null for an <see cref="Orb"/>.</summary>
             public Item ItemRef;
@@ -81,6 +83,7 @@ namespace TileMaster.Manager
         {
             bool isNear = pickup.IsNear;
             pickup.PreviousPosition = pickup.Position;
+            pickup.FlightStart = pickup.Position;
             pickup.Speed = isNear ? InitialSpeed : 0f;
             pickup.IsOnGround = !isNear;
             lock (_lock) _pickups.Add(pickup);
@@ -138,6 +141,24 @@ namespace TileMaster.Manager
             }
         }
 
+        /// <summary>
+        /// Lets everything that is flying to the player fall to the ground. Must be called before a player who died is moved to the
+        /// spawn point, or it would follow.
+        /// </summary>
+        public void DropFlying(Map.Map map)
+        {
+            lock (_lock)
+            {
+                foreach (var pickup in _pickups.Where(pickup => !pickup.IsOnGround))
+                {
+                    // Items fly through blocks. Don't leave it inside of one
+                    if (IsSolidAt(map, pickup.Position)) pickup.Position = pickup.PreviousPosition = pickup.FlightStart;
+                    pickup.IsOnGround = true;
+                    pickup.Speed = 0f;
+                }
+            }
+        }
+
         private void Fly(PickupEntity pickup, float dt, Map.Map map)
         {
             // Aim for center of player
@@ -175,6 +196,7 @@ namespace TileMaster.Manager
             if (pickup.IsNear && pickup.HasRoom)
             {
                 pickup.IsOnGround = false;
+                pickup.FlightStart = pickup.Position;
                 pickup.Speed = InitialSpeed;
                 return;
             }

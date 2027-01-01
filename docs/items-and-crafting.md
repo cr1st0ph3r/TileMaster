@@ -79,7 +79,7 @@ The [enchanting table](equipment-and-combat.md#enchanting) (`"InteractionType": 
 
 ## Picking up items
 
-What mined blocks, felled trees and defeated mobs leave falls to the ground and stays there. Once the player is within 2 tiles of it (`PickupManager.PickupRange`, counted from the hitbox) and has room for it, it flies to the inventory. It joins the stacks of the same item in the action bar or the inventory first, and only then takes an empty slot. Items on the ground are saved with the player.
+What mined blocks, felled trees and defeated mobs leave falls to the ground and stays there. Once the player is within 2 tiles of it (`PickupManager.PickupRange`, counted from the hitbox) and has room for it, it flies to the inventory. It joins the stacks of the same item in the action bar or the inventory first, and only then takes an empty slot. When the player dies, what was flying falls to the ground there instead of following to the spawn point (`PickupManager.DropFlying`). Items on the ground are saved with the player.
 
 The [hearts and mana stars](mobs.md#mobs) that enemies leave (`Orb`) are not items. They move like them, but fly to the player from twice as far, 4 tiles (`PickupManager.OrbRange`), need no room, and are used as soon as they arrive, also when nothing is missing anymore. They are not saved. `Tools/GenerateOrbSprites.ps1` draws them.
 

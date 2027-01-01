@@ -754,6 +754,7 @@ namespace TileMaster
         {
             LogMessage("You were slain!", Color.Red, 10f);
             fishing.End();
+            map.pickups.DropFlying(map);
             player.Respawn(map.SpawnPoint);
             mobManager.Clear();
             map.mapManager.UpdateChunks(player.GetPosition());

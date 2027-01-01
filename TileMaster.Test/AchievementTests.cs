@@ -114,12 +114,13 @@ namespace TileMaster.Test
             Defeat(Mobs.FungalZombie);
             Check();
             Assert.Equal(new[] { "FirstBlood" }, _unlocked);
-            Assert.Equal("3/7", Get("ZombieSlayer").GetProgressText(_player));
+            Assert.Equal("3/8", Get("ZombieSlayer").GetProgressText(_player));
 
             Defeat(Mobs.FrozenZombie);
             Defeat(Mobs.VoidZombie);
             Defeat(Mobs.RaincoatZombie);
             Defeat(Mobs.LavaZombie);
+            Defeat(Mobs.OvergrownZombie);
             Check();
             Assert.Contains("ZombieSlayer", _unlocked);
         }

@@ -453,3 +453,4 @@
 			Add poison, from hornets and vine spiders: 2 health per second for 5 seconds, but it never kills on its own.
 			Add dark forest grass seeds, which the enemies of the dark forest rarely leave. Sow them on bare mud.
 			Raincoat zombies stay out of the dark forest.
+			What an explosion drops no longer follows you to the spawn point when you die. It stays where it fell, so you can go back for it.
