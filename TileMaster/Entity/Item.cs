@@ -124,6 +124,10 @@ namespace TileMaster.Entity
         public bool IsUnbreakable { get; set; }
         /// <summary>For thrones: the name in Mobs.json of the boss that sits on it. <see cref="ActiveTextureName"/> is the boss, drawn while it sits there.</summary>
         public string Boss { get; set; }
+        /// <summary>For lures: the name in Mobs.json of the boss that comes when it is used, which uses it up. Null for everything else.</summary>
+        public string SummonsBoss { get; set; }
+        /// <summary>The name in Mobs.json of the companion that using it calls, or sends away again, or null. It is not used up. See <see cref="Player.ToggleCompanion"/>.</summary>
+        public string Companion { get; set; }
         /// <summary>
         /// For placeable items, this value should state how many tiles the item occupies in width.
         /// </summary>

@@ -312,6 +312,8 @@ namespace TileMaster.Data
             foreach (var mob in mobs)
             {
                 if (mob.HitDebuff is { IsValid: false }) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the Seconds of HitDebuff must be above 0, and its Chance above 0 and up to 1.");
+                if (mob.MobType == MobType.Companion && !(mob.AttackPower > 0 && mob.MaxAttackPower >= mob.AttackPower)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the AttackPower of a companion must be above 0, and its MaxAttackPower can't be less than it.");
+                if (mob.MobType == MobType.Companion && (mob.Movement != "Hop" || mob.Spawn != null || mob.IsBoss)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": a companion must have the Movement \"Hop\", and can't have a Spawn rule or be a boss.");
                 if (mob.Throw is MobThrow thrown)
                 {
                     Exception InvalidThrow(string problem) => new System.IO.InvalidDataException($"Mob \"{mob.Name}\", Throw: {problem}");
@@ -339,7 +341,7 @@ namespace TileMaster.Data
                     if (summon.Min < 1 || summon.Max < summon.Min) throw InvalidSummon("Min must be at least 1, and Max can't be less than Min.");
                     if (summon.MaxAlive < 1) throw InvalidSummon("MaxAlive must be at least 1.");
                     summon.References = summon.Mobs.Select(name => mobs.FirstOrDefault(m => m.Name == name) ?? throw InvalidSummon($"there is no mob \"{name}\".")).ToList();
-                    if (summon.References.Any(m => m.IsBoss)) throw InvalidSummon("a boss can't be called.");
+                    if (summon.References.Any(m => m.IsBoss || m.MobType == MobType.Companion)) throw InvalidSummon("a boss can't be called, nor can a companion.");
                 }
                 if (mob.Spawn != null && !(mob.Spawn.RoostChance >= 0 && mob.Spawn.RoostChance <= 1)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": RoostChance must be from 0 to 1.");
                 if (mob.Spawn?.RoostChance > 0 && !mob.CanRoost) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": only mobs that fly or hang on a thread can have a RoostChance.");

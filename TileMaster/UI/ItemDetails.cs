@@ -78,6 +78,9 @@ namespace TileMaster.UI
             if (item.Potion?.Mana > 0) stats.Add($"Restores: {item.Potion.Mana} mana");
             if (item.Potion?.Effect != null) stats.Add($"Lasts: {(item.Potion.Seconds < 60 ? $"{Number(item.Potion.Seconds)} s" : $"{Number(item.Potion.Seconds / 60)} min")}");
 
+            if (item.SummonsBoss != null) stats.Add($"Calls: {item.SummonsBoss}");
+            if (item.Companion != null && Global.ReferenceMobs.Find(mob => mob.Name == item.Companion) is ReferenceMob companion) stats.Add($"Damage: {companion.AttackPower} to {companion.MaxAttackPower}");
+
             if (item.Glow != null) stats.Add($"Shines: {Number(item.Glow.Seconds / 60)} min after throwing it, also underwater");
 
             if (item.Explosive != null)
@@ -112,6 +115,8 @@ namespace TileMaster.UI
             };
             if (item.IsAmmo) return "Ammunition";
             if (item.Potion != null) return item.Potion.IsMeal ? "Food" : "Potion";
+            if (item.SummonsBoss != null) return "Boss lure";
+            if (item.Companion != null) return "Companion";
             if (item.IsFish) return "Fish";
             if (item.BaitPower > 0) return "Bait";
             if (item.Book != null) return "Book";

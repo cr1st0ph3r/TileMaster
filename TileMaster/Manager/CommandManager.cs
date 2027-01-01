@@ -221,6 +221,12 @@ namespace TileMaster.Manager
                 return;
             }
 
+            if (Global.ReferenceMobs[mobId].MobType == MobType.Companion)
+            {
+                _map.Notify($"A {Global.ReferenceMobs[mobId].Name} only comes with its item", Color.Red);
+                return;
+            }
+
             // Side by side, or they would move as one
             int count = amount ?? 1;
             for (int i = 0; i < count; i++)

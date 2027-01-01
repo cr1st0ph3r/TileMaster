@@ -55,6 +55,7 @@ namespace TileMaster
         private readonly StepInput _stepInput = new StepInput();
         private int lastPlayerChunk = 0;
         private MobManager mobManager;
+        private CompanionManager companions;
         /// <summary>The creation of a world, on another thread. Null if there is none going on.</summary>
         private Task _worldCreation;
         /// <summary>The last save while playing, on another thread. It never fails: see <see cref="_saveErrors"/>.</summary>
@@ -368,6 +369,7 @@ namespace TileMaster
                 _mainPanel.AchievementToast.Add($"New in the almanac: {mob.Name}", "Press L to read all about it");
                 soundManager.Play(Sound.LevelUp);
             };
+            companions = new CompanionManager(map, player, Content);
             projectiles = new ProjectileManager(map, player, mobManager.Mobs) { Difficulty = Settings.Difficulty };
             projectiles.Shot += weapon =>
             {
@@ -410,7 +412,7 @@ namespace TileMaster
                 soundManager.PlayAt(Sound.CaveDrop, place, player.GetRectangle().Center.ToVector2());
                 DamageNumberManager.Add(place + new Vector2(0f, -24f), "!", Color.Gold);
             };
-            actions = new PlayerActions(map, player, projectiles, bombs, fishing: fishing);
+            actions = new PlayerActions(map, player, projectiles, bombs, fishing: fishing, mobs: mobManager);
             actions.BookOpened += _mainPanel.ShowBook;
             actions.ThroneTouched += mobManager.Wake;
             commands = new CommandManager(map, player, mobManager);
@@ -616,6 +618,7 @@ namespace TileMaster
 
             player.SetDrawMoment(_clock.Alpha);
             foreach (var mob in mobManager.Mobs) mob.SetDrawMoment(_clock.Alpha);
+            foreach (var companion in companions.Companions) companion.SetDrawMoment(_clock.Alpha);
             foreach (var projectile in projectiles.Projectiles) projectile.SetDrawMoment(_clock.Alpha);
             foreach (var thrown in bombs.Thrown) thrown.SetDrawMoment(_clock.Alpha);
             camera.Update(player.DrawPosition, map.Width, map.Height);
@@ -684,6 +687,7 @@ namespace TileMaster
         {
             player.RememberPosition();
             foreach (var mob in mobManager.Mobs) mob.RememberPosition();
+            foreach (var companion in companions.Companions) companion.RememberPosition();
             foreach (var projectile in projectiles.Projectiles) projectile.RememberPosition();
             foreach (var thrown in bombs.Thrown) thrown.RememberPosition();
 
@@ -716,6 +720,7 @@ namespace TileMaster
             {
                 RespawnPlayer();
             }
+            companions.Update(step, mobManager.Mobs);
             map.wiring.Update(step, mobManager.Mobs.Prepend<Entity.Entity>(player));
             //update projectiles
             projectiles.Update(step);
@@ -822,6 +827,7 @@ namespace TileMaster
                 leafManager.Draw(spriteBatch);
                 mobManager.Draw(spriteBatch, GetLight);
                 foreach (var mob in mobManager.Mobs) flames.Draw(spriteBatch, mob);
+                companions.Draw(spriteBatch, GetLight);
                 trails.Draw(spriteBatch, map.GetLightAt);
                 projectiles.Draw(spriteBatch, GetLight);
                 bombs.Draw(spriteBatch, GetLight);

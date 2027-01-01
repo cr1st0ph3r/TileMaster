@@ -1,6 +1,6 @@
 # Mobs
 
-Enemies and critters: spawning, behavior, drops and difficulty.
+Enemies, critters and companions: spawning, behavior, drops and difficulty.
 
 ## Mobs
 
@@ -67,7 +67,7 @@ A mob that is hurt, also a critter, has a small health bar under it (`MobHealthB
 
 A mob with `IsBoss` is a boss. While it is alive (`MobManager.IsBossAlive`) no other enemy or critter appears on its own, only those that the boss calls. Those that were already there stay. The fight ends when the boss is defeated, or when the player is, which removes every mob. Running away doesn't end it: a boss that is off the screen for 5 seconds (`BossReturnTime`), or that is left too far behind, comes back on the screen, up to 10 tiles above the player or as close to that as it fits. If it fits nowhere, like around a narrow cave, it waits until it does. A boss is stuck when for 5 seconds (`BossStuckTime`) it neither gets anywhere nor touches the player, and walls or ceilings stop its hops (`Hop.HopsInVain`), like under a roof or in a pit. Dodging it in the open is not enough. Only bosses that hop notice it. It then reappears 10 tiles above where it was (`BossEscapeTiles`). If it doesn't fit there, or it falls back to where it was stuck, it comes back above the player instead. Bosses are not saved, so leaving the world also ends the fight. They don't count for the achievements about each type of a family.
 
-The giant slime (id 22) is the first one: a green slime four times as large and with four times the health, 140, that jumps four times as high. Its attack, defense and speed are those of the green slime. Every 8 seconds, while it stands on the screen, it calls 2 or 3 blue, green, sand or ice slimes, which jump out of it. At most 4 of them are alive at once, 2 on peaceful and 3 on easy, also counting those of other bosses and those left by a defeated one. They stay when it is defeated. It doesn't appear on its own yet: use `add mob 22 cur`.
+The giant slime (id 22) is the first one: a green slime four times as large and with four times the health, 140, that jumps four times as high. Its attack, defense and speed are those of the green slime. Every 8 seconds, while it stands on the screen, it calls 2 or 3 blue, green, sand or ice slimes, which jump out of it. At most 4 of them are alive at once, 2 on peaceful and 3 on easy, also counting those of other bosses and those left by a defeated one. They stay when it is defeated. It doesn't appear on its own: the player calls it with a royal lure, made by hand from a royal jelly and 20 gel. Every slime, also the giant one, leaves a royal jelly with a chance of 1%. The lure is used like a potion, and the boss drops from above the player (`MobManager.CallBoss`). During another boss fight, or where there is no room for it, like in a narrow cave, nothing comes and the lure is kept. With a chance of 20% the giant slime leaves the bottled slime, which calls a [companion](#companions). For tests there is also `add mob 22 cur`.
 
 The skeleton king (id 30) sits on the bone throne in the great hall of every [dungeon](biomes.md#the-dungeon), and does nothing until the player uses the throne with the right button (`MobManager.Wake`). It has 600 health, 32 attack and 12 defense, is twice as tall as its guards, and attacks hardly push it (`KnockbackFactor`). It takes 1.5 seconds to get up, and hurts nobody until then.
 
@@ -78,9 +78,25 @@ The skeleton king (id 30) sits on the bone throne in the great hall of every [du
 It never leaves its hall on foot: it is taller than the openings in the walls, and doesn't use those in the ceiling and the floor (`Walk.HasRoom`). If the player goes away, it comes back like any boss where it fits. If the player is defeated, it is on its throne again, and so it is after leaving the world. Once it is defeated the throne crumbles, so there is one king in each dungeon. It always leaves 5 to 10 iron ore and 2 or 3 mana potions, half of the time its greatsword, which is slow (0.6 seconds for 40 damage) but reaches further than any other sword, and a quarter of the time its [crown](equipment-and-combat.md#magical-items). One from `add mob 30 cur` has no throne.
 
 - **New boss**: add it like any other enemy, with `"IsBoss": true`. Without a `Spawn` rule it never appears on its own, and it still comes back to the player.
+- **Boss called with an item**: give an item in `Items.json` the name of the boss in `SummonsBoss`. Using it uses it up.
 - **Calling others**: `Summon` lets any mob call others, like `{ "Mobs": [ "Slime", "Ice Slime" ], "Interval": 8, "Min": 2, "Max": 3, "MaxAlive": 4 }`. `Mobs` are names from `Mobs.json`, but not of bosses. `MaxAlive` is lower on the easier difficulties, like the limit of enemies, but never higher. With `OnlyEnraged` it only calls once its `Rage` started.
 - **Attacks with a warning**: `Swing` hits with a weapon from a distance, `Charge` runs at the player, and `Rage` makes a mob faster when it has little health left. Any mob that walks can have them, see `MobSwing`, `MobCharge` and `MobRage`. `MobManager.UpdateAttacks` decides what comes next, and `Mob.Action` is what it is doing. They need sprites of their own, listed in `ReferenceMob`.
 - **Boss on a throne**: add an item with `"InteractionType": 5`, the name of the `Boss`, `"IsUnbreakable": true`, and the boss sitting on it as its `ActiveTextureName`. It is placed when the world is made, and needs nothing else in the save.
+
+## Companions
+
+A companion follows the player and attacks enemies. Using its item calls it, and using it again sends it away; the item is never used up. Every player has room for one (`Player.MaxCompanions`), and calling another sends the first one away. Which ones are with the player is saved (`Player.Companions`), also when the item is put in a chest. Nothing hurts companions, and enemies, traps and weapons don't notice them: they are not in `MobManager` but in `CompanionManager`.
+
+The slimeling (id 46) comes from the bottled slime of the [giant slime](#bosses). It is weak: 3 to 5 damage for what it touches, before the defense of the enemy, at most every 0.6 seconds. Its hits count as those of the player, for experience, the almanac and achievements.
+
+- **Attacking**: it goes for the enemy closest to the player, up to 15 tiles from them (`Companion.AttackRange`), if it sees it. It leaves critters alone, and what hangs from a ceiling asleep. It jumps at enemies right above it.
+- **Following**: without an enemy it stays near the player, and rests once it is beside them.
+- **Never stuck**: when it is more than 25 tiles away (`MaxDistance`), inside a block, or for 5 seconds (`MaxTimeApart`) neither sees the player from within 8 tiles (`NearDistance`) nor has an enemy in sight, it returns. It then flies straight to the player through everything, half see-through, and faster the further away it is.
+- **Coming down**: it stops flying once it is near the player, sees them, and has ground or water below it, about as high as where the player stands. Without the last condition it would fall and return over and over while the player hangs on a rope. Until then it hovers beside them, also while they dive.
+
+- **New companion**: add it to `Mobs.json` with `"MobType": 2`, the movement `Hop`, no `Spawn`, and `AttackPower` and `MaxAttackPower` for the least and the most damage. Then add an item with its name in `Companion`. Its sprites are `<Name>` and `Walk`.
+- **Room for more**: what should let the player have more of them goes in `Player.MaxCompanions`.
+- **Sprites**: `Tools/GenerateSlimelingSprites.ps1` draws the slimeling, from the blue slime, and the icons of the royal jelly, the royal lure and the bottled slime.
 
 ## Difficulty
 

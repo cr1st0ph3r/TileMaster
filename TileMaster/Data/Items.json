@@ -2679,5 +2679,30 @@
     "Description": "Use it on bare mud that touches air. The lime grass of the dark forest grows there and spreads.",
     "Sows": "DarkForestGrass",
     "UseTime": 200
+  },
+  {
+    "Id": 242,
+    "Name": "Royal Jelly",
+    "UIIcon": "UIRoyalJelly",
+    "Description": "Golden, sweet and very rare. Slimes guard it for the largest of them all."
+  },
+  {
+    "Id": 243,
+    "Name": "Royal Lure",
+    "UIIcon": "UIRoyalLure",
+    "Description": "Use it in the open, and the giant slime comes to claim its jelly. Be ready before you do.",
+    "StackSize": 20,
+    "SummonsBoss": "Giant Slime",
+    "UseTime": 500
+  },
+  {
+    "Id": 244,
+    "Name": "Bottled Slime",
+    "Quality": "Rare",
+    "UIIcon": "UIBottledSlime",
+    "Description": "The smallest child of the giant slime. Use the bottle to let it out: it follows you and throws itself at your enemies. Use it again to call it back.",
+    "StackSize": 1,
+    "Companion": "Slimeling",
+    "UseTime": 300
   }
 ]

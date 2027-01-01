@@ -34,6 +34,8 @@ namespace TileMaster.Model
         public int DamageFrames { get; set; }
         public int Health { get; set; }
         public int AttackPower { get; set; }
+        /// <summary>For companions: each of their hits does from <see cref="AttackPower"/> to this. 0 for everything else, whose hits are all the same.</summary>
+        public int MaxAttackPower { get; set; }
         public int Defense { get; set; }
         /// <summary>What each of its blows takes from the hardness of a closed door, on the difficulties where doors can be broken. 0 if it leaves them alone.</summary>
         public int DoorDamage { get; set; }

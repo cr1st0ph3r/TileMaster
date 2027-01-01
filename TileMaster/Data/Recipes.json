@@ -991,5 +991,10 @@
     "Station": "Crafting Table",
     "Ingredients": { "Stone Brick": 1, "Any Wood": 1 },
     "Output": "Lever"
+  },
+  {
+    "Name": "Royal Lure",
+    "Ingredients": { "Royal Jelly": 1, "Gel": 20 },
+    "Output": "Royal Lure"
   }
 ]

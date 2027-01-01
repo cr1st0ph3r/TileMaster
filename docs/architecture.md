@@ -23,6 +23,7 @@ The rules of what the player does are not in `Game` either, which only reads the
 - **`PlayerActions`**: using the item in the hand (blocks, tools, potions, books, bombs), and what is placed in the world (chests, doors).
 - **`ProjectileManager`**: shooting, and what was shot. `TrailManager` only shows the particles on its path.
 - **`BombManager`**: the bombs that were thrown, and what they do when they explode. `ExplosionManager` only shows it.
+- **`CompanionManager`**: the [companions](mobs.md#companions) of the player, apart from the other mobs.
 - **`CommandManager`**: the typed commands.
 - **`MapCursor`**: the tile under the mouse, which `Game` works out each frame and hands to them.
 

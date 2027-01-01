@@ -787,6 +787,30 @@
 /processorParam:TextureFormat=Color
 /build:Entities/Giant Slime/Walk.png
 
+#begin Entities/Slimeling/Slimeling.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Slimeling/Slimeling.png
+
+#begin Entities/Slimeling/Walk.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Entities/Slimeling/Walk.png
+
 #begin Entities/Green Slime/Damage.png
 /importer:TextureImporter
 /processor:TextureProcessor

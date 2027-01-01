@@ -36,6 +36,8 @@ namespace TileMaster.Manager
         public Dictionary<SkillTree, int> Practice { get; set; }
         /// <summary>Null in saves made before there were achievements.</summary>
         public PlayerRecords Records { get; set; }
+        /// <summary>The ids of <see cref="Player.Companions"/>. Null in saves made before there were any.</summary>
+        public List<int> Companions { get; set; }
     }
 
     /// <summary>An item that is not in the inventory yet, see <see cref="PickupManager"/>.</summary>
@@ -595,7 +597,8 @@ namespace TileMaster.Manager
                 Experience = player.Experience,
                 Skills = new Dictionary<Skill, int>(player.Skills),
                 Practice = new Dictionary<SkillTree, int>(player.Practice),
-                Records = player.Records
+                Records = player.Records,
+                Companions = player.Companions.Select(item => item.Id).ToList()
             };
             return JsonSerializer.SerializeToUtf8Bytes(playerData, new JsonSerializerOptions { IncludeFields = true, WriteIndented = true });
         }

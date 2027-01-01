@@ -106,6 +106,36 @@ namespace TileMaster.Entity
         /// <summary>What the player has done in this world, with the achievements.</summary>
         public PlayerRecords Records { get; set; } = new PlayerRecords();
 
+        /// <summary>How many companions every player can have at once, see <see cref="MaxCompanions"/>.</summary>
+        public const int BaseCompanions = 1;
+
+        /// <summary>How many companions the player can have at once. What should raise it goes here.</summary>
+        public int MaxCompanions => BaseCompanions;
+
+        private readonly List<Item> _companions = new List<Item>();
+
+        /// <summary>The items whose <see cref="Item.Companion"/> is with the player, the first one called first. <see cref="Manager.CompanionManager"/> moves the companions themselves.</summary>
+        public IReadOnlyList<Item> Companions => _companions;
+
+        /// <summary>Calls the companion of an item, or sends it away if it is already there. Without room for another, the one that was called first leaves.</summary>
+        /// <returns>Whether it is with the player now.</returns>
+        public bool ToggleCompanion(Item item)
+        {
+            if (_companions.Remove(item)) return false;
+
+            while (_companions.Count >= MaxCompanions) _companions.RemoveAt(0);
+            _companions.Add(item);
+            return true;
+        }
+
+        /// <summary>For loading a save.</summary>
+        /// <param name="items">Null in saves made before there were companions.</param>
+        public void RestoreCompanions(IEnumerable<Item> items)
+        {
+            _companions.Clear();
+            if (items != null) _companions.AddRange(items.Where(item => item.Companion != null).Take(MaxCompanions));
+        }
+
         /// <summary>What the item in the hand is enchanted with, or null. Set it together with <see cref="Entity.HeldItem"/>.</summary>
         public Enchantment? HeldEnchantment { get; set; }
 

@@ -64,7 +64,7 @@ namespace TileMaster.Test
         [InlineData(Items.BronzeSword, "Melee weapon", "Damage: 20", "Knockback: 2", "Use time: 0.4 s", "Smelts into: 3 Bronze Ingot")]
         [InlineData(Items.BronzePickaxe, "Tool", "Mining power: 40", "Use time: 0.25 s", "Smelts into: 4 Bronze Ingot")]
         [InlineData(Items.MiningHelmet, "Headgear", "Defense: 1", "Light: white, only while worn")]
-        [InlineData(Items.Gel, "Material", "Used to make: Torch, Slime Slayer, Fire Arrow, Healing Potion, Bomb, Sticky Bomb, Sticky Red Glowstick, Sticky Green Glowstick, Sticky Blue Glowstick, Arcane Tome, Fire Tome, Ice Tome, Scroll of Leaping, Bug Net")]
+        [InlineData(Items.Gel, "Material", "Used to make: Torch, Slime Slayer, Fire Arrow, Healing Potion, Bomb, Sticky Bomb, Sticky Red Glowstick, Sticky Green Glowstick, Sticky Blue Glowstick, Arcane Tome, Fire Tome, Ice Tome, Scroll of Leaping, Bug Net, Royal Lure")]
         [InlineData(Items.Bomb, "Explosive", "Damage: up to 60", "Explodes: 3 s after it touches something", "Used to make: Sticky Bomb, Water Bomb, Dirt Bomb, Stone Bomb, Explosive Trap")]
         [InlineData(Items.StoneBomb, "Explosive", "Creates: 20 blocks of stone", "Explodes: 3 s after it touches something")]
         [InlineData(Items.StickyBlueGlowstick, "Glowstick", "Shines: 5 min after throwing it, also underwater")]

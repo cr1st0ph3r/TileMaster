@@ -140,6 +140,7 @@ namespace TileMaster.Manager
                     player.RestoreLevel(playerData.Level ?? LevelRules.GuessLevel(player.Age), playerData.Experience);
                     player.RestoreSkills(playerData.Skills, playerData.Practice);
                     if (playerData.Records != null) player.Records = playerData.Records;
+                    player.RestoreCompanions(playerData.Companions?.Select(id => Global.ReferenceItems[id]));
                 }
                 else
                 {

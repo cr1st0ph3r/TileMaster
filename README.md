@@ -146,7 +146,7 @@ How each part of the game works, and how to add to it:
 - [Wiring and traps](docs/wiring.md): wires, pliers, pressure plates, levers, wired doors, and the traps of the caves and the dungeon.
 - [Items and crafting](docs/items-and-crafting.md): recipes, stations, dropped items, light sources, the campfire and books.
 - [Equipment and combat](docs/equipment-and-combat.md): what the player wears, enchants, shoots, casts and drinks, and the bonuses it gives.
-- [Mobs](docs/mobs.md): enemies and critters: spawning, behavior, drops and difficulty.
+- [Mobs](docs/mobs.md): enemies, critters and companions: spawning, behavior, drops and difficulty.
 - [Fishing](docs/fishing.md): the rod, bait, what lives in which water, what fish are good for, and the bug net.
 - [Progression](docs/progression.md): ages, levels, skills, achievements and the almanac of enemies.
 

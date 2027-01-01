@@ -95,6 +95,8 @@ namespace TileMaster.Manager
         private readonly List<Point> crumblingThrones = new List<Point>();
         private float spawnTimer = InitialSpawnDelay;
         private bool wasDaylight;
+        // That of the last update, for what the player does between two
+        private Rectangle lastVisibleArea;
 
         public IReadOnlyList<Mob> Mobs => mobs;
 
@@ -165,6 +167,27 @@ namespace TileMaster.Manager
             map.Notify($"The {boss.Name} has awoken!", Color.OrangeRed);
         }
 
+        /// <summary>Lets the boss of a lure drop from above the player, see <see cref="Item.SummonsBoss"/>.</summary>
+        /// <returns>False if it doesn't come, because there is another boss or no room for it. The player is told why.</returns>
+        public bool CallBoss(Item lure)
+        {
+            if (IsBossAlive)
+            {
+                map.Notify("Finish the other fight first!", Color.Yellow, 1.7f);
+                return false;
+            }
+
+            var reference = Global.ReferenceMobs.Find(mob => mob.Name == lure.SummonsBoss);
+            if (!TryFindPlaceAbovePlayer(new Point(reference.HitboxWidth, reference.HitboxHeight), lastVisibleArea, out Vector2 position))
+            {
+                map.Notify($"There is no room for the {reference.Name} here. Try it in the open.", Color.Yellow, 1.7f);
+                return false;
+            }
+            Spawn(reference, position, level: PickLevel(reference, position));
+            map.Notify($"The {reference.Name} has come!", Color.OrangeRed);
+            return true;
+        }
+
         /// <summary>Takes away the thrones of the defeated bosses, as soon as they are loaded.</summary>
         private void RemoveThrones() => crumblingThrones.RemoveAll(throne =>
         {
@@ -212,6 +235,7 @@ namespace TileMaster.Manager
         /// <returns>The items left by the mobs that were defeated, and where, in world pixels.</returns>
         public List<(Item Item, int Quantity, Vector2 Position)> Update(GameTime gameTime, Rectangle visibleArea, Rectangle persistenceArea)
         {
+            lastVisibleArea = visibleArea;
             var drops = new List<(Item Item, int Quantity, Vector2 Position)>();
             bool isDaylight = IsDaylight;
             if (isDaylight != wasDaylight)
@@ -330,7 +354,7 @@ namespace TileMaster.Manager
             {
                 if (!mob.IsBoss || mob.OffScreenTime < BossReturnTime) continue;
                 // It may not fit anywhere, like around a narrow cave. Then it tries again later
-                if (TryFindPlaceAbovePlayer(mob, visibleArea, out Vector2 position)) Reappear(mob, position);
+                if (TryFindPlaceAbovePlayer(mob.GetRectangle().Size, visibleArea, out Vector2 position)) Reappear(mob, position);
             }
         }
 
@@ -338,11 +362,10 @@ namespace TileMaster.Manager
         /// Looks for the closest place to the player, on the screen and up to <see cref="BossEscapeTiles"/> above them, where a boss fits.
         /// Those with nothing between them and the player come first.
         /// </summary>
-        private bool TryFindPlaceAbovePlayer(Mob boss, Rectangle visibleArea, out Vector2 position)
+        private bool TryFindPlaceAbovePlayer(Point size, Rectangle visibleArea, out Vector2 position)
         {
             const int MinTilesAbove = 4;
             Rectangle target = player.GetRectangle();
-            Rectangle size = boss.GetRectangle();
             foreach (bool needsSight in new[] { true, false })
             {
                 for (int column = 0; column * Global.TileSize <= visibleArea.Width; column++)
@@ -351,8 +374,8 @@ namespace TileMaster.Manager
                     {
                         for (int row = BossEscapeTiles; row >= MinTilesAbove; row--)
                         {
-                            var bounds = new Rectangle(target.Center.X - size.Width / 2 + side * column * Global.TileSize,
-                                target.Top - row * Global.TileSize - size.Height, size.Width, size.Height);
+                            var bounds = new Rectangle(target.Center.X - size.X / 2 + side * column * Global.TileSize,
+                                target.Top - row * Global.TileSize - size.Y, size.X, size.Y);
                             // Its top can be above the screen, because it falls into view
                             if (bounds.Left < Math.Max(0, visibleArea.Left) || bounds.Right > visibleArea.Right || bounds.Top < 0 || bounds.Bottom <= visibleArea.Top) continue;
                             if (!IsFreeAndDark(bounds, 1f) || needsSight && !CanSeePlayer(bounds.Center.ToVector2())) continue;
@@ -411,7 +434,7 @@ namespace TileMaster.Manager
             Rectangle above = boss.GetRectangle();
             above.Y -= BossEscapeTiles * Global.TileSize;
             if (!isStuckAgain && above.Top >= 0 && IsFreeAndDark(above, 1f)) Reappear(boss, new Vector2(position.X, above.Y));
-            else if (TryFindPlaceAbovePlayer(boss, visibleArea, out Vector2 place)) Reappear(boss, place);
+            else if (TryFindPlaceAbovePlayer(boss.GetRectangle().Size, visibleArea, out Vector2 place)) Reappear(boss, place);
             // Without a place for it, it tries again after a while
             else boss.TimeWithoutProgress = 0f;
         }
@@ -696,17 +719,7 @@ namespace TileMaster.Manager
         }
 
         /// <summary>Whether no block is on the straight line from a place, in world pixels, to the player.</summary>
-        private bool CanSeePlayer(Vector2 start)
-        {
-            Vector2 way = player.GetRectangle().Center.ToVector2() - start;
-            int steps = (int)MathF.Ceiling(way.Length() / (Global.TileSize / 2f));
-            for (int i = 0; i <= steps; i++)
-            {
-                Vector2 point = start + way * i / Math.Max(1, steps);
-                if (map.GetTileAt((int)point.X / Global.TileSize, (int)point.Y / Global.TileSize)?.IsOccupied != false) return false;
-            }
-            return true;
-        }
+        private bool CanSeePlayer(Vector2 start) => map.IsInSight(start, player.GetRectangle().Center.ToVector2());
 
         private void SpawnMobs(Rectangle visibleArea, Rectangle persistenceArea)
         {

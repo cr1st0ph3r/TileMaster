@@ -25,6 +25,7 @@ namespace TileMaster.Manager
         private readonly ProjectileManager _projectiles;
         private readonly BombManager _bombs;
         private readonly FishingManager _fishing;
+        private readonly MobManager _mobs;
         private readonly Random _random;
 
         /// <summary>Raised when the player uses a book, to show its text.</summary>
@@ -33,8 +34,10 @@ namespace TileMaster.Manager
         /// <summary>Raised when the player touches a throne, with its tile, to wake who sits there.</summary>
         public event Action<Tile> ThroneTouched;
 
-        public PlayerActions(Map.Map map, Player player, ProjectileManager projectiles, BombManager bombs, Random random = null, FishingManager fishing = null)
+        /// <param name="mobs">Where the bosses that the player calls appear. Without it, lures do nothing.</param>
+        public PlayerActions(Map.Map map, Player player, ProjectileManager projectiles, BombManager bombs, Random random = null, FishingManager fishing = null, MobManager mobs = null)
         {
+            _mobs = mobs;
             _map = map;
             _player = player;
             _projectiles = projectiles;
@@ -104,6 +107,15 @@ namespace TileMaster.Manager
                     // Once per click, or it would open again when it is closed with the button down
                     if (isClick) BookOpened?.Invoke(item);
                 }
+                else if (item.SummonsBoss != null)
+                {
+                    if (isClick && TryCallBoss(item)) _player.RemoveItemFromSlot(slotIndex, 1);
+                }
+                else if (item.Companion != null)
+                {
+                    // Once per click, or it would come and go while the button is held
+                    if (isClick) CallCompanion(item);
+                }
                 else if (item.IsThrown)
                 {
                     // Once per click, or holding the button would throw the whole stack
@@ -138,7 +150,7 @@ namespace TileMaster.Manager
 
         /// <summary>
         /// Uses an item where it is, in the inventory, the action bar or a chest, without taking it in the hand: reads a book,
-        /// drinks a potion or puts on what can be worn. The others need a place in the world to be used on, so nothing happens.
+        /// drinks a potion, calls a boss or a companion, or puts on what can be worn. The others need a place in the world to be used on, so nothing happens.
         /// </summary>
         public void UseFromSlot(Dictionary<int, InventoryItem> slots, int index)
         {
@@ -150,7 +162,11 @@ namespace TileMaster.Manager
             {
                 BookOpened?.Invoke(stack.Item);
             }
-            else if (stack.Item.Potion != null && _player.UseCooldown <= 0 && TryDrink(stack.Item))
+            else if (stack.Item.Companion != null)
+            {
+                CallCompanion(stack.Item);
+            }
+            else if (_player.UseCooldown <= 0 && (stack.Item.Potion != null && TryDrink(stack.Item) || stack.Item.SummonsBoss != null && TryCallBoss(stack.Item)))
             {
                 stack.Quantity--;
                 if (stack.Quantity <= 0) slots[index] = null;
@@ -375,6 +391,21 @@ namespace TileMaster.Manager
         private void Drink(Item item, int slotIndex)
         {
             if (TryDrink(item)) _player.RemoveItemFromSlot(slotIndex, 1);
+        }
+
+        private bool TryCallBoss(Item lure)
+        {
+            if (_mobs?.CallBoss(lure) != true) return false;
+
+            _player.UseCooldown = lure.UseTime;
+            return true;
+        }
+
+        private void CallCompanion(Item item)
+        {
+            bool isHere = _player.ToggleCompanion(item);
+            _map.Notify(isHere ? $"Your {item.Companion.ToLowerInvariant()} is with you" : $"Your {item.Companion.ToLowerInvariant()} went back to rest", Color.LightGreen, HintTime);
+            _player.UseCooldown = item.UseTime;
         }
 
         private bool TryDrink(Item item)

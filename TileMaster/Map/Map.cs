@@ -1765,6 +1765,19 @@ namespace TileMaster.Map
             return surface != int.MaxValue;
         }
 
+        /// <summary>Whether no block is on the straight line between two places, in world pixels. Where the map is not loaded, nothing is seen.</summary>
+        public bool IsInSight(Vector2 from, Vector2 to)
+        {
+            Vector2 way = to - from;
+            int steps = (int)MathF.Ceiling(way.Length() / (Global.TileSize / 2f));
+            for (int i = 0; i <= steps; i++)
+            {
+                Vector2 point = from + way * i / Math.Max(1, steps);
+                if (GetTileAt((int)point.X / Global.TileSize, (int)point.Y / Global.TileSize)?.IsOccupied != false) return false;
+            }
+            return true;
+        }
+
         /// <summary>
         /// The light at a position in world pixels, blended between the closest open tiles so things that move
         /// through the world don't change colour abruptly. Never fully dark, so they can still be seen in caves.

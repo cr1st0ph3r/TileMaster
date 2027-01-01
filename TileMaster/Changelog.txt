@@ -454,3 +454,6 @@
 			Add dark forest grass seeds, which the enemies of the dark forest rarely leave. Sow them on bare mud.
 			Raincoat zombies stay out of the dark forest.
 			What an explosion drops no longer follows you to the spawn point when you die. It stays where it fell, so you can go back for it.
+			Slimes now rarely leave a royal jelly. Mix it with gel by hand to make a royal lure, and use it in the open to call the giant slime.
+			Add companions, which follow you and fight at your side. The first is the slimeling, a small slime that the giant slime sometimes leaves in a bottle. Use the bottle to let it out, and again to call it back. You can have one companion at a time.
+			Companions never get lost. When they are too far away or stuck, they fly back to you through the blocks.

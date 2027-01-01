@@ -244,5 +244,8 @@
         SecretDoor = 239,
         PiercingDartTrap = 240,
         DarkForestGrassSeed = 241,
+        RoyalJelly = 242,
+        RoyalLure = 243,
+        BottledSlime = 244,
     }
 }

@@ -47,6 +47,7 @@
         OvergrownZombie = 42,
         Hornet = 43,
         VineSpider = 44,
-        Treant = 45
+        Treant = 45,
+        Slimeling = 46
     }
 }

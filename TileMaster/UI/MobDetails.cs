@@ -28,7 +28,7 @@ namespace TileMaster.UI
             var stats = new List<string>
             {
                 $"Health {mob.Health}, attack {rules.GetDamage(mob.AttackPower)}, defense {mob.Defense}",
-                $"Found: {(items.FirstOrDefault(item => item.Boss == mob.Name) is Item throne ? $"asleep on a {throne.Name.ToLowerInvariant()}" : DescribePlace(mob.Spawn))}"
+                $"Found: {(items.FirstOrDefault(item => item.Boss == mob.Name) is Item throne ? $"asleep on a {throne.Name.ToLowerInvariant()}" : items.FirstOrDefault(item => item.SummonsBoss == mob.Name) is Item lure ? $"called with a {lure.Name.ToLowerInvariant()}" : DescribePlace(mob.Spawn))}"
             };
             if (mob.HitDebuff != null) stats.Add(DescribeDebuff(mob.HitDebuff));
             if (mob.Throw != null)
