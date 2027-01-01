@@ -109,7 +109,7 @@
   {
     "Id": 8,
     "Name": "Chest",
-    "Description": "Place it to store items.",
+    "Description": "Place it to store items. With a wire behind it, opening it sends a signal.",
     "TextureName": "Chest",
     "UIIcon": "UIChest",
     "IsPlaceable": true,
@@ -2616,7 +2616,7 @@
     "Age": "Iron",
     "TextureName": "UIExplosiveTrap",
     "UIIcon": "UIExplosiveTrap",
-    "Description": "Blows up a moment after a wire brings a signal, with everything around it. Run when you hear it hiss.",
+    "Description": "Blows up a moment after a wire brings a signal. Only a full void armor survives it, so run when you hear it hiss.",
     "IsPlaceable": true,
     "IsTile": true,
     "TileId": 108,

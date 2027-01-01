@@ -59,7 +59,7 @@ namespace TileMaster.Test
         [InlineData(Items.IronIngot, "Material", "Used to make: Iron Bucket, Iron Helmet, Iron Chestplate, Iron Leggings, Iron Boots, Iron Gloves, Iron Sword, Steel Sword, Iron Pickaxe, Bomb, Ring of Might, Ring of Resilience, Ring of War, Enchanting Table, Scroll of Ward, Light Post, Green Light Post, Red Light Post, Blue Light Post, Pliers, Dart Trap")]
         [InlineData(Items.IronChestplate, "Chestpiece", "Defense: 3", "Iron armor: +5 defense with all 5 pieces", "Smelts into: 3 Iron Ingot")]
         [InlineData(Items.VoidIngot, "Material", "Used to make: Void Helmet, Void Chestplate, Void Leggings, Void Boots, Void Gloves, Void Sword, Void Pickaxe")]
-        [InlineData(Items.VoidChestplate, "Chestpiece", "Defense: 4", "Void armor: +7 defense with all 5 pieces", "Smelts into: 3 Void Ingot")]
+        [InlineData(Items.VoidChestplate, "Chestpiece", "Defense: 4", "Void armor: +7 defense with all 5 pieces", "Void armor: survives explosive traps with all 5 pieces", "Smelts into: 3 Void Ingot")]
         [InlineData(Items.TinIngot, "Material", "Used to make: Bronze Ingot")]
         [InlineData(Items.BronzeSword, "Melee weapon", "Damage: 20", "Knockback: 2", "Use time: 0.4 s", "Smelts into: 3 Bronze Ingot")]
         [InlineData(Items.BronzePickaxe, "Tool", "Mining power: 40", "Use time: 0.25 s", "Smelts into: 4 Bronze Ingot")]

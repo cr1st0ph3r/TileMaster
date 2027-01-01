@@ -192,13 +192,15 @@ namespace TileMaster.UI
             inventoryWindow.BuildInventory(player);
             _equipmentWindow.Build(player);
         }
-        public void BuildAndDisplayContainerInventory(Player player, ContainerManager containers, Entity.Container container, string title, Point itemPosition)
+        /// <returns>False if one is already open, which stays.</returns>
+        public bool BuildAndDisplayContainerInventory(Player player, ContainerManager containers, Entity.Container container, string title, Point itemPosition)
         {
-            if (_containerInventoryWindow.Visible) return;
+            if (_containerInventoryWindow.Visible) return false;
 
             _itemPositions[_containerInventoryWindow] = itemPosition;
             _containerInventoryWindow.BuildInventory(containers, container, title, player);
             _containerInventoryWindow.Show(Desktop, WindowLayout.Container(Global.WindowWidth));
+            return true;
         }
         public void BuildAndDisplayCraftingWindow(Player player, CraftingManager cm, string name, Point itemPosition)
         {

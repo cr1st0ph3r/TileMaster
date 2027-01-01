@@ -957,7 +957,7 @@ namespace TileMaster
             else if (item.InteractionType == InteractionType.Container)
             {
                 var container = tile.ContainerId.HasValue ? map.containers.GetContainer(tile.ContainerId.Value) : null;
-                if (container != null) _mainPanel.BuildAndDisplayContainerInventory(player, map.containers, container, item.Name, position);
+                if (container != null && _mainPanel.BuildAndDisplayContainerInventory(player, map.containers, container, item.Name, position)) map.wiring.OpenChest(tile);
             }
             else if (item.InteractionType == InteractionType.Enchanting)
             {

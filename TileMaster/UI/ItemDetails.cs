@@ -65,6 +65,7 @@ namespace TileMaster.UI
             {
                 string condition = $"with all {set.ItemIds.Count} pieces";
                 if (set.Defense > 0) stats.Add($"{set.Name}: +{set.Defense} defense {condition}");
+                if (set.BlastProof) stats.Add($"{set.Name}: survives explosive traps {condition}");
                 stats.AddRange(BonusDetails.Describe(set).Select(bonus => $"{set.Name}: {bonus} {condition}"));
             }
             if (item.IsLightSource) stats.Add(DescribeLight(item));

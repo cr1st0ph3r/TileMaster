@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using TileMaster.Data;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
+using TileMaster.Entity.Tiles;
 using TileMaster.Manager;
 using Xunit;
 
@@ -158,18 +159,82 @@ namespace TileMaster.Test
             Assert.Empty(_explosions);
         }
 
+        private static readonly Items[] VoidArmor = { Items.VoidHelmet, Items.VoidChestplate, Items.VoidLeggings, Items.VoidBoots, Items.VoidGloves };
+        private static readonly Items[] IronArmor = { Items.IronHelmet, Items.IronChestplate, Items.IronLeggings, Items.IronBoots, Items.IronGloves };
+
+        private void Wear(IEnumerable<Items> armor)
+        {
+            int slot = 0;
+            foreach (var item in armor) _player.Equipment[slot++] = new InventoryItem(Global.ReferenceItems[(int)item], 1);
+        }
+
+        private void Explode(int x)
+        {
+            Set(x, Floor - 2, TileType.ExplosiveTrap);
+            Signal(new Point(x, Floor - 2));
+            Run(1);
+            Assert.Single(_explosions);
+        }
+
+        [Theory]
+        [InlineData(Difficulty.Peaceful, 0, false)]
+        [InlineData(Difficulty.Easy, 0, true)]
+        [InlineData(Difficulty.Normal, 0, true)]
+        [InlineData(Difficulty.Normal, 4, true)] // the gloves are missing
+        [InlineData(Difficulty.Normal, 5, false)]
+        public void ExplosiveTrap_KillsWhoDoesNotWearTheWholeVoidArmor(Difficulty difficulty, int voidPieces, bool dies)
+        {
+            _bombs.Difficulty = difficulty;
+            Wear(VoidArmor.Take(voidPieces));
+            int health = _player.Health;
+            Explode(X + 3);
+            Assert.Equal(dies, _player.Health == 0);
+            if (voidPieces == 5) Assert.True(_player.Health < health);
+        }
+
         [Fact]
-        public void ExplosiveTrap_ThroughTheFloor_HurtsWhoStaysOnThePlate_ButLeavesHealth()
+        public void ExplosiveTrap_KillsAtTheEdgeOfItsBlast_InIronArmor_AndRightAfterAHit()
+        {
+            Wear(IronArmor);
+            _player.TakeDamage(1, Vector2.Zero);
+            Assert.True(_player.IsImmune);
+            Explode(X + 7);
+            Assert.Equal(0, _player.Health);
+        }
+
+        [Fact]
+        public void ExplosiveTrap_DoesNotHurt_BehindAWallOrOutOfReach()
+        {
+            int health = _player.Health;
+            for (int y = Floor - 8; y < Floor; y++) { Set(X + 2, y, TileType.DungeonBrick); Set(X + 3, y, TileType.DungeonBrick); }
+            Explode(X + 5);
+            Assert.Equal(health, _player.Health);
+        }
+
+        [Theory]
+        [InlineData(Mobs.Zombie, true)]
+        [InlineData(Mobs.SkeletonKing, false)]
+        public void ExplosiveTrap_KillsMobs_ButNotBosses(Mobs kind, bool dies)
+        {
+            var mob = _mobs.Spawn(DataLoader.LoadMobs(Global.ReferenceItems)[(int)kind], Vector2.Zero);
+            mob.Teleport(new Vector2(X + 5, Floor) * Global.TileSize - new Vector2(0, mob.GetRectangle().Height));
+            int health = mob.Health;
+            Explode(X + 2);
+            Assert.True(mob.Health < health);
+            Assert.Equal(dies, mob.Health == 0);
+        }
+
+        [Fact]
+        public void ExplosiveTrap_ThroughTheFloor_ReachesWhoStaysOnThePlate()
         {
             Set(X, Floor + 1, TileType.ExplosiveTrap);
-            int health = _player.Health;
 
             _map.wiring.Lay(new Point(X, Floor + 1), WireColor.Red);
             _map.wiring.Lay(new Point(X, Floor), WireColor.Red);
             _map.wiring.Signal(new Point(X, Floor));
             Run(1);
 
-            Assert.InRange(health - _player.Health, 15, 70);
+            Assert.Equal(0, _player.Health);
         }
 
         [Fact]

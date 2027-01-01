@@ -21,7 +21,7 @@ namespace TileMaster.Manager
         /// <summary>How fast a boulder pushes away who it hits, in pixels per second.</summary>
         private const float BoulderKnockback = 250f;
 
-        /// <summary>What an explosive trap does. Stronger than a bomb, because it is hidden behind a block, but dungeon brick withstands it too.</summary>
+        /// <summary>What an explosive trap does to those it doesn't kill, see <see cref="IsDeadlyTo"/>. Stronger than a bomb, because it is hidden behind a block, but dungeon brick withstands it too.</summary>
         public static readonly Explosive TrapExplosive = new Explosive { Power = 170, Damage = 90, MiningPower = 40 };
 
         private readonly Map.Map _map;
@@ -136,9 +136,18 @@ namespace TileMaster.Manager
             direction.Normalize();
             int damage = Math.Max(1, (int)MathF.Round(explosive.Damage * strength));
             Vector2 knockback = direction * KnockbackSpeed * strength;
-            if (isTrap) HurtByTrap(entity, damage, knockback);
-            else entity.TakeDamage(damage, knockback);
+            if (!isTrap) entity.TakeDamage(damage, knockback);
+            else if (!IsDeadlyTo(entity)) HurtByTrap(entity, damage, knockback);
+            else if (entity is Mob mob) mob.TakeTrapDamage(mob.Health + mob.Defense, knockback);
+            else _player.TakeDeadlyBlow(knockback);
         }
+
+        /// <summary>
+        /// Whether an explosive trap kills who it gets to, however weak the blast is there. Only bosses and who wears a set with
+        /// <see cref="ItemSet.BlastProof"/> get away with the damage, and on peaceful the player isn't hurt.
+        /// </summary>
+        private bool IsDeadlyTo(Entity.Entity entity) =>
+            entity is Mob mob ? !mob.IsBoss : !_player.IsBlastProof && DifficultyRules.Of(Difficulty).Damage > 0f;
 
         private static Vector2 GetCenter(Entity.Entity entity)
         {

@@ -19,6 +19,9 @@ namespace TileMaster.Model
         /// <summary>Whether the void takes hold of who wears all of it, see <see cref="Entity.VoidLook"/>.</summary>
         public bool VoidLook { get; set; }
 
+        /// <summary>Whether who wears all of it can survive an explosive trap, which kills everyone else.</summary>
+        public bool BlastProof { get; set; }
+
         /// <summary>Ids of <see cref="Items"/>, found by <see cref="Data.DataLoader.ParseItemSets"/>.</summary>
         [JsonIgnore]
         public List<int> ItemIds { get; set; } = new List<int>();

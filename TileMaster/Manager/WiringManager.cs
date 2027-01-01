@@ -9,7 +9,7 @@ using TileMaster.Entity.Tiles;
 namespace TileMaster.Manager
 {
     /// <summary>
-    /// The wires of the world and what they connect: a plate that is stepped on, or a lever that is pulled, sends a signal through every wire in its tile,
+    /// The wires of the world and what they connect: a plate that is stepped on, a lever that is pulled, or a chest that is opened, sends a signal through every wire in its tile,
     /// which activates what it finds on the way, like traps and doors. Wires of the same color connect at the four sides of a tile, in front of
     /// blocks or not, and those of different colors never do.
     /// </summary>
@@ -62,7 +62,7 @@ namespace TileMaster.Manager
 
         /// <summary>Whether a wire in a tile has something to send a signal from or to.</summary>
         public bool IsDevice(CollisionTile tile) =>
-            IsPlate(tile.TileId) || IsTrap(tile.TileId) || tile.PlacedItem?.IsLever == true || _map.FindDoor(tile) != null;
+            IsPlate(tile.TileId) || IsTrap(tile.TileId) || tile.PlacedItem?.IsLever == true || _map.FindDoor(tile) != null || _map.GetMasterTile(tile)?.PlacedItem?.IsContainer == true;
 
         public static bool HasWire(CollisionTile tile, WireColor color) => tile != null && (tile.Wires & GetBit(color)) != 0;
 
@@ -146,15 +146,25 @@ namespace TileMaster.Manager
             Signal(position);
         }
 
+        /// <summary>Sends the signal of a chest that was just opened, from all of its tiles.</summary>
+        public void OpenChest(Tile chest)
+        {
+            if (chest.PlacedItem is not { IsContainer: true } item) return;
+            Signal((from y in Enumerable.Range(chest.Y, item.Height) from x in Enumerable.Range(chest.X, item.Width) select new Point(x, y)).ToArray());
+        }
+
         /// <summary>
-        /// Sends a signal through the wires of every color in a tile. What is connected reacts once, even if several of them lead there.
-        /// It doesn't get to where the map isn't loaded.
+        /// Sends a signal through the wires of every color in a tile, or in all the tiles of an item. What is connected reacts once, even if
+        /// several of them lead there. It doesn't get to where the map isn't loaded.
         /// </summary>
-        public void Signal(Point source)
+        public void Signal(params Point[] sources)
         {
             var reached = new HashSet<Point>();
-            foreach (var color in Colors) reached.UnionWith(FindConnected(source, color));
-            reached.Remove(source);
+            foreach (var source in sources)
+            {
+                foreach (var color in Colors) reached.UnionWith(FindConnected(source, color));
+            }
+            reached.ExceptWith(sources);
 
             // A door has several tiles, and must not open and close again
             var doors = reached.Select(position => _map.FindDoor(_map.GetTileAt(position.X, position.Y))).OfType<Tile>().ToHashSet();

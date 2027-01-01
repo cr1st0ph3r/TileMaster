@@ -22,7 +22,7 @@ Armor is made at the anvil from ingots of copper, bronze, iron or the void, 20 f
 | Bonus of the whole set | | 1 | 3 | 5 | 7 |
 | **Total defense** | **20** | **8** | **11** | **14** | **21** |
 
-A piece of a better metal never protects less, but the bonus of the whole set is most of what makes it worth it.
+A piece of a better metal never protects less, but the bonus of the whole set is most of what makes it worth it. The whole void armor is also the only one that survives an [explosive trap](wiring.md#traps).
 
 ### The look of the void
 

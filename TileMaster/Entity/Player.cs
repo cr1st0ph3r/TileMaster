@@ -406,6 +406,9 @@ namespace TileMaster.Entity
             LoseHealth(damage, knockback);
         }
 
+        /// <summary>Kills the player, whatever is worn and also right after a hit.</summary>
+        public void TakeDeadlyBlow(Vector2 knockback) => LoseHealth(Health + Defense, knockback);
+
         /// <summary>Hurts for the height of the fall alone: armor doesn't help, nor does having just been hit.</summary>
         protected override void OnFell(float height)
         {
@@ -621,6 +624,9 @@ namespace TileMaster.Entity
 
         /// <summary>Whether what is worn changes how the player looks, see <see cref="VoidLook"/>.</summary>
         public bool HasVoidLook => CompleteSets.Any(set => set.VoidLook);
+
+        /// <summary>Whether an explosive trap only hurts the player, see <see cref="ItemSet.BlastProof"/>.</summary>
+        public bool IsBlastProof => CompleteSets.Any(set => set.BlastProof);
 
         public override IEnumerable<LightSource> GetLights() => HasVoidLook ? base.GetLights().Append(CreateLight(VoidLook.Glow)) : base.GetLights();
 

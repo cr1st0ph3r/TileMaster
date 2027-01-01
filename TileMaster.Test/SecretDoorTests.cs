@@ -60,6 +60,7 @@ namespace TileMaster.Test
             WorldDecorator.HangCobwebs(map, new Random(seed));
 
             var levers = SecretDoorWirer.Generate(map, new Random(seed), world.Dungeons);
+            var chests = TrapGenerator.TrapChests(map, new Random(seed));
             var traps = TrapGenerator.Generate(map, new Random(seed), world.Dungeons);
 
             var vaults = world.Dungeons.SelectMany(dungeon => dungeon.Vaults).ToList();
@@ -92,6 +93,11 @@ namespace TileMaster.Test
             Assert.All(traps, trap =>
             {
                 map.wiring.Signal(trap.Plate);
+                Assert.All(vaults, vault => Assert.True(IsClosed(map, vault.Door)));
+            });
+            Assert.All(chests, trap =>
+            {
+                map.wiring.OpenChest(map.GetTileAt(trap.Chest.X, trap.Chest.Y));
                 Assert.All(vaults, vault => Assert.True(IsClosed(map, vault.Door)));
             });
         }

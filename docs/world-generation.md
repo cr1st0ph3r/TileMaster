@@ -20,7 +20,7 @@ A few abandoned buildings stand on the surface of every new world, one for each 
 
 New players start with only a copper pickaxe and the [basic survival book](items-and-crafting.md#books): nothing can be mined without one, and all the recipes for pickaxes need metal. The better ones, made at the anvil, are the upgrades, and each is needed to mine the ore of the next (see [Mining](blocks.md#mining)). The hammer and the slingshot can't be made, only found in the workshop.
 
-The caves of new worlds have buildings too, in every layer from the caverns down, with their entrance at the floor of a cave (`StructureGenerator.GenerateUnderground`). All have a chest with the loot of their depth (`Data/ChestLoot.json`), and more than half a light still burning. Their stations can be used, or mined and taken home:
+The caves of new worlds have buildings too, in every layer from the caverns down, with their entrance at the floor of a cave (`StructureGenerator.GenerateUnderground`). All have a chest with the loot of their depth (`Data/ChestLoot.json`), and more than half a light still burning. Some of the chests are [trapped](wiring.md#trapped-chests). Their stations can be used, or mined and taken home:
 
 | Building | Where | Stations |
 |---|---|---|

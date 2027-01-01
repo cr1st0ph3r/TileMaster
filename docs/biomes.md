@@ -171,7 +171,7 @@ Dungeon brick can be taken and placed elsewhere, also in the background, and mad
 
 ### Secret rooms
 
-One in every 12 rooms, and at least one in each dungeon, has a secret door in its wall, with a sealed room behind it (`DungeonPlanner.AddVaults`). Its chest has the loot of the underworld, whatever its depth, and a treasure: a steel sword, a tome or a ring (`StructureGenerator.VaultTreasures`).
+One in every 12 rooms, and at least one in each dungeon, has a secret door in its wall, with a sealed room behind it (`DungeonPlanner.AddVaults`). Its chest has the loot of the underworld, whatever its depth, and a treasure: a steel sword, a tome or a ring (`StructureGenerator.VaultTreasures`). It can be [trapped](wiring.md#trapped-chests) like any other.
 
 The door looks like the wall. Only a lever opens it, which is at the wall of another room, at most 45 tiles to the side and 30 up or down, or in the same room if there is no place (`SecretDoorWirer`). Who carries [pliers](wiring.md#pliers) can follow the wire from one to the other. Until then the room stays black, also on the map. Digging around the door with an iron pickaxe works too. How the door behaves is in [Wiring](wiring.md#secret-doors).
 

@@ -1,6 +1,6 @@
 # Wiring and traps
 
-Wires, the pliers that lay them, the plates and levers that send signals, and the doors and traps that react to them.
+Wires, the pliers that lay them, the plates, levers and chests that send signals, and the doors and traps that react to them.
 
 ## Wires
 
@@ -30,6 +30,10 @@ A right-click pulls a lever to its other side, which sends a signal each time, w
 
 Its side is kept in `CollisionTile.IsLeverPulled`, and saved after the wires of each chunk. `WiringManager.Pull` flips it.
 
+## Wired chests
+
+A chest with a wire behind any of its tiles sends a signal each time it is opened (`WiringManager.OpenChest`). Closing it sends none, and neither does a right-click while a chest is already open. So it can open a door, or guard itself with a trap. Chests without wires are just chests, and signals do nothing to them. Some of those of new worlds are [trapped](#trapped-chests).
+
 ## Wired doors
 
 A signal that reaches any tile of a [door](blocks.md#doors) opens it if it is closed, and closes it if it is open. Several wires to the same door count as one. It stays open if someone is in the way, and stays as it is while a part of it isn't loaded. It can still be opened by hand.
@@ -58,13 +62,15 @@ A signal goes through the wires of every color in the tile it starts from, all a
 | Boulder trap | Lets go of a boulder, once |
 | Explosive trap | Blows up 0.7 seconds after the signal, once |
 
-Traps hurt everyone, also enemies, who can be lured into them. For the player the damage depends on the [difficulty](mobs.md#difficulty) like the attacks of mobs, so on peaceful they don't hurt. The defense of who is hit is taken from it. What dies by a trap leaves its items, but gives no experience and doesn't count for the almanac (`Mob.TakeTrapDamage`).
+Traps hurt everyone, also enemies, who can be lured into them. Explosive traps kill, see below. For the player the damage of the others depends on the [difficulty](mobs.md#difficulty) like the attacks of mobs, so on peaceful they don't hurt. The defense of who is hit is taken from it. What dies by a trap leaves its items, but gives no experience and doesn't count for the almanac (`Mob.TakeTrapDamage`).
 
 **Darts** fly straight for up to 40 tiles and break on what they hit. They do 20 damage in the caverns and above, 30 in the underground and 40 in the underworld (`WiringManager.GetDartDamage`); `ProjectileManager` has them.
 
 **Boulders** (`Boulder`) are almost two blocks wide. The trap needs that much room below, or it keeps its boulder. Where it lands it rolls towards the player, bounces off walls and crumbles when it gets slow. It does twice the damage of a dart, but hurts everyone only once (`WiringManager.GetBoulderDamage`).
 
-**Explosive traps** hiss when they get the signal, which leaves a moment to run, or to mine them. They explode like a [bomb](equipment-and-combat.md#bombs), a bit stronger (`BombManager.TrapExplosive`): blocks and plates around them break, except for dungeon brick, and walls protect who is behind them. Unlike with bombs, the damage to the player depends on the difficulty. `BombManager` has both the boulders and the explosions. Neither a falling boulder nor a burning fuse is saved.
+**Explosive traps** hiss when they get the signal, which leaves a moment to run, or to mine them. They explode like a [bomb](equipment-and-combat.md#bombs), a bit stronger (`BombManager.TrapExplosive`): blocks and plates around them break, except for dungeon brick, and walls protect who is behind them. In the open they reach 8 tiles.
+
+Whoever the blast reaches dies, whatever their health and defense, on every difficulty but peaceful, where it doesn't hurt the player (`BombManager.IsDeadlyTo`). Only the whole [void armor](equipment-and-combat.md#equipment) protects from that: it leaves up to 90 damage, which depends on the distance, the defense and the difficulty. Another set does the same with `"BlastProof": true` in `ItemSets.json`. Enemies and critters die too, but bosses only take the damage. The bombs that the player throws are not deadly like this. `BombManager` has both the boulders and the explosions. Neither a falling boulder nor a burning fuse is saved.
 
 Traps are mined like any other block. Dart traps are made at the anvil from stone bricks and iron, boulder traps at the crafting table from stone and a rope, and explosive ones there from bombs and stone bricks. They have no slopes and can't be placed in the background.
 
@@ -76,6 +82,12 @@ The plates are as gray as stone and can be seen by who looks where they walk. Th
 
 The levers of the [secret rooms](biomes.md#secret-rooms) are wired before the traps, which keep away from their wires.
 
-- **How many there are**: `TilesPerTrap` and `RoomChance` in `TrapGenerator`.
-- **Which ones there are**: `Kinds` in `TrapGenerator`, and where each goes in `FindPlaces`.
-- **Where they can be**: `CaveGround` and `DungeonGround`, for both the floor of the plate and the wall around the trap.
+### Trapped chests
+
+About one in three of the chests from the caverns down, in the buildings of the caves, the dungeon and its secret rooms, is wired to a trap next to who opens it (`TrapGenerator.TrapChests`). Most of them are explosive: in a wall close by, under the floor, or in the floor itself beside the chest where that is too hard, like in the dungeon. The others are a dart trap or a boulder. The chest survives with what it has, because explosions don't break chests with something inside.
+
+Pliers show the wire. Cutting it makes the chest safe, and so does mining the trap. A different block in the floor or the wall gives it away too. Worlds made before this have none.
+
+- **How many there are**: `TilesPerTrap`, `RoomChance` and `ChestChance` in `TrapGenerator`.
+- **Which ones there are**: `Kinds` and `ChestKinds` in `TrapGenerator`, and where each goes in `FindPlaces`.
+- **Where they can be**: `CaveGround`, `DungeonGround` and `ChestGround`, for both the floor of the plate or the chest and the wall around the trap.
