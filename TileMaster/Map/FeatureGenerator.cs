@@ -16,15 +16,21 @@ namespace TileMaster.Map
         /// <summary>How far up and down to look for the ground.</summary>
         private const int GroundSearchRange = 12;
 
+        /// <summary>One in so many trees of the dark forest is no bigger than those elsewhere.</summary>
+        private const int TreesPerSmallOne = 5;
+
         /// <summary>How many tiles a trunk can extend down to reach uneven ground.</summary>
         private const int MaxFoundationDepth = 4;
 
         /// <summary>Random shapes tried before giving up on a spot with little headroom.</summary>
         private const int MaxAttempts = 12;
 
+        /// <summary>Shapes of a giant tree tried before settling for a smaller tree, where others stand close or the ceiling is low.</summary>
+        private const int GiantAttempts = 24;
+
         /// <summary>
-        /// Grows a random tree near a tile, on the closest dirt, grass, sand, snow, void or ash surface (see <see cref="TreeBlueprint"/>).
-        /// Only air, tall grass and saplings are replaced, and only in chunks that are loaded.
+        /// Grows a random tree near a tile, on the closest dirt, grass, sand, snow, void, ash or dark forest surface (see <see cref="TreeBlueprint"/>).
+        /// Only air, tall grass, vines and saplings are replaced, and only in chunks that are loaded.
         /// </summary>
         /// <param name="chunkId">1-based chunk ID</param>
         /// <param name="globalId">Global tile ID</param>
@@ -39,7 +45,7 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Plants a random tree, a palm if it is on sand, a pine covered in snow if it is on snow, a dead tree if it is in the void and a burning one if it is on ash, whose trunk starts at (<paramref name="x"/>, <paramref name="y"/>), the free tile above the soil.
+        /// Plants a random tree, a palm if it is on sand, a pine covered in snow if it is on snow, a dead tree if it is in the void a burning one if it is on ash and most likely a giant one if it is in the dark forest, whose trunk starts at (<paramref name="x"/>, <paramref name="y"/>), the free tile above the soil.
         /// </summary>
         /// <param name="species">One of the <see cref="TreeSpecies.Ipes"/>, <see cref="TreeSpecies.Fungal"/>, any of the <see cref="TreeSpecies.Crystals"/>, which take the color of the ground, or null for the common trees.</param>
         public static bool PlantTree(Map map, int x, int y, Random random, TreeSpecies species = null)
@@ -50,6 +56,7 @@ namespace TileMaster.Map
             if (species == TreeSpecies.Common && soil == (int)TileType.Sand) species = TreeSpecies.Palm;
             if (species == TreeSpecies.Common && soil is (int)TileType.VoidGrass or (int)TileType.VoidDirt) species = TreeSpecies.Void;
             if (species == TreeSpecies.Common && soil is (int)TileType.AshGrass or (int)TileType.Ash) species = TreeSpecies.Ash;
+            if (species == TreeSpecies.Common && soil == (int)TileType.DarkForestGrass) species = TreeSpecies.Giant;
             if (species.IsCrystal) species = TreeSpecies.FromQuartz(soil) ?? species;
             TreeShape? shape = species == TreeSpecies.SnowyPine ? TreeShape.Pine
                 : species == TreeSpecies.Fungal ? TreeShape.Mushroom
@@ -57,11 +64,16 @@ namespace TileMaster.Map
                 : species == TreeSpecies.Void ? TreeShape.Dead
                 : species == TreeSpecies.Ash ? TreeShape.Burning
                 : species.IsCrystal ? TreeShape.Crystal
+                : species == TreeSpecies.Giant ? (random.Next(TreesPerSmallOne) == 0 ? null : TreeShape.Giant)
                 : species != TreeSpecies.Common ? TreeShape.Ipe : null;
-            for (int attempt = 0; attempt < MaxAttempts; attempt++)
+            int giantAttempts = shape == TreeShape.Giant ? GiantAttempts : 0;
+            for (int attempt = 0; attempt < giantAttempts + MaxAttempts; attempt++)
             {
+                if (shape == TreeShape.Giant && attempt == giantAttempts) shape = null;
                 var tree = shape.HasValue ? TreeBlueprint.Create(shape.Value, random) : TreeBlueprint.Create(random);
-                if (TryPlant(map, x, y, tree, species)) return true;
+                // Their branches reach so far that those of two trees would grow into one lump of wood
+                bool tangled = species == TreeSpecies.Giant && tree.Wood.Any(p => TouchesTrunk(map, x + p.X, y + p.Y));
+                if (!tangled && TryPlant(map, x, y, tree, species)) return true;
             }
             return false;
         }
@@ -149,6 +161,16 @@ namespace TileMaster.Map
             return false;
         }
 
+        /// <summary>Whether there is wood of a tree at a position or right next to it.</summary>
+        private static bool TouchesTrunk(Map map, int x, int y)
+        {
+            for (int i = 0; i < 9; i++)
+            {
+                if (TreeSpecies.IsTrunk(map.GetTileAt(x + i % 3 - 1, y + i / 3 - 1)?.TileId)) return true;
+            }
+            return false;
+        }
+
         private static bool HasGroundBelow(Map map, int x, int y, TreeSpecies species)
         {
             for (int depth = 1; depth <= MaxFoundationDepth; depth++)
@@ -169,7 +191,7 @@ namespace TileMaster.Map
 
         private static bool IsFree(Tile tile) =>
             tile != null && tile.PlacedItem == null && (DecorationKind.IsDecoration(tile.TileId) || tile.MultiTileOffset == Point.Zero &&
-            (tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId) || TreeSpecies.IsSapling(tile.TileId)));
+            (tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId) || VineManager.IsVine(tile) || TreeSpecies.IsSapling(tile.TileId)));
 
         private static bool IsSoil(Tile tile) => tile != null && TreeSpecies.Common.StandsOn(tile.TileId);
     }

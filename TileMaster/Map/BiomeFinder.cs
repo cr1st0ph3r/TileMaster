@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
@@ -21,13 +22,13 @@ namespace TileMaster.Map
         /// <summary>Tiles of the background counted to each side of the place, in the caves. Few, so that a biome ends where its background does.</summary>
         public const int WallReach = 2;
 
-        /// <summary>The least fungal grass around a place that makes it the fungal biome. Mud alone is found anywhere.</summary>
-        public const int MinFungalGrass = 10;
+        /// <summary>The least grass of the fungal biome or of the dark forest around a place that makes it one of them. Mud alone is found anywhere.</summary>
+        public const int MinMudGrass = 10;
 
         /// <summary>The same as <see cref="GetBiome"/>, but null in the caves, also in the fungal biome, the geodes, the underworld and the dungeon.</summary>
         public static Biome? GetSurfaceBiome(Map map, int x, int y) => map.GetLayer(y) == Layer.Surface ? GetBiome(map, x, y) : null;
 
-        /// <returns>The biome, or null in the sky and where nothing tells of one. The fungal one, the geodes, the underworld and the dungeon, which only its background tells, are only below the surface layer, the void anywhere under the sky, and the others only on the surface layer.</returns>
+        /// <returns>The biome, or null in the sky and where nothing tells of one. The fungal one, the geodes, the underworld and the dungeon, which only its background tells, are only below the surface layer, the void and the dark forest anywhere under the sky, and the others only on the surface layer.</returns>
         public static Biome? GetBiome(Map map, int x, int y)
         {
             var layer = map.GetLayer(y);
@@ -41,7 +42,7 @@ namespace TileMaster.Map
 
             var counts = new Dictionary<TileType, int>();
             var mostCommon = TileType.Air;
-            int most = 0, fungalGrass = 0;
+            int most = 0, fungalGrass = 0, darkForestGrass = 0, mud = 0;
             for (int tileY = y - Above; tileY <= y + Below; tileY++)
             {
                 for (int tileX = x - HalfWidth; tileX <= x + HalfWidth; tileX++)
@@ -51,9 +52,11 @@ namespace TileMaster.Map
                     if (tile == null || !tile.IsOccupied) continue;
 
                     if (tile.TileId == (int)TileType.FungalGrass) fungalGrass++;
+                    if (tile.TileId == (int)TileType.DarkForestGrass) darkForestGrass++;
+                    if ((TileType)tile.TileId is TileType.Mud or TileType.DarkForestGrass) mud++;
 
-                    // Found in every biome of the surface, mostly under lakes, so they say nothing about this one
-                    if (!isCave && (TileType)tile.TileId is (TileType.Clay or TileType.Mud)) continue;
+                    // Found in every biome of the surface, mostly under lakes, so they say nothing about this one. Mud only does with the grass of the dark forest
+                    if (!isCave && (TileType)tile.TileId is (TileType.Clay or TileType.Mud or TileType.DarkForestGrass)) continue;
 
                     var ground = GetGround((TileType)tile.TileId);
                     int count = counts[ground] = counts.GetValueOrDefault(ground) + 1;
@@ -63,11 +66,16 @@ namespace TileMaster.Map
                 }
             }
 
+            if (!isCave && darkForestGrass >= MinMudGrass && mud >= most) return Biome.DarkForest;
             if (mostCommon == TileType.VoidDirt) return Biome.Void;
             // Its caverns are so tall that there may be nothing around: then the ground below tells
             if (isCave && (mostCommon == TileType.Air ? GetGroundBelow(map, x, y + Below) : mostCommon) == TileType.Ash) return Biome.Underworld;
             if (isCave && mostCommon == TileType.Quartz) return Biome.Geode;
-            if (isCave) return (wall == TileType.Mud || mostCommon == TileType.Mud) && fungalGrass >= MinFungalGrass ? Biome.Fungal : null;
+            if (isCave)
+            {
+                if ((wall != TileType.Mud && mostCommon != TileType.Mud) || Math.Max(fungalGrass, darkForestGrass) < MinMudGrass) return null;
+                return darkForestGrass > fungalGrass ? Biome.DarkForest : Biome.Fungal;
+            }
             return mostCommon switch
             {
                 TileType.Dirt => Biome.Forest,
@@ -76,6 +84,13 @@ namespace TileMaster.Map
                 _ => null
             };
         }
+
+        /// <summary>
+        /// The biome whose critters and fish also live in another: the dark forest has none of its own yet, so those of the forest are
+        /// on its surface, and those of the plain caves below. Any other biome is its own.
+        /// </summary>
+        public static Biome? GetSharedLife(Biome? biome, Layer layer) =>
+            biome != Biome.DarkForest ? biome : layer <= Layer.Surface ? Biome.Forest : null;
 
         /// <summary>The kind of the first block below a place, or air if there is none before the chunks that are not loaded.</summary>
         private static TileType GetGroundBelow(Map map, int x, int y)
@@ -112,7 +127,7 @@ namespace TileMaster.Map
         private static TileType GetGround(TileType tile) => tile switch
         {
             TileType.DirtWithGrass => TileType.Dirt,
-            TileType.FungalGrass => TileType.Mud,
+            TileType.FungalGrass or TileType.DarkForestGrass => TileType.Mud,
             TileType.Sandstone => TileType.Sand,
             TileType.Ice => TileType.Snow,
             TileType.VoidGrass or TileType.VoidStone or TileType.VoidGranite or TileType.VoidOre => TileType.VoidDirt,

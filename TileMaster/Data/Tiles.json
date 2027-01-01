@@ -1220,5 +1220,35 @@
     "IsSolid": true,
     "Color": "White",
     "Hardness": 60
+  },
+  {
+    "Id": 110,
+    "Name": "DarkForestGrass",
+    "TextureName": "Mud",
+    "TileId": 110,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 30
+  },
+  {
+    "Id": 111,
+    "Name": "TallDarkForestGrass",
+    "TextureName": "TallDarkForestGrass",
+    "TileId": 111,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
+  },
+  {
+    "Id": 112,
+    "Name": "Vine",
+    "TextureName": "Vine",
+    "TileId": 112,
+    "IsOccupied": false,
+    "IsSolid": false,
+    "Color": "White",
+    "Hardness": 5
   }
 ]

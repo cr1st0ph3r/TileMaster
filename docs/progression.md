@@ -90,7 +90,7 @@ Achievements are things to accomplish, once in each world. They give nothing but
 | Meltdown | Defeating an evil snowman |
 | Regicide | Defeating the [skeleton king](mobs.md#bosses) |
 | Monster Hunter | Defeating 100 enemies |
-| Explorer | Visiting every biome, also the fungal caves, the void, the underworld, a geode and a [dungeon](biomes.md#the-dungeon) |
+| Explorer | Visiting every biome, also the dark forest, the fungal caves, the void, the underworld, a geode and a [dungeon](biomes.md#the-dungeon) |
 | Rock Bottom | Reaching the depths (`Layer.Underworld`), also outside the caverns of [the underworld](biomes.md#the-underworld) |
 | Veteran | Reaching level 10 |
 | Legend | Reaching level 30 |

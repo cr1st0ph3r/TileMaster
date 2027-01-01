@@ -210,7 +210,7 @@ namespace TileMaster.Manager
         {
             // "add mob 2 cur item": always with the item it can carry
             bool? holdsItem = commandParts.Contains("item") ? true : null;
-            // "add mob 14 cur roost": hanging from the block above, if it is one that flies
+            // "add mob 14 cur roost": hanging from the block above, if it is one that can
             bool roosts = commandParts.Contains("roost");
             var arguments = commandParts.Where(part => part != "item" && part != "roost").ToArray();
             if (!CommandHelper.TryParseAddArguments(arguments, cursor, out string id, out int? amount, out Point? target)

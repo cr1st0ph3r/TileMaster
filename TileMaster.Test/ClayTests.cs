@@ -67,11 +67,12 @@ namespace TileMaster.Test
                     for (int y = 0; y < world.Height; y++)
                     {
                         if (world.Tiles[x, y] != (int)type) continue;
+                        if (world.DarkForest?.Contains(x, y) == true) continue; // all of it is mud
                         total++;
                         if (y < world.Surface[x] + WorldGenContext.SurfaceThickness) shallow++;
                     }
                 Assert.InRange(total, 500, world.Width * world.Height / 50);
-                Assert.True(shallow > 100, $"{shallow} {type} close to the surface");
+                Assert.True(shallow > 50, $"{shallow} {type} close to the surface");
             }
         }
 

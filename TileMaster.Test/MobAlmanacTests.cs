@@ -147,6 +147,8 @@ namespace TileMaster.Test
         [InlineData(Mobs.MinerZombie, "deep underground, in the dark")]
         [InlineData(Mobs.RaincoatZombie, "in the forest, while it rains")]
         [InlineData(Mobs.FungalBat, "in fungal caves")]
+        [InlineData(Mobs.VineSpider, "in the dark forest, in the dark")]
+        [InlineData(Mobs.Hornet, "in the dark forest, by day")]
         [InlineData(Mobs.GiantSlime, "never on its own")]
         public void Place_FollowsTheSpawnRule(Mobs mob, string place) => Assert.Equal(place, MobDetails.DescribePlace(Get(mob).Spawn));
     }

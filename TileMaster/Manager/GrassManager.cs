@@ -16,7 +16,8 @@ namespace TileMaster.Manager
     /// <item>Grass covered on its top and both sides, by blocks or by water, turns back to dirt.</item>
     /// <item>Lava kills grass and tall grass up to <see cref="LavaRange"/> tiles away, and nothing grows back there while it stays.</item>
     /// </list>
-    /// Fungal grass follows the same rules, on mud instead of dirt, but it also grows on the bottom of blocks, so ceilings get it too.
+    /// Fungal grass and the grass of the dark forest follow the same rules, on mud instead of dirt, but they also grow on the bottom of
+    /// blocks, so ceilings get them too. Bare mud gets the one that is next to it.
     /// Void grass follows those of the common grass, on void dirt, and ash grass on ash, but lava does nothing to them: they even grow below it.
     /// None of them turns into another.
     /// </remarks>
@@ -36,28 +37,21 @@ namespace TileMaster.Manager
         /// <summary>How far lava kills grass and tall grass, in tiles, diagonals included.</summary>
         public const int LavaRange = 2;
 
-        /// <summary>The grass that grows on a block, or null if none does.</summary>
-        public static TileType? GetGrassOf(int soilId) => (TileType)soilId switch
-        {
-            TileType.Dirt => TileType.DirtWithGrass,
-            TileType.Mud => TileType.FungalGrass,
-            TileType.VoidDirt => TileType.VoidGrass,
-            TileType.Ash => TileType.AshGrass,
-            _ => null
-        };
+        /// <summary>Whether some kind of grass grows on a block. Two do on mud, so the soil doesn't tell which, see <see cref="GetSoilOf"/>.</summary>
+        public static bool IsSoil(int tileId) => (TileType)tileId is TileType.Dirt or TileType.Mud or TileType.VoidDirt or TileType.Ash;
 
         /// <summary>The block under a kind of grass, or null if the tile is not grass.</summary>
         public static TileType? GetSoilOf(int grassId) => (TileType)grassId switch
         {
             TileType.DirtWithGrass => TileType.Dirt,
-            TileType.FungalGrass => TileType.Mud,
+            TileType.FungalGrass or TileType.DarkForestGrass => TileType.Mud,
             TileType.VoidGrass => TileType.VoidDirt,
             TileType.AshGrass => TileType.Ash,
             _ => null
         };
 
-        /// <summary>Whether a tile is mud or fungal grass, which also grows on the bottom of blocks.</summary>
-        public static bool IsFungal(int tileId) => (TileType)tileId is TileType.Mud or TileType.FungalGrass;
+        /// <summary>Whether a tile is mud or one of the kinds of grass on it, which also grow on the bottom of blocks.</summary>
+        public static bool CoversBottom(int tileId) => (TileType)tileId is TileType.Mud or TileType.FungalGrass or TileType.DarkForestGrass;
 
         /// <summary>Whether a tile is the soil or one of the plants of the void or the underworld, which lava does not harm.</summary>
         internal static bool IsLavaProof(int tileId) =>
@@ -66,11 +60,12 @@ namespace TileMaster.Manager
         public static bool IsGrass(int tileId) => GetSoilOf(tileId) != null;
 
         /// <summary>Whether a tile is one of the plants that grow over grass, which don't get in the way of anything.</summary>
-        public static bool IsTallGrass(int tileId) => (TileType)tileId is TileType.TallGrass or TileType.TallFungalGrass or TileType.TallVoidGrass or TileType.TallAshGrass;
+        public static bool IsTallGrass(int tileId) => (TileType)tileId is TileType.TallGrass or TileType.TallFungalGrass or TileType.TallDarkForestGrass or TileType.TallVoidGrass or TileType.TallAshGrass;
 
         private static TileType GetTallGrassOf(int grassId) => (TileType)grassId switch
         {
             TileType.FungalGrass => TileType.TallFungalGrass,
+            TileType.DarkForestGrass => TileType.TallDarkForestGrass,
             TileType.VoidGrass => TileType.TallVoidGrass,
             TileType.AshGrass => TileType.TallAshGrass,
             _ => TileType.TallGrass
@@ -96,7 +91,7 @@ namespace TileMaster.Manager
             double spreadChance = GrowthManager.GetChance(SpreadChance, ticks);
 
             // Decide everything from the state at the start of the tick, so grass moves at most one tile per tick.
-            var toGrass = new List<Tile>();
+            var toGrass = new List<(Tile Tile, TileType Grass)>();
             var toDirt = new List<Tile>();
             foreach (var tile in chunk.Tiles)
             {
@@ -106,18 +101,18 @@ namespace TileMaster.Manager
                 {
                     if (IsExposed(tile) == false || IsKilledByLava(tile)) toDirt.Add(tile);
                 }
-                else if (GetGrassOf(tile.TileId) is TileType grass &&
+                else if (IsSoil(tile.TileId) &&
                          IsExposed(tile) == true &&
-                         Touches(tile, grass) &&
+                         FindGrassAround(tile) is TileType grass &&
                          !IsKilledByLava(tile) &&
                          random.NextDouble() < spreadChance)
                 {
-                    toGrass.Add(tile);
+                    toGrass.Add((tile, grass));
                 }
             }
 
-            foreach (var tile in toGrass) SetGrass(tile, true);
-            foreach (var tile in toDirt) SetGrass(tile, false);
+            foreach (var (tile, grass) in toGrass) SetGrass(tile, grass);
+            foreach (var tile in toDirt) RemoveGrass(tile);
 
             bool changed = toGrass.Count > 0 || toDirt.Count > 0;
             changed |= GrowTallGrass(chunk, GrowthManager.GetChance(TallGrassChance, ticks));
@@ -127,11 +122,11 @@ namespace TileMaster.Manager
 
         /// <summary>Whether grass can be sown on a block: it is the bare soil of that grass, and the grass would live there.</summary>
         public bool CanSow(Tile tile, TileType grass) =>
-            GetGrassOf(tile.TileId) == grass && IsExposed(tile) == true && !IsKilledByLava(tile);
+            GetSoilOf((int)grass) == (TileType)tile.TileId && IsExposed(tile) == true && !IsKilledByLava(tile);
 
         /// <summary>
         /// Whether the tile touches air (any non-solid tile that isn't under water) on its top, left or right,
-        /// or on its bottom if fungal grass grows on it. For the grass that lava does not harm, it is as good as air.
+        /// or on its bottom if it is one of those that get grass there, see <see cref="CoversBottom"/>. For the grass that lava does not harm, it is as good as air.
         /// Null when it is covered on every side that is known but a side is in a chunk that is not loaded.
         /// </summary>
         private bool? IsExposed(Tile tile)
@@ -139,7 +134,7 @@ namespace TileMaster.Manager
             bool unknown = false;
             foreach (var (dx, dy) in Sides)
             {
-                if (dy > 0 && !IsFungal(tile.TileId)) continue;
+                if (dy > 0 && !CoversBottom(tile.TileId)) continue;
                 int x = tile.X + dx, y = tile.Y + dy;
                 if (y < 0) return true;                                        // above the map is sky
                 if (x < 0 || x >= map.TilesWide || y >= map.TilesHigh) continue; // the other borders of the map count as covered
@@ -150,18 +145,19 @@ namespace TileMaster.Manager
             return unknown ? null : false;
         }
 
-        private bool Touches(Tile tile, TileType grass)
+        /// <summary>The kind of grass that reaches a block of soil from the 8 tiles around it, or null if none of those that grow on it does.</summary>
+        private TileType? FindGrassAround(Tile soil)
         {
             for (int dy = -1; dy <= 1; dy++)
             {
                 for (int dx = -1; dx <= 1; dx++)
                 {
                     if (dx == 0 && dy == 0) continue;
-                    var neighbor = map.GetTileAt(tile.X + dx, tile.Y + dy);
-                    if (neighbor != null && neighbor.TileId == (int)grass) return true;
+                    var neighbor = map.GetTileAt(soil.X + dx, soil.Y + dy);
+                    if (neighbor != null && GetSoilOf(neighbor.TileId) == (TileType)soil.TileId) return (TileType)neighbor.TileId;
                 }
             }
-            return false;
+            return null;
         }
 
         /// <summary>Whether lava is so close to a kind of grass, or the soil for it, that it can't live there.</summary>
@@ -180,9 +176,11 @@ namespace TileMaster.Manager
             return false;
         }
 
-        /// <summary>Turns a block of dirt, mud, void dirt or ash into its grass, or back, keeping its slope.</summary>
-        internal void SetGrass(Tile tile, bool grass) =>
-            map.SetTileKeepingSlope(tile, (int)(grass ? GetGrassOf(tile.TileId) : GetSoilOf(tile.TileId)).Value);
+        /// <summary>Covers a block of soil with a grass that grows on it, keeping its slope.</summary>
+        internal void SetGrass(Tile tile, TileType grass) => map.SetTileKeepingSlope(tile, (int)grass);
+
+        /// <summary>Turns grass back into the block under it, keeping its slope.</summary>
+        internal void RemoveGrass(Tile tile) => map.SetTileKeepingSlope(tile, (int)GetSoilOf(tile.TileId).Value);
 
         /// <summary>
         /// Grows tall grass on grass tiles with air above.

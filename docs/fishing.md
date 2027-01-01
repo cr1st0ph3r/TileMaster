@@ -29,8 +29,8 @@ A fishing rod is made at the crafting table from 8 wood of any kind. There is on
 | Fish | Where |
 |---|---|
 | Carp | Any lake under the open sky, except in the void |
-| Trout | Forest |
-| Golden Carp | Forest, rare. Needs 100 tiles of water and bait with a power of 40 |
+| Trout | Forest, also the dark one |
+| Golden Carp | Forest, also the dark one, rare. Needs 100 tiles of water and bait with a power of 40 |
 | Sandfish | The oasis of the desert |
 | Icefin | Tundra forest |
 | Blind Cavefish | Any cave, except in the void |

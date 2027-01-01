@@ -342,7 +342,8 @@ namespace TileMaster.Data
                     if (summon.References.Any(m => m.IsBoss)) throw InvalidSummon("a boss can't be called.");
                 }
                 if (mob.Spawn != null && !(mob.Spawn.RoostChance >= 0 && mob.Spawn.RoostChance <= 1)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": RoostChance must be from 0 to 1.");
-                if (mob.Spawn?.RoostChance > 0 && !mob.Flies) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": only mobs that fly can have a RoostChance.");
+                if (mob.Spawn?.RoostChance > 0 && !mob.CanRoost) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": only mobs that fly or hang on a thread can have a RoostChance.");
+                if (!(mob.Regeneration >= 0)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": Regeneration can't be below 0.");
                 if (mob.WornItem != null)
                 {
                     mob.WornItemId = items.FirstOrDefault(i => i.Name == mob.WornItem)?.Id

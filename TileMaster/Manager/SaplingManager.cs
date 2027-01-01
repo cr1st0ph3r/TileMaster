@@ -20,7 +20,7 @@ namespace TileMaster.Manager
         /// <summary>Seconds until a sapling without enough room for a tree tries again.</summary>
         public const double RetryTime = 10;
 
-        // More than any tree reaches from its foot
+        // More than any tree reaches from its foot, except for the height of the giant ones
         private const int TreeReach = 16;
         private const int TreeHeight = 30;
 
@@ -89,9 +89,10 @@ namespace TileMaster.Manager
         /// <summary>Whether a whole tree fits in the loaded chunks; the rest of it would be cut off.</summary>
         private bool IsAreaLoaded(int x, int y)
         {
+            int height = map.GetTileAt(x, y + 1)?.TileId == (int)TileType.DarkForestGrass ? TreeBlueprint.MaxGiantHeight : TreeHeight;
             foreach (int column in new[] { x - TreeReach, x, x + TreeReach })
             {
-                foreach (int row in new[] { y - TreeHeight, y, y + 1 })
+                foreach (int row in new[] { y - height, y - height / 2, y, y + 1 })
                 {
                     int insideX = Math.Clamp(column, 0, map.TilesWide - 1), insideY = Math.Clamp(row, 0, map.TilesHigh - 1);
                     if (map.GetTileAt(insideX, insideY) == null) return false;

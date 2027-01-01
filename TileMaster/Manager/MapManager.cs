@@ -406,6 +406,7 @@ namespace TileMaster.Manager
             WorldDecorator.PlantDesert(map, random, reserved);
             WorldDecorator.PlantTundra(map, random, reserved);
             WorldDecorator.PlantVoid(map, random, reserved);
+            WorldDecorator.PlantDarkForest(map, random, reserved);
             WorldDecorator.PlantFungalTrees(map, random);
             WorldDecorator.PlantCrystalTrees(map, random);
             WorldDecorator.PlantAshTrees(map, random, buildings);
@@ -418,6 +419,8 @@ namespace TileMaster.Manager
             // After the slopes, where they don't grow
             reportProgress?.Invoke("Scattering plants");
             map.plants.PlantWorld(random, reserved);
+
+            map.vines.HangInWorld(random);
 
             // After the plants, which are needed more
             reportProgress?.Invoke("Scattering decorations");

@@ -27,7 +27,7 @@ namespace TileMaster.Model
         /// <summary>Whether it only appears while it rains where the player is, with or without fog. Snow doesn't count.</summary>
         public bool NeedsRain { get; set; }
 
-        /// <summary>The only part of the day in which it appears, or null for any. Critters are gone once it ends, as soon as they are off the screen.</summary>
+        /// <summary>The only part of the day in which it appears, or null for any. Critters are gone once it ends, as soon as they are off the screen. For enemies see <see cref="ReferenceMob.RetreatsAtDusk"/>.</summary>
         public SpawnTime? Time { get; set; }
 
         /// <summary>
@@ -46,7 +46,7 @@ namespace TileMaster.Model
         public int MaxOfKind { get; set; }
 
         /// <summary>
-        /// How many of them, from 0 to 1, appear hanging from a ceiling or a branch instead of flying. Only for mobs that fly. While they hang
+        /// How many of them, from 0 to 1, appear hanging from a ceiling or a branch. Only for mobs that fly, and for those that hang on a thread. While they hang
         /// they have a limit of their own, see <see cref="Manager.MobManager.MaxRoosting"/>.
         /// </summary>
         public float RoostChance { get; set; }

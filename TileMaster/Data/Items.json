@@ -2671,5 +2671,13 @@
     "IsTile": true,
     "TileId": 109,
     "UseTime": 200
+  },
+  {
+    "Id": 241,
+    "Name": "Dark Forest Grass Seed",
+    "UIIcon": "UIDarkForestGrassSeed",
+    "Description": "Use it on bare mud that touches air. The lime grass of the dark forest grows there and spreads.",
+    "Sows": "DarkForestGrass",
+    "UseTime": 200
   }
 ]

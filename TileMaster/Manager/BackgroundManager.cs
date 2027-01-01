@@ -33,6 +33,7 @@ namespace TileMaster.Manager
         private static readonly (Biome Biome, string Folder)[] LandscapeFolders =
         {
             (Biome.Forest, "Surface"),
+            (Biome.DarkForest, "Surface"),
             (Biome.TundraForest, "Tundra"),
             (Biome.Desert, "Desert"),
             (Biome.Void, "Void"),

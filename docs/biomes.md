@@ -4,7 +4,7 @@ The places of the world, each with its blocks, mobs and landscape.
 
 ## Sizes
 
-The desert, the tundra forest and the void are as many times wider and deeper as the world is wider (`WorldGenContext.GetWidthScale`), so they take the same share of the surface in every size. The desert and the tundra forest count from a small world, and the void from a medium one, the smallest with room for all of it. The fungal caves, geodes, dungeons and caverns of the underworld keep their size, and larger worlds have more of them.
+The desert, the tundra forest, the void and the dark forest are as many times wider and deeper as the world is wider (`WorldGenContext.GetWidthScale`), so they take the same share of the surface in every size. The desert and the tundra forest count from a small world, and the void and the dark forest from a medium one, the smallest with room for all of them. The fungal caves, geodes, dungeons and caverns of the underworld keep their size, and larger worlds have more of them.
 
 ## Desert
 
@@ -40,7 +40,7 @@ The evil snowman appears at the same times, but only about a third as often. It 
 
 The fungal biome is a stretch of the caves of every new world, far below the surface: at least one, and more in bigger worlds. In the middle there is a huge chamber, more than 100 tiles wide unless there is no room for it, with hills on its floor, sometimes a small lake, and ledges in mid-air (`FungalChamberPass`). Tunnels link it to at least five of the caverns around it. `FungalPass` follows them for 50 to 80 steps from its sides, and turns the stone, dirt and clay around them into mud. Worlds made before it was added have none.
 
-Fungal grass covers the mud that touches the air, also on ceilings and under blocks, where other grass doesn't grow. It grows, spreads and is scraped off like the grass of the surface, but only on mud (`GrassManager.GetGrassOf`), and it gives off green light. So do its small plants and the caps of the fungal trees.
+Fungal grass covers the mud that touches the air, also on ceilings and under blocks, where other grass doesn't grow. It grows, spreads and is scraped off like the grass of the surface, but only on mud (`GrassManager.GetSoilOf`), and it gives off green light. So do its small plants and the caps of the fungal trees.
 
 Fungal trees are giant mushrooms (`TreeShape.Mushroom`), planted when the world is made (`WorldDecorator.PlantFungalTrees`). They come down like the other trees, and each piece of stem gives 1 or 2 fungus. Fungus is also their seed: planted on flat fungal grass, it grows into a new one in the same time as a [sapling](plants.md#trees), if there is room for it. The fungal zombie, slime, bat and brute only appear here, and leave fungus too. At the crafting table, 5 fungus and 2 wood make a fungus lamp: a steady green light at full brightness, placed or in the hand like the [lantern](items-and-crafting.md#light-sources).
 
@@ -48,9 +48,43 @@ The fungal brute (id 31) is a hulk under a huge mushroom, 3 tiles wide and tall,
 
 - **Sprites**: `Tools/GenerateFungalBruteSprites.ps1` draws the brute and its glob. `Tools/GenerateFungalSprites.ps1` draws the grass slope, the plants, the fungus, also planted, its lamp and the zombie, `Tools/GenerateSlimeSprites.ps1` the slime and `Tools/GenerateCaveBatSprites.ps1` the bat. `GrassAutotile` recolors the grass and `TreeAutotile` draws the trees when the game starts.
 
+## Dark forest
+
+The dark forest is a wild version of the forest: giant trees with vines on the surface, and below it a shaft full of mud. Every new world has one, 340 to 460 tiles wide in a medium world and more in larger ones (see [sizes](#sizes)). It goes straight down for half of its depth, then narrows to a tip in the bottom half of the map (`DarkForestPass`, `DarkForest`). It is where the spawn, the desert, the tundra forest and the void leave room for it (`SurfaceRoom`). Small worlds have little, so there it is smaller and doesn't reach as deep, and one with less than 90 tiles left has none. Worlds made before it was added have none.
+
+Everything that would be dirt or stone in it is mud, also in the background, except for some patches of stone, where its ores are. Hills, caves and lakes are the same as elsewhere. Geodes, fungal caves and moss keep out of it. Dungeons do too, unless there is no room for a big one elsewhere: then one can lie in the narrow part (`DungeonSitePass`).
+
+Its lime green grass covers all mud that touches the air, also on ceilings. It follows the rules of [fungal grass](plants.md#grass), but it gives off no light, so the caves are dark. Its enemies leave its [seed](plants.md#grass-seeds).
+
+Four of every five trees are giants (`TreeShape.Giant`), over 40 tiles tall, with a trunk two tiles wide and branches on both sides. They give common wood, and a tree seed planted on this grass grows into one too, if there is room. Their branches never grow into those of another tree, so a seed planted close to one becomes a smaller tree, or waits. [Vines](plants.md#vines) hang from them everywhere. The trees are so dense that it is always 20% darker here than in the forest, day and night and in any weather (`WeatherCycle.DarkForestLight`).
+
+`BiomeFinder` tells the biome from the grass: at least 10 blocks of it around (`MinMudGrass`), on the surface and in the caves. It rains here like in the forest, whose landscape and sounds it shares.
+
+Five enemies live only here, among the common zombies, slimes and cave bats:
+
+| Enemy | Id | Where and when | Health | Attack | Defense | Speed |
+|---|---|---|---|---|---|---|
+| Moss slime | 41 | surface and caves, any time | 50 | 13 | 3 | 130 |
+| Overgrown zombie | 42 | surface at night or in the rain, caves any time | 60 | 17 | 4 | 80 |
+| Hornet | 43 | surface by day | 25 | 9 | 1 | 190 |
+| Vine spider | 44 | under leaves, branches and ceilings, in the dark | 40 | 15 | 2 | 140 |
+| Treant | 45 | surface, any time | 180 | 28 | 8 | 50 |
+
+- The **overgrown zombie** heals 3 health per second once nothing has hurt it for 4 seconds (`Mob.RegenerationDelay`), so finish what you start.
+- The **hornet** swoops like a bat, and its sting [poisons](equipment-and-combat.md#status-effects). At most two are around at once, and they leave when the night or clouds come.
+- The **vine spider** hangs still on a thread among the vines, and drops when the player walks underneath (`Ambush`). Its bite poisons too. From then on it chases on foot. Those that still hang in the morning stay there.
+- The **treant** is rare, and there is only one at a time. It is slow and attacks hardly push it. It throws logs from 5 to 22 tiles away (16 damage), and always leaves 5 to 10 wood, often with tree seeds.
+
+It has no critters nor fish of its own yet. Until then those of the forest are on its surface, and those of the plain caves below (`BiomeFinder.GetSharedLife`). The enemies of the forest, like the raincoat zombie, stay in the forest.
+
+- **Another enemy**: give it `"Biome": "DarkForest"` in its `Spawn` rule (see [Mobs](mobs.md#mobs)), and the grass seed in its `Drops`.
+- **Its own critters or fish**: to keep those of the forest out, remove the biome from `BiomeFinder.GetSharedLife`.
+- **Enemy sprites**: `Tools/GenerateDarkForestMobSprites.ps1` draws them and the icon of the poison, and `Tools/GenerateSlimeSprites.ps1` the moss slime. Run `GenerateZombieSprites.ps1` first if the zombie changes.
+- **Sprites**: `Tools/GenerateDarkForestSprites.ps1` draws the slope of the grass, its plants and the vines. `GrassAutotile` recolors the grass and `TreeAutotile` draws the trees when the game starts.
+
 ## The void
 
-The void is the most dangerous place of a new world: a dark and barren shaft of ground, 340 to 440 tiles wide in a medium world and more in larger ones (see [sizes](#sizes)), that goes from the surface down to the depths, with steep sides and a round bottom (`VoidPass`, `VoidLand`). It is where the spawn, the desert and the tundra forest leave room for it. Small worlds have little, so there it is narrower, and one with less than 110 tiles left has none. Hills, caves and lakes are the same as elsewhere, but half of its bodies of water, on the surface and in the caves, are lava instead (`VoidLakePass`). Its only metal is void ore, and it has no moss. Worlds made before it was added have none.
+The void is the most dangerous place of a new world: a dark and barren shaft of ground, 340 to 440 tiles wide in a medium world and more in larger ones (see [sizes](#sizes)), that goes from the surface down to the depths, with steep sides and a round bottom (`VoidPass`, `VoidLand`). It is where the spawn, the desert and the tundra forest leave room for it (`SurfaceRoom`). Small worlds have little, so there it is narrower, and one with less than 110 tiles left has none. Hills, caves and lakes are the same as elsewhere, but half of its bodies of water, on the surface and in the caves, are lava instead (`VoidLakePass`). Its only metal is void ore, and it has no moss. Worlds made before it was added have none.
 
 Only 20% of the light of the day gets through its sky, and it never rains (see [Weather](weather-and-liquids.md#weather)). The biome counts both on the surface and in the caves, and so does its music, which is heard instead of the sound of the caves (`SoundManager.GetAmbience`).
 
@@ -179,7 +213,7 @@ The door looks like the wall. Only a lever opens it, which is at the wall of ano
 
 ## Landscapes
 
-The forest, the tundra forest, the desert and the void each have a landscape behind the surface, in three layers: `Hills_Back`, `Hills_Middle` and `Hills_Front`. It fades into the next one when the player changes biome (`SceneryFade`), while the sky and the clouds stay the same. Caves and the sky keep the last one.
+The forest, the tundra forest, the desert and the void each have a landscape behind the surface, in three layers: `Hills_Back`, `Hills_Middle` and `Hills_Front`. The dark forest shows that of the forest. It fades into the next one when the player changes biome (`SceneryFade`), while the sky and the clouds stay the same. Caves and the sky keep the last one.
 
 - **Images**: `Tools/GenerateSurfaceBackgrounds.ps1` draws them.
 - **New landscape**: put its three images in a folder of `Content/Layers` and in `Content.mgcb`, and add the folder to `BackgroundManager.LandscapeFolders`.

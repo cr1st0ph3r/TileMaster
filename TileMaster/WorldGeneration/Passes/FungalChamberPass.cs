@@ -63,6 +63,7 @@ namespace TileMaster.WorldGeneration.Passes
                     if (!context.Contains(x, y)) continue;
                     if ((TileType)context.Tiles[x, y] is TileType.Snow or TileType.Ice or TileType.Sand or TileType.Sandstone
                         or TileType.VoidDirt or TileType.VoidStone) return false;
+                    if (context.DarkForest?.Contains(x, y) == true) return false;
                 }
             }
             return true;

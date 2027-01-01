@@ -79,6 +79,8 @@ namespace TileMaster.WorldGeneration
         public Tundra Tundra { get; set; }
         /// <summary>Null if there is no room left for one.</summary>
         public VoidLand Void { get; set; }
+        /// <summary>Null if there is no room left for one.</summary>
+        public DarkForest DarkForest { get; set; }
 
         public WorldGenContext(int seed, int width, int height, int groundLevel, int rockLevel)
         {

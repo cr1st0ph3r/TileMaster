@@ -1,7 +1,7 @@
 # Generates the icons of the seeds of each kind of grass: the same ear of grass with some loose grains, in other colors.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\GenerateGrassSeedSprites.ps1
 #
-# UI\UIGrassSeed.png, UI\UIFungalGrassSeed.png, UI\UIVoidGrassSeed.png and UI\UIAshGrassSeed.png
+# UI\UIGrassSeed.png, UI\UIFungalGrassSeed.png, UI\UIVoidGrassSeed.png, UI\UIAshGrassSeed.png and UI\UIDarkForestGrassSeed.png
 param(
     [string]$ContentDir = (Join-Path $PSScriptRoot '..\TileMaster\Content'))
 
@@ -27,6 +27,9 @@ $grasses = [ordered]@{
     AshGrass = @{
         o = New-Color 44 22 22; d = New-Color 184 58 22; n = New-Color 242 116 34; h = New-Color 255 214 110
         s = New-Color 72 62 64; l = New-Color 122 106 104 }
+    DarkForestGrass = @{
+        o = New-Color 30 50 14; d = New-Color 92 150 20; n = New-Color 148 214 36; h = New-Color 230 255 140
+        s = New-Color 74 54 36; l = New-Color 116 88 56 }
 }
 
 $seed = @(

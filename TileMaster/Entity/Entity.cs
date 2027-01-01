@@ -446,6 +446,8 @@ public int Health { get; protected set; }
 
             // The lava itself already hurts, and much more
             int damage = isInLava ? 0 : EffectRules.Sum(effect => effect.DamagePerSecond);
+            // Of what can kill, and of what stops before
+            int deadly = isInLava ? 0 : EffectRules.Sum(effect => effect.LeavesAlive ? 0 : effect.DamagePerSecond);
             if (damage == 0)
             {
                 _effectDamageTimer = EffectDamageInterval / 2f;
@@ -454,8 +456,9 @@ public int Health { get; protected set; }
             _effectDamageTimer -= dt;
             if (_effectDamageTimer > 0) return;
             _effectDamageTimer += EffectDamageInterval;
+            damage = System.Math.Max(deadly, System.Math.Min(damage, Health - 1));
             // Armor doesn't help
-            if (Health > 0) HurtByEffects(damage + Defense);
+            if (Health > 0 && damage > 0) HurtByEffects(damage + Defense);
         }
 
         /// <summary>Takes the damage of its status effects.</summary>

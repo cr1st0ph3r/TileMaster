@@ -1,12 +1,12 @@
 # Plants
 
-Everything that grows: grass, trees, moss and wild plants.
+Everything that grows: grass, trees, vines, moss and wild plants.
 
 ## Grass
 
-There are four kinds, each on its own soil, and none turns into another: common grass on dirt, [fungal grass](biomes.md#fungal-caves) on mud, void grass on [void dirt](biomes.md#the-void) and ash grass on [ash](biomes.md#the-underworld). The rules are in `GrassManager`, whose summary has them in full; `GrassAutotile` decides how a tile looks.
+There are five kinds, and none turns into another: common grass on dirt, [fungal grass](biomes.md#fungal-caves) and that of the [dark forest](biomes.md#dark-forest) on mud, void grass on [void dirt](biomes.md#the-void) and ash grass on [ash](biomes.md#the-underworld). The rules are in `GrassManager`, whose summary has them in full; `GrassAutotile` decides how a tile looks.
 
-- **Spreading**: soil turns to grass by chance when its top or a side touches air and there is grass of its kind among its 8 neighbors. Fungal grass also counts the bottom, so it covers ceilings. Grass moves at most one tile per tick.
+- **Spreading**: soil turns to grass by chance when its top or a side touches air and there is grass of its kind among its 8 neighbors. Mud gets the one of its two kinds that is there. On mud the bottom counts too, so its grass covers ceilings. Grass moves at most one tile per tick.
 - **Dying**: grass covered on all those sides, by blocks or by water, turns back to its soil. A side in a chunk that is not loaded never kills it.
 - **Lava**: kills grass close to it, and keeps it from coming back. It does nothing to void grass nor ash grass.
 - **Tall grass**: grows on full blocks of grass with air above, not on slopes, and goes away with the grass below it.
@@ -15,7 +15,7 @@ The chances and distances are `SpreadChance`, `TallGrassChance` and `LavaRange`.
 
 ### Grass seeds
 
-Each kind of grass has a seed, to bring it to soil that has none of it nearby. Used on its bare soil, or on the open tile above it, the seed turns that block into grass at once, also on a slope, and it spreads from there. The soil has to be where the grass can live by the rules above: it touches air, and there is no lava close to common and fungal grass (`GrassManager.CanSow`).
+Each kind of grass has a seed, to bring it to soil that has none of it nearby. Used on its bare soil, or on the open tile above it, the seed turns that block into grass at once, also on a slope, and it spreads from there. The soil has to be where the grass can live by the rules above: it touches air, and there is no lava close to common grass and the two kinds of mud (`GrassManager.CanSow`).
 
 The enemies of the biome of each grass leave its seed, each with a chance of 0.5% that follows the [difficulty](mobs.md#difficulty). Mining grass gives none.
 
@@ -23,21 +23,22 @@ The enemies of the biome of each grass leave its seed, each with a chance of 0.5
 |---|---|---|
 | Grass | dirt | green slime, giant slime, raincoat zombie |
 | Fungal grass | mud | fungal zombie, slime, bat and brute |
+| [Dark forest](biomes.md#dark-forest) grass | mud | moss slime, overgrown zombie, hornet, vine spider and treant |
 | Void grass | void dirt | void slime, zombie and bat |
 | Ash grass | ash | lava slime, zombie and bat |
 
-- **Sprites**: `Tools/GenerateGrassSeedSprites.ps1` draws the four icons, the same drawing with other colors.
+- **Sprites**: `Tools/GenerateGrassSeedSprites.ps1` draws the five icons, the same drawing with other colors.
 - **Seed for a new grass**: add an item with the grass in `Sows` to `Items.json` and its id to `Items`, its colors to the script, and the item to the `Drops` of the mobs of its biome.
 
 ## Plants growing
 
-`GrowthManager` gives each loaded chunk a tick of grass, moss and [wild plants](#wild-plants) every 5 seconds (`Interval`), a few chunks at a time so the game doesn't stutter. Chunks that are not loaded don't grow, but it keeps when each one last did (`WorldData.LastGrown`, in seconds played). Once loaded again, they make up for that time in up to 10 passes (`MaxCatchUpPasses`), each with the chances of several ticks, so grass and moss spread up to 10 tiles however long the player was away. Saplings, sprouts and cacti count their own time, see [trees](#trees).
+`GrowthManager` gives each loaded chunk a tick of grass, moss, [vines](#vines) and [wild plants](#wild-plants) every 5 seconds (`Interval`), a few chunks at a time so the game doesn't stutter. Chunks that are not loaded don't grow, but it keeps when each one last did (`WorldData.LastGrown`, in seconds played). Once loaded again, they make up for that time in up to 10 passes (`MaxCatchUpPasses`), each with the chances of several ticks, so grass and moss spread up to 10 tiles however long the player was away. Saplings, sprouts and cacti count their own time, see [trees](#trees).
 
 ## Trees
 
 Mining the base of a trunk, or the ground under it, brings down the whole tree; mining higher up brings down what is above. Wide trunks stand until both halves are cut. Each piece of trunk gives 1 to 3 of the [wood](blocks.md#wood) of its tree and has a 10% chance of a tree seed (see `TreeTrunk` in `Tiles.json`); leaves give nothing without [shears](#shears). `TreeFelling` decides what falls.
 
-A tree seed used on flat grass, void grass, ash grass, sand or snow becomes a sapling, which `SaplingManager` turns into a tree after 5 to 10 minutes of play (`MinGrowTime`, `MaxGrowTime`), also while the player is far away. On sand the tree is a palm, and on snow a pine covered in snow (`TreeSpecies.SnowyPine`), in [the void](biomes.md#the-void) a dead tree and on ash grass a [burning one](biomes.md#the-underworld). Fungal and [crystal trees](biomes.md#geodes) have their own seeds and ground. Without enough room it waits. Mining a sapling gives the seed back.
+A tree seed used on flat grass, the grass of the dark forest, void grass, ash grass, sand or snow becomes a sapling, which `SaplingManager` turns into a tree after 5 to 10 minutes of play (`MinGrowTime`, `MaxGrowTime`), also while the player is far away. In the [dark forest](biomes.md#dark-forest) the tree is most often a giant. On sand it is a palm, and on snow a pine covered in snow (`TreeSpecies.SnowyPine`), in [the void](biomes.md#the-void) a dead tree and on ash grass a [burning one](biomes.md#the-underworld). Fungal and [crystal trees](biomes.md#geodes) have their own seeds and ground. Without enough room it waits. Mining a sapling gives the seed back.
 
 Some of the trees on grass are ipes (`WorldDecorator.IpeChance`), of the genus Handroanthus: yellow (*H. albus*), pink (*H. heptaphyllus*), purple (*H. impetiginosus*) and white (*H. roseoalbus*). They are always in bloom. Each blossom has a 3% chance of the seed of its color, whether it is mined on its own or comes down with the tree; the trunks give ipe wood but no seeds. Ipe seeds are planted like tree seeds, but only on grass, and always grow into an ipe of the same color.
 
@@ -45,6 +46,10 @@ Now and then a leaf comes off the underside of a crown, or a petal off that of a
 
 - **Sprites**: `Tools/GenerateTreeSeedSprites.ps1` draws the seed and the sapling, and `Tools/GenerateIpeSprites.ps1` those of the ipes. `TreeAutotile` draws the trees when the game starts.
 - **New ipe color**: add its blossom and sapling to `TileType`, `Data/Tiles.json` and `ImageHelper.MapColors`, its seed to `Items` and `Data/Items.json`, and the sapling to the atlas and `Data/TileMap.json`. Then add it to `TreeSpecies.Ipes`, `TreeSpecies.IsLeaf`, `LeafManager.GetColor`, and `TreeAutotile.LeafTypes` and `GetPalette`.
+
+### Vines
+
+Vines hang from the trees of the [dark forest](biomes.md#dark-forest). They sprout under the leaves that stand over its grass, in most of the columns, and get longer over time, up to 26 tiles (`VineManager`, `SproutChance`, `GrowChance`). New worlds already have them. They stop 3 tiles above the ground (`Clearance`), and no one collides with them. Who cuts one brings down what hangs below, and it gives nothing. They also fall with their leaf, and a block can be placed right over them.
 
 ### Shears
 

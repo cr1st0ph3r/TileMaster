@@ -37,6 +37,7 @@ namespace TileMaster.Test
         [InlineData(Items.FungalGrassSeed, TileType.Mud, TileType.FungalGrass)]
         [InlineData(Items.VoidGrassSeed, TileType.VoidDirt, TileType.VoidGrass)]
         [InlineData(Items.AshGrassSeed, TileType.Ash, TileType.AshGrass)]
+        [InlineData(Items.DarkForestGrassSeed, TileType.Mud, TileType.DarkForestGrass)]
         public void Seed_TurnsItsSoilIntoGrass_WhichSpreads(Items seed, TileType soil, TileType grass)
         {
             foreach (int y in new[] { Floor, Floor - 1 })
@@ -57,14 +58,15 @@ namespace TileMaster.Test
         [Fact]
         public void Seed_OnlyGrowsOnItsOwnSoil()
         {
-            var seeds = new[] { Items.GrassSeed, Items.FungalGrassSeed, Items.VoidGrassSeed, Items.AshGrassSeed };
+            var seeds = new[] { Items.GrassSeed, Items.FungalGrassSeed, Items.VoidGrassSeed, Items.AshGrassSeed, Items.DarkForestGrassSeed };
+            var homes = new[] { TileType.Dirt, TileType.Mud, TileType.VoidDirt, TileType.Ash, TileType.Mud };
             var soils = new[] { TileType.Dirt, TileType.Mud, TileType.VoidDirt, TileType.Ash, TileType.Stone };
             for (int s = 0; s < soils.Length; s++)
             {
                 SetFloor(soils[s]);
                 for (int i = 0; i < seeds.Length; i++)
                 {
-                    if (i != s) Assert.False(Sow(seeds[i], X, Floor));
+                    if (homes[i] != soils[s]) Assert.False(Sow(seeds[i], X, Floor));
                 }
                 Assert.Equal(soils[s], Get(X, Floor));
             }
@@ -82,10 +84,12 @@ namespace TileMaster.Test
         }
 
         [Fact]
-        public void OnlyFungalGrass_IsSownOnCeilings()
+        public void OnlyTheGrassOfMud_IsSownOnCeilings()
         {
             SetFloor(TileType.Mud);
             Assert.True(Sow(Items.FungalGrassSeed, X, Floor + 1));
+            SetFloor(TileType.Mud);
+            Assert.True(Sow(Items.DarkForestGrassSeed, X, Floor + 1));
             SetFloor(TileType.Dirt);
             Assert.False(Sow(Items.GrassSeed, X, Floor + 1));
         }
@@ -95,6 +99,7 @@ namespace TileMaster.Test
         [InlineData(Items.FungalGrassSeed, TileType.Mud, false)]
         [InlineData(Items.VoidGrassSeed, TileType.VoidDirt, true)]
         [InlineData(Items.AshGrassSeed, TileType.Ash, true)]
+        [InlineData(Items.DarkForestGrassSeed, TileType.Mud, false)]
         public void Lava_OnlyStopsTheGrassItKills(Items seed, TileType soil, bool grows)
         {
             SetFloor(soil);
@@ -164,13 +169,15 @@ namespace TileMaster.Test
         {
             var mobs = DataLoader.LoadMobs(Global.ReferenceItems);
             var seeds = Global.ReferenceItems.Where(item => item.Sows != null).ToDictionary(item => item.Id);
-            Assert.Equal(4, seeds.Count);
+            Assert.Equal(5, seeds.Count);
 
             string[] Droppers(Items seed) => mobs.Where(mob => mob.Drops.Any(drop => drop.ItemId == (int)seed)).Select(mob => mob.Name).Order().ToArray();
             string[] Enemies(Biome biome) => mobs.Where(mob => mob.MobType == MobType.Enemy && mob.Spawn?.Biome == biome).Select(mob => mob.Name).Order().ToArray();
 
             Assert.Equal(new[] { "Giant Slime", "Green Slime", "Raincoat Zombie" }, Droppers(Items.GrassSeed));
             Assert.Equal(Enemies(Biome.Fungal), Droppers(Items.FungalGrassSeed));
+            Assert.Equal(5, Enemies(Biome.DarkForest).Length);
+            Assert.Equal(Enemies(Biome.DarkForest), Droppers(Items.DarkForestGrassSeed));
             Assert.Equal(Enemies(Biome.Void), Droppers(Items.VoidGrassSeed));
             Assert.Equal(Enemies(Biome.Underworld), Droppers(Items.AshGrassSeed));
             Assert.All(mobs.SelectMany(mob => mob.Drops).Where(drop => seeds.ContainsKey(drop.ItemId)), drop => Assert.Equal((0.005, 1, 1), (drop.Chance, drop.Min, drop.Max)));

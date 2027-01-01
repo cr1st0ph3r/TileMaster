@@ -38,7 +38,7 @@ namespace TileMaster.Model
         public bool LivesIn(Biome? biome, Layer layer)
         {
             if (layer < TopLayer || layer > BottomLayer) return false;
-            return Biome != null ? biome == Biome : biome is not (Entity.Enums.Biome.Void or Entity.Enums.Biome.Underworld or Entity.Enums.Biome.Dungeon);
+            return Biome != null ? biome == Biome || Map.BiomeFinder.GetSharedLife(biome, layer) == Biome : biome is not (Entity.Enums.Biome.Void or Entity.Enums.Biome.Underworld or Entity.Enums.Biome.Dungeon);
         }
     }
 }

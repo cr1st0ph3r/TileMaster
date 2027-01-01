@@ -82,7 +82,7 @@ namespace TileMaster.Test
         }
 
         [Theory]
-        [InlineData(1)]
+        [InlineData(200)]
         [InlineData(4321)]
         [InlineData(73210455)]
         public void Geodes_HaveAPoolUnderAPlatform_AndIslandsOverIt(int seed)

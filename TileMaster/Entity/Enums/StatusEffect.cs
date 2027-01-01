@@ -28,6 +28,8 @@ namespace TileMaster.Entity.Enums
         Calm = 16,
         Clarity = 17,
         /// <summary>From the hunter potion: enemies give off light.</summary>
-        Hunter = 18
+        Hunter = 18,
+        /// <summary>From stings and bites. Water doesn't help, but it never kills on its own.</summary>
+        Poisoned = 19
     }
 }

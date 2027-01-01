@@ -20,6 +20,9 @@ namespace TileMaster.Model
         /// <summary>Health lost each second. Neither armor nor having just been hit helps.</summary>
         public int DamagePerSecond { get; private init; }
 
+        /// <summary>Whether its <see cref="DamagePerSecond"/> never takes the last point of health.</summary>
+        public bool LeavesAlive { get; private init; }
+
         /// <summary>For fires: the name of the texture of the flames over who has it, see <see cref="Manager.FlameManager"/>. Null for the rest.</summary>
         public string Flames { get; private init; }
 
@@ -68,7 +71,8 @@ namespace TileMaster.Model
             [StatusEffect.Thorns] = new StatusEffectRules("UIThornsPotion") { AttackerDamage = 6 },
             [StatusEffect.Calm] = new StatusEffectRules("UICalmPotion") { SpawnRateFactor = 0.5f },
             [StatusEffect.Clarity] = new StatusEffectRules("UIClarityPotion") { ManaRegeneration = 3, MagicDamage = 3 },
-            [StatusEffect.Hunter] = new StatusEffectRules("UIHunterPotion") { RevealsEnemies = true }
+            [StatusEffect.Hunter] = new StatusEffectRules("UIHunterPotion") { RevealsEnemies = true },
+            [StatusEffect.Poisoned] = new StatusEffectRules("UIPoisoned") { IsHarmful = true, DamagePerSecond = 2, LeavesAlive = true, Tint = new Color(170, 255, 120) }
         };
 
         public static StatusEffectRules For(StatusEffect effect) => Rules[effect];

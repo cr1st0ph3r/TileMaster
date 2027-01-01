@@ -170,7 +170,7 @@ namespace TileMaster.Manager
         /// <summary>What is heard with each blow to a block, or null for those that have no sound yet.</summary>
         public static Sound? GetHitSound(int tileId) => (TileType)tileId switch
         {
-            TileType.Dirt or TileType.DirtWithGrass or TileType.Clay or TileType.Mud or TileType.FungalGrass
+            TileType.Dirt or TileType.DirtWithGrass or TileType.Clay or TileType.Mud or TileType.FungalGrass or TileType.DarkForestGrass
                 or TileType.VoidDirt or TileType.VoidGrass or TileType.Ash or TileType.AshGrass => Sound.DigDirt,
             TileType.Stone or TileType.Granite or TileType.Basalt or TileType.BasaltBrick or TileType.DungeonBrick or TileType.VoidStone or TileType.VoidGranite or TileType.Sandstone or TileType.Stalactite or TileType.Stalagmite
                 or TileType.IronOre or TileType.CopperOre or TileType.TinOre or TileType.VoidOre
@@ -331,7 +331,7 @@ namespace TileMaster.Manager
         private static bool IsCave(Layer layer) => layer == Layer.Caverns || layer == Layer.Underground;
 
         /// <summary>The place whose background is heard, or null where there is silence.</summary>
-        /// <param name="biome">The biome around the player, also in the caves. The void sounds the same at any depth, the geodes have their own background, and the fungal biome sounds like the other caves.</param>
+        /// <param name="biome">The biome around the player, also in the caves. The void sounds the same at any depth, the geodes have their own background, the fungal biome sounds like the other caves, and the dark forest like the forest.</param>
         /// <param name="isRaining">Whether it rains outside. The animals are quiet meanwhile.</param>
         public static Ambience? GetAmbience(Layer layer, Biome? biome, bool isRaining = false)
         {
@@ -341,7 +341,7 @@ namespace TileMaster.Manager
             if (isRaining && layer is (Layer.Surface or Layer.Sky)) return Ambience.Rain;
             return biome switch
             {
-                Biome.Forest => Ambience.Forest,
+                Biome.Forest or Biome.DarkForest => Ambience.Forest,
                 Biome.Desert => Ambience.Desert,
                 Biome.TundraForest => Ambience.Tundra,
                 _ => null

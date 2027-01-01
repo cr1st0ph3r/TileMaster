@@ -14,6 +14,12 @@ namespace TileMaster.Model
         /// <summary>Whether it flies, and so needs no ground to appear on.</summary>
         [JsonIgnore]
         public bool Flies => Movement == "Fly";
+        /// <summary>Whether some can appear hanging from a ceiling, see <see cref="MobSpawnRule.RoostChance"/>.</summary>
+        [JsonIgnore]
+        public bool CanRoost => Flies || HangsOnThread;
+        /// <summary>Whether it hangs on a thread, also from leaves, and drops on the player. Needs the sprite Hang.png. See <see cref="Entity.MobMovement.Ambush"/>.</summary>
+        [JsonIgnore]
+        public bool HangsOnThread => Movement == "Ambush";
         public int MoveSpeed { get; set; }
         /// <summary>Upward speed of its jumps, in pixels per second. 0 means the default of <see cref="Entity.Entity.JumpVelocity"/>.</summary>
         public int JumpVelocity { get; set; }
@@ -43,6 +49,10 @@ namespace TileMaster.Model
         public int HitboxHeight { get; set; }
         /// <summary>Whether it leaves when the sun rises, if it is on the surface layer.</summary>
         public bool RetreatsAtDawn { get; set; }
+        /// <summary>Whether it leaves when the day ends or clouds cover the sun, if it is on the surface layer. The opposite of <see cref="RetreatsAtDawn"/>.</summary>
+        public bool RetreatsAtDusk { get; set; }
+        /// <summary>Health it recovers each second while nothing hurts it, see <see cref="Entity.Mob.RegenerationDelay"/>. 0 for none.</summary>
+        public float Regeneration { get; set; }
         /// <summary>Played each time it jumps, or null for none.</summary>
         public Sound? JumpSound { get; set; }
         /// <summary>Played now and then while it is alive, or null for none.</summary>

@@ -7,14 +7,14 @@ using TileMaster.Manager;
 namespace TileMaster.Map
 {
     /// <summary>
-    /// Picks the grass texture of dirt and grass tiles, of mud and fungal grass, and of void dirt and void grass, from their neighbours (quadrant autotiling).
+    /// Picks the grass texture of dirt and grass tiles, of mud and the two kinds of grass on it, and of void dirt and void grass, from their neighbours (quadrant autotiling).
     /// </summary>
     /// <remarks>
     /// Each tile is split into four 8x8 quadrants: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left.
     /// A quadrant looks at its two orthogonal neighbours and the diagonal between them and becomes one of
     /// five pieces (<see cref="QuadrantState"/>). The four states form a key (0..624) that points to a tile
     /// composed at startup by <see cref="BuildAtlas"/>, so every combination is covered with one draw call.
-    /// Bottom edges never get grass, so the undersides of overhangs stay dirt. Only fungal grass grows there too.
+    /// Bottom edges never get grass, so the undersides of overhangs stay dirt. Only the grass on mud grows there too.
     /// Each kind of grass has the same tiles in its own colors, side by side in the atlas.
     /// </remarks>
     public static class GrassAutotile
@@ -25,9 +25,16 @@ namespace TileMaster.Map
         public const int StateCount = 5;
         public const int KeyCount = StateCount * StateCount * StateCount * StateCount;
         private const int KeysPerRow = 25;
+        private const int KeyRows = (KeyCount + KeysPerRow - 1) / KeysPerRow;
 
-        /// <summary>The soils of each kind of grass, in the order of their tiles in the atlas.</summary>
-        private static readonly TileType[] Soils = { TileType.Dirt, TileType.Mud, TileType.VoidDirt, TileType.Ash };
+        /// <summary>
+        /// The kinds of grass, in the order of their tiles in the atlas. Each goes by the soil it grows on, except the second one
+        /// of mud, which goes by its own name.
+        /// </summary>
+        private static readonly TileType[] Kinds = { TileType.Dirt, TileType.Mud, TileType.VoidDirt, TileType.Ash, TileType.DarkForestGrass };
+
+        /// <summary>How many kinds fit side by side in the atlas. The others go below.</summary>
+        private const int KindsPerRow = 4;
 
         /// <summary>
         /// Width of the composed atlas in pixels. It is wide so that it doesn't get taller than 4096 pixels, the most that
@@ -60,7 +67,7 @@ namespace TileMaster.Map
         public static bool Handles(Tile tile)
         {
             return tile != null && !tile.IsSlope &&
-                   (GrassManager.IsGrass(tile.TileId) || GrassManager.GetGrassOf(tile.TileId) != null);
+                   (GrassManager.IsGrass(tile.TileId) || GrassManager.IsSoil(tile.TileId));
         }
 
         public static int EncodeKey(QuadrantState q0, QuadrantState q1, QuadrantState q2, QuadrantState q3)
@@ -74,11 +81,28 @@ namespace TileMaster.Map
             return (QuadrantState)(key % StateCount);
         }
 
-        /// <param name="soil">The block that the grass grows on.</param>
-        public static Rectangle GetSourceRectangle(int key, TileType soil = TileType.Dirt)
+        /// <param name="kind">The block that the grass grows on, or <see cref="TileType.DarkForestGrass"/>.</param>
+        public static Rectangle GetSourceRectangle(int key, TileType kind = TileType.Dirt)
         {
             int size = Global.TileSize;
-            return new Rectangle(AtlasOriginX + (key % KeysPerRow + System.Array.IndexOf(Soils, soil) * KeysPerRow) * size, key / KeysPerRow * size, size, size);
+            int index = System.Array.IndexOf(Kinds, kind);
+            return new Rectangle(AtlasOriginX + (key % KeysPerRow + index % KindsPerRow * KeysPerRow) * size, (key / KeysPerRow + index / KindsPerRow * KeyRows) * size, size, size);
+        }
+
+        /// <summary>The kind of grass to draw on a tile. Bare mud can have a corner of any of its two next to it.</summary>
+        private static TileType GetKind(Map map, Tile tile)
+        {
+            if (tile.TileId == (int)TileType.DarkForestGrass) return TileType.DarkForestGrass;
+            if (tile.TileId == (int)TileType.Mud)
+            {
+                foreach (var side in SideA)
+                {
+                    int? next = GetTile(map, tile.X + side.X, tile.Y + side.Y)?.TileId;
+                    if (next == (int)TileType.DarkForestGrass) return TileType.DarkForestGrass;
+                    if (next == (int)TileType.FungalGrass) return TileType.Mud;
+                }
+            }
+            return GetSoil(tile);
         }
 
         /// <summary>
@@ -103,24 +127,24 @@ namespace TileMaster.Map
             var aPos = new Point(tile.X + SideA[q].X, tile.Y + SideA[q].Y);
             var bPos = new Point(tile.X + SideB[q].X, tile.Y + SideB[q].Y);
 
-            bool isFungal = IsFungal(tile);
-            bool aOpen = isGrass && IsEdgeSide(SideA[q], isFungal) && IsOpen(map, aPos.X, aPos.Y);
-            bool bOpen = isGrass && IsEdgeSide(SideB[q], isFungal) && IsOpen(map, bPos.X, bPos.Y);
+            bool coversBottom = GrassManager.CoversBottom(tile.TileId);
+            bool aOpen = isGrass && IsEdgeSide(SideA[q], coversBottom) && IsOpen(map, aPos.X, aPos.Y);
+            bool bOpen = isGrass && IsEdgeSide(SideB[q], coversBottom) && IsOpen(map, bPos.X, bPos.Y);
 
             if (aOpen && bOpen) return QuadrantState.OuterCorner;
             if (aOpen) return QuadrantState.EdgeA;
             if (bOpen) return QuadrantState.EdgeB;
 
             // Inner corner: both sides covered, diagonal open, and grass on one of the sides whose edge
-            // has to be finished. Only the top corners, unless it is fungal: the other grass never wraps around the bottom of a block.
-            if (IsEdgeSide(Diagonal[q], isFungal))
+            // has to be finished. Only the top corners, unless it is on mud: the other grass never wraps around the bottom of a block.
+            if (IsEdgeSide(Diagonal[q], coversBottom))
             {
                 var a = GetTile(map, aPos.X, aPos.Y);
                 var b = GetTile(map, bPos.X, bPos.Y);
                 bool aSolid = a == null || a.IsSolid;
                 bool bSolid = b == null || b.IsSolid;
                 if (aSolid && bSolid && IsOpen(map, tile.X + Diagonal[q].X, tile.Y + Diagonal[q].Y) &&
-                    (IsGrassBlock(a, tile) || IsGrassBlock(b, tile) || IsFungalSlope(a, q) || IsFungalSlope(b, q)))
+                    (IsGrassBlock(a, tile) || IsGrassBlock(b, tile) || IsMudGrassSlope(a, q) || IsMudGrassSlope(b, q)))
                 {
                     return QuadrantState.InnerCorner;
                 }
@@ -128,24 +152,22 @@ namespace TileMaster.Map
             return QuadrantState.None;
         }
 
-        // Grass is drawn on the top and the sides of a block, and only the fungal one on its bottom.
-        private static bool IsEdgeSide(Point offset, bool isFungal) => isFungal || offset.Y <= 0;
+        // Grass is drawn on the top and the sides of a block, and only the ones on mud on its bottom.
+        private static bool IsEdgeSide(Point offset, bool coversBottom) => coversBottom || offset.Y <= 0;
 
         /// <summary>Whether a tile is a full block of the grass that grows on, or is, the block next to it.</summary>
         private static bool IsGrassBlock(Tile tile, Tile next) =>
             tile != null && GrassManager.IsGrass(tile.TileId) && !tile.IsSlope && GetSoil(tile) == GetSoil(next);
 
         /// <summary>
-        /// Whether a tile is a slope of fungal grass facing the corner of a quadrant. The block behind the joint of two slopes
+        /// Whether a tile is a slope of one of the kinds of grass on mud facing the corner of a quadrant. The block behind the joint of two slopes
         /// continues their grass there. The rotations of slopes go clockwise from the top left, like the quadrants.
         /// </summary>
-        private static bool IsFungalSlope(Tile tile, int q) =>
-            tile != null && tile.IsSlope && tile.SlopeRotation == q && tile.TileId == (int)TileType.FungalGrass;
+        private static bool IsMudGrassSlope(Tile tile, int q) =>
+            tile != null && tile.IsSlope && tile.SlopeRotation == q && GrassManager.GetSoilOf(tile.TileId) == TileType.Mud;
 
         /// <summary>The block that a grass grows on, or the tile itself if it is one of those.</summary>
         private static TileType GetSoil(Tile tile) => GrassManager.GetSoilOf(tile.TileId) ?? (TileType)tile.TileId;
-
-        private static bool IsFungal(Tile tile) => GrassManager.IsFungal(tile.TileId);
 
         /// <summary>
         /// Whether grass can be seen on the side of a block facing this position.
@@ -186,7 +208,7 @@ namespace TileMaster.Map
                 return true;
             }
 
-            var rect = GetSourceRectangle(key, GetSoil(tile));
+            var rect = GetSourceRectangle(key, GetKind(map, tile));
             if (tile.TextureName == TextureName && tile.SourceRectangle == rect && tile.Rotation == 0f)
             {
                 return false;
@@ -242,9 +264,8 @@ namespace TileMaster.Map
         {
             int size = Global.TileSize;
             int half = size / 2;
-            int rows = (KeyCount + KeysPerRow - 1) / KeysPerRow;
             width = System.Math.Max(sourceWidth, AtlasWidth);
-            height = System.Math.Max(sourceHeight, rows * size);
+            height = System.Math.Max(sourceHeight, (Kinds.Length + KindsPerRow - 1) / KindsPerRow * KeyRows * size);
 
             var result = new Color[width * height];
             for (int y = 0; y < sourceHeight; y++)
@@ -266,9 +287,9 @@ namespace TileMaster.Map
             var inner = Piece("DirtWithGrass6");
 
             AtlasOriginX = sourceWidth;
-            foreach (var soil in Soils)
+            foreach (var kind in Kinds)
             {
-                var soilPixels = Piece(GetPlainTexture(soil));
+                var soilPixels = Piece(GetPlainTexture(GrassManager.GetSoilOf((int)kind) ?? kind));
                 for (int key = 0; key < KeyCount; key++)
                 {
                     // Source tile and clockwise quarter turns that put each piece in the top-left quadrant.
@@ -281,7 +302,7 @@ namespace TileMaster.Map
                         _ => (dirt, 0)
                     };
 
-                    var target = GetSourceRectangle(key, soil);
+                    var target = GetSourceRectangle(key, kind);
                     int ox = target.X, oy = target.Y;
                     for (int q = 0; q < 4; q++)
                     {
@@ -295,7 +316,7 @@ namespace TileMaster.Map
                                 // Only the blades turn. The clods of the soil are always lit from the top left
                                 var pixel = SampleRotated(pixels, size, x, y, turns);
                                 bool isSoil = pixel.A > 0 && pixel.G <= pixel.R;
-                                result[(oy + y) * width + ox + x] = isSoil ? soilPixels[y * size + x] : GetBladeColor(soil, pixel);
+                                result[(oy + y) * width + ox + x] = isSoil ? soilPixels[y * size + x] : GetBladeColor(kind, pixel);
                             }
                     }
                 }
@@ -303,14 +324,16 @@ namespace TileMaster.Map
             return result;
         }
 
-        /// <summary>The color that a pixel of the blades of the common grass has in the one that grows on a soil.</summary>
-        private static Color GetBladeColor(TileType soil, Color pixel)
+        /// <summary>The color that a pixel of the blades of the common grass has in another of the <see cref="Kinds"/>.</summary>
+        private static Color GetBladeColor(TileType kind, Color pixel)
         {
             if (pixel.A == 0) return pixel;
             (Color Shadow, Color Middle, Color Highlight) colors;
-            switch (soil)
+            switch (kind)
             {
                 case TileType.Mud: colors = (new Color(16, 84, 78), new Color(58, 190, 132), new Color(196, 255, 206)); break;
+                // The same as in Tools/GenerateDarkForestSprites.ps1, which draws its slope and its tall grass
+                case TileType.DarkForestGrass: colors = (new Color(44, 84, 12), new Color(132, 206, 28), new Color(222, 255, 120)); break;
                 // The same as in Tools/GenerateVoidSprites.ps1, which draws its slope and its tall grass
                 case TileType.VoidDirt: colors = (new Color(22, 12, 40), new Color(74, 44, 122), new Color(178, 122, 246)); break;
                 // The same as in Tools/GenerateUnderworldSprites.ps1

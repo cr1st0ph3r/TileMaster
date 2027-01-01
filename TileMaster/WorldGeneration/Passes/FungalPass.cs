@@ -87,7 +87,7 @@ namespace TileMaster.WorldGeneration.Passes
                 foreach (var (dx, dy) in Sides)
                 {
                     var next = (X: tile.X + dx, Y: tile.Y + dy);
-                    if (next.Y < top || !context.Contains(next.X, next.Y) || context.Tiles[next.X, next.Y] != (int)TileType.Air) continue;
+                    if (next.Y < top || !context.Contains(next.X, next.Y) || context.DarkForest?.Contains(next.X, next.Y) == true || context.Tiles[next.X, next.Y] != (int)TileType.Air) continue;
                     if (cave.TryAdd(next, steps + 1)) queue.Enqueue(next);
                 }
             }
@@ -111,6 +111,7 @@ namespace TileMaster.WorldGeneration.Passes
                         var next = (X: tile.X + dx, Y: tile.Y + dy);
                         if ((dx == 0 && dy == 0) || next.Y < top || !context.Contains(next.X, next.Y)) continue;
                         if (context.Tiles[next.X, next.Y] == (int)TileType.Air) continue;
+                        if (context.DarkForest?.Contains(next.X, next.Y) == true) continue; // its mud has another grass
 
                         float nextDistance = distance + (dx != 0 && dy != 0 ? 1.41f : 1f);
                         if (nextDistance > GetThickness(next.X, next.Y, steps, reach, seed)) continue;
@@ -143,7 +144,7 @@ namespace TileMaster.WorldGeneration.Passes
         }
 
         /// <summary>The same places where <see cref="GrassManager"/> would keep it: with air at any side, and away from lava.</summary>
-        private static bool CanGrowGrass(WorldGenContext context, int x, int y)
+        internal static bool CanGrowGrass(WorldGenContext context, int x, int y)
         {
             bool IsOpen(int openX, int openY) => context.Contains(openX, openY) &&
                 context.Tiles[openX, openY] == (int)TileType.Air && context.Water[openX, openY] == 0;

@@ -113,6 +113,10 @@
         DartTrap = 106,
         BoulderTrap = 107,
         ExplosiveTrap = 108,
-        PiercingDartTrap = 109
+        PiercingDartTrap = 109,
+        DarkForestGrass = 110,
+        TallDarkForestGrass = 111,
+        /// <summary>Hangs from the leaves of the dark forest, see <see cref="Manager.VineManager"/>.</summary>
+        Vine = 112
     }
 }

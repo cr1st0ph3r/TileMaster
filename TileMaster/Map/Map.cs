@@ -18,6 +18,7 @@ namespace TileMaster.Map
         public TileInspector tileInspector;
         public GrassManager grass;
         public MossManager moss;
+        public VineManager vines;
         public PlantManager plants;
         public GrowthManager growth;
         public WaterManager water;
@@ -94,6 +95,7 @@ namespace TileMaster.Map
             TileMgr = new TileManager();
             grass = new GrassManager(this);
             moss = new MossManager(this);
+            vines = new VineManager(this);
             plants = new PlantManager(this);
             growth = new GrowthManager(this);
             water = new WaterManager(this);
@@ -405,7 +407,7 @@ namespace TileMaster.Map
             if (tile != null && !tile.IsSolid) tile = GetTileAt(tile.X, tile.Y + 1);
             if (tile == null || !grass.CanSow(tile, sown)) return false;
 
-            grass.SetGrass(tile, true);
+            grass.SetGrass(tile, sown);
             return true;
         }
 
@@ -467,9 +469,9 @@ namespace TileMaster.Map
             for (int i = rope.Count - 1; i >= 0; i--) SetTileAsAir(rope[i]);
         }
 
-        /// <summary>Whether a block can be placed at a tile. Tall grass, decorations and water don't get in the way.</summary>
+        /// <summary>Whether a block can be placed at a tile. Tall grass, vines, decorations and water don't get in the way.</summary>
         private static bool IsOpenForBlock(Tile tile) =>
-            tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId) || DecorationKind.IsDecoration(tile.TileId) || tile.TileId == (int)TileType.Water;
+            tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId) || DecorationKind.IsDecoration(tile.TileId) || VineManager.IsVine(tile) || tile.TileId == (int)TileType.Water;
 
         /// <summary>
         /// Sets a tile at a given global ID
@@ -743,11 +745,11 @@ namespace TileMaster.Map
         }
         #endregion
 
-        /// <summary>Whether a tile is empty enough for items like torches. Tall grass and decorations don't get in the way.</summary>
+        /// <summary>Whether a tile is empty enough for items like torches. Tall grass, vines and decorations don't get in the way.</summary>
         private static bool IsOpenForAttachedItem(CollisionTile tile)
         {
             if (tile.Water > 0) return false;
-            return tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId) || DecorationKind.IsDecoration(tile.TileId);
+            return tile.TileId == (int)TileType.Air || GrassManager.IsTallGrass(tile.TileId) || DecorationKind.IsDecoration(tile.TileId) || VineManager.IsVine(tile);
         }
 
         /// <summary>Whether items like torches can hang from a tile: full blocks (not slopes) and tree trunks.</summary>
@@ -943,7 +945,7 @@ namespace TileMaster.Map
                 if (GetRequiredToolPower(master) > explosive.MiningPower) continue;
 
                 // They give what is under the grass or the moss
-                if (GrassManager.IsGrass(tile.TileId)) grass.SetGrass(tile, false);
+                if (GrassManager.IsGrass(tile.TileId)) grass.RemoveGrass(tile);
                 else if (MossManager.IsMoss(tile.TileId)) SetTileKeepingSlope(tile, (int)TileType.Stone);
 
                 var dropped = new List<Item>();
@@ -1051,7 +1053,7 @@ namespace TileMaster.Map
                 // Special Case: grass transforms to the dirt or mud under it on first action
                 if (masterTile != null && GrassManager.IsGrass(masterTile.TileId))
                 {
-                    grass.SetGrass(masterTile, false); // keeps slopes
+                    grass.RemoveGrass(masterTile); // keeps slopes
                     return droppedItems;
                 }
 
@@ -1526,6 +1528,7 @@ namespace TileMaster.Map
             saplings.OnTileChanged(tile);
             falling.OnTileChanged(tile);
             DropRopeUnder(tile);
+            vines.OnTileChanged(tile);
             if (TracksChanges && !ModifiedTiles.Contains((CollisionTile)tile))
             {
                 ModifiedTiles.Add((CollisionTile)tile);
@@ -1859,7 +1862,7 @@ namespace TileMaster.Map
         }
 
         /// <summary>
-        /// Recomputes the texture of the dirt, mud, grass, moss, stalactite and stalagmite tiles, and the edges between materials, in a rectangle of global tile coordinates (inclusive).
+        /// Recomputes the texture of the dirt, mud, grass, moss, vine, stalactite and stalagmite tiles, and the edges between materials, in a rectangle of global tile coordinates (inclusive).
         /// </summary>
         public void RefreshGrassVisuals(int minX, int minY, int maxX, int maxY)
         {
@@ -1875,6 +1878,7 @@ namespace TileMaster.Map
                     GrassAutotile.Apply(this, tile);
                     MossAutotile.Apply(this, tile);
                     SpikeAutotile.Apply(this, tile);
+                    VineManager.ApplyTexture(this, tile);
                     BlendAutotile.Apply(this, tile);
                 }
             }

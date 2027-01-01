@@ -367,7 +367,11 @@ namespace TileMaster.Test
         {
             Assert.Contains(fish, GetCatches(biome, layer));
             foreach (var other in Enum.GetValues<Biome>().Where(b => b != biome))
-                foreach (var otherLayer in Enum.GetValues<Layer>()) Assert.DoesNotContain(fish, GetCatches(other, otherLayer));
+                foreach (var otherLayer in Enum.GetValues<Layer>())
+                {
+                    // The dark forest has the fish of the forest until it gets its own
+                    if (BiomeFinder.GetSharedLife(other, otherLayer) != biome) Assert.DoesNotContain(fish, GetCatches(other, otherLayer));
+                }
         }
 
         [Fact]

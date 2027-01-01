@@ -36,6 +36,9 @@ namespace TileMaster.Map
         /// <summary>The burning trees of the underworld, which the common trees become on its ground. They share the sapling and the seeds.</summary>
         public static readonly TreeSpecies Ash = new TreeSpecies(TileType.AshTrunk, TileType.AshLeaf, TileType.Sapling);
 
+        /// <summary>The big trees of the dark forest, which the common trees become on its ground. They only have another shape, and share the rest.</summary>
+        public static readonly TreeSpecies Giant = new TreeSpecies(TileType.TreeTrunk, TileType.TreeLeaf, TileType.Sapling);
+
         /// <summary>
         /// The ipes, trees of the genus Handroanthus, which lose their leaves to bloom: H. albus (yellow),
         /// H. heptaphyllus (pink), H. impetiginosus (purple) and H. roseoalbus (white). They only grow on grass.
@@ -101,11 +104,11 @@ namespace TileMaster.Map
         public bool StandsOn(int soilId) => IsCrystal ? Geode.IsQuartz(soilId) : this == Fungal
             ? (TileType)soilId is TileType.Mud or TileType.FungalGrass
             : (TileType)soilId is TileType.Dirt or TileType.DirtWithGrass or TileType.Sand or TileType.Snow or TileType.VoidDirt or TileType.VoidGrass
-                or TileType.Ash or TileType.AshGrass;
+                or TileType.Ash or TileType.AshGrass or TileType.DarkForestGrass || (this == Giant && soilId == (int)TileType.Mud);
 
-        /// <summary>Whether the sapling can be planted on a block. Only the common trees have kinds that grow on sand, on snow, in the void and in the underworld.</summary>
+        /// <summary>Whether the sapling can be planted on a block. Only the common trees have kinds that grow on sand, on snow, in the void, in the underworld and in the dark forest.</summary>
         public bool GrowsOn(int soilId) => IsCrystal ? Geode.IsQuartz(soilId) : this == Fungal
             ? soilId == (int)TileType.FungalGrass
-            : soilId == (int)TileType.DirtWithGrass || (this == Common && (TileType)soilId is TileType.Sand or TileType.Snow or TileType.VoidGrass or TileType.AshGrass);
+            : soilId == (int)TileType.DirtWithGrass || (this == Common && (TileType)soilId is TileType.Sand or TileType.Snow or TileType.VoidGrass or TileType.AshGrass or TileType.DarkForestGrass);
     }
 }

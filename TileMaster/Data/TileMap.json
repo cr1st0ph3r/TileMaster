@@ -2136,5 +2136,49 @@
     "Name": "PiercingDartTrap1",
     "X": 4,
     "Y": 72
+  },
+  {
+    "Id": 339,
+    "Name": "DarkForestGrassSlope",
+    "X": 0,
+    "Y": 73
+  },
+  {
+    "Id": 340,
+    "Name": "TallDarkForestGrass1",
+    "X": 1,
+    "Y": 73,
+    "Alt": [ 340, 341, 342 ]
+  },
+  {
+    "Id": 341,
+    "Name": "TallDarkForestGrass2",
+    "X": 2,
+    "Y": 73
+  },
+  {
+    "Id": 342,
+    "Name": "TallDarkForestGrass3",
+    "X": 3,
+    "Y": 73
+  },
+  {
+    "Id": 343,
+    "Name": "Vine1",
+    "X": 4,
+    "Y": 73,
+    "Alt": [ 343, 344 ]
+  },
+  {
+    "Id": 344,
+    "Name": "Vine2",
+    "X": 5,
+    "Y": 73
+  },
+  {
+    "Id": 345,
+    "Name": "VineEnd1",
+    "X": 5,
+    "Y": 72
   }
 ]

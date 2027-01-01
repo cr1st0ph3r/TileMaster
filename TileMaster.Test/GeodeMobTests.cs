@@ -56,7 +56,7 @@ namespace TileMaster.Test
         [InlineData(Mobs.QuartzGuardian)]
         public void Appear_OffTheScreen_WhileThePlayerIsInAGeode(Mobs type)
         {
-            const int Seed = 4321;
+            const int Seed = 200;
             var reference = Get(type);
             var world = WorldGenerator.Generate(
                 new WorldGenContext(Seed, 48 * Global.ChunkSize, 24 * Global.ChunkSize, Global.GroundLevel, Global.RockLevel),

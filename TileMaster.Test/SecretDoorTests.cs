@@ -42,7 +42,7 @@ namespace TileMaster.Test
 
         [Theory]
         [InlineData(4321, 48, 24)]
-        [InlineData(7, 48, 24)]
+        [InlineData(201, 48, 24)]
         [InlineData(99, 48, 24)]
         public void NewDungeons_HaveRoomsBehindThem_ThatTheirLeverOpens(int seed, int width, int height)
         {

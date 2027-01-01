@@ -243,5 +243,6 @@
         Lever = 238,
         SecretDoor = 239,
         PiercingDartTrap = 240,
+        DarkForestGrassSeed = 241,
     }
 }

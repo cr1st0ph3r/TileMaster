@@ -7,14 +7,14 @@ namespace TileMaster.Test
 {
     public class TreeFellingTests
     {
-        private const int GroundY = 45;
+        private const int GroundY = 77;
         private const int X = 48;
 
         private readonly Map.Map _map = CreateMap();
 
         private static Map.Map CreateMap()
         {
-            var map = TestHelper.CreateTestMap(3, 2);
+            var map = TestHelper.CreateTestMap(3, 3);
             for (int x = 0; x < map.TilesWide; x++) map.SetTile(map.GetTileAt(x, GroundY), (int)TileType.DirtWithGrass);
             return map;
         }

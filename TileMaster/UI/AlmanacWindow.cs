@@ -269,6 +269,7 @@ namespace TileMaster.UI
         {
             Biome.Desert => "#d9b565",
             Biome.TundraForest => "#a9cfe0",
+            Biome.DarkForest => "#2f5a24",
             Biome.Fungal => "#3d4f86",
             Biome.Void => "#6a4c8c",
             Biome.Geode => "#8f6fb0",

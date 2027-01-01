@@ -69,6 +69,7 @@ namespace TileMaster.Helper
             [TileType.MudBrick] = Color.Tan,
             [TileType.Glass] = Color.PaleTurquoise,
             [TileType.FungalGrass] = Color.SpringGreen,
+            [TileType.DarkForestGrass] = Color.GreenYellow,
             [TileType.FungalTrunk] = Color.Beige,
             [TileType.FungalCap] = Color.Aquamarine,
             [TileType.BorealTrunk] = Color.DarkOliveGreen,

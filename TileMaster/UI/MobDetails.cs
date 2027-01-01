@@ -45,7 +45,10 @@ namespace TileMaster.UI
             if (mob.ImmuneToLava) stats.Add("Immune to lava and fire");
             if (mob.ImmuneToContactDamage) stats.Add("Immune to cacti");
             if (mob.DoorDamage > 0 && rules.BreaksDoors) stats.Add("Breaks doors");
+            if (mob.HangsOnThread) stats.Add("Hangs on a thread, and drops on who walks underneath");
+            if (mob.Regeneration > 0) stats.Add($"Heals {mob.Regeneration.ToString("0.#", CultureInfo.InvariantCulture)} health per second when left alone");
             if (mob.RetreatsAtDawn) stats.Add("Leaves the surface at dawn");
+            if (mob.RetreatsAtDusk) stats.Add("Leaves the surface at dusk");
             return stats;
         }
 
@@ -65,6 +68,7 @@ namespace TileMaster.UI
             string place = (spawn.Biome, spawn.Layer ?? spawn.TopLayer) switch
             {
                 (Biome.Forest, _) => "in the forest",
+                (Biome.DarkForest, _) => "in the dark forest",
                 (Biome.Desert, _) => "in the desert",
                 (Biome.TundraForest, _) => "in the tundra forest",
                 (Biome.Fungal, _) => "in fungal caves",
@@ -78,6 +82,7 @@ namespace TileMaster.UI
                 _ => "anywhere"
             };
             if (spawn.NeedsRain) return $"{place}, while it rains";
+            if (spawn.Time != null) place += spawn.Time == SpawnTime.Day ? ", by day" : ", by night";
             return spawn.MaxLight <= Dark ? $"{place}, in the dark" : place;
         }
 

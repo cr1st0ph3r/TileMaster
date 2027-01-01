@@ -36,8 +36,8 @@ namespace TileMaster.Map
         public static readonly DecorationKind[] All =
         {
             // Of the surface
-            new DecorationKind { Type = TileType.DeadWood, Grounds = new[] { TileType.DirtWithGrass }, Layers = new[] { Layer.Surface }, Chance = 0.05 },
-            new DecorationKind { Type = TileType.MossyRocks, Grounds = new[] { TileType.DirtWithGrass }, Layers = Everywhere, Chance = 0.16 },
+            new DecorationKind { Type = TileType.DeadWood, Grounds = new[] { TileType.DirtWithGrass, TileType.DarkForestGrass }, Layers = new[] { Layer.Surface }, Chance = 0.05 },
+            new DecorationKind { Type = TileType.MossyRocks, Grounds = new[] { TileType.DirtWithGrass, TileType.DarkForestGrass }, Layers = Everywhere, Chance = 0.16 },
             new DecorationKind { Type = TileType.SandstoneRocks, Grounds = new[] { TileType.Sand, TileType.Sandstone }, Layers = Everywhere, Chance = 0.1 },
             new DecorationKind { Type = TileType.IceRocks, Grounds = new[] { TileType.Snow, TileType.Ice }, Layers = Everywhere, Chance = 0.16 },
             // Of the caves

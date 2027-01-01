@@ -30,7 +30,9 @@ namespace TileMaster.Map
         /// <summary>Crooked trunk that splits into two limbs, each with a ragged crown like a flame. The shape of the trees of the underworld.</summary>
         Burning,
         /// <summary>Straight trunk with a tall pointed crystal on top, and smaller ones on side branches. The shape of the trees of the geodes.</summary>
-        Crystal
+        Crystal,
+        /// <summary>Two tiles wide and very tall trunk, with crowns on both sides at several heights. The shape of most trees of the dark forest.</summary>
+        Giant
     }
 
     /// <summary>
@@ -45,6 +47,12 @@ namespace TileMaster.Map
     {
         /// <summary>Rows above the ground kept free of leaves, so the trunk and a player (3 tiles tall) next to it stay visible.</summary>
         public const int Clearance = 4;
+
+        /// <summary>The most rows a giant tree takes above the ground.</summary>
+        public const int MaxGiantHeight = 56;
+
+        /// <summary>Rows of the trunk of a giant tree below its first branch.</summary>
+        private const int GiantFoot = 9;
 
         private readonly Random random;
         private readonly HashSet<Point> wood = new HashSet<Point>();
@@ -82,6 +90,7 @@ namespace TileMaster.Map
                 case TreeShape.Dead: tree.BuildDead(); break;
                 case TreeShape.Burning: tree.BuildBurning(); break;
                 case TreeShape.Crystal: tree.BuildCrystal(); break;
+                case TreeShape.Giant: tree.BuildGiant(); break;
                 default: tree.BuildOak(); break;
             }
             tree.TidyLeaves();
@@ -154,6 +163,29 @@ namespace TileMaster.Map
 
             Crown(right, Range(4.0, 5.2), Range(3.0, 3.8));
             Crown(left, Range(4.2, 5.4), Range(3.2, 4.0));
+        }
+
+        private void BuildGiant()
+        {
+            TrunkWidth = 2;
+            int height = random.Next(33, 41);
+            int thick = height - random.Next(1, 3); // the second column stops a bit below the top
+            for (int y = 0; y > -height; y--) wood.Add(new Point(0, y));
+            for (int y = 0; y > -thick; y--) wood.Add(new Point(1, y));
+
+            var left = Limb(new Point(0, 1 - height), -random.Next(4, 7), random.Next(4, 7));
+            var right = Limb(new Point(1, 1 - thick), random.Next(4, 7), random.Next(4, 7));
+
+            // Limbs all along the trunk, the lowest ones the longest, which leave the foot bare so that one can see and walk below
+            int side = RandomSide();
+            for (int at = GiantFoot + random.Next(0, 3); at < thick - 4; at += random.Next(3, 5))
+            {
+                Branch(at, side, random.Next(5, 9) - at / 15, random.Next(1, 4), Range(3.2, 4.4), Range(2.2, 3.0));
+                side = -side;
+            }
+
+            Crown(right, Range(5.4, 7.0), Range(4.2, 5.4));
+            Crown(left, Range(5.4, 7.0), Range(4.2, 5.4));
         }
 
         private void BuildUmbrella()

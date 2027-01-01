@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace TileMaster.Manager
 {
     /// <summary>
-    /// Decides when the grass, the moss and the wild plants of each chunk grow. Loaded chunks take turns, because all of them at once take long
+    /// Decides when the grass, the moss, the wild plants and the vines of each chunk grow. Loaded chunks take turns, because all of them at once take long
     /// enough to be seen as a stutter. Those that are not loaded don't grow, but make up for the time once they are back.
     /// Only the time that is played counts, like for the saplings.
     /// </summary>
@@ -92,6 +92,7 @@ namespace TileMaster.Manager
             map.grass.GrowGrass(chunkId, ticks);
             map.moss.GrowMoss(chunkId, ticks);
             map.plants.GrowPlants(chunkId, ticks);
+            map.vines.GrowVines(chunkId, ticks);
         }
 
         /// <summary>Must be called after a chunk is put in the map.</summary>

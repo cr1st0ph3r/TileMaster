@@ -73,6 +73,9 @@ namespace TileMaster.Entity
 
         public bool RetreatsAtDawn { get; private set; }
 
+        /// <summary>See <see cref="ReferenceMob.RetreatsAtDusk"/>.</summary>
+        public bool RetreatsAtDusk { get; private set; }
+
         /// <summary>See <see cref="ReferenceMob.DoorDamage"/>.</summary>
         public int DoorDamage { get; private set; }
 
@@ -181,8 +184,20 @@ namespace TileMaster.Entity
         /// <summary>Whether the mob is leaving the screen instead of chasing. Kept by <see cref="MobManager"/>.</summary>
         public bool IsRetreating { get; set; }
 
-        /// <summary>Whether it hangs still from a ceiling, see <see cref="Fly.Roost"/>.</summary>
-        public bool IsRoosting => Movement is Fly { IsRoosting: true };
+        /// <summary>Whether it hangs still from a ceiling, see <see cref="Fly.Roost"/>, or on a thread, see <see cref="Ambush.Hang"/>.</summary>
+        public bool IsRoosting => Movement is Fly { IsRoosting: true } or Ambush { IsHanging: true };
+
+        /// <summary>Seconds without losing health after which its <see cref="Regeneration"/> starts.</summary>
+        public const float RegenerationDelay = 4f;
+
+        /// <summary>See <see cref="ReferenceMob.Regeneration"/>.</summary>
+        public float Regeneration { get; private set; }
+        private float _timeUnhurt;
+        // The part of a point of health it has already recovered
+        private float _recovered;
+
+        private static readonly Color ThreadColor = new Color(226, 232, 214) * 0.7f;
+        private static Texture2D _pixel;
 
         /// <summary>Seconds since the mob was last on screen. Kept by <see cref="MobManager"/>.</summary>
         public float OffScreenTime { get; set; }
@@ -226,6 +241,8 @@ namespace TileMaster.Entity
             ReferenceId = reference.Id;
             Family = reference.Family;
             RetreatsAtDawn = reference.RetreatsAtDawn;
+            RetreatsAtDusk = reference.RetreatsAtDusk;
+            Regeneration = reference.Regeneration;
             DoorDamage = reference.DoorDamage;
             Drops = reference.Drops;
             HitDebuff = reference.HitDebuff;
@@ -275,6 +292,7 @@ namespace TileMaster.Entity
                 "Fly" => new Fly(),
                 "Flutter" => new Flutter(),
                 "Snail" => new Snail(),
+                "Ambush" => new Ambush(),
                 // Critters turn around at a wall
                 _ => new Walk { CanJump = MobType != MobType.Critter },
             };
@@ -296,6 +314,11 @@ namespace TileMaster.Entity
             if (reference.DamageFrames > 0)
             {
                 _animations.Add("Damage", new Animation(content.Load<Texture2D>($"Entities/{reference.Name}/Damage"), reference.DamageFrames, isLooping: false));
+            }
+
+            if (Movement is Ambush)
+            {
+                _animations.Add("Hang", new Animation(content.Load<Texture2D>($"Entities/{reference.Name}/Hang"), 1));
             }
 
             if (Throw != null)
@@ -341,10 +364,26 @@ namespace TileMaster.Entity
             UpdateHeldLight(map);
             UpdateEffects((float)gameTime.ElapsedGameTime.TotalSeconds, map);
             HurtByTiles(gameTime, map);
+            Recover((float)gameTime.ElapsedGameTime.TotalSeconds);
             UpdateIdleSound(gameTime);
             // It may still slide while it throws to the other side
             if (velocity.X != 0 && !IsThrowing && Action == MobAction.None) _facingLeft = velocity.X < 0;
             if (_animationManager != null) UpdateAnimation(gameTime);
+        }
+
+        /// <summary>Gives it back health, if it is one that does and nothing hurt it for a while.</summary>
+        private void Recover(float dt)
+        {
+            _timeUnhurt += dt;
+            if (Regeneration <= 0 || Health <= 0 || Health >= MaxHealth || _timeUnhurt < RegenerationDelay)
+            {
+                _recovered = 0f;
+                return;
+            }
+            _recovered += Regeneration * dt;
+            int points = (int)_recovered;
+            _recovered -= points;
+            Health = Math.Min(MaxHealth, Health + points);
         }
 
         /// <summary>Leaves the ground, with the sound of its jumps.</summary>
@@ -474,6 +513,10 @@ namespace TileMaster.Entity
             {
                 _animationManager.Play(_animations["Throw"]);
             }
+            else if (Movement is Ambush { IsHanging: true })
+            {
+                _animationManager.Play(_animations["Hang"]);
+            }
             else
             {
                 // Mobs that hop still slide a bit after landing, but only the air counts as moving
@@ -497,6 +540,7 @@ namespace TileMaster.Entity
         public override void Draw(SpriteBatch spriteBatch, Color light)
         {
             light = ApplyTint(light);
+            DrawThread(spriteBatch, light);
             // Behind the body, so the hand covers the handle
             DrawHeldItem(spriteBatch, light);
             base.Draw(spriteBatch, light);
@@ -505,6 +549,20 @@ namespace TileMaster.Entity
             // They burn, also in the dark
             _animationManager.DrawOverlay(spriteBatch, _eyes, Color.White, CanFlip && IsFacingLeft ? SpriteEffects.FlipHorizontally : SpriteEffects.None, DrawOffset,
                 _eyeFrames.GetValueOrDefault(_animationManager.CurrentAnimation));
+        }
+
+        private void DrawThread(SpriteBatch spriteBatch, Color light)
+        {
+            if (Movement is not Ambush { IsHanging: true } ambush) return;
+
+            if (_pixel == null)
+            {
+                _pixel = new Texture2D(spriteBatch.GraphicsDevice, 1, 1);
+                _pixel.SetData(new[] { Color.White });
+            }
+            int top = (int)ambush.Anchor.Y;
+            var thread = new Rectangle((int)ambush.Anchor.X, top, 1, Math.Max(0, GetRectangle().Top + 2 - top));
+            spriteBatch.Draw(_pixel, thread, new Color(ThreadColor.ToVector4() * light.ToVector4()));
         }
 
         private void DrawHeldItem(SpriteBatch spriteBatch, Color light)
@@ -539,6 +597,7 @@ namespace TileMaster.Entity
         {
             base.TakeDamage(damage, knockback);
             _damageTimer = DamageAnimationDuration;
+            _timeUnhurt = 0f;
             if ((Health <= 0 ? _deathSound ?? _hurtSound : _hurtSound) is Sound sound) SoundMade?.Invoke(this, sound);
         }
     }

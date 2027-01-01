@@ -447,3 +447,9 @@
 			Add a slider to the debug window that keeps up to 500 enemies around you, to test how the game runs with many of them.
 			Add piercing dart traps, made at the anvil. Their darts go through a whole row of enemies, for half the damage.
 			While you have less than half of your health, defeated enemies sometimes leave a heart that heals 20 health. It flies to you from further away than items, and is used at once. The same goes for mana, with a blue star.
+			Add the dark forest to new worlds: trees of over 40 tiles, full of long vines, that keep out some of the light, and below them a deep shaft of mud, covered in lime green grass that gives no light.
+			Tree seeds planted on the grass of the dark forest most often grow into giant trees. Vines sprout from the leaves over time.
+			Add five enemies to the dark forest. Moss slimes and overgrown zombies, which heal when you leave them alone, hornets by day, vine spiders, and now and then a treant that throws logs. Look up before you walk under the vines.
+			Add poison, from hornets and vine spiders: 2 health per second for 5 seconds, but it never kills on its own.
+			Add dark forest grass seeds, which the enemies of the dark forest rarely leave. Sow them on bare mud.
+			Raincoat zombies stay out of the dark forest.

@@ -42,6 +42,11 @@
         FrostMoth = 37,
         CaveCricket = 38,
         FungusBeetle = 39,
-        VoidMoth = 40
+        VoidMoth = 40,
+        MossSlime = 41,
+        OvergrownZombie = 42,
+        Hornet = 43,
+        VineSpider = 44,
+        Treant = 45
     }
 }

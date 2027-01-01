@@ -48,7 +48,8 @@ namespace TileMaster.WorldGeneration.Passes
             {
                 for (int nearY = y - Seal; nearY <= y + Seal; nearY++)
                 {
-                    if (!context.IsGround(nearX, nearY) ||
+                    // Most of the dark forest is mud, where it doesn't grow either
+                    if (!context.IsGround(nearX, nearY) || context.DarkForest?.Contains(nearX, nearY) == true ||
                         (TileType)context.Tiles[nearX, nearY] is TileType.Air or TileType.Snow or TileType.Ice or TileType.FungalGrass
                             or TileType.VoidDirt or TileType.VoidStone or TileType.VoidGranite or TileType.VoidOre
                             or TileType.Ash or TileType.Basalt or TileType.AshGrass

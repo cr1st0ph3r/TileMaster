@@ -15,6 +15,8 @@ namespace TileMaster.Entity.Enums
         /// <summary>The caverns of ash and fire at the very bottom of the world. Not the same as <see cref="Layer.Underworld"/>, which is all of the depths.</summary>
         Underworld = 6,
         /// <summary>The sealed rooms of dungeon brick in the rock. Only underground.</summary>
-        Dungeon = 7
+        Dungeon = 7,
+        /// <summary>A forest of big trees over ground of mud. On the surface and underground, like the void.</summary>
+        DarkForest = 8
     }
 }

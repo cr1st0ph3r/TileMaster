@@ -176,7 +176,7 @@ namespace TileMaster.Manager
         /// <summary>Adds a mob with its top-left corner at a position in world pixels.</summary>
         /// <param name="holdsItem">Whether it carries its <see cref="ReferenceMob.HeldItem"/>, or null to leave it to chance.</param>
         /// <param name="level">See <see cref="PickLevel"/>.</param>
-        /// <param name="roosts">Whether it hangs from the block or branch above, see <see cref="Fly.Roost"/>. Only for mobs that fly.</param>
+        /// <param name="roosts">Whether it hangs from the block or branch above, see <see cref="Fly.Roost"/>, or on a thread, see <see cref="Ambush.Hang"/>. Only for mobs that do so.</param>
         public Mob Spawn(ReferenceMob reference, Vector2 position, bool? holdsItem = null, int level = 1, bool roosts = false)
         {
             // Up to the wood, which is thinner than its tile
@@ -185,6 +185,7 @@ namespace TileMaster.Manager
             var mob = new Mob();
             mob.Load(content, position, reference, level);
             if (roosts && mob.Movement is Fly fly) fly.Roost();
+            if (roosts && mob.Movement is Ambush ambush) ambush.Hang(mob);
             mob.SoundMade += (source, sound) => SoundMade?.Invoke(source, sound);
             mob.Damaged += (source, damage) => MobDamaged?.Invoke(source, damage);
             if (reference.HeldItem != null && (holdsItem ?? random.NextDouble() < reference.HeldItem.Chance))
@@ -509,7 +510,7 @@ namespace TileMaster.Manager
 
         /// <summary>
         /// At sunrise, or when the sky clears during the day, sends the mobs of the surface layer that fear the day towards the closest side of the screen.
-        /// Those still around at sunset, or when clouds come, go back to chasing the player. Those that hang from a ceiling stay in its shade,
+        /// Those still around at sunset, or when clouds come, go back to chasing the player, and those of the day leave instead. Those that hang from a ceiling stay in its shade,
         /// but a branch gives none, so those that hang from one also leave.
         /// </summary>
         private void UpdateRetreats(bool isDaylight, Rectangle visibleArea)
@@ -518,7 +519,7 @@ namespace TileMaster.Manager
             {
                 Rectangle bounds = mob.GetRectangle();
                 bool isInShade = mob.IsRoosting && Fly.GetPerch(mob, map)?.IsOccupied != false;
-                mob.IsRetreating = isDaylight && mob.RetreatsAtDawn && !isInShade
+                mob.IsRetreating = (isDaylight ? mob.RetreatsAtDawn : mob.RetreatsAtDusk) && !isInShade
                     && map.GetLayer((bounds.Bottom - 1) / Global.TileSize) == Layer.Surface;
                 if (!mob.IsRetreating) continue;
                 (mob.Movement as Fly)?.Wake();
@@ -797,7 +798,8 @@ namespace TileMaster.Manager
                 int y = random.Next(spawnArea.Top, spawnArea.Bottom) / tileSize;
                 if (roosts)
                 {
-                    while (y * tileSize > spawnArea.Top && map.GetTileAt(x, y - 1)?.IsOccupied == false && !TreeAutotile.IsHorizontalBranch(map, x, y - 1)) y--;
+                    while (y * tileSize > spawnArea.Top && map.GetTileAt(x, y - 1)?.IsOccupied == false && !TreeAutotile.IsHorizontalBranch(map, x, y - 1)
+                        && !(reference.HangsOnThread && IsUnderLeaves(x, y))) y--;
                 }
                 else if (!reference.Flies)
                 {
@@ -810,10 +812,13 @@ namespace TileMaster.Manager
                 if (reference.Spawn.Layer is Layer layer && map.GetLayer(y) != layer) continue;
                 if (reference.Spawn.TopLayer is Layer topLayer && map.GetLayer(y) < topLayer) continue;
 
-                bool fits = roosts ? CanRoostAt(bounds, reference.Spawn.MaxLight)
+                bool fits = roosts ? CanRoostAt(bounds, reference.Spawn.MaxLight, reference.HangsOnThread)
                     : reference.Flies ? IsFreeAndDark(bounds, reference.Spawn.MaxLight)
                     : CanSpawnAt(bounds, reference.Spawn.MaxLight);
-                if (fits && IsAtHome(reference, x, y))
+                // High up in a tree or in a tall cave there may be nothing around that tells of the biome, but there is on the ground
+                int home = y;
+                if (fits && roosts && reference.HangsOnThread && !TryFindGroundBelow(x, y, Ambush.NoticeDepth, out home)) continue;
+                if (fits && IsAtHome(reference, x, home))
                 {
                     position = new Vector2(bounds.X, bounds.Y);
                     return true;
@@ -822,7 +827,7 @@ namespace TileMaster.Manager
             return false;
         }
 
-        /// <summary>Whether a mob belongs to the biome of a tile, or to that of the player if its rule says so. Those without a biome belong everywhere but in the void, the underworld and the dungeon, which only have their own.</summary>
+        /// <summary>Whether a mob belongs to the biome of a tile, or to that of the player if its rule says so. Those without a biome belong everywhere but in the void, the underworld and the dungeon, which only have their own. Critters also live where <see cref="Map.BiomeFinder.GetSharedLife"/> says, enemies don't.</summary>
         private bool IsAtHome(ReferenceMob reference, int x, int y)
         {
             if (reference.Spawn.UsesPlayerBiome && player != null)
@@ -831,7 +836,7 @@ namespace TileMaster.Manager
                 (x, y) = ((int)place.X / Global.TileSize, (int)place.Y / Global.TileSize);
             }
             var biome = Map.BiomeFinder.GetBiome(map, x, y);
-            return reference.Spawn.Biome is Biome home ? biome == home : biome is not (Biome.Void or Biome.Underworld or Biome.Dungeon);
+            return reference.Spawn.Biome is Biome home ? biome == home || reference.MobType == MobType.Critter && Map.BiomeFinder.GetSharedLife(biome, map.GetLayer(y)) == home : biome is not (Biome.Void or Biome.Underworld or Biome.Dungeon);
         }
 
         /// <summary>Whether a mob fits in <paramref name="bounds"/> (world pixels), standing on a block, out of the water and of cacti, and in the dark.</summary>
@@ -842,16 +847,36 @@ namespace TileMaster.Manager
         }
 
         /// <summary>Whether a mob fits in <paramref name="bounds"/> (world pixels), hanging from a flat block with nothing else on it, like a stalactite, or from a horizontal branch, and in the dark.</summary>
-        public bool CanRoostAt(Rectangle bounds, float maxLight)
+        /// <param name="onThread">For those that hang on a thread: the lowest leaves of a tree are enough, and vines are not in the way.</param>
+        public bool CanRoostAt(Rectangle bounds, float maxLight, bool onThread = false)
         {
             int row = bounds.Top / Global.TileSize;
             for (int x = bounds.Left / Global.TileSize; x <= (bounds.Right - 1) / Global.TileSize; x++)
             {
                 var ceiling = map.GetTileAt(x, row - 1);
-                bool canHold = ceiling != null && (ceiling.IsOccupied && !ceiling.IsSlope || TreeAutotile.IsHorizontalBranch(map, x, row - 1));
-                if (!canHold || map.GetTileAt(x, row)?.TileId != (int)TileType.Air) return false;
+                bool canHold = ceiling != null && (ceiling.IsOccupied && !ceiling.IsSlope || TreeAutotile.IsHorizontalBranch(map, x, row - 1)
+                    || onThread && IsUnderLeaves(x, row));
+                var place = map.GetTileAt(x, row);
+                if (!canHold || !(onThread ? IsAirOrVine(place) : place?.TileId == (int)TileType.Air)) return false;
             }
             return IsFreeAndDark(bounds, maxLight);
+        }
+
+        private bool IsUnderLeaves(int x, int y) => IsAirOrVine(map.GetTileAt(x, y)) && TreeSpecies.IsLeaf(map.GetTileAt(x, y - 1)?.TileId);
+
+        private static bool IsAirOrVine(Tile tile) => tile != null && (tile.TileId == (int)TileType.Air || VineManager.IsVine(tile));
+
+        /// <param name="ground">The row right above the first block below a place.</param>
+        /// <returns>False if there is none within some tiles, or its chunk is not loaded.</returns>
+        private bool TryFindGroundBelow(int x, int y, int maxTiles, out int ground)
+        {
+            for (ground = y; ground <= y + maxTiles; ground++)
+            {
+                var below = map.GetTileAt(x, ground + 1);
+                if (below == null) return false;
+                if (below.IsOccupied) return true;
+            }
+            return false;
         }
 
         private bool IsFreeAndDark(Rectangle bounds, float maxLight)

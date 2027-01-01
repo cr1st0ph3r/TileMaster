@@ -376,6 +376,20 @@ namespace TileMaster.Map
         }
 
         /// <summary>
+        /// Covers the grass of the dark forest with a dense wood of big trees. Their vines come with <see cref="Manager.VineManager.HangInWorld"/>.
+        /// Must be called at the same time as <see cref="PlantTrees"/>.
+        /// </summary>
+        /// <param name="reserved">Columns to leave alone, see <see cref="StructureGenerator.GetReservedColumns"/>.</param>
+        public static void PlantDarkForest(Map map, Random random, bool[] reserved = null)
+        {
+            for (int x = random.Next(5, 15); x < map.TilesWide; x++)
+            {
+                if (!CanPlantTree(map, x, out int groundY, TileType.DarkForestGrass, reserved)) continue;
+                if (FeatureGenerator.PlantTree(map, x, groundY - 1, random)) x += random.Next(6, 12);
+            }
+        }
+
+        /// <summary>
         /// Turns one-tile steps of the surface into slopes. Smooth stretches alternate with others that keep
         /// their blocky steps, except sand, snow, clay and mud, which are always smooth. Higher steps always stay as cliffs.
         /// Must be called after planting the trees and before the map is saved.
@@ -580,6 +594,7 @@ namespace TileMaster.Map
                        // They are made of stone, and would be in the way of the fungal trees
                        tile.TileId != (int)TileType.Mud &&
                        tile.TileId != (int)TileType.FungalGrass &&
+                       tile.TileId != (int)TileType.DarkForestGrass &&
                        // Nor do stones of another color belong in the geodes, the void and the underworld
                        !WorldGeneration.Geode.IsQuartz(tile.TileId) &&
                        (TileType)tile.TileId is not (TileType.VoidDirt or TileType.VoidStone or TileType.VoidGranite or TileType.VoidOre or TileType.VoidGrass
