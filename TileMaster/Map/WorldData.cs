@@ -17,6 +17,11 @@
         /// <summary>See <see cref="Manager.WeatherCycle.TimeLeft"/>.</summary>
         public float WeatherTimeLeft { get; set; }
 
+        /// <summary>See <see cref="Manager.WorldEventManager.Current"/>. Older saves without it have none.</summary>
+        public Entity.Enums.WorldEvent Event { get; set; }
+        /// <summary>See <see cref="Manager.WorldEventManager.Planned"/>. Older saves without it have none.</summary>
+        public Entity.Enums.WorldEvent PlannedEvent { get; set; }
+
         /// <summary>See <see cref="Manager.SaplingManager.TimeLeft"/>. Older saves don't have it.</summary>
         public System.Collections.Generic.Dictionary<int, double> Saplings { get; set; } = new System.Collections.Generic.Dictionary<int, double>();
 

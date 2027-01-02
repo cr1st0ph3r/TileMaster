@@ -39,11 +39,11 @@ namespace TileMaster.Manager
             (Biome.Void, "Void"),
         };
 
-        public void Load(ContentManager Content, GraphicsDevice graphicsDevice, Player player, DayNightCycle dayNight, WeatherCycle weather)
+        public void Load(ContentManager Content, GraphicsDevice graphicsDevice, Player player, DayNightCycle dayNight, WeatherCycle weather, WorldEventManager events = null)
         {
             _player = player;
             _weather = weather;
-            _sky = new SkyRenderer(graphicsDevice, dayNight, weather);
+            _sky = new SkyRenderer(graphicsDevice, dayNight, weather, events);
             Backgrounds = new Dictionary<Layer, List<ScrollingBackground>>();
 
             // 1. Surface Layer (Detailed)

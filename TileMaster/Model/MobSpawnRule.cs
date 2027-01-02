@@ -30,6 +30,9 @@ namespace TileMaster.Model
         /// <summary>The only part of the day in which it appears, or null for any. Critters are gone once it ends, as soon as they are off the screen. For enemies see <see cref="ReferenceMob.RetreatsAtDusk"/>.</summary>
         public SpawnTime? Time { get; set; }
 
+        /// <summary>The only event of the world during which it appears, or null for any time. Those that should go when it ends need <see cref="ReferenceMob.RetreatsAtDawn"/>.</summary>
+        public WorldEvent? Event { get; set; }
+
         /// <summary>
         /// Whether <see cref="Biome"/> is about the place where the player is, instead of the one where the mob appears. For biomes
         /// that are hardly bigger than the screen.

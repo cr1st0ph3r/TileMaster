@@ -74,6 +74,8 @@ The rings are accessories, so up to three can be worn at once, also several of t
 | Evil snowmen | Resilience |
 | Fungal brutes (1%) | Resilience |
 | The quartz guardian (1%) | Might, Resilience |
+| The witch (1%) | Vigor |
+| The stitched monster (1%) | Might, Vigor |
 
 The ring of the guardian can't be made. It only comes from the quartz guardian, with a chance of 2%.
 
@@ -271,6 +273,7 @@ Potions are brewed at the alchemy table from [wild plants](plants.md#wild-plants
 | Hunter | 2 paleroot, 1 [firefly](fishing.md#fishing) | Enemies glow red for 3 minutes, also in the dark. Critters don't |
 | Wanderlust | 2 paleroot, 1 amethyst | Takes the player to a [random place](#teleporting) of the world |
 | Return | 2 sunpetal, 1 quartz | Takes the player back to the [spawn point](#teleporting) |
+| Nightmare | 2 paleroot, 3 [nightmare essence](events.md#nightmare-essence) | Brings a [nightmare](events.md#nightmare) at the next dusk |
 | Greater healing | 1 emberbloom, 2 sunpetal | +80 health. Needs level 8 |
 | Lava ward | 2 emberbloom, 1 paleroot | Lava does nothing for 30 seconds. Needs level 10 |
 
@@ -280,7 +283,7 @@ Brewing gives experience in [alchemy](progression.md#secondary-skills), whose sk
 
 The potions made with [fish](fishing.md#what-fish-are-good-for) are the angler, thorns, calm and clarity potions. Meals work the same way.
 
-- **New potion**: add it to `Items` and `Items.json` with a `Potion`, like `{ "Heals": 40 }`, `{ "Mana": 50 }` or `{ "Effect": "Swiftness", "Seconds": 120 }` or `{ "Teleports": "Random" }`, and its recipe to `Recipes.json`, with an `Experience` if it should teach more than 20.
+- **New potion**: add it to `Items` and `Items.json` with a `Potion`, like `{ "Heals": 40 }`, `{ "Mana": 50 }` or `{ "Effect": "Swiftness", "Seconds": 120 }` or `{ "Teleports": "Random" }` or `{ "Brings": "Nightmare" }`, and its recipe to `Recipes.json`, with an `Experience` if it should teach more than 20.
 - **Sprites**: `Tools/GeneratePotionSprites.ps1` draws the potions, the bottle, the alchemy table and the icon of the cooldown.
 
 ### Teleporting
@@ -302,6 +305,8 @@ Status effects help or hinder the player for a while. They are shown above the h
 - **Burning**: who has it, the player or a mob, is covered in flames that give light, and loses 4 health per second. Armor doesn't help, but unlike a hit it doesn't stop other hits from hurting. [Lava](weather-and-liquids.md#lava) always gives it, for as long as it is touched and 3 seconds more; while in it, only the lava itself hurts. Fire arrows and the fire tome give it to mobs. It goes out, and can't start, when the middle of the body is under water or while rain falls on the body: a roof or a wall behind keeps the rain off, and snow doesn't count. Lava still hurts in the rain, and the lava ward potion keeps lava from giving it. `FlameManager` draws the flames, which fade in and out at random places of the body, more of them on larger ones, and `Tools/GenerateBurningSprites.ps1` their sprites and the icon.
 - **Void flames**: the same as burning, but purple, and they take 8 health per second. Water and rain put them out too. Void arrows give them to mobs. Who also burns loses health to both.
 - **Poisoned**: loses 2 health per second, whatever the armor, but never the last point of health (`LeavesAlive`), and turns green. Water doesn't help. The [hornets and the vine spiders](biomes.md#dark-forest) give it to the player for 5 seconds with each hit. `Tools/GenerateDarkForestMobSprites.ps1` draws its icon.
+- **Shocked**: walks at 40% of the speed, jumps half as high and turns pale blue. The [stitched monster](events.md#stitched-monster) gives it. Who is wet, in water or in the rain, always gets it, whatever the chance (`IsElectric`).
+- **Dreamless**: no enemies appear. From being near a [dreamcatcher](events.md#nightmare-essence).
 - **Swiftness, Ironskin, Glow, Spelunker, Hunter and Lava ward**: from [potions](#potions).
 - **Well fed, Hearty and Feasted**: from [meals](fishing.md#what-fish-are-good-for), only one at a time. **Angling, Thorns, Calm and Clarity**: from the potions made with fish.
 - **Warm**: more health comes back each second. From being near a [campfire](items-and-crafting.md#campfire).

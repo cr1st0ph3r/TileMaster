@@ -21,11 +21,13 @@ namespace TileMaster.Model
         [JsonIgnore]
         public bool IsValid => Seconds > 0 && Chance > 0 && Chance <= 1;
 
-        /// <summary>Gives it to who was hit, if chance allows. Nothing catches fire while it is wet.</summary>
+        /// <summary>Gives it to who was hit, if chance allows. Nothing catches fire while it is wet, but lightning never misses it.</summary>
         public void Apply(Entity.Entity target, Map.Map map, Random random)
         {
-            if (StatusEffectRules.For(Type).IsFire && target.IsTooWetToBurn(map)) return;
-            if (Chance >= 1 || random.NextDouble() < Chance) target.AddEffect(Type, Seconds);
+            var rules = StatusEffectRules.For(Type);
+            bool isWet = (rules.IsFire || rules.IsElectric) && target.IsTooWetToBurn(map);
+            if (rules.IsFire && isWet) return;
+            if (Chance >= 1 || rules.IsElectric && isWet || random.NextDouble() < Chance) target.AddEffect(Type, Seconds);
         }
     }
 }

@@ -49,6 +49,8 @@
         VineSpider = 44,
         Treant = 45,
         Slimeling = 46,
-        Familiar = 47
+        Familiar = 47,
+        Witch = 48,
+        StitchedMonster = 49
     }
 }

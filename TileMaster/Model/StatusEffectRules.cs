@@ -29,6 +29,9 @@ namespace TileMaster.Model
         /// <summary>Whether it is a fire, which water and rain put out.</summary>
         public bool IsFire => Flames != null;
 
+        /// <summary>Whether it is a shock. Who is wet always gets it, whatever the chance of the hit.</summary>
+        public bool IsElectric { get; private init; }
+
         /// <summary>Whether it does something to mobs besides its light and its tint.</summary>
         public bool AffectsMobs => DamagePerSecond > 0 || SpeedFactor != 1f;
 
@@ -72,7 +75,9 @@ namespace TileMaster.Model
             [StatusEffect.Calm] = new StatusEffectRules("UICalmPotion") { SpawnRateFactor = 0.5f },
             [StatusEffect.Clarity] = new StatusEffectRules("UIClarityPotion") { ManaRegeneration = 3, MagicDamage = 3 },
             [StatusEffect.Hunter] = new StatusEffectRules("UIHunterPotion") { RevealsEnemies = true },
-            [StatusEffect.Poisoned] = new StatusEffectRules("UIPoisoned") { IsHarmful = true, DamagePerSecond = 2, LeavesAlive = true, Tint = new Color(170, 255, 120) }
+            [StatusEffect.Poisoned] = new StatusEffectRules("UIPoisoned") { IsHarmful = true, DamagePerSecond = 2, LeavesAlive = true, Tint = new Color(170, 255, 120) },
+            [StatusEffect.Shocked] = new StatusEffectRules("UIShocked") { IsHarmful = true, IsElectric = true, SpeedFactor = 0.4f, JumpHeightFactor = 0.5f, Tint = new Color(190, 220, 255) },
+            [StatusEffect.Dreamless] = new StatusEffectRules("UIDreamcatcher") { SpawnRateFactor = 0f }
         };
 
         public static StatusEffectRules For(StatusEffect effect) => Rules[effect];

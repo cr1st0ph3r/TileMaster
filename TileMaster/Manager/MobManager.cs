@@ -210,6 +210,7 @@ namespace TileMaster.Manager
 
             var mob = new Mob();
             mob.Load(content, position, reference, level);
+            mob.PickThrow(random);
             if (roosts && mob.Movement is Fly fly) fly.Roost();
             if (roosts && mob.Movement is Ambush ambush) ambush.Hang(mob);
             mob.SoundMade += (source, sound) => SoundMade?.Invoke(source, sound);
@@ -473,13 +474,16 @@ namespace TileMaster.Manager
             map.Notify($"{mob.Name} calls for help!", Color.OrangeRed, 1.7f);
         }
 
-        /// <summary>Adds the item the mob carries, and those of its <see cref="Mob.Drops"/> that chance and the age of the player allow.</summary>
+        /// <summary>Adds the item the mob carries, and those of its <see cref="Mob.Drops"/> and of the event of the world that chance and the age of the player allow.</summary>
         private void AddDrops(Mob mob, List<(Item Item, int Quantity, Vector2 Position)> drops)
         {
             Vector2 position = mob.GetRectangle().Center.ToVector2();
             if (mob.HeldItem != null) drops.Add((mob.HeldItem, 1, position));
 
-            foreach (var drop in mob.Drops)
+            var all = new List<MobDrop>(mob.Drops);
+            if (mob.MobType == MobType.Enemy && WorldEventRules.All.GetValueOrDefault(map.events.Current)?.EnemyDrop is MobDrop extra
+                && !all.Exists(own => own.ItemId == extra.ItemId)) all.Add(extra);
+            foreach (var drop in all)
             {
                 var item = Global.ReferenceItems[drop.ItemId];
                 if (item.Age > player?.Age) continue;
@@ -689,9 +693,10 @@ namespace TileMaster.Manager
             if (mob.UpdateThrow(dt))
             {
                 if (damage > 0) Thrown?.Invoke(CreateThrown(mob, damage));
+                mob.PickThrow(random);
                 return;
             }
-            if (!mob.CanThrow || damage <= 0 || mob.IsRetreating || !mob.IsOnSolidBlock || mob.OffScreenTime > 0 || player.Health <= 0) return;
+            if (!mob.CanThrow || damage <= 0 || mob.IsRetreating || !(mob.IsOnSolidBlock || mob.Movement is Fly { IsRoosting: false }) || mob.OffScreenTime > 0 || player.Health <= 0) return;
 
             float distance = GetThrowDistance(mob);
             if (distance < mob.Throw.MinDistance || distance > mob.Throw.MaxDistance || !CanSeePlayer(GetThrowStart(mob))) return;
@@ -727,12 +732,12 @@ namespace TileMaster.Manager
 
         private void SpawnMobs(Rectangle visibleArea, Rectangle persistenceArea)
         {
-            float enemyChance = Rules.SpawnChance * (player?.ActiveBonuses.SpawnRateFactor ?? 1f);
+            float enemyChance = Rules.SpawnChance * (player?.ActiveBonuses.SpawnRateFactor ?? 1f) * map.events.SpawnRateFactor;
             foreach (var reference in Global.ReferenceMobs)
             {
                 if (reference.Spawn == null) continue;
 
-                // The difficulty and the bonuses of the player are only about the enemies
+                // The difficulty, the bonuses of the player and the events are only about the enemies
                 bool isCritter = reference.MobType == MobType.Critter;
                 if (!isCritter && ForcedEnemyCount != null) continue;
 
@@ -797,6 +802,7 @@ namespace TileMaster.Manager
         {
             position = Vector2.Zero;
             if (reference.Spawn.NeedsRain && !map.weather.IsRaining || !IsTimeFor(reference.Spawn)) return false;
+            if (reference.Spawn.Event is WorldEvent worldEvent && map.events.Current != worldEvent) return false;
 
             int tileSize = Global.TileSize;
 
@@ -834,6 +840,7 @@ namespace TileMaster.Manager
                     : CanSpawnAt(bounds, reference.Spawn.MaxLight);
                 // High up in a tree or in a tall cave there may be nothing around that tells of the biome, but there is on the ground
                 int home = y;
+                if (fits && reference.Movement == "Broom" && !Broom.IsHighEnough(bounds, map)) continue;
                 if (fits && roosts && reference.HangsOnThread && !TryFindGroundBelow(x, y, Ambush.NoticeDepth, out home)) continue;
                 if (fits && IsAtHome(reference, x, home))
                 {

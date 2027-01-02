@@ -148,6 +148,7 @@ How each part of the game works, and how to add to it:
 - [Items and crafting](docs/items-and-crafting.md): recipes, stations, dropped items, light sources, the campfire, books and the item list.
 - [Equipment and combat](docs/equipment-and-combat.md): what the player wears, enchants, shoots, casts and drinks, and the bonuses it gives.
 - [Mobs](docs/mobs.md): enemies, critters and companions: spawning, behavior, drops and difficulty.
+- [Events](docs/events.md): what now and then happens to the whole world for a night, like the nightmare.
 - [Fishing](docs/fishing.md): the rod, bait, what lives in which water, what fish are good for, and the bug net.
 - [Progression](docs/progression.md): ages, levels, skills, achievements and the almanac of enemies.
 

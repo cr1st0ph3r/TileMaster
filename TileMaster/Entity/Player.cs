@@ -658,10 +658,10 @@ namespace TileMaster.Entity
             Health = Math.Min(max, Health + whole);
         }
 
-        /// <summary>Seconds that the warmth of a campfire lasts after leaving it.</summary>
+        /// <summary>Seconds that the warmth of a campfire, and the peace of a dreamcatcher, last after leaving them.</summary>
         public const float WarmthSeconds = 2f;
 
-        /// <summary>Seconds between the searches for a campfire, which look at many tiles.</summary>
+        /// <summary>Seconds between the searches for a campfire and a dreamcatcher, which look at many tiles.</summary>
         private const float WarmthInterval = 0.25f;
         private float _warmthTimer;
 
@@ -670,7 +670,9 @@ namespace TileMaster.Entity
             _warmthTimer -= dt;
             if (_warmthTimer > 0) return;
             _warmthTimer = WarmthInterval;
-            if (map.IsNearWarmth(GetRectangle().Center.ToVector2())) AddEffect(StatusEffect.Warm, WarmthSeconds);
+            Vector2 center = GetRectangle().Center.ToVector2();
+            if (map.IsNearWarmth(center)) AddEffect(StatusEffect.Warm, WarmthSeconds);
+            if (map.IsNearDreamcatcher(center)) AddEffect(StatusEffect.Dreamless, WarmthSeconds);
         }
 
         /// <summary>Puts the player back at the start of the world with full health and mana.</summary>

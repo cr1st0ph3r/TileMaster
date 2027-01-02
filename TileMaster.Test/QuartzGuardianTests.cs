@@ -66,8 +66,8 @@ namespace TileMaster.Test
             {
                 Assert.True(_guardian.Spawn.Chance <= other.Spawn.Chance, other.Name);
                 if (other.Spawn.Biome == Biome.Void) continue;
-                // The treant comes closer than the rest
-                Assert.True(_guardian.Health >= other.Health * (other.Id == (int)Mobs.Treant ? 1.4 : 2), other.Name);
+                // The treant and the stitched monster come closer than the rest
+                Assert.True(_guardian.Health >= other.Health * (other.Id is (int)Mobs.Treant or (int)Mobs.StitchedMonster ? 1.4 : 2), other.Name);
                 Assert.True(_guardian.AttackPower > other.AttackPower, other.Name);
                 Assert.True(_guardian.Defense > other.Defense, other.Name);
                 if (other.Throw != null) Assert.True(_guardian.Throw.Damage > other.Throw.Damage, other.Name);

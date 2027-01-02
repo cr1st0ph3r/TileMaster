@@ -286,6 +286,8 @@ namespace TileMaster.Entity
         /// It always works, except underwater.
         /// </summary>
         public bool GivesWarmth { get; set; }
+        /// <summary>Whether no enemies appear around the player who is near it once placed (e.g., Dreamcatcher), see <see cref="StatusEffect.Dreamless"/>.</summary>
+        public bool StopsEnemies { get; set; }
         public Color? LightColor { get; set; } = Color.White;
         /// <summary>1 is full brightness. With more it is not brighter, but its light reaches further: twice as far with 2.</summary>
         public float LightIntensity { get; set; } = 0f;

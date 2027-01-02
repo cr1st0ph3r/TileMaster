@@ -161,6 +161,20 @@ namespace TileMaster.Test
             Assert.Empty(_player.Effects);
         }
 
+        /// <summary>A dreamcatcher gives its effect the same way.</summary>
+        [Fact]
+        public void Dreamcatcher_GivesItsEffect_UntilSoonAfterLeaving()
+        {
+            var tile = _map.GetTileAt(X, Floor - 1);
+            Assert.True(_map.PlaceItem(tile.ChunkId, tile.GlobalId, Global.ReferenceItems[(int)Items.Dreamcatcher]));
+            Stand(0, 0.5f);
+            Assert.True(_player.Effects.ContainsKey(StatusEffect.Dreamless));
+            Assert.False(_player.Effects.ContainsKey(StatusEffect.Warm));
+            Assert.Equal(0f, _player.ActiveBonuses.SpawnRateFactor);
+            Stand(-Map.Map.DreamcatcherRange - 3, Player.WarmthSeconds + 0.5f);
+            Assert.False(_player.Effects.ContainsKey(StatusEffect.Dreamless));
+        }
+
         [Fact]
         public void Warmth_BringsHealthBackFaster()
         {

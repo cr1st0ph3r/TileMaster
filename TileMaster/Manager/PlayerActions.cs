@@ -420,10 +420,20 @@ namespace TileMaster.Manager
                 Hint("There is nowhere to go.");
                 return false;
             }
+            if (item.Potion.Brings is WorldEvent planned && _map.events.Planned == planned)
+            {
+                Hint($"A {planned.ToString().ToLowerInvariant()} is already on its way.");
+                return false;
+            }
             if (!_player.Drink(item.Potion, out string problem))
             {
                 if (problem != null) Hint(problem);
                 return false;
+            }
+            if (item.Potion.Brings is WorldEvent worldEvent)
+            {
+                _map.events.Plan(worldEvent);
+                _map.Notify($"The next dusk will bring a {worldEvent.ToString().ToLowerInvariant()}", Color.OrangeRed, HintTime);
             }
             if (item.Potion.Teleports != null)
             {

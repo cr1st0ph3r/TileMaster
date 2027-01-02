@@ -70,6 +70,7 @@ namespace TileMaster.UI
             }
             if (item.IsLightSource) stats.Add(DescribeLight(item));
             if (item.GivesWarmth) stats.Add($"Warms: up to {Map.Map.WarmthRange} blocks away, {string.Join(", ", BonusDetails.Describe(StatusEffectRules.For(StatusEffect.Warm)))}");
+            if (item.StopsEnemies) stats.Add($"No enemies appear while you are within {Map.Map.DreamcatcherRange} blocks of it");
             if (item.Potion?.Heals > 0)
             {
                 stats.Add($"Heals: {item.Potion.Heals}");
@@ -77,6 +78,7 @@ namespace TileMaster.UI
             }
             if (item.Potion?.Mana > 0) stats.Add($"Restores: {item.Potion.Mana} mana");
             if (item.Potion?.Teleports is TeleportDestination destination) stats.Add($"Takes you to: {(destination == TeleportDestination.Random ? "a random place of the world" : "where you started")}");
+            if (item.Potion?.Brings is WorldEvent worldEvent) stats.Add($"Brings: a {worldEvent.ToString().ToLowerInvariant()} at the next dusk");
             if (item.Potion?.Effect != null) stats.Add($"Lasts: {(item.Potion.Seconds < 60 ? $"{Number(item.Potion.Seconds)} s" : $"{Number(item.Potion.Seconds / 60)} min")}");
 
             if (item.SummonsBoss != null) stats.Add($"Calls: {item.SummonsBoss}");

@@ -29,6 +29,8 @@ namespace TileMaster.Map
         public readonly WiringManager wiring;
         public readonly DayNightCycle dayNight = new DayNightCycle();
         public readonly WeatherCycle weather;
+        /// <summary>What happens to the whole world now, like a nightmare.</summary>
+        public readonly WorldEventManager events;
         public MapManager mapManager;
         /// <summary>What is inside the chests.</summary>
         public readonly ContainerManager containers = new ContainerManager();
@@ -92,6 +94,7 @@ namespace TileMaster.Map
             SetSize(WorldSize.Small.Width, WorldSize.Small.Height);
             Chunks = null; // Will be initialized by MapManager
             weather = new WeatherCycle(dayNight);
+            events = new WorldEventManager(dayNight);
             TileMgr = new TileManager();
             grass = new GrassManager(this);
             moss = new MossManager(this);
@@ -305,18 +308,28 @@ namespace TileMaster.Map
         public const int WarmthRange = 8;
 
         /// <summary>Whether a campfire that burns is within <see cref="WarmthRange"/> of a position in world pixels.</summary>
-        public bool IsNearWarmth(Vector2 position)
+        public bool IsNearWarmth(Vector2 position) => IsNearItem(position, WarmthRange, tile => tile.PlacedItem.GivesWarmth && IsPlacedItemActive(tile));
+
+        /// <summary>How near the player has to be to a dreamcatcher for it to keep enemies from appearing, in tiles from its center.</summary>
+        public const int DreamcatcherRange = 20;
+
+        /// <summary>Whether a dreamcatcher is within <see cref="DreamcatcherRange"/> of a position in world pixels.</summary>
+        public bool IsNearDreamcatcher(Vector2 position) => IsNearItem(position, DreamcatcherRange, tile => tile.PlacedItem.StopsEnemies);
+
+        /// <param name="range">In tiles, to the center of the item.</param>
+        /// <param name="counts">Gets the tiles that have a placed item.</param>
+        private bool IsNearItem(Vector2 position, int range, Func<Tile, bool> counts)
         {
             Vector2 center = position / Global.TileSize;
             // An item is kept in its top left tile, which is further away than its center
-            const int reach = WarmthRange + 2;
+            int reach = range + 2;
             for (int y = (int)center.Y - reach; y <= (int)center.Y + reach; y++)
             {
                 for (int x = (int)center.X - reach; x <= (int)center.X + reach; x++)
                 {
                     var tile = GetTileAt(x, y);
-                    if (tile?.PlacedItem is not { GivesWarmth: true } fire) continue;
-                    if (Vector2.Distance(center, new Vector2(x + fire.Width / 2f, y + fire.Height / 2f)) <= WarmthRange && IsPlacedItemActive(tile)) return true;
+                    if (tile?.PlacedItem is not Item item) continue;
+                    if (Vector2.Distance(center, new Vector2(x + item.Width / 2f, y + item.Height / 2f)) <= range && counts(tile)) return true;
                 }
             }
             return false;

@@ -31,11 +31,11 @@ namespace TileMaster.UI
                 $"Found: {DescribePlace(mob, items)}"
             };
             if (mob.HitDebuff != null) stats.Add(DescribeDebuff(mob.HitDebuff));
-            if (mob.Throw != null)
+            foreach (var thrown in mob.AllThrows)
             {
-                string verb = mob.Throw.Spell != null ? "Casts" : mob.Throw.AmmoType != AmmoType.None ? "Shoots" : "Throws";
-                stats.Add($"{verb}: {mob.Throw.Name} ({rules.GetDamage(mob.Throw.Damage)} damage)");
-                if (mob.Throw.Spell != null && items[mob.Throw.SpellId].HitDebuff is HitDebuff debuff) stats.Add(DescribeDebuff(debuff));
+                string verb = thrown.Spell != null ? "Casts" : thrown.AmmoType != AmmoType.None ? "Shoots" : "Throws";
+                stats.Add($"{verb}: {thrown.Name} ({rules.GetDamage(thrown.Damage)} damage)");
+                if (thrown.Spell != null && items[thrown.SpellId].HitDebuff is HitDebuff debuff) stats.Add(DescribeDebuff(debuff));
             }
             if (mob.Swing != null) stats.Add($"Swings a sword that reaches {mob.Swing.Reach.ToString("0.#", CultureInfo.InvariantCulture)} tiles");
             if (mob.Charge != null) stats.Add($"Charges ({rules.GetDamage(mob.Charge.Damage)} damage), but walls stun it");
@@ -89,6 +89,7 @@ namespace TileMaster.UI
                 (_, Layer.Underground or Layer.Underworld) => "deep underground",
                 _ => "anywhere"
             };
+            if (spawn.Event is WorldEvent worldEvent) return $"{place}, during a {worldEvent.ToString().ToLowerInvariant()}";
             if (spawn.NeedsRain) return $"{place}, while it rains";
             if (spawn.Time != null) place += spawn.Time == SpawnTime.Day ? ", by day" : ", by night";
             return spawn.MaxLight <= Dark ? $"{place}, in the dark" : place;

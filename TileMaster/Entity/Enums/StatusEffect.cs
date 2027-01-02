@@ -30,6 +30,10 @@ namespace TileMaster.Entity.Enums
         /// <summary>From the hunter potion: enemies give off light.</summary>
         Hunter = 18,
         /// <summary>From stings and bites. Water doesn't help, but it never kills on its own.</summary>
-        Poisoned = 19
+        Poisoned = 19,
+        /// <summary>From lightning, see <see cref="Model.StatusEffectRules.IsElectric"/>.</summary>
+        Shocked = 20,
+        /// <summary>From being near a dreamcatcher, see <see cref="Map.Map.IsNearDreamcatcher"/>.</summary>
+        Dreamless = 21
     }
 }

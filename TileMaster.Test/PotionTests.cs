@@ -162,6 +162,7 @@ namespace TileMaster.Test
         [InlineData(Items.ManaPotion, Items.Sunpetal, 1, Items.Paleroot, 1)]
         [InlineData(Items.WanderlustPotion, Items.Paleroot, 2, Items.Amethyst, 1)]
         [InlineData(Items.PotionOfReturn, Items.Sunpetal, 2, Items.Quartz, 1)]
+        [InlineData(Items.NightmarePotion, Items.Paleroot, 2, Items.NightmareEssence, 3)]
         [InlineData(Items.GreaterHealingPotion, Items.Emberbloom, 1, Items.Sunpetal, 2)]
         [InlineData(Items.LavaWardPotion, Items.Emberbloom, 2, Items.Paleroot, 1)]
         public void Potions_AreBrewedAtTheAlchemyTable_FromPlantsAndABottle(Items potion, Items plant, int plants, Items other, int others)

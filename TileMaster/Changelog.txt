@@ -474,3 +474,9 @@
 			The game no longer stutters every few seconds while you walk.
 			When you die you now vanish in a puff of smoke, and the world stops for 3 seconds, with the message "You died", before you appear again. It also costs you all the experience towards the next level, but never a level.
 			In new worlds the surface of the dark forest is wild: arches, ledges on pillars or floating in the air, and pits with overhanging edges, many of them with a pool.
+			Add events, which happen to the whole world for a night. The first is the nightmare: from level 10 on, each dusk has a 10% chance to begin one. Enemies appear twice as often until dawn. The moon tells you: it has a face.
+			Add the witch, who only comes during nightmares. She flies from side to side high over your head on her broom and casts bolts of fire, ice and arcane magic. Shoot her down, or hide under a roof. She rarely leaves one of her tomes.
+			Add the stitched monster, who walks the surface during nightmares, one at a time. He is slow and very tough, until he lowers his head and charges: jump, or let him run into a wall. His hits can shock you, which slows you down, and always do when you are wet. Hurt him enough and he gets faster.
+			Enemies defeated during a nightmare sometimes leave a nightmare essence. Witches do so more often, and the stitched monster always.
+			Add the nightmare potion, made with essence, which brings a nightmare at the next dusk.
+			Add the dreamcatcher, made with essence. Hang it at home, and no enemies appear while you are near it.

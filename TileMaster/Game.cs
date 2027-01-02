@@ -293,6 +293,8 @@ namespace TileMaster
             _mainPanel.BuildActionBar(player);
             _mainPanel.BuildPlayerInventory(player);
             SetState(GameState.Running);
+            // The player may not remember that they left in the middle of it
+            if (WorldEventRules.All.TryGetValue(map.events.Current, out var rules)) LogMessage($"{rules.Title} again", Color.OrangeRed);
         }
 
         /// <summary>Saves the world and goes back to the main menu.</summary>
@@ -364,6 +366,14 @@ namespace TileMaster
             };
             player.Damaged += ShowDamage;
             map.Notified += LogMessage;
+            map.events.Started += worldEvent =>
+            {
+                var rules = WorldEventRules.All[worldEvent];
+                _banner = new Misc.Banner(rules.Title, rules.Subtitle);
+                LogMessage(rules.Title, Color.OrangeRed);
+                soundManager.Play(Sound.ZombieGrowl);
+            };
+            map.events.Ended += worldEvent => LogMessage(WorldEventRules.All[worldEvent].EndMessage, Color.LightGreen);
             map.pickups.PickedUp += ShowPickup;
             map.pickups.OrbUsed += ShowOrb;
             map.pickups.InventoryFull += item => LogMessage($"Inventory full! No room for {item.Name}", Color.Yellow);
@@ -371,7 +381,7 @@ namespace TileMaster
 
             backgroundManager?.Dispose();
             backgroundManager = new BackgroundManager();
-            backgroundManager.Load(Content, GraphicsDevice, player, map.dayNight, map.weather);
+            backgroundManager.Load(Content, GraphicsDevice, player, map.dayNight, map.weather, map.events);
             mobManager = new MobManager(map, player, Content) { Difficulty = Settings.Difficulty, ForcedEnemyCount = ForcedEnemyCount };
             mobManager.SoundMade += (mob, sound) => soundManager.PlayAt(sound, mob.GetRectangle().Center.ToVector2(), player.GetRectangle().Center.ToVector2());
             mobManager.MobDamaged += ShowDamage;
@@ -776,6 +786,7 @@ namespace TileMaster
                 soundBiome = playerBiome ?? BiomeFinder.GetBiome(map, player.GridX, player.GridY);
             }
             map.dayNight.Update(step);
+            map.events.Update(player.Level);
             map.weather.Update(step, playerBiome);
             using (_timings.Measure(TimedPart.Plants)) map.UpdatePlants(step.ElapsedGameTime.TotalSeconds, Global.updatePlayerChunkOnly ? player.OnChunk : null);
 

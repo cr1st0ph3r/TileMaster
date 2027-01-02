@@ -1022,5 +1022,18 @@
     "Experience": 30,
     "Ingredients": { "Glass Bottle": 1, "Sunpetal": 2, "Quartz": 1 },
     "Output": "Potion of Return"
+  },
+  {
+    "Name": "Nightmare Potion",
+    "Station": "Alchemy Table",
+    "Experience": 40,
+    "Ingredients": { "Glass Bottle": 1, "Nightmare Essence": 3, "Paleroot": 2 },
+    "Output": "Nightmare Potion"
+  },
+  {
+    "Name": "Dreamcatcher",
+    "Station": "Crafting Table",
+    "Ingredients": { "Nightmare Essence": 8, "Any Wood": 5, "Rope": 3 },
+    "Output": "Dreamcatcher"
   }
 ]

@@ -253,5 +253,8 @@
         WanderlustPotion = 248,
         ScrollOfCloudstep = 249,
         PotionOfReturn = 250,
+        NightmareEssence = 251,
+        NightmarePotion = 252,
+        Dreamcatcher = 253,
     }
 }

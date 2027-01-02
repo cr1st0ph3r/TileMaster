@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json;
 using TileMaster.Entity.Enums;
 
@@ -13,7 +14,7 @@ namespace TileMaster.Model
         public string Movement { get; set; }
         /// <summary>Whether it flies, and so needs no ground to appear on.</summary>
         [JsonIgnore]
-        public bool Flies => Movement == "Fly";
+        public bool Flies => Movement is "Fly" or "Broom";
         /// <summary>Whether some can appear hanging from a ceiling, see <see cref="MobSpawnRule.RoostChance"/>.</summary>
         [JsonIgnore]
         public bool CanRoost => Flies || HangsOnThread;
@@ -71,6 +72,11 @@ namespace TileMaster.Model
         public HitDebuff HitDebuff { get; set; }
         /// <summary>What it throws at the player from a distance, or null when it only hits on contact.</summary>
         public MobThrow Throw { get; set; }
+        /// <summary>What else it throws, each like <see cref="Throw"/>. It picks one of all of them by chance each time.</summary>
+        public List<MobThrow> OtherThrows { get; set; } = new List<MobThrow>();
+        /// <summary><see cref="Throw"/> and <see cref="OtherThrows"/>.</summary>
+        [JsonIgnore]
+        public IEnumerable<MobThrow> AllThrows => Throw == null ? OtherThrows : OtherThrows.Prepend(Throw);
         /// <summary>How it hits with a weapon, or null when it has none. Needs the sprites Raise.png and Swing.png.</summary>
         public MobSwing Swing { get; set; }
         /// <summary>How it runs at the player, or null when it only walks. Needs the sprites Brace.png, Charge.png, with as many frames as Walk.png, and Stunned.png.</summary>

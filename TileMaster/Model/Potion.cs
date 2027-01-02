@@ -23,6 +23,9 @@ namespace TileMaster.Model
         /// <summary>Where it takes the player, or null for nowhere.</summary>
         public TeleportDestination? Teleports { get; set; }
 
+        /// <summary>The event it brings at the next dusk, or null for none. See <see cref="Manager.WorldEventManager.Plan"/>.</summary>
+        public WorldEvent? Brings { get; set; }
+
         /// <summary>Whether it is food. Its effect takes the place of that of the last meal, and it doesn't count as a potion.</summary>
         public bool IsMeal { get; set; }
 

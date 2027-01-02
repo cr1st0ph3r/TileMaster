@@ -97,6 +97,7 @@ namespace TileMaster.UI
             return StartingItems.Select(item => ((int)item, new ItemSource("Carried", "from the start of a new world")))
                 .Concat(FromRecipes(items, recipes))
                 .Concat(FromMobs(items, mobs, difficulty))
+                .Concat(FromEvents(difficulty))
                 .Concat(FromChests(tiers))
                 .Concat(FromWater(items, catches))
                 .Concat(FromBlocks(items, tiles))
@@ -135,6 +136,10 @@ namespace TileMaster.UI
                 if (mob.CaughtItem != null) yield return (mob.CaughtItemId, new ItemSource("Caught", $"{mob.Name}, with a bug net ({place})"));
             }
         }
+
+        private static IEnumerable<(int, ItemSource)> FromEvents(Difficulty difficulty) => WorldEventRules.All.Where(pair => pair.Value.EnemyDrop != null)
+            .Select(pair => (pair.Value.EnemyDrop.ItemId, new ItemSource("Dropped by",
+                $"any enemy during a {ItemDetails.ToWords(pair.Key.ToString())}, {ToPercent(System.Math.Min(1, DifficultyRules.Of(difficulty).GetLootChance(pair.Value.EnemyDrop.Chance)))}")));
 
         private static IEnumerable<(int, ItemSource)> FromChests(IReadOnlyList<LootTier> tiers)
         {

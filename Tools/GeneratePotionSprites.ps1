@@ -173,6 +173,25 @@ $house = @(
     '................',
     '................')
 
+# A grin full of teeth and two slanted eyes in the liquid of the big flask
+$grin = @(
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '...Y......Y.....',
+    '...YY....YY.....',
+    '....YY..YY......',
+    '................',
+    '...Y.Y.Y.YY.....',
+    '....YYYYYY......',
+    '................',
+    '................',
+    '................')
+
 function Set-Liquid([System.Drawing.Color]$light, [System.Drawing.Color]$middle, [System.Drawing.Color]$dark) {
     $colors['L'] = $light; $colors['l'] = $middle; $colors['d'] = $dark
 }
@@ -218,6 +237,8 @@ Set-Liquid (New-Color 150 214 255) (New-Color 108 84 232) (New-Color 62 34 156)
 Save-Icon 'WanderlustPotion' @($big, $swirl)
 Set-Liquid (New-Color 255 226 130) (New-Color 236 164 50) (New-Color 172 98 26)
 Save-Icon 'PotionOfReturn' @($big, $house)
+Set-Liquid (New-Color 176 60 92) (New-Color 92 22 62) (New-Color 46 10 40)
+Save-Icon 'NightmarePotion' @($big, $grin)
 # Those made from fish
 Set-Liquid (New-Color 176 236 214) (New-Color 62 164 142) (New-Color 26 98 96)
 Save-Icon 'AnglerPotion' @(, $square)

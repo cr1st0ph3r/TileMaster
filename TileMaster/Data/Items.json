@@ -2759,5 +2759,33 @@
     "StackSize": 20,
     "UseTime": 500,
     "Potion": { "Teleports": "SpawnPoint" }
+  },
+  {
+    "Id": 251,
+    "Name": "Nightmare Essence",
+    "UIIcon": "UINightmareEssence",
+    "Description": "What is left of a bad dream in the morning. It only forms while the moon is watching."
+  },
+  {
+    "Id": 252,
+    "Name": "Nightmare Potion",
+    "UIIcon": "UINightmarePotion",
+    "Description": "Nobody in their right mind would drink this. Sleep well.",
+    "StackSize": 20,
+    "UseTime": 500,
+    "Potion": { "Brings": "Nightmare" }
+  },
+  {
+    "Id": 253,
+    "Name": "Dreamcatcher",
+    "Quality": "Rare",
+    "TextureName": "Dreamcatcher",
+    "UIIcon": "UIDreamcatcher",
+    "Description": "Hang it at home. Whatever wanted to visit you tonight gets caught in the net.",
+    "IsPlaceable": true,
+    "PlaceableOnBackground": true,
+    "AttachesToBlocks": true,
+    "StopsEnemies": true,
+    "Hardness": 10
   }
 ]

@@ -314,7 +314,8 @@ namespace TileMaster.Data
                 if (mob.HitDebuff is { IsValid: false }) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the Seconds of HitDebuff must be above 0, and its Chance above 0 and up to 1.");
                 if (mob.MobType == MobType.Companion && !(mob.AttackPower > 0 && mob.MaxAttackPower >= mob.AttackPower)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the AttackPower of a companion must be above 0, and its MaxAttackPower can't be less than it.");
                 if (mob.MobType == MobType.Companion && (mob.Movement is not ("Hop" or "Fly") || mob.Spawn != null || mob.IsBoss)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": a companion must have the Movement \"Hop\" or \"Fly\", and can't have a Spawn rule or be a boss.");
-                if (mob.Throw is MobThrow thrown)
+                if (mob.Throw == null && mob.OtherThrows.Count > 0) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": OtherThrows needs a Throw.");
+                foreach (var thrown in mob.AllThrows)
                 {
                     Exception InvalidThrow(string problem) => new System.IO.InvalidDataException($"Mob \"{mob.Name}\", Throw: {problem}");
 
@@ -328,6 +329,7 @@ namespace TileMaster.Data
                         thrown.SpellId = items.FirstOrDefault(i => i.Name == thrown.Spell && i.ManaCost > 0)?.Id ?? throw InvalidThrow($"there is no book of spells \"{thrown.Spell}\".");
                     }
                 }
+                if (mob.Movement == "Broom" && (mob.Throw == null || mob.AllThrows.Any(thrown => thrown.KeepDistance <= 0))) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the Movement \"Broom\" needs a Throw, and a KeepDistance in all of them.");
                 if (mob.Swing is MobSwing swing && !(swing.Reach > 0 && swing.Interval > 0 && swing.WindUp > 0)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the Reach, Interval and WindUp of Swing must be above 0.");
                 if (mob.Charge is MobCharge charge && !(charge.Damage > 0 && charge.Speed > 0 && charge.Interval > 0 && charge.WindUp > 0 && charge.StunSeconds > 0)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": all of Charge must be above 0.");
                 if (mob.Rage is MobRage rage && !(rage.BelowHealth > 0 && rage.BelowHealth < 1 && rage.SpeedFactor > 0)) throw new System.IO.InvalidDataException($"Mob \"{mob.Name}\": the BelowHealth of Rage must be between 0 and 1, and its SpeedFactor above 0.");

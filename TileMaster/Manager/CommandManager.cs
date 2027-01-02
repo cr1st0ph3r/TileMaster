@@ -55,7 +55,7 @@ namespace TileMaster.Manager
         {
             if (commandParts.Length < 2)
             {
-                _map.Notify("Usage: set <tile|time|weather|level|fishing|alchemy|blacksmithing|jewelcrafting|cooking|defeated> <value>", Color.Red);
+                _map.Notify("Usage: set <tile|time|weather|event|level|fishing|alchemy|blacksmithing|jewelcrafting|cooking|defeated> <value>", Color.Red);
                 return;
             }
 
@@ -103,6 +103,10 @@ namespace TileMaster.Manager
             {
                 SetDefeated(commandParts.Skip(1).ToArray());
             }
+            else if (commandParts[0] == "event")
+            {
+                SetEvent(commandParts[1]);
+            }
             else if (commandParts[0] == "weather")
             {
                 if (Enum.TryParse(commandParts[1], ignoreCase: true, out Weather weather) && Enum.IsDefined(weather))
@@ -116,6 +120,18 @@ namespace TileMaster.Manager
                 }
             }
         }
+
+        /// <summary>"set event nightmare" or "set event none". The start and the end are told by the event itself.</summary>
+        private void SetEvent(string name)
+        {
+            if (!Enum.TryParse(name, ignoreCase: true, out WorldEvent worldEvent) || !Enum.IsDefined(worldEvent))
+            {
+                _map.Notify($"Usage: set event <{string.Join("|", Enum.GetNames<WorldEvent>()).ToLowerInvariant()}>", Color.Red);
+            }
+            else if (worldEvent == WorldEvent.None) _map.events.End();
+            else if (!_map.events.Start(worldEvent)) _map.Notify("Events only happen at night. Use set time night first", Color.Red);
+        }
+
         /// <summary>"set defeated 2 50" or "set defeated all 50": changes how many mobs of a kind the player defeated.</summary>
         private void SetDefeated(string[] commandParts)
         {

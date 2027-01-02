@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using TileMaster.Entity.Enums;
 using TileMaster.Manager;
 
 namespace TileMaster.Misc
@@ -45,6 +46,7 @@ namespace TileMaster.Misc
 
         private readonly DayNightCycle _cycle;
         private readonly WeatherCycle _weather;
+        private readonly WorldEventManager _events;
         private readonly GraphicsDevice _device;
         private readonly Texture2D _pixel;
         private Texture2D _gradient;
@@ -53,18 +55,22 @@ namespace TileMaster.Misc
         private int _gradientScreenHeight;
         private readonly Texture2D _sun;
         private readonly Texture2D _moon;
+        private readonly Texture2D _nightmareMoon;
         private readonly Texture2D _glow;
         private readonly Star[] _stars;
 
-        public SkyRenderer(GraphicsDevice device, DayNightCycle cycle, WeatherCycle weather)
+        /// <param name="events">Some change the moon. Null for a sky without them, like that of the menu.</param>
+        public SkyRenderer(GraphicsDevice device, DayNightCycle cycle, WeatherCycle weather, WorldEventManager events = null)
         {
             _device = device;
             _cycle = cycle;
             _weather = weather;
+            _events = events;
             _pixel = CreateTexture(1, 1, (x, y) => Color.White);
             CreateGradients(device.Viewport.Height);
             _sun = CreateTexture(28, 28, (x, y) => Distance(x, y, 28) <= 13.5f ? Color.White : Color.Transparent);
             _moon = CreateTexture(24, 24, MoonPixel);
+            _nightmareMoon = CreateTexture(NightmareMoon.Size, NightmareMoon.Size, NightmareMoon.GetPixel);
             _glow = CreateTexture(96, 96, GlowPixel);
             _stars = CreateStars();
         }
@@ -72,7 +78,7 @@ namespace TileMaster.Misc
         /// <summary>Frees the textures, which are made here and not loaded from the content.</summary>
         public void Dispose()
         {
-            foreach (var texture in new[] { _pixel, _gradient, _glowGradient, _sun, _moon, _glow }) texture?.Dispose();
+            foreach (var texture in new[] { _pixel, _gradient, _glowGradient, _sun, _moon, _nightmareMoon, _glow }) texture?.Dispose();
         }
 
         /// <summary>Draws the sky over the whole screen, in its own sprite batches.</summary>
@@ -105,7 +111,9 @@ namespace TileMaster.Misc
             // The glow goes away while the sun sinks behind the mountains
             float sunGlow = MathHelper.Clamp(1f + sun.Y * 2.5f, 0f, 1f);
             DrawBody(spriteBatch, _sun, center + new Vector2(sun.X, -sun.Y) * radius, sunColor * _weather.SunOpacity, sunColor * (_weather.SunOpacity * MathHelper.Lerp(0.5f, 0.2f, MathHelper.Clamp(sun.Y * 2f, 0f, 1f)) * sunGlow));
-            DrawBody(spriteBatch, _moon, center + new Vector2(-sun.X, sun.Y) * radius, Color.White * _weather.SunOpacity, new Color(120, 140, 200) * (0.4f * _weather.Stars));
+            bool isNightmare = _events?.Current == WorldEvent.Nightmare;
+            Color moonGlow = isNightmare ? new Color(230, 50, 40) * 0.6f : new Color(120, 140, 200) * 0.4f;
+            DrawBody(spriteBatch, isNightmare ? _nightmareMoon : _moon, center + new Vector2(-sun.X, sun.Y) * radius, Color.White * _weather.SunOpacity, moonGlow * _weather.Stars);
             spriteBatch.End();
         }
 

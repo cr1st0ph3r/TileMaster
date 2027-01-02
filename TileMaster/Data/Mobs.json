@@ -1654,5 +1654,121 @@
     "Health": 1,
     "AttackPower": 7,
     "MaxAttackPower": 10
+  },
+  {
+    "Id": 48,
+    "Name": "Witch",
+    "Description": "She only flies in bad dreams. Nobody has told her yet whose dream it is.",
+    "Movement": "Broom",
+    "MoveSpeed": 140,
+    "WalkFrames": 4,
+    "WalkFrameSpeed": 0.12,
+    "HurtSound": "BatHurt",
+    "DeathSound": "BatDeath",
+    "DamageFrames": 1,
+    "HitboxWidth": 24,
+    "HitboxHeight": 38,
+    "MobType": 0,
+    "Health": 40,
+    "AttackPower": 18,
+    "Defense": 2,
+    "RetreatsAtDawn": true,
+    "Throw": {
+      "Name": "Fire Bolt",
+      "Damage": 18,
+      "Speed": 360,
+      "Interval": 2.6,
+      "MinDistance": 2,
+      "MaxDistance": 24,
+      "KeepDistance": 9,
+      "StartY": 14,
+      "Spell": "Fire Tome",
+      "Sound": "FireCast"
+    },
+    "OtherThrows": [
+      {
+        "Name": "Ice Bolt",
+        "Damage": 16,
+        "Speed": 400,
+        "Interval": 2.6,
+        "MinDistance": 2,
+        "MaxDistance": 24,
+        "KeepDistance": 9,
+        "StartY": 14,
+        "Spell": "Ice Tome",
+        "Sound": "IceCast"
+      },
+      {
+        "Name": "Arcane Bolt",
+        "Damage": 20,
+        "Speed": 460,
+        "Interval": 2.6,
+        "MinDistance": 2,
+        "MaxDistance": 24,
+        "KeepDistance": 9,
+        "StartY": 14,
+        "Spell": "Arcane Tome",
+        "Sound": "ArcaneCast"
+      }
+    ],
+    "Spawn": {
+      "Chance": 0.08,
+      "MaxLight": 0.5,
+      "Layer": "Surface",
+      "Event": "Nightmare",
+      "MaxOfKind": 2
+    },
+    "Drops": [
+      { "Item": "Nightmare Essence", "Chance": 0.3 },
+      { "Item": "Mana Potion", "Chance": 0.25 },
+      { "Item": "Arcane Tome", "Chance": 0.02 },
+      { "Item": "Fire Tome", "Chance": 0.02 },
+      { "Item": "Ice Tome", "Chance": 0.02 },
+      { "Item": "Copper Ore", "Chance": 0.1 },
+      { "Item": "Tin Ore", "Chance": 0.1 },
+      { "Item": "Iron Ore", "Chance": 0.1 },
+      { "Item": "Ring of Vigor", "Chance": 0.01 }
+    ]
+  },
+  {
+    "Id": 49,
+    "Name": "Stitched Monster",
+    "Description": "Somebody put him together from parts, and lightning did the rest. He never got a name, and he is still angry about it.",
+    "Movement": "Walk",
+    "MoveSpeed": 60,
+    "JumpVelocity": 430,
+    "WalkFrames": 8,
+    "WalkFrameSpeed": 0.13,
+    "IdleSound": "ZombieGrowl",
+    "HurtSound": "ZombieHurt",
+    "FallSound": "HumanoidFall",
+    "DamageFrames": 1,
+    "HitboxWidth": 30,
+    "HitboxHeight": 60,
+    "MobType": 0,
+    "Health": 150,
+    "AttackPower": 28,
+    "Defense": 6,
+    "DoorDamage": 15,
+    "KnockbackFactor": 0.2,
+    "RetreatsAtDawn": true,
+    "HitDebuff": { "Type": "Shocked", "Seconds": 1.5, "Chance": 0.5 },
+    "Charge": { "Damage": 36, "Speed": 300, "Interval": 6, "WindUp": 0.8, "StunSeconds": 2 },
+    "Rage": { "BelowHealth": 0.5, "SpeedFactor": 1.5 },
+    "Spawn": {
+      "Chance": 0.03,
+      "MaxLight": 0.5,
+      "Layer": "Surface",
+      "Event": "Nightmare",
+      "MaxOfKind": 1
+    },
+    "Drops": [
+      { "Item": "Nightmare Essence", "Min": 2, "Max": 4 },
+      { "Item": "Copper Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
+      { "Item": "Tin Ore", "Chance": 0.15, "Min": 1, "Max": 2 },
+      { "Item": "Iron Ore", "Chance": 0.3, "Min": 1, "Max": 3 },
+      { "Item": "Ring of Might", "Chance": 0.01 },
+      { "Item": "Ring of Vigor", "Chance": 0.01 }
+    ]
   }
 ]

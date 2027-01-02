@@ -85,8 +85,11 @@ namespace TileMaster.Entity
         /// <summary>What its hits give to the player, or null.</summary>
         public HitDebuff HitDebuff { get; private set; }
 
-        /// <summary>See <see cref="ReferenceMob.Throw"/>.</summary>
+        /// <summary>What it throws next, one of <see cref="ReferenceMob.AllThrows"/>.</summary>
         public MobThrow Throw { get; private set; }
+
+        /// <summary>Everything it can throw, with its damage at the level of the mob and what flies.</summary>
+        private readonly List<(MobThrow Rule, int Power, Item Item)> _throws = new List<(MobThrow Rule, int Power, Item Item)>();
 
         /// <summary>What a throw does before the difficulty, at the level of the mob.</summary>
         public int ThrowPower { get; private set; }
@@ -246,12 +249,12 @@ namespace TileMaster.Entity
             DoorDamage = reference.DoorDamage;
             Drops = reference.Drops;
             HitDebuff = reference.HitDebuff;
-            Throw = reference.Throw;
-            if (Throw != null)
+            foreach (var rule in reference.AllThrows)
             {
-                ThrowPower = LevelRules.GetMobAttack(Throw.Damage, level);
-                ThrownItem = Throw.Spell != null ? Global.ReferenceItems[Throw.SpellId] : new Item { Name = Throw.Name, AmmoType = Throw.AmmoType, Texture = content?.Load<Texture2D>($"Entities/{reference.Name}/{Throw.Name}") };
+                var item = rule.Spell != null ? Global.ReferenceItems[rule.SpellId] : new Item { Name = rule.Name, AmmoType = rule.AmmoType, Texture = content?.Load<Texture2D>($"Entities/{reference.Name}/{rule.Name}") };
+                _throws.Add((rule, LevelRules.GetMobAttack(rule.Damage, level), item));
             }
+            if (_throws.Count > 0) (Throw, ThrowPower, ThrownItem) = _throws[0];
             Swing = reference.Swing;
             Charge = reference.Charge;
             if (Charge != null)
@@ -290,6 +293,7 @@ namespace TileMaster.Entity
             {
                 "Hop" => new Hop(reference.HopInterval),
                 "Fly" => new Fly(MobType == MobType.Companion ? Companion.FlyAcceleration : Fly.DefaultAcceleration),
+                "Broom" => new Broom(),
                 "Flutter" => new Flutter(),
                 "Snail" => new Snail(),
                 "Ambush" => new Ambush(),
@@ -392,6 +396,12 @@ namespace TileMaster.Entity
             velocity.Y = -JumpVelocity;
             IsOnSolidBlock = false;
             if (_jumpSound is Sound sound) SoundMade?.Invoke(this, sound);
+        }
+
+        /// <summary>Chooses what it throws next, if it has more than one thing to throw.</summary>
+        public void PickThrow(Random random)
+        {
+            if (_throws.Count > 1) (Throw, ThrowPower, ThrownItem) = _throws[random.Next(_throws.Count)];
         }
 
         /// <summary>Raises the arm to throw at a target. <see cref="UpdateThrow"/> tells when it lets go.</summary>

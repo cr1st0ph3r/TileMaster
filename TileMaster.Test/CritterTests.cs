@@ -248,7 +248,8 @@ namespace TileMaster.Test
         [Fact]
         public void Enemies_DontHurtCritters_NorCrittersThePlayer()
         {
-            foreach (var enemy in Global.ReferenceMobs.Where(m => m.MobType == MobType.Enemy).ToList())
+            // The witch never comes down to what is on the ground
+            foreach (var enemy in Global.ReferenceMobs.Where(m => m.MobType == MobType.Enemy && m.Movement != "Broom").ToList())
             {
                 var player = new StillPlayer();
                 player.SetPosition(new Vector2(150 * Tile, GroundRow * Tile - 42));

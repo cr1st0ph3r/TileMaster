@@ -19,7 +19,7 @@ The surface is at the same height in all of them, so what larger worlds add is w
 
 ### Saving
 
-The world is saved every 2 minutes of play (`Game.AutosaveTime`), and when leaving it. Each save has the chunks, the chests, the stations and the player as they were at the same moment (`WorldSnapshot`), so a crash can undo the last minutes but not duplicate or lose items. The snapshot is taken between two frames and written on another thread.
+The world is saved every 2 minutes of play (`Game.AutosaveTime`), and when leaving it. Each save has the chunks, the chests, the stations and the player as they were at the same moment (`WorldSnapshot`), so a crash can undo the last minutes but not duplicate or lose items. The time of the day, the weather and the [event](events.md) of the night are saved too. The snapshot is taken between two frames and written on another thread.
 
 Chunks that changed and went out of range are kept in memory until the next save (`MapManager._unsavedChunks`); walking around never writes to the file. A save is written to a copy of the file, `World 2.tlm.tmp`, which replaces it once it is complete. An item carried by the cursor is saved as if it had been dropped.
 

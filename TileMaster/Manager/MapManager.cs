@@ -67,6 +67,8 @@ namespace TileMaster.Manager
             worldData.TimeOfDay = map.dayNight.TimeOfDay;
             worldData.Weather = map.weather.Current;
             worldData.WeatherTimeLeft = map.weather.TimeLeft;
+            worldData.Event = map.events.Current;
+            worldData.PlannedEvent = map.events.Planned;
             worldData.Saplings = map.saplings.TimeLeft;
             worldData.PlayTime = map.growth.Time;
             worldData.LastGrown = map.growth.GetSaveData();
@@ -122,6 +124,7 @@ namespace TileMaster.Manager
 
             map.dayNight.TimeOfDay = worldData.TimeOfDay;
             map.weather.Restore(worldData.Weather, worldData.WeatherTimeLeft);
+            map.events.Restore(worldData.Event, worldData.PlannedEvent);
             map.saplings.TimeLeft = worldData.Saplings;
             map.growth.Restore(worldData.PlayTime, worldData.LastGrown);
 
