@@ -194,6 +194,33 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void Hornet_BuzzesWhileItFlies_AndBatsDont()
+        {
+            var map = CreateMap();
+            var mobs = new MobManager(map, null, null);
+            var sounds = new SoundManager(null);
+            Mob Spawn(Mobs type) => mobs.Spawn(Global.ReferenceMobs[(int)type], new Vector2(30 * Tile, (GroundRow - 20) * Tile));
+            var hornet = Spawn(Mobs.Hornet);
+            var bat = Spawn(Mobs.CaveBat);
+            void Run(float seconds, IReadOnlyList<Mob> alive)
+            {
+                for (int i = 0; i < seconds * 60; i++)
+                {
+                    foreach (var mob in alive) mob.Update(Frame(1 / 60f), map);
+                    sounds.UpdateWalks(Frame(1 / 60f), alive, Vector2.Zero);
+                }
+            }
+
+            Assert.Equal(Sound.BeeFly, hornet.WalkSound);
+            Run(1f, mobs.Mobs);
+            Assert.Equal((1f, 0f), (sounds.GetWalkLevel(hornet), sounds.GetWalkLevel(bat)));
+
+            // Once it is gone, so is the sound
+            Run(0.5f, new List<Mob>());
+            Assert.Equal(0f, sounds.GetWalkLevel(hornet));
+        }
+
+        [Fact]
         public void EverySword_SoundsOncePerSwing_AndToolsDont()
         {
             // Not all are named so, like the Slime Slayer

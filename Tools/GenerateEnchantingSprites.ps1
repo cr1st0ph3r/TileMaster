@@ -65,6 +65,7 @@ $scrolls = [ordered]@{
     Thorns     = @{ Dark = (30, 92, 40);   Light = (66, 158, 66);   Rune = @('...R....', '.R.r..R.', '..rr.r..', '...rrr..', '.Rrr..R.', '...r....') }
     Swiftness  = @{ Dark = (8, 120, 112);  Light = (32, 180, 160);  Rune = @('RR..RR..', '.rR..rR.', '..rR..rR', '..rR..rR', '.rR..rR.', 'RR..RR..') }
     Leaping    = @{ Dark = (150, 30, 50);  Light = (224, 70, 84);   Rune = @('...RR...', '..RrrR..', '.RrrrrR.', '...rr...', '...rr...', '..RRRR..') }
+    Cloudstep  = @{ Dark = (64, 112, 176); Light = (126, 186, 236); Rune = @('...RR...', '..RrrR..', '.Rr..rR.', '...RR...', '..RrrR..', '.Rr..rR.') }
     Thrift     = @{ Dark = (154, 78, 10);  Light = (230, 130, 32);  Rune = @('....RRR.', '.....rR.', '....r.R.', '...r....', '.Rr.....', '.RR.....') }
     Meditation = @{ Dark = (70, 90, 130);  Light = (112, 144, 190); Rune = @('..RRRR..', '.Rr..rR.', '.r.RR.r.', '.r.RR.r.', '.Rr..rR.', '..RRRR..') }
     Embers     = @{ Dark = (196, 40, 16);  Light = (250, 140, 24);  Rune = @('...r....', '...rr.r.', '..rrrrr.', '.rrRRrr.', '.rRRRRr.', '..rRRr..') }

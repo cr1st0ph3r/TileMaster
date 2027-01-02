@@ -30,6 +30,9 @@ namespace TileMaster.Entity.Enums
         IceHit,
         BonesWalk,
         BonesHurt,
-        BonesDeath
+        BonesDeath,
+        BeeFly,
+        ChestOpen,
+        ChestClose
     }
 }

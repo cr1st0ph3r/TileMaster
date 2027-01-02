@@ -28,7 +28,7 @@ namespace TileMaster.UI
             var stats = new List<string>
             {
                 $"Health {mob.Health}, attack {rules.GetDamage(mob.AttackPower)}, defense {mob.Defense}",
-                $"Found: {(items.FirstOrDefault(item => item.Boss == mob.Name) is Item throne ? $"asleep on a {throne.Name.ToLowerInvariant()}" : items.FirstOrDefault(item => item.SummonsBoss == mob.Name) is Item lure ? $"called with a {lure.Name.ToLowerInvariant()}" : DescribePlace(mob.Spawn))}"
+                $"Found: {DescribePlace(mob, items)}"
             };
             if (mob.HitDebuff != null) stats.Add(DescribeDebuff(mob.HitDebuff));
             if (mob.Throw != null)
@@ -56,6 +56,14 @@ namespace TileMaster.UI
         {
             string chance = debuff.Chance < 1 ? $"{ToPercent(debuff.Chance)} chance of " : "";
             return $"Hits: {chance}{ItemDetails.ToWords(debuff.Type.ToString())} for {debuff.Seconds.ToString("0.#", CultureInfo.InvariantCulture)} s";
+        }
+
+        /// <summary>Where it is found, also for the bosses, which the player has to wake or to call.</summary>
+        public static string DescribePlace(ReferenceMob mob, IReadOnlyList<Item> items)
+        {
+            if (items.FirstOrDefault(item => item.Boss == mob.Name) is Item throne) return $"asleep on a {throne.Name.ToLowerInvariant()}";
+            if (items.FirstOrDefault(item => item.SummonsBoss == mob.Name) is Item lure) return $"called with a {lure.Name.ToLowerInvariant()}";
+            return DescribePlace(mob.Spawn);
         }
 
         /// <summary>Where and when it appears on its own.</summary>

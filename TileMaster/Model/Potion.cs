@@ -20,6 +20,9 @@ namespace TileMaster.Model
         /// <summary>How long the effect lasts.</summary>
         public float Seconds { get; set; }
 
+        /// <summary>Where it takes the player, or null for nowhere.</summary>
+        public TeleportDestination? Teleports { get; set; }
+
         /// <summary>Whether it is food. Its effect takes the place of that of the last meal, and it doesn't count as a potion.</summary>
         public bool IsMeal { get; set; }
 

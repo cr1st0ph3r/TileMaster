@@ -48,6 +48,9 @@ namespace TileMaster.UI
 
         private readonly Game _game;
 
+        /// <summary>Raised by the button for the <see cref="ItemBrowserWindow"/>.</summary>
+        public event Action ItemsClicked;
+
         public DebugWindow(Game game)
 		{
 			_game = game;

@@ -71,7 +71,7 @@ Five enemies live only here, among the common zombies, slimes and cave bats:
 | Treant | 45 | surface, any time | 180 | 28 | 8 | 50 |
 
 - The **overgrown zombie** heals 3 health per second once nothing has hurt it for 4 seconds (`Mob.RegenerationDelay`), so finish what you start.
-- The **hornet** swoops like a bat, and its sting [poisons](equipment-and-combat.md#status-effects). At most two are around at once, and they leave when the night or clouds come.
+- The **hornet** swoops like a bat and can be heard buzzing before it is seen, and its sting [poisons](equipment-and-combat.md#status-effects). At most two are around at once, and they leave when the night or clouds come.
 - The **vine spider** hangs still on a thread among the vines, and drops when the player walks underneath (`Ambush`). Its bite poisons too. From then on it chases on foot. Those that still hang in the morning stay there.
 - The **treant** is rare, and there is only one at a time. It is slow and attacks hardly push it. It throws logs from 5 to 22 tiles away (16 damage), and always leaves 5 to 10 wood, often with tree seeds.
 

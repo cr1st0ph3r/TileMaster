@@ -1002,5 +1002,25 @@
     "Station": "Anvil",
     "Ingredients": { "Bat Fang": 3, "Iron Ingot": 5, "Rope": 1 },
     "Output": "Fang Whistle"
+  },
+  {
+    "Name": "Wanderlust Potion",
+    "Station": "Alchemy Table",
+    "Experience": 30,
+    "Ingredients": { "Glass Bottle": 1, "Paleroot": 2, "Amethyst": 1 },
+    "Output": "Wanderlust Potion"
+  },
+  {
+    "Name": "Scroll of Cloudstep",
+    "Station": "Enchanting Table",
+    "Ingredients": { "Any Wood": 2, "Diamond": 1, "Butterfly": 3 },
+    "Output": "Scroll of Cloudstep"
+  },
+  {
+    "Name": "Potion of Return",
+    "Station": "Alchemy Table",
+    "Experience": 30,
+    "Ingredients": { "Glass Bottle": 1, "Sunpetal": 2, "Quartz": 1 },
+    "Output": "Potion of Return"
   }
 ]

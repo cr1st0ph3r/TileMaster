@@ -92,6 +92,7 @@ Enchanting is how gear gets special: a scroll gives a chestpiece, boots, gloves,
 | Thorns | Chestpieces | Attackers take 3 damage | 1 onyx, 10 cactus |
 | Swiftness | Boots | 10% faster walking | 1 emerald, 3 sunpetal |
 | Leaping | Boots | 25% higher jumps | 1 ruby, 10 gel |
+| Cloudstep | Boots | One more jump in the air | 1 diamond, 3 [butterflies](fishing.md#the-bug-net) |
 | Thrift | Gloves | 1 more point of the [skill](progression.md#skills) Thrift | 1 topaz, 20 wooden arrows |
 | Meditation | Gloves | 1 more point of the skill Meditation | 1 diamond, 3 paleroot |
 | Wrath | Rings | +2 damage with any weapon | 1 ruby, 5 coal |
@@ -104,6 +105,7 @@ The table is made at the crafting table from 10 wood, 5 amethyst and 2 iron ingo
 
 - Three rings can have the same enchantment, and it then counts three times. That is on purpose: the player decides what is best. Only Prospecting doesn't add up, because it is a reach.
 - Those of armor and rings work while they are worn, and those of weapons for the attacks with them, also if another one is in the hand when the shot hits. Siphon doesn't count critters, nor enemies that burn to death or die from thorns.
+- The jump of Cloudstep is as high as the one off the ground, and needs a new press of the jump key. It also works while falling, without a jump before, and comes back on landing, in water and on a rope. It breaks the fall: only what comes after it counts. With these boots a fall only hurts from three times the height of a jump on instead of two (`Player.MinFallHeight`), or the way down from a double jump would.
 - The point of a skill is a gift: it works without having learned the skill or reached its level, goes over its maximum, and doesn't count for the tree.
 - The name of enchanted gear is violet in its details, and so is its number in the slots.
 - Enchanted gear is never used up as an ingredient, nor [smelted](items-and-crafting.md#smelting-crafted-items).
@@ -137,6 +139,7 @@ Items (`Items.json`), item sets (`ItemSets.json`), [skills](progression.md#skill
 | `Speed` | More tiles walked each second, before `SpeedFactor` | Adds up |
 | `SpeedFactor` | Multiplies the walking speed: 1.1 is 10% faster | Multiplies |
 | `JumpHeightFactor` | Multiplies the height of jumps | Multiplies |
+| `AirJumps` | How many more times the player can jump before landing | Adds up |
 | `StopsLava` | Lava does nothing to the player | |
 | `OreGlowRadius` | The ores up to this many tiles away glow | The longest |
 | `RevealsEnemies` | Enemies give off a red light (`Mob.EnemyGlow`). Not the critters | |
@@ -266,6 +269,8 @@ Potions are brewed at the alchemy table from [wild plants](plants.md#wild-plants
 | Glow | 2 paleroot, 1 fungus | The player gives off light for 4 minutes |
 | Spelunker | 2 paleroot, 1 copper ore | Ores up to 20 tiles away glow faintly for 3 minutes, also inside the rock |
 | Hunter | 2 paleroot, 1 [firefly](fishing.md#fishing) | Enemies glow red for 3 minutes, also in the dark. Critters don't |
+| Wanderlust | 2 paleroot, 1 amethyst | Takes the player to a [random place](#teleporting) of the world |
+| Return | 2 sunpetal, 1 quartz | Takes the player back to the [spawn point](#teleporting) |
 | Greater healing | 1 emberbloom, 2 sunpetal | +80 health. Needs level 8 |
 | Lava ward | 2 emberbloom, 1 paleroot | Lava does nothing for 30 seconds. Needs level 10 |
 
@@ -275,8 +280,18 @@ Brewing gives experience in [alchemy](progression.md#secondary-skills), whose sk
 
 The potions made with [fish](fishing.md#what-fish-are-good-for) are the angler, thorns, calm and clarity potions. Meals work the same way.
 
-- **New potion**: add it to `Items` and `Items.json` with a `Potion`, like `{ "Heals": 40 }`, `{ "Mana": 50 }` or `{ "Effect": "Swiftness", "Seconds": 120 }`, and its recipe to `Recipes.json`, with an `Experience` if it should teach more than 20.
+- **New potion**: add it to `Items` and `Items.json` with a `Potion`, like `{ "Heals": 40 }`, `{ "Mana": 50 }` or `{ "Effect": "Swiftness", "Seconds": 120 }` or `{ "Teleports": "Random" }`, and its recipe to `Recipes.json`, with an `Experience` if it should teach more than 20.
 - **Sprites**: `Tools/GeneratePotionSprites.ps1` draws the potions, the bottle, the alchemy table and the icon of the cooldown.
+
+### Teleporting
+
+The wanderlust potion and the potion of return can be brewed, and are also in the chests of every depth, from the workshop to the underworld, with the chances in `Data/ChestLoot.json`. Only new worlds have them there, because chests are filled when the world is made.
+
+- **Random place**: anywhere in the world with flat ground and room to stand, also deep below and where the player has never been. It is never in water or lava, on a cactus or a pressure plate, nor in a [dungeon](biomes.md#the-dungeon), which is sealed: without an iron pickaxe there would be no way out. What lives there is not checked. Most of the world is not loaded, so `TeleportFinder` reads random chunks from the save until one has a place. If it finds none, the potion is kept.
+- **Spawn point**: where the player starts and appears after dying (`Map.SpawnPoint`).
+- **Arriving**: the blocks around are loaded before the player is seen there, and the screen fades in once the place is lit (`Game.ShowArrival`, also after dying). Use it for anything else that puts the player far away, or nothing shows there until they move.
+- **What comes along**: companions fly after the player, and so does a boss. Other mobs stay behind, and what was flying to the player falls to the ground.
+- **New destination**: add it to `TeleportDestination`, find the place in `PlayerActions.TryDrink`, and describe it in `ItemDetails`.
 
 ## Status effects
 

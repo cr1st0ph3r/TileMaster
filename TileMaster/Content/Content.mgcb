@@ -55,6 +55,12 @@
 /processorParam:Quality=Best
 /build:Audio/arrow_hit_4.ogg
 
+#begin Audio/bee_fly.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/bee_fly.ogg
+
 #begin Audio/bones_die.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor
@@ -240,6 +246,18 @@
 
 #begin Audio/forest_night.ogg
 /copy:Audio/forest_night.ogg
+
+#begin Audio/latch_close.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/latch_close.ogg
+
+#begin Audio/latch_open.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/latch_open.ogg
 
 #begin Audio/level_up.ogg
 /importer:OggImporter

@@ -13,6 +13,7 @@ namespace TileMaster.Entity.Enums
         Siphon = 7,
         Wrath = 8,
         Vitality = 9,
-        Prospecting = 10
+        Prospecting = 10,
+        Cloudstep = 11
     }
 }

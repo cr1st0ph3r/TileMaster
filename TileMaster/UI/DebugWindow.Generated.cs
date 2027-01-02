@@ -167,6 +167,13 @@ namespace TileMaster.UI
             Grid.SetRow(rndActBtn, row);
             grid1.Widgets.Add(rndActBtn);
 
+            var itemsButton = new Button { Content = new Label { Text = "Item List (I)" } };
+            itemsButton.Click += (s, a) => ItemsClicked?.Invoke();
+            // At the top, because small screens cut off the bottom of the window
+            Grid.SetRow(itemsButton, 2);
+            Grid.SetColumn(itemsButton, 3);
+            grid1.Widgets.Add(itemsButton);
+
             var verticalStackPanel1 = new VerticalStackPanel();
             verticalStackPanel1.Spacing = 8;
             verticalStackPanel1.Widgets.Add(grid1);

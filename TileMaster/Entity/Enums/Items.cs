@@ -250,5 +250,8 @@
         BatFang = 245,
         FangWhistle = 246,
         RingOfFoxfire = 247,
+        WanderlustPotion = 248,
+        ScrollOfCloudstep = 249,
+        PotionOfReturn = 250,
     }
 }

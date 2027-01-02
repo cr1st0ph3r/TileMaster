@@ -236,6 +236,9 @@ namespace TileMaster.Entity
         /// <summary>Raised when the player drinks a potion, but not when it is kept.</summary>
         public event Action Drank;
 
+        /// <summary>Raised when the player jumps again in the air, see <see cref="Bonuses.AirJumps"/>.</summary>
+        public event Action JumpedInAir;
+
         /// <summary>Raised at the start of each swing of a tool or a weapon, with the item.</summary>
         public event Action<Item> Swung
         {
@@ -609,6 +612,16 @@ namespace TileMaster.Entity
 
         // While rising from a jump off the ground with the key held. Not for swimming, nor when a hit throws the player up
         private bool _canCutJump;
+
+        // Since the player last stood, swam or climbed
+        private int _airJumpsUsed;
+
+        // Jumping in the air needs a new press. The key is still down from the jump off the ground
+        private bool _wasJumpDown;
+        private bool _isJumpPressed;
+
+        /// <summary>Jumping again at the top of a jump must not hurt on the way down, so each jump in the air adds its height.</summary>
+        public override float MinFallHeight => base.MinFallHeight + ActiveBonuses.AirJumps * FullJumpHeight;
 
         private void Regenerate(float dt)
         {
@@ -1121,7 +1134,10 @@ namespace TileMaster.Entity
             Vector2 inside = ClampToMap(position, map);
             if (inside != position) Teleport(inside);
 
-            if (keyboardState.IsKeyUp(Keys.Space)) _waitForJumpRelease = false;
+            bool isJumpDown = keyboardState.IsKeyDown(Keys.Space);
+            if (!isJumpDown) _waitForJumpRelease = false;
+            _isJumpPressed = isJumpDown && !_wasJumpDown;
+            _wasJumpDown = isJumpDown;
 
             _immunityTimer = Math.Max(0f, _immunityTimer - dt);
             Regenerate(dt);
@@ -1593,6 +1609,17 @@ namespace TileMaster.Entity
             {
                 velocity.Y = Math.Max(velocity.Y, -CurrentJumpVelocity * ReleasedJumpSpeedFactor);
                 _canCutJump = false;
+            }
+
+            if (IsOnSolidBlock || IsInWater || IsClimbing) _airJumpsUsed = 0;
+            else if (_isJumpPressed && !_waitForJumpRelease && _airJumpsUsed < ActiveBonuses.AirJumps)
+            {
+                _airJumpsUsed++;
+                velocity.Y = -CurrentJumpVelocity;
+                hasJumped = true;
+                _canCutJump = true;
+                BreakFall();
+                JumpedInAir?.Invoke();
             }
 
             // handle player jump (jump impulse is in px/s)

@@ -1515,6 +1515,7 @@
     "MoveSpeed": 190,
     "WalkFrames": 4,
     "WalkFrameSpeed": 0.04,
+    "WalkSound": "BeeFly",
     "HurtSound": "BatHurt",
     "DeathSound": "BatDeath",
     "DamageFrames": 1,

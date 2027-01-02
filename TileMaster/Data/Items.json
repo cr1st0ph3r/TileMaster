@@ -2733,5 +2733,31 @@
     "IsLightSource": true,
     "LightColorName": "LightGreen",
     "LightIntensity": 0.5
+  },
+  {
+    "Id": 248,
+    "Name": "Wanderlust Potion",
+    "UIIcon": "UIWanderlustPotion",
+    "Description": "One sip, and you are somewhere else. Nobody knows where, and the way back is yours to find.",
+    "StackSize": 20,
+    "UseTime": 500,
+    "Potion": { "Teleports": "Random" }
+  },
+  {
+    "Id": 249,
+    "Name": "Scroll of Cloudstep",
+    "UIIcon": "UIScrollOfCloudstep",
+    "Description": "It weighs less than nothing. Boots that hear it find a step where there is none.",
+    "StackSize": 20,
+    "Enchantment": "Cloudstep"
+  },
+  {
+    "Id": 250,
+    "Name": "Potion of Return",
+    "UIIcon": "UIPotionOfReturn",
+    "Description": "It tastes of the first morning. However deep you are, it remembers where you started.",
+    "StackSize": 20,
+    "UseTime": 500,
+    "Potion": { "Teleports": "SpawnPoint" }
   }
 ]

@@ -440,7 +440,7 @@ namespace TileMaster.Test
             var crafting = new CraftingManager();
             Assert.Equal("Crafting Table", Assert.Single(crafting.Recipes, r => r.OutputItemId == (int)Items.EnchantingTable).RequiredStation);
             var made = crafting.Recipes.Where(r => r.RequiredStation == "Enchanting Table").Select(r => (Items)r.OutputItemId);
-            Assert.Equal(new[] { Items.ScrollOfWard, Items.ScrollOfThorns, Items.ScrollOfSwiftness, Items.ScrollOfLeaping, Items.ScrollOfThrift, Items.ScrollOfMeditation, Items.ScrollOfWrath, Items.ScrollOfVitality, Items.ScrollOfProspecting }, made);
+            Assert.Equal(new[] { Items.ScrollOfWard, Items.ScrollOfThorns, Items.ScrollOfSwiftness, Items.ScrollOfLeaping, Items.ScrollOfThrift, Items.ScrollOfMeditation, Items.ScrollOfWrath, Items.ScrollOfVitality, Items.ScrollOfProspecting, Items.ScrollOfCloudstep }, made);
         }
 
         [Fact]

@@ -7,6 +7,7 @@ using TileMaster.Entity.Enums;
 using TileMaster.Entity.Tiles;
 using TileMaster.Helper;
 using TileMaster.Map;
+using TileMaster.Model;
 
 namespace TileMaster.Manager
 {
@@ -33,6 +34,9 @@ namespace TileMaster.Manager
 
         /// <summary>Raised when the player touches a throne, with its tile, to wake who sits there.</summary>
         public event Action<Tile> ThroneTouched;
+
+        /// <summary>Raised when a potion takes the player somewhere else, with the hitbox before and after, in world pixels.</summary>
+        public event Action<Rectangle, Rectangle> Teleported;
 
         /// <param name="mobs">Where the bosses that the player calls appear. Without it, lures do nothing.</param>
         public PlayerActions(Map.Map map, Player player, ProjectileManager projectiles, BombManager bombs, Random random = null, FishingManager fishing = null, MobManager mobs = null)
@@ -410,10 +414,25 @@ namespace TileMaster.Manager
 
         private bool TryDrink(Item item)
         {
+            Vector2 destination = _map.SpawnPoint;
+            if (item.Potion.Teleports == TeleportDestination.Random && !TeleportFinder.TryFind(_map, _player.GetRectangle().Size, _random, out destination))
+            {
+                Hint("There is nowhere to go.");
+                return false;
+            }
             if (!_player.Drink(item.Potion, out string problem))
             {
                 if (problem != null) Hint(problem);
                 return false;
+            }
+            if (item.Potion.Teleports != null)
+            {
+                var before = _player.GetRectangle();
+                // Or what is flying to the player would follow through the whole world
+                _map.pickups.DropFlying(_map);
+                _player.Teleport(destination);
+                _player.velocity = Vector2.Zero;
+                Teleported?.Invoke(before, _player.GetRectangle());
             }
             _player.UseCooldown = item.UseTime;
             return true;

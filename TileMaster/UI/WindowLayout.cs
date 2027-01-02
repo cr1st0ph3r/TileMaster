@@ -7,7 +7,7 @@ namespace TileMaster.UI
     /// The place of each window. They never cover each other, the action bar or the player in the middle of the screen:
     /// the inventory and containers are stacked on the player's left, with the equipment beside them if it fits, and crafting and stations on the right.
     /// The stats of the player take the place of the container while none is open, and a book that of the crafting window.
-    /// Only the map, the skills and the almanac open over everything else.
+    /// Only the map, the skills, the almanac and the list of items open over everything else.
     /// </summary>
     public static class WindowLayout
     {
@@ -28,6 +28,9 @@ namespace TileMaster.UI
         /// <summary>As wide as the skills, and as high as fits on a 1366 x 768 display.</summary>
         public const int AlmanacWidth = SkillsWidth;
         public const int AlmanacHeight = 496;
+        /// <summary>The list of items for debugging, in the same place as the almanac.</summary>
+        public const int ItemBrowserWidth = AlmanacWidth;
+        public const int ItemBrowserHeight = AlmanacHeight;
         private const int MaxCraftingHeight = 500;
 
         /// <summary>Below the buttons and the command box at the top of the screen.</summary>

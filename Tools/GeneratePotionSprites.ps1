@@ -135,6 +135,44 @@ $eyes = @(
     '................',
     '................')
 
+# A swirl in the liquid of the big flask
+$swirl = @(
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '.....GGGG.......',
+    '....G....G......',
+    '....G.GG.G......',
+    '....G..G.G......',
+    '.....GG..G......',
+    '........G.......',
+    '................',
+    '................',
+    '................')
+
+# A little house in the liquid of the big flask
+$house = @(
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '.......WW.......',
+    '......WWWW......',
+    '.....WWWWWW.....',
+    '......WWWW......',
+    '......WooW......',
+    '......WooW......',
+    '................',
+    '................',
+    '................',
+    '................')
+
 function Set-Liquid([System.Drawing.Color]$light, [System.Drawing.Color]$middle, [System.Drawing.Color]$dark) {
     $colors['L'] = $light; $colors['l'] = $middle; $colors['d'] = $dark
 }
@@ -176,6 +214,10 @@ Set-Liquid (New-Color 196 72 72) (New-Color 122 26 40) (New-Color 70 14 32)
 Save-Icon 'HunterPotion' @($square, $eyes)
 Set-Liquid (New-Color 255 214 96) (New-Color 250 120 30) (New-Color 186 52 20)
 Save-Icon 'LavaWardPotion' @(, $big)
+Set-Liquid (New-Color 150 214 255) (New-Color 108 84 232) (New-Color 62 34 156)
+Save-Icon 'WanderlustPotion' @($big, $swirl)
+Set-Liquid (New-Color 255 226 130) (New-Color 236 164 50) (New-Color 172 98 26)
+Save-Icon 'PotionOfReturn' @($big, $house)
 # Those made from fish
 Set-Liquid (New-Color 176 236 214) (New-Color 62 164 142) (New-Color 26 98 96)
 Save-Icon 'AnglerPotion' @(, $square)

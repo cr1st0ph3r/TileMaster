@@ -51,6 +51,7 @@ namespace TileMaster.Test
             [nameof(Bonuses.Speed)] = new() { Speed = 2 },
             [nameof(Bonuses.SpeedFactor)] = new() { SpeedFactor = 1.5f },
             [nameof(Bonuses.JumpHeightFactor)] = new() { JumpHeightFactor = 1.5f },
+            [nameof(Bonuses.AirJumps)] = new() { AirJumps = 1 },
             [nameof(Bonuses.StopsLava)] = new() { StopsLava = true },
             [nameof(Bonuses.OreGlowRadius)] = new() { OreGlowRadius = 5 },
             [nameof(Bonuses.RevealsEnemies)] = new() { RevealsEnemies = true },

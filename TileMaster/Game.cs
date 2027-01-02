@@ -69,6 +69,7 @@ namespace TileMaster
         private readonly BlockHighlight _blockHighlight = new BlockHighlight();
         private readonly Misc.WireRenderer _wireRenderer = new Misc.WireRenderer();
         private readonly AltTap _altTap = new AltTap();
+        private bool _wasSearchingItems;
         /// <summary>The landscape behind the menu. Apart from the one of the world, which is replaced each time one is entered.</summary>
         private BackgroundManager _menuBackground;
         private float _menuCameraX;
@@ -82,6 +83,7 @@ namespace TileMaster
         private FlameManager flames;
         private TrailManager trails;
         private SmokeManager smoke;
+        private readonly ArrivalFade _arrivalFade = new ArrivalFade();
         private PlayerActions actions;
         private CommandManager commands;
         private AchievementManager achievements;
@@ -334,6 +336,12 @@ namespace TileMaster
             player.Hurt += () => soundManager.Play(Sound.PlayerHurt);
             player.Fell += () => soundManager.Play(Sound.HumanoidFall);
             player.Drank += () => soundManager.Play(Sound.Drink);
+            player.JumpedInAir += () =>
+            {
+                // A small cloud under the feet
+                var body = player.GetRectangle();
+                smoke.Add(new Rectangle(body.X, body.Bottom - 4, body.Width, 8));
+            };
             player.Swung += item =>
             {
                 if (SoundManager.GetSwingSound(item) is Sound sound) soundManager.Play(sound);
@@ -416,6 +424,12 @@ namespace TileMaster
                 DamageNumberManager.Add(place + new Vector2(0f, -24f), "!", Color.Gold);
             };
             actions = new PlayerActions(map, player, projectiles, bombs, fishing: fishing, mobs: mobManager);
+            actions.Teleported += (from, to) =>
+            {
+                smoke.Add(from);
+                smoke.Add(to);
+                ShowArrival();
+            };
             actions.BookOpened += _mainPanel.ShowBook;
             actions.ThroneTouched += mobManager.Wake;
             commands = new CommandManager(map, player, mobManager);
@@ -502,6 +516,7 @@ namespace TileMaster
             _mainPanel = new MainPanel(this);
             _mainPanel.SlotUsed += (slots, index) => actions.UseFromSlot(slots, index);
             _mainPanel.EnchantingClosed += () => actions.ReturnEnchantingItems();
+            _mainPanel.ContainerClosed += chest => PlayAtTile(Sound.ChestClose, chest);
 
             _desktop.Root = _mainPanel;
 
@@ -669,7 +684,12 @@ namespace TileMaster
 
             // Before the next pass starts, which would change the light while it is read
             var visibleTiles = camera.GetVisibleTileBounds();
-            if (map.tileShadeMgr.TakeFinishedPass(visibleTiles)) map.explored.Reveal(map, visibleTiles);
+            _arrivalFade.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
+            if (map.tileShadeMgr.TakeFinishedPass(visibleTiles))
+            {
+                map.explored.Reveal(map, visibleTiles);
+                _arrivalFade.Reveal();
+            }
             _mainPanel.UpdateWorldMap(map.explored, player);
 
             // Lighting runs on a worker thread, only when tiles or the sunlight changed, the view moved, or torches flicker or are carried around
@@ -766,7 +786,15 @@ namespace TileMaster
             map.pickups.DropFlying(map);
             player.Respawn(map.SpawnPoint);
             mobManager.Clear();
-            map.mapManager.UpdateChunks(player.GetPosition());
+            ShowArrival();
+        }
+
+        /// <summary>Call when the player was put somewhere else, so that the blocks are there from the first moment.</summary>
+        private void ShowArrival()
+        {
+            camera.Update(player.GetPosition(), map.Width, map.Height);
+            map.mapManager.LoadAround(player.GetPosition(), camera.GetVisibleTileBounds());
+            _arrivalFade.Start();
         }
         void UpdateEvery100ms(GameTime gameTime)
         {
@@ -890,6 +918,7 @@ namespace TileMaster
                     }
                 }
                 spriteBatch.End();
+                _arrivalFade.Draw(spriteBatch);
             }
             base.Draw(gameTime);
             _desktop.Render();
@@ -983,7 +1012,11 @@ namespace TileMaster
             else if (item.InteractionType == InteractionType.Container)
             {
                 var container = tile.ContainerId.HasValue ? map.containers.GetContainer(tile.ContainerId.Value) : null;
-                if (container != null && _mainPanel.BuildAndDisplayContainerInventory(player, map.containers, container, item.Name, position)) map.wiring.OpenChest(tile);
+                if (container != null && _mainPanel.BuildAndDisplayContainerInventory(player, map.containers, container, item.Name, position))
+                {
+                    PlayAtTile(Sound.ChestOpen, position);
+                    map.wiring.OpenChest(tile);
+                }
             }
             else if (item.InteractionType == InteractionType.Enchanting)
             {
@@ -1002,6 +1035,13 @@ namespace TileMaster
         {
             KeyboardState currentKeyboardState = Keyboard.GetState();
 
+            // The player stays where they are while the name of an item is typed
+            if (_mainPanel.IsSearchingItems != _wasSearchingItems)
+            {
+                _wasSearchingItems = !_wasSearchingItems;
+                player.InterruptInput = _wasSearchingItems || _mainPanel.CommandBox.Visible;
+            }
+
             if (_altTap.Update(currentKeyboardState, IsActive && !player.InterruptInput)) actions.ToggleAutoSelect();
 
             // Also while a command is being typed, which it cancels
@@ -1009,6 +1049,10 @@ namespace TileMaster
             {
                 player.InterruptInput = false;
                 if (!_mainPanel.CloseAll()) Pause();
+            }
+            else if (_wasSearchingItems)
+            {
+                if (currentKeyboardState.IsKeyDown(Keys.Enter) && _lastKeyboardState.IsKeyUp(Keys.Enter)) _mainPanel.EndItemSearch();
             }
             // Only toggle if Enter was JUST pressed this frame
             else if (currentKeyboardState.IsKeyDown(Keys.Enter) && _lastKeyboardState.IsKeyUp(Keys.Enter))
@@ -1041,6 +1085,10 @@ namespace TileMaster
             else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.L) && _lastKeyboardState.IsKeyUp(Keys.L))
             {
                 _mainPanel.ToggleAlmanac();
+            }
+            else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.I) && _lastKeyboardState.IsKeyUp(Keys.I))
+            {
+                _mainPanel.ToggleItemBrowser();
             }
             else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.Q) && _lastKeyboardState.IsKeyUp(Keys.Q))
             {

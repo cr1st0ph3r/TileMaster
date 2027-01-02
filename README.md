@@ -118,6 +118,7 @@ The game features standard platformer controls:
 - **Automatic block selection**: Alt key. The pickaxe mines the nearest block in the way, towards the side the cursor is at (see [Mining](docs/blocks.md#automatic-selection))
 - **Skills**: K key, or the button at the top, from level 3 on (see [Skills](docs/progression.md#skills))
 - **Mob almanac**: L key, or the button at the top. Tells all about the enemies the player has defeated 50 times, and the bosses defeated once (see [Almanac](docs/progression.md#almanac))
+- **Item list**: I key, or the button in the debug window. What every item does and where it comes from, for debugging (see [Item list](docs/items-and-crafting.md#item-list))
 - **World map**: M key. Shows the explored parts of the world
 - **Debug Menu**: F1 key
 - **Mouse**: Look around and interact with tiles/items. While the cursor carries an item taken from a slot, clicking the world uses that one instead of the selected one
@@ -144,7 +145,7 @@ How each part of the game works, and how to add to it:
 - [Plants](docs/plants.md): everything that grows: grass, trees, moss and wild plants.
 - [Blocks](docs/blocks.md): mining, the background layer, building blocks and ores.
 - [Wiring and traps](docs/wiring.md): wires, pliers, pressure plates, levers, wired doors, and the traps of the caves and the dungeon.
-- [Items and crafting](docs/items-and-crafting.md): recipes, stations, dropped items, light sources, the campfire and books.
+- [Items and crafting](docs/items-and-crafting.md): recipes, stations, dropped items, light sources, the campfire, books and the item list.
 - [Equipment and combat](docs/equipment-and-combat.md): what the player wears, enchants, shoots, casts and drinks, and the bonuses it gives.
 - [Mobs](docs/mobs.md): enemies, critters and companions: spawning, behavior, drops and difficulty.
 - [Fishing](docs/fishing.md): the rod, bait, what lives in which water, what fish are good for, and the bug net.

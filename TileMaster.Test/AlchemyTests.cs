@@ -74,7 +74,7 @@ namespace TileMaster.Test
         public void EveryPotion_IsBrewed_AndRarerOnesTeachMore()
         {
             var potions = _crafting.Recipes.Where(recipe => Global.ReferenceItems[recipe.OutputItemId].Potion?.IsMeal == false).ToList();
-            Assert.Equal(13, potions.Count);
+            Assert.Equal(15, potions.Count);
             Assert.All(potions, recipe => Assert.True(recipe.Experience > 0));
             Assert.All(_crafting.Recipes.Where(recipe => recipe.RequiredStation == "Alchemy Table"), recipe => Assert.Contains(recipe, potions));
             Assert.True(GetRecipe(Items.LavaWardPotion).Experience > GetRecipe(Items.AnglerPotion).Experience);

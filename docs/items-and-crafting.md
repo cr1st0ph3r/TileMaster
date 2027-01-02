@@ -1,6 +1,6 @@
 # Items and crafting
 
-Recipes, stations, dropped items, light sources, the campfire and books.
+Recipes, stations, dropped items, light sources, the campfire, books and the list of all items.
 
 ## Recipes
 
@@ -136,3 +136,11 @@ New players start with the basic survival book, which explains the first steps: 
 
 - **New book**: add an item to `Items.json` with a `StackSize` of 1 and a `Book`, the list of its paragraphs, and its id to `Items.cs`. An empty line separates them, and they stay whole on a page if they fit in one. `\n` starts a new line, like after a title. Then give it a recipe, a drop or a place in a chest.
 - **Sprites**: `Tools/GenerateBookSprites.ps1` draws the icon.
+
+## Item list
+
+The item list is for debugging: it shows every item of the game, also those the player never had (`ItemBrowserWindow`). The I key or "Item List" in the debug window opens it. Beside the list is what the chosen item does, the same as when the cursor is over it, and every way to get it: how it is made, what gives it when smelted, who drops it with the chance and where they live, chests, fishing, the bug net, and the blocks that give it. Ages and levels it needs are included, and the chances of drops are those of the current [difficulty](mobs.md#difficulty).
+
+The search looks at all of that, and every word has to be there: "zombie" finds what zombies drop, "anvil iron" what is made of iron at the anvil. A number finds the item with that id. The list beside it only shows one kind of item, or with "Not obtainable" those that no player can get. While the search is being typed, the keys don't move the player. Enter or a click elsewhere ends it.
+
+- **New item**: it is in the list on its own, with its sources (`ItemSources`), if they are in the JSON files or in `WorldGenRules`. What only the code puts in the world has to be added to `ItemSources`: blocks of the generation passes and structures to `Places`, and placed items to `Placed`. A test in `ItemSourcesTests` fails for items without any source.

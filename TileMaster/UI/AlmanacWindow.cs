@@ -160,6 +160,10 @@ namespace TileMaster.UI
                 _cardArea.Widgets.Add(button);
                 _cards.Add(new Card(mob, button, image, count));
             }
+            // It doesn't count where the cards are, and would be too low to scroll
+            int rows = (_cards.Count + Columns - 1) / Columns;
+            _cardArea.Width = Columns * (CardWidth + CardGap) - CardGap;
+            _cardArea.Height = rows * (CardHeight + CardGap) - CardGap;
             _selected = _cards[0].Mob;
         }
 

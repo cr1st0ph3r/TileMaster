@@ -51,8 +51,8 @@ namespace TileMaster.Entity
         /// <summary>Horizontal speed, in pixels per second, under which it is only coming to a stop.</summary>
         private const float MinWalkSpeed = 10f;
 
-        /// <summary>Whether it moves over the ground now.</summary>
-        public bool IsWalking => Health > 0 && IsOnSolidBlock && Math.Abs(velocity.X) >= MinWalkSpeed;
+        /// <summary>Whether it moves over the ground now, or is on its wings if it flies.</summary>
+        public bool IsWalking => Health > 0 && (Movement is Fly { IsRoosting: false } || IsOnSolidBlock && Math.Abs(velocity.X) >= MinWalkSpeed);
 
         public string Name { get; private set; }
 

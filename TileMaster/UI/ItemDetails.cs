@@ -76,6 +76,7 @@ namespace TileMaster.UI
                 stats.Add($"Next healing after: {Number(Potion.HealingCooldown)} s");
             }
             if (item.Potion?.Mana > 0) stats.Add($"Restores: {item.Potion.Mana} mana");
+            if (item.Potion?.Teleports is TeleportDestination destination) stats.Add($"Takes you to: {(destination == TeleportDestination.Random ? "a random place of the world" : "where you started")}");
             if (item.Potion?.Effect != null) stats.Add($"Lasts: {(item.Potion.Seconds < 60 ? $"{Number(item.Potion.Seconds)} s" : $"{Number(item.Potion.Seconds / 60)} min")}");
 
             if (item.SummonsBoss != null) stats.Add($"Calls: {item.SummonsBoss}");

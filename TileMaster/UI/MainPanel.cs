@@ -30,6 +30,7 @@ namespace TileMaster.UI
         private readonly BookWindow _bookWindow = new BookWindow();
         private readonly SkillWindow _skillWindow = new SkillWindow();
         private readonly AlmanacWindow _almanacWindow;
+        private readonly ItemBrowserWindow _itemBrowser = new ItemBrowserWindow();
         /// <summary>Where the placed item is that each window was opened from.</summary>
         private readonly Dictionary<Window, Point> _itemPositions = new Dictionary<Window, Point>();
         private readonly ItemInfoPanel _itemInfoPanel = new ItemInfoPanel();
@@ -39,6 +40,8 @@ namespace TileMaster.UI
         public event Action<Dictionary<int, InventoryItem>, int> SlotUsed;
         /// <summary>Raised when the window of an enchanting table closes, for whatever reason. What is in it has to go back to the player.</summary>
         public event Action EnchantingClosed;
+        /// <summary>Raised when the window of a chest closes, for whatever reason, with the place of the chest.</summary>
+        public event Action<Point> ContainerClosed;
         public Panel ActionBarPanel;
         private const int ActionBarSlots = 10;
         public int SelectedItem = 0;
@@ -52,6 +55,7 @@ namespace TileMaster.UI
         {
             _game = game;
             _debugWindow = new DebugWindow(game);
+            _debugWindow.ItemsClicked += ToggleItemBrowser;
             _almanacWindow = new AlmanacWindow(game.Content);
             BuildUI();
 
@@ -91,6 +95,7 @@ namespace TileMaster.UI
             _craftingWindow = new CraftingWindow(game);
             _containerInventoryWindow = new ContainerInventoryWindow();
             _containerInventoryWindow.Visible = false;
+            _containerInventoryWindow.Closed += (s, a) => ContainerClosed?.Invoke(_itemPositions[_containerInventoryWindow]);
             inventoryWindow.QuickMove = _containerInventoryWindow.TryQuickStore;
             _craftingWindow.Visible = false;
             ActionBarPanel = new Panel { Width = 510, Height = 60 };
@@ -275,6 +280,7 @@ namespace TileMaster.UI
             {
                 if (window.Visible && !player.CanReach(itemPosition)) window.Close();
             }
+            if (mouse.LeftButton == ButtonState.Pressed && previousMouse.LeftButton == ButtonState.Released) _itemBrowser.OnClick(mouse.Position);
             inventoryWindow.Update();
             _equipmentWindow.Update();
             _stationWindow.Update(mouse, previousMouse);
@@ -443,6 +449,7 @@ namespace TileMaster.UI
                 return;
             }
             if (_almanacWindow.Visible) _almanacWindow.Close();
+            CloseItemBrowser();
             _skillWindow.Show(Desktop, WindowLayout.Skills(Global.WindowWidth, Global.WindowHeight));
         }
 
@@ -455,8 +462,37 @@ namespace TileMaster.UI
                 return;
             }
             if (_skillWindow.Visible) _skillWindow.Close();
+            CloseItemBrowser();
             _almanacWindow.Show(Desktop, WindowLayout.Almanac(Global.WindowWidth, Global.WindowHeight));
         }
+
+        /// <summary>Opens or closes the list of every item, in the place of the almanac.</summary>
+        public void ToggleItemBrowser()
+        {
+            if (CloseItemBrowser()) return;
+
+            if (_skillWindow.Visible) _skillWindow.Close();
+            if (_almanacWindow.Visible) _almanacWindow.Close();
+            _itemBrowser.Prepare(_game.CraftingManager.Recipes, _game.Settings.Difficulty);
+            _itemBrowser.Show(Desktop, WindowLayout.Almanac(Global.WindowWidth, Global.WindowHeight));
+        }
+
+        /// <returns>False if it was not open.</returns>
+        private bool CloseItemBrowser()
+        {
+            if (!_itemBrowser.Visible) return false;
+
+            _itemBrowser.EndSearch();
+            // The open list of kinds belongs to the desktop, and would stay
+            Desktop.HideContextMenu();
+            _itemBrowser.Close();
+            return true;
+        }
+
+        /// <summary>Whether the keyboard writes in the search box of the list of items.</summary>
+        public bool IsSearchingItems => _itemBrowser.IsSearching;
+
+        public void EndItemSearch() => _itemBrowser.EndSearch();
 
         /// <summary>Call every frame.</summary>
         public void UpdateAlmanac(Player player, Difficulty difficulty, GameTime gameTime) => _almanacWindow.Update(player, difficulty, gameTime);
@@ -484,7 +520,7 @@ namespace TileMaster.UI
         public bool CloseAll()
         {
             bool anyOpen = _openInventoryButton.IsPressed || _debugButton.IsPressed || _craftingWindow.Visible
-                || _containerInventoryWindow.Visible || _stationWindow.Visible || _enchantingWindow.Visible || _bookWindow.Visible || _skillWindow.Visible || _almanacWindow.Visible || CommandBox.Visible || _worldMapPanel.Visible;
+                || _containerInventoryWindow.Visible || _stationWindow.Visible || _enchantingWindow.Visible || _bookWindow.Visible || _skillWindow.Visible || _almanacWindow.Visible || _itemBrowser.Visible || CommandBox.Visible || _worldMapPanel.Visible;
 
             // The windows of these two follow their buttons
             _openInventoryButton.IsPressed = false;
@@ -497,6 +533,7 @@ namespace TileMaster.UI
             if (_bookWindow.Visible) _bookWindow.Close();
             if (_skillWindow.Visible) _skillWindow.Close();
             if (_almanacWindow.Visible) _almanacWindow.Close();
+            CloseItemBrowser();
             CloseWorldMap();
             if (_wirePicker.ClosePalette()) anyOpen = true;
 

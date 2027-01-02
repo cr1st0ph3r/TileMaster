@@ -191,6 +191,45 @@ namespace TileMaster.Manager
             if (needsLight || _waitingChunks.Count == 0) map.tileShadeMgr.MarkDirty();
         }
 
+        /// <summary>The longest that <see cref="LoadAround"/> waits, in milliseconds. What is missing then appears later.</summary>
+        private const int MaxArrivalWait = 2000;
+
+        /// <summary>
+        /// Loads the chunks around a place and waits for those on the screen, for when the player appears somewhere else at once.
+        /// Otherwise there would be nothing to see there until they are loaded.
+        /// </summary>
+        /// <param name="visibleTiles">The tiles on screen when the player is there.</param>
+        public void LoadAround(Vector2 playerPosition, Rectangle visibleTiles)
+        {
+            UpdateChunks(playerPosition);
+            var waited = System.Diagnostics.Stopwatch.StartNew();
+            while (true)
+            {
+                ProcessPendingChunks(visibleTiles);
+                // Those that can't be read are not in the list anymore
+                bool isWaiting;
+                lock (_loadingChunks) { isWaiting = _loadingChunks.Any(id => IsNear(id - 1, visibleTiles)); }
+                if (!isWaiting || waited.ElapsedMilliseconds > MaxArrivalWait) return;
+                System.Threading.Thread.Sleep(1);
+            }
+        }
+
+        /// <summary>
+        /// A chunk as it is now, to look at it: the one in the map if it is loaded, or else a copy, which stays out of the map.
+        /// </summary>
+        /// <param name="chunkIndex">0-based chunk index</param>
+        /// <returns>Null if it can't be read.</returns>
+        public Chunk PeekChunk(int chunkIndex)
+        {
+            if (map.Chunks?[chunkIndex] is Chunk loaded) return loaded;
+
+            int chunkId = chunkIndex + 1;
+            // The file has an older one, if any
+            return _unsavedChunks.TryGetValue(chunkId, out var unsaved)
+                ? SaveDataManager.DeserializeChunk(unsaved, chunkId, map.ChunksPerRow)
+                : SaveDataManager.LoadChunk(chunkId, map.ChunksPerRow);
+        }
+
         private bool IsNear(int chunkIndex, Rectangle visibleTiles)
         {
             int size = Global.ChunkSize;

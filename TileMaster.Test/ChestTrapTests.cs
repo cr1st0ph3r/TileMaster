@@ -143,6 +143,8 @@ namespace TileMaster.Test
             {
                 int side = trap.Trap.X > trap.Chest.X ? 2 : -1;
                 var player = new TestPlayer();
+                // It has no size before it is somewhere, and would end up in the floor, which protects it
+                player.Teleport(Vector2.Zero);
                 player.Teleport(new Vector2(trap.Chest.X + side, trap.Chest.Y + 2) * Global.TileSize - new Vector2(0, player.GetRectangle().Height));
                 map.SetTile(map.GetTileAt(trap.Trap.X, trap.Trap.Y), (int)TileType.Air);
                 new BombManager(map, player, new List<Mob>()).ExplodeTrap(trap.Trap);

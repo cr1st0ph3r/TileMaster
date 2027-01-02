@@ -72,6 +72,26 @@ namespace TileMaster.Test
             }
         }
 
+        [Fact]
+        public void Arriving_HasTheChunksOfTheScreenAtOnce()
+        {
+            WalkTo(11);
+            var screen = new Rectangle(2 * Global.ChunkSize, 0, 2 * Global.ChunkSize, 20);
+            _map.mapManager.LoadAround(new Vector2((3 * Global.ChunkSize) * Global.TileSize, 5 * Global.TileSize), screen);
+            Assert.All(new[] { 1, 2, 3, 4 }, i => Assert.NotNull(_map.Chunks[i]));
+            Assert.Null(_map.Chunks[11]);
+        }
+
+        [Fact]
+        public void Arriving_DoesNotWaitForChunksThatCantBeRead()
+        {
+            WalkTo(11);
+            File.Delete(WorldFile);
+            var waited = System.Diagnostics.Stopwatch.StartNew();
+            _map.mapManager.LoadAround(new Vector2(5, 5) * Global.TileSize, new Rectangle(0, 0, 40, 20));
+            Assert.True(waited.ElapsedMilliseconds < 1500, $"{waited.ElapsedMilliseconds} ms");
+        }
+
         private void PlaceStone() => _map.SetTile(_map.GetTileAt(5, 5), (int)TileType.Stone);
 
         private static int GetSavedTile() => SaveDataManager.LoadChunk(1, 12).Tiles[Map.Map.GlobalToLocalIndex(5, 5)].TileId;

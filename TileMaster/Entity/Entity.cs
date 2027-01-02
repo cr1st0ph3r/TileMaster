@@ -112,9 +112,9 @@ public int Health { get; protected set; }
         private bool _wasHighUp;
 
         /// <summary>Coming down at least this much, in world pixels, is a fall and not a jump: twice the height of its full jump.</summary>
-        public float MinFallHeight => 2f * FullJumpHeight;
+        public virtual float MinFallHeight => 2f * FullJumpHeight;
 
-        private float FullJumpHeight => JumpVelocity * JumpVelocity / (2f * Gravity);
+        protected float FullJumpHeight => JumpVelocity * JumpVelocity / (2f * Gravity);
 
         /// <summary>Call after each move, to notice when it lands from a fall. Water breaks falls.</summary>
         /// <param name="isHeld">Whether something holds it in the air, like a rope, which also breaks falls.</param>
@@ -146,6 +146,13 @@ public int Health { get; protected set; }
                 _wasHighUp = false;
                 if (isFall) OnFell(height);
             }
+        }
+
+        /// <summary>Forgets how far it came down so far, like when it jumps again in the air.</summary>
+        protected void BreakFall()
+        {
+            if (_fallTop != null) _fallTop = position.Y;
+            _wasHighUp = false;
         }
 
         /// <summary>Whether there is nothing to stand on as far below its feet as it can jump.</summary>

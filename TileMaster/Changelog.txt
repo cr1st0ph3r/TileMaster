@@ -460,3 +460,12 @@
 			Add the familiar, a second and stronger companion: a pale bat that swoops at your enemies, also in the air, and hangs from the ceiling while you stay in one place. Any bat can leave a rare fang, and three of them make the whistle that calls it, at the anvil.
 			Add the ring of foxfire, a rare ring that makes you shine with a green light, half as bright as a torch. Fungal brutes rarely leave it.
 			Defeated mobs now vanish in a puff of smoke, larger for larger mobs.
+			The cards of the mob almanac can now be scrolled, so the enemies of the last rows are no longer out of sight.
+02-01-2027 Add a list of all items, to look up what each one does and where it comes from: who drops it and how often, how it is made, and the chests, waters and places where it is found. Press I, or use the button in the debug window. The search also finds enemies, places and ingredients.
+			Add the wanderlust potion, which takes you to a random place of the world. Brew it from paleroot and amethyst.
+			Add the potion of return, which takes you back to where you started. Brew it from sunpetal and quartz.
+			In new worlds both can also be found in the chests of every depth.
+			Add the scroll of cloudstep, an enchantment for boots that lets you jump once more in the air. It also breaks a fall if you jump just before the ground.
+			After a teleport or a death, the new place fades in with all its blocks, instead of staying empty until you move.
+			Chests now sound when you open and close them.
+			Hornets now buzz while they fly, louder the closer they are.

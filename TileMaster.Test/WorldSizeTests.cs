@@ -1,3 +1,4 @@
+using Microsoft.Xna.Framework;
 using TileMaster.Entity;
 using TileMaster.Entity.Enums;
 using TileMaster.Manager;
@@ -127,6 +128,33 @@ namespace TileMaster.Test
             Assert.Equal(generated.containers.Containers.Keys.Order(), map.containers.Containers.Keys.Order());
             Assert.Single(map.containers.Containers.Keys.Select(map.containers.GetContainer), chest => chest.Items.Values.Any(slot => slot?.Item.Name == "Hammer"));
             Assert.NotNull(SaveDataManager.LoadChunk(48 * 24, map.ChunksPerRow));
+
+            // No chunk is loaded yet, so the places come from the file
+            for (int seed = 0; seed < 30; seed++)
+            {
+                Assert.True(TeleportFinder.TryFind(map, new Point(18, 42), new Random(seed), out var place));
+                var bounds = new Rectangle((int)place.X, (int)place.Y, 18, 42);
+                for (int y = bounds.Top / Global.TileSize; y <= bounds.Bottom / Global.TileSize; y++)
+                {
+                    foreach (int x in new[] { bounds.Left / Global.TileSize, (bounds.Right - 1) / Global.TileSize })
+                    {
+                        var tile = map.mapManager.PeekChunk(map.GlobalToChunkIndex(x, y)).Tiles[Map.Map.GlobalToLocalIndex(x, y)];
+                        Assert.Equal(y == bounds.Bottom / Global.TileSize, tile.IsOccupied);
+                        Assert.Equal(0, tile.Water);
+                    }
+                }
+            }
+            Assert.All(map.Chunks, Assert.Null);
+
+            // Going somewhere has all that the screen shows there ready
+            for (int seed = 0; seed < 5; seed++)
+            {
+                Assert.True(TeleportFinder.TryFind(map, new Point(18, 42), new Random(seed), out var place));
+                var screen = Rectangle.Intersect(new Rectangle((int)place.X / Global.TileSize - 60, (int)place.Y / Global.TileSize - 34, 120, 68), new Rectangle(0, 0, map.TilesWide, map.TilesHigh));
+                map.mapManager.LoadAround(place, screen);
+                foreach (int x in new[] { screen.Left, screen.Right - 1 })
+                    foreach (int y in new[] { screen.Top, screen.Bottom - 1 }) Assert.NotNull(map.GetTileAt(x, y));
+            }
         }
 
         [Fact]

@@ -38,6 +38,7 @@ namespace TileMaster.UI
             if (bonuses.Speed != 0) yield return $"{bonuses.Speed:+0;-0} walking speed";
             if (GetChange(bonuses.SpeedFactor) is int speed and not 0) yield return $"{speed:+0;-0}% walking speed";
             if (GetChange(bonuses.JumpHeightFactor) is int jump and not 0) yield return $"{jump:+0;-0}% jump height";
+            if (bonuses.AirJumps > 0) yield return bonuses.AirJumps == 1 ? "one more jump in the air" : $"{bonuses.AirJumps} more jumps in the air";
             if (bonuses.StopsLava) yield return "immune to lava";
             if (bonuses.OreGlowRadius > 0) yield return $"ores glow up to {bonuses.OreGlowRadius} tiles away";
             if (bonuses.RevealsEnemies) yield return "enemies glow";

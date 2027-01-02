@@ -23,6 +23,7 @@ namespace TileMaster.Model
             [Enchantment.Thorns] = new EnchantmentRules("Thorns", EquipmentType.Chest) { AttackerDamage = 3 },
             [Enchantment.Swiftness] = new EnchantmentRules("Swiftness", EquipmentType.Feet) { SpeedFactor = 1.1f },
             [Enchantment.Leaping] = new EnchantmentRules("Leaping", EquipmentType.Feet) { JumpHeightFactor = 1.25f },
+            [Enchantment.Cloudstep] = new EnchantmentRules("Cloudstep", EquipmentType.Feet) { AirJumps = 1 },
             [Enchantment.Thrift] = new EnchantmentRules("Thrift", EquipmentType.Hands) { Skill = Entity.Enums.Skill.Thrift },
             [Enchantment.Meditation] = new EnchantmentRules("Meditation", EquipmentType.Hands) { Skill = Entity.Enums.Skill.Meditation },
             [Enchantment.Embers] = new EnchantmentRules("Embers", null) { BurnChance = 0.3f },

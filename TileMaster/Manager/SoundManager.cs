@@ -64,7 +64,11 @@ namespace TileMaster.Manager
             // Quiet, because each skeleton adds its own
             [Sound.BonesWalk] = new Definition(new[] { "bones_walking" }, 0.2f, 0.15f),
             [Sound.BonesHurt] = new Definition(new[] { "bones_hit" }, 0.55f, 0.12f),
-            [Sound.BonesDeath] = new Definition(new[] { "bones_die" }, 0.35f, 0.08f)
+            [Sound.BonesDeath] = new Definition(new[] { "bones_die" }, 0.35f, 0.08f),
+            // Quiet too, because it never stops while a hornet is around
+            [Sound.BeeFly] = new Definition(new[] { "bee_fly" }, 0.3f, 0.1f),
+            [Sound.ChestOpen] = new Definition(new[] { "latch_open" }, 0.4f, 0.05f),
+            [Sound.ChestClose] = new Definition(new[] { "latch_close" }, 0.4f, 0.05f)
         };
 
         /// <summary>Seconds the background of a place takes to fade in or out.</summary>
@@ -241,8 +245,8 @@ namespace TileMaster.Manager
         private readonly Dictionary<Mob, WalkLoop> walks = new Dictionary<Mob, WalkLoop>();
 
         /// <summary>
-        /// Lets each mob with a <see cref="Mob.WalkSound"/> be heard while it walks, from where it is. The sound goes on over and over,
-        /// and waits while the mob stands or is in the air. Call it once per frame.
+        /// Lets each mob with a <see cref="Mob.WalkSound"/> be heard while it walks or flies, from where it is. The sound goes on over and over,
+        /// and waits while the mob stands, roosts, or is in the air without wings. Call it once per frame.
         /// </summary>
         /// <param name="listener">Where the player is, in world pixels.</param>
         public void UpdateWalks(GameTime gameTime, IReadOnlyList<Mob> mobs, Vector2 listener)

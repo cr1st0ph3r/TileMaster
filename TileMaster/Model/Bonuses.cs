@@ -82,6 +82,9 @@ namespace TileMaster.Model
         /// <summary>Multiplies how high the player jumps.</summary>
         public float JumpHeightFactor { get; init; } = 1f;
 
+        /// <summary>How many more times the player can jump before landing.</summary>
+        public int AirJumps { get; init; }
+
         /// <summary>Whether lava does nothing to the player.</summary>
         public bool StopsLava { get; init; }
 
@@ -190,6 +193,7 @@ namespace TileMaster.Model
                 Speed = all.Sum(b => b.Speed),
                 SpeedFactor = all.Aggregate(1f, (factor, b) => factor * b.SpeedFactor),
                 JumpHeightFactor = all.Aggregate(1f, (factor, b) => factor * b.JumpHeightFactor),
+                AirJumps = all.Sum(b => b.AirJumps),
                 StopsLava = all.Any(b => b.StopsLava),
                 OreGlowRadius = all.Select(b => b.OreGlowRadius).DefaultIfEmpty().Max(),
                 RevealsEnemies = all.Any(b => b.RevealsEnemies),

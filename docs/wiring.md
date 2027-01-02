@@ -32,7 +32,7 @@ Its side is kept in `CollisionTile.IsLeverPulled`, and saved after the wires of 
 
 ## Wired chests
 
-A chest with a wire behind any of its tiles sends a signal each time it is opened (`WiringManager.OpenChest`). Closing it sends none, and neither does a right-click while a chest is already open. So it can open a door, or guard itself with a trap. Chests without wires are just chests, and signals do nothing to them. Some of those of new worlds are [trapped](#trapped-chests).
+A chest with a wire behind any of its tiles sends a signal each time it is opened (`WiringManager.OpenChest`). Closing it sends none, and neither does a right-click while a chest is already open. So it can open a door, or guard itself with a trap. `Game` plays the sounds of the lid, `Sound.ChestOpen` and `Sound.ChestClose`, for every chest. Chests without wires are just chests, and signals do nothing to them. Some of those of new worlds are [trapped](#trapped-chests).
 
 ## Wired doors
 
