@@ -23,6 +23,8 @@ The world is saved every 2 minutes of play (`Game.AutosaveTime`), and when leavi
 
 Chunks that changed and went out of range are kept in memory until the next save (`MapManager._unsavedChunks`); walking around never writes to the file. A save is written to a copy of the file, `World 2.tlm.tmp`, which replaces it once it is complete. An item carried by the cursor is saved as if it had been dropped.
 
+The file stays open while chunks are loaded from it (`SaveDataManager._chunkArchive`), because opening it reads the list of all its chunks. Doing that for each chunk makes so much garbage that the game stutters each time the player walks into another one. It is closed when a save replaces it, or another world becomes the current one. When looking for a stutter, the debug window shows the longest pauses of the garbage collector as *GC pause*.
+
 `WorldData.Version` is the version of the format. A world saved by a newer version than `SaveDataManager.CurrentVersion` is not opened.
 
 ## World Map

@@ -16,7 +16,13 @@ namespace TileMaster.Test
         private readonly Map.Map _map = TestHelper.CreateTestMap();
         private readonly List<(int TileId, Point Position)> _hits = new List<(int TileId, Point Position)>();
 
-        public MiningTests() => _map.BlockHit += (tileId, position) => _hits.Add((tileId, position));
+        private readonly List<(int TileId, Point Position)> _broken = new List<(int TileId, Point Position)>();
+
+        public MiningTests()
+        {
+            _map.BlockHit += (tileId, position) => _hits.Add((tileId, position));
+            _map.BlockBroken += (tileId, position) => _broken.Add((tileId, position));
+        }
 
         private static Item Pickaxe => Global.ReferenceItems[(int)Items.Pickaxe];
 
@@ -103,6 +109,7 @@ namespace TileMaster.Test
 
             Assert.Equal(expected, CountBlows(tile));
             Assert.Empty(_hits); // not a block
+            Assert.Empty(_broken);
         }
 
         [Fact]
@@ -129,6 +136,32 @@ namespace TileMaster.Test
 
             Assert.Single(_map.RemoveBackgroundTile(tile.GlobalId));
             Assert.Equal(((int)TileType.Clay, new Point(X, Y)), Assert.Single(_hits));
+            Assert.Equal(_hits, _broken);
+        }
+
+        [Fact]
+        public void OnlyTheLastBlow_BreaksTheBlock()
+        {
+            var tile = _map.GetTileAt(X, Y);
+            _map.SetTile(tile, (int)TileType.Ice);
+
+            for (int i = 0; i < 2; i++) _map.PerformActionOnTile(tile.ChunkId, tile.GlobalId, ToolAction.MineBlock, Pickaxe);
+            Assert.Empty(_broken);
+            _map.PerformActionOnTile(tile.ChunkId, tile.GlobalId, ToolAction.MineBlock, Pickaxe);
+            Assert.Equal(((int)TileType.Ice, new Point(X, Y)), Assert.Single(_broken));
+            Assert.Equal(3, _hits.Count);
+
+            _map.PerformActionOnTile(tile.ChunkId, tile.GlobalId, ToolAction.MineBlock, Pickaxe);
+            Assert.Single(_broken);
+        }
+
+        [Theory]
+        [InlineData(TileType.Ice, Sound.IceBreak)]
+        [InlineData(TileType.Snow, null)]
+        [InlineData(TileType.Stone, null)]
+        public void Ice_SoundsWhenItBreaks(TileType type, Sound? expected)
+        {
+            Assert.Equal(expected, SoundManager.GetBreakSound((int)type));
         }
 
         [Theory]

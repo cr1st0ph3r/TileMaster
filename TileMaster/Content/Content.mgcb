@@ -211,6 +211,30 @@
 /processorParam:Quality=Best
 /build:Audio/fire_hit.wav
 
+#begin Audio/ice_block_crack_1.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/ice_block_crack_1.ogg
+
+#begin Audio/ice_block_crack_2.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/ice_block_crack_2.ogg
+
+#begin Audio/ice_block_crack_3.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/ice_block_crack_3.ogg
+
+#begin Audio/ice_block_crack_4.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/ice_block_crack_4.ogg
+
 #begin Audio/ice_cast.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor

@@ -400,7 +400,8 @@
     "IsOccupied": true,
     "IsSolid": true,
     "Color": "White",
-    "Hardness": 50
+    "Hardness": 50,
+    "Grip": 0.3
   },
   {
     "Id": 38,

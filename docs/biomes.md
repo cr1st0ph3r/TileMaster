@@ -28,6 +28,8 @@ Every new world has a tundra forest at the other side of the spawn from the dese
 
 Snow is as soft as sand but doesn't fall, and ice is as hard as stone, but recipes that need stone don't take it. Grass doesn't grow on either.
 
+Ice is slippery, also as a slope and where the player places it: walking speed is gained as usual, but the player slides over six tiles before stopping from a full walk, instead of two, and takes longer to turn around. One foot on another block is enough to brake normally, and so is being in the air. Mobs don't slip. To make another block slippery, set its `Grip` in `Tiles.json` below 1 (`Player.GetGrip`).
+
 The landscape behind it is also its own, with snowy mountains, snowfields and pines (see [Landscapes](#landscapes)).
 
 At night, and while it [snows](weather-and-liquids.md#weather), the frozen zombie appears here besides the normal one. It is slower but tougher, its hits [freeze](equipment-and-combat.md#status-effects) the player, and it leaves snow and ice.

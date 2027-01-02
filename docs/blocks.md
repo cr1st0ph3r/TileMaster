@@ -47,7 +47,7 @@ The brick of [the dungeon](biomes.md#the-dungeon) follows the same rule: it need
 [Bombs](equipment-and-combat.md#bombs) break blocks too: the hardness says how far they dig, and `RequiredToolPower` which ores withstand them.
 
 - **Require a pickaxe for another block**: set its `RequiredToolPower` to the `ToolPower` of the weakest one.
-- **Sounds**: `Map.BlockHit` is raised by every blow to a block, and `SoundManager.GetHitSound` says what is heard. Dirt, void dirt, ash, clay, mud and their grass share the `dig_dirt` files; the other blocks have no sound yet.
+- **Sounds**: `Map.BlockHit` is raised by every blow to a block, and `SoundManager.GetHitSound` says what is heard. Dirt, void dirt, ash, clay, mud and their grass share the `dig_dirt` files, and rocks, ores and bricks the `rock_mine` ones; the other blocks have no sound yet. `Map.BlockBroken` is raised once the block breaks, and `SoundManager.GetBreakSound` says what is heard then: only ice has such a sound, and its earlier blows are silent. Bombs raise neither.
 
 ## Automatic selection
 

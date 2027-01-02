@@ -86,6 +86,7 @@ namespace TileMaster.Test
         public void Arriving_DoesNotWaitForChunksThatCantBeRead()
         {
             WalkTo(11);
+            SaveDataManager.CurrentWorld = World; // or the file would stay open, and could still be read
             File.Delete(WorldFile);
             var waited = System.Diagnostics.Stopwatch.StartNew();
             _map.mapManager.LoadAround(new Vector2(5, 5) * Global.TileSize, new Rectangle(0, 0, 40, 20));
@@ -95,6 +96,61 @@ namespace TileMaster.Test
         private void PlaceStone() => _map.SetTile(_map.GetTileAt(5, 5), (int)TileType.Stone);
 
         private static int GetSavedTile() => SaveDataManager.LoadChunk(1, 12).Tiles[Map.Map.GlobalToLocalIndex(5, 5)].TileId;
+
+        /// <summary>It was read again for each chunk, and the garbage collector stopped the game while walking.</summary>
+        [Fact]
+        public void LoadingAChunk_DoesNotReadTheListOfAllChunksAgain()
+        {
+            // As many chunks as a big world has, all without a list of their own
+            var bytes = SaveDataManager.SerializeChunk(_map.Chunks[0]);
+            using (var archive = System.IO.Compression.ZipFile.Open(WorldFile, System.IO.Compression.ZipArchiveMode.Update))
+            {
+                for (int id = 13; id <= 4608; id++) archive.CreateEntry($"chunks/{id}.bin");
+            }
+
+            static long Measure(Action action)
+            {
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                action();
+                return GC.GetAllocatedBytesForCurrentThread() - before;
+            }
+            SaveDataManager.LoadChunk(1, 12); // opens the file
+            long tiles = Measure(() => SaveDataManager.DeserializeChunk(bytes, 2, 12));
+            long loading = Measure(() => SaveDataManager.LoadChunk(2, 12));
+            Assert.True(loading < tiles * 1.5, $"{loading} bytes to load a chunk of {tiles}");
+        }
+
+        [Fact]
+        public void ChunkLoadedAfterASave_IsTheNewOne()
+        {
+            Assert.Equal((int)TileType.Air, GetSavedTile()); // the file stays open
+            PlaceStone();
+            _map.mapManager.SaveMap(_player);
+            Assert.Equal((int)TileType.Stone, GetSavedTile());
+        }
+
+        [Fact]
+        public void ChunkLoadedFromAnotherWorld_IsNotTheOneOfTheLast()
+        {
+            const string other = World + " 2";
+            PlaceStone();
+            _map.mapManager.SaveMap(_player);
+            File.Copy(WorldFile, Path.Combine(Global.SaveDataFolderName, other + ".tlm"), overwrite: true);
+            try
+            {
+                _map.SetTile(_map.GetTileAt(5, 5), (int)TileType.Dirt);
+                _map.mapManager.SaveMap(_player);
+                Assert.Equal((int)TileType.Dirt, GetSavedTile());
+
+                SaveDataManager.CurrentWorld = other;
+                Assert.Equal((int)TileType.Stone, GetSavedTile());
+            }
+            finally
+            {
+                SaveDataManager.CurrentWorld = World;
+                File.Delete(Path.Combine(Global.SaveDataFolderName, other + ".tlm"));
+            }
+        }
 
         private static int CountSavedPickaxes()
         {

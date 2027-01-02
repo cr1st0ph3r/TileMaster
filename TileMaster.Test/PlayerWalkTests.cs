@@ -92,6 +92,92 @@ namespace TileMaster.Test
             Assert.True(turned < _player.velocity.X, $"{turned} is not below {_player.velocity.X}");
         }
 
+        private void SetGround(TileType type, int fromX = 0)
+        {
+            for (int x = fromX; x < _map.TilesWide; x++) _map.SetTile(_map.GetTileAt(x, GroundY), (int)type);
+        }
+
+        /// <summary>How far the player gets after letting go of the key at full speed, in pixels.</summary>
+        private float Slide(Keys key)
+        {
+            Run(40, key);
+            Assert.Equal(Player.WalkSpeed, Math.Abs(_player.velocity.X), 0.01f);
+            float start = _player.GetPosition().X;
+            Run(120);
+            Assert.Equal(0f, _player.velocity.X);
+            return Math.Abs(_player.GetPosition().X - start);
+        }
+
+        [Theory]
+        [InlineData(Keys.A)]
+        [InlineData(Keys.D)]
+        public void Ice_MakesThePlayerSlideMuchFurther_BeforeStopping(Keys key)
+        {
+            float onStone = Slide(key);
+            _player.SetPosition(new Vector2(_map.Width / 2, GroundY * Global.TileSize - PlayerHeight));
+            SetGround(TileType.Ice);
+            Run(5);
+            float onIce = Slide(key);
+            Assert.InRange(onIce / onStone, 2.5f, 4.5f);
+        }
+
+        [Fact]
+        public void Ice_TakesLongerToTurnAroundOn()
+        {
+            Run(40, Keys.D);
+            Run(10, Keys.A);
+            float onStone = _player.velocity.X;
+            SetGround(TileType.Ice);
+            _player.velocity.X = Player.WalkSpeed;
+            Run(10, Keys.A);
+            Assert.True(_player.velocity.X > onStone + 50f, $"{_player.velocity.X} on ice, {onStone} on stone");
+        }
+
+        [Fact]
+        public void Ice_OneFootOnStone_BrakesNormally()
+        {
+            SetGround(TileType.Ice);
+            Run(1);
+            _map.SetTile(_map.GetTileAt(_player.GetRectangle().Left / Global.TileSize, GroundY), (int)TileType.Stone);
+            _player.velocity.X = 100f;
+            Run(1);
+            Assert.Equal(100f - 800f / 60f, _player.velocity.X, 0.1f);
+        }
+
+        [Fact]
+        public void Ice_DoesNotChangeBrakingInTheAir()
+        {
+            SetGround(TileType.Ice);
+            Run(40, Keys.D);
+            Run(5, Keys.D, Keys.Space);
+            Assert.False(_player.IsOnSolidBlock);
+            float speed = _player.velocity.X;
+            Run(1);
+            Assert.Equal(speed - 800f / 60f, _player.velocity.X, 0.1f);
+        }
+
+        [Fact]
+        public void Ice_SlopesAreSlipperyToo()
+        {
+            int slopeX = _player.GridX + 6;
+            SetGround(TileType.Ice);
+            for (int x = slopeX; x < slopeX + 3; x++)
+            {
+                int y = GroundY - 1 - (x - slopeX);
+                _map.SetTile(_map.GetTileAt(x, y), (int)TileType.Ice);
+                Assert.True(Map.Map.SetSlope(_map.GetTileAt(x, y), 0));
+                for (int below = y + 1; below < GroundY; below++) _map.SetTile(_map.GetTileAt(x, below), (int)TileType.Ice);
+            }
+            while (_player.GetRectangle().Right < (slopeX + 2) * Global.TileSize) Run(1, Keys.D);
+            // Several steps, as the player counts as in the air in some of them
+            for (int i = 0; i < 6; i++)
+            {
+                float speed = _player.velocity.X;
+                Run(1);
+                Assert.Equal(speed - 800f * 0.3f / 60f, _player.velocity.X, 0.1f);
+            }
+        }
+
         [Fact]
         public void Water_OnlySlowsWalkingALittle()
         {

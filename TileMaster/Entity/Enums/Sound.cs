@@ -33,6 +33,7 @@ namespace TileMaster.Entity.Enums
         BonesDeath,
         BeeFly,
         ChestOpen,
-        ChestClose
+        ChestClose,
+        IceBreak
     }
 }
