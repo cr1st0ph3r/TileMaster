@@ -20,6 +20,7 @@ namespace TileMaster.WorldGeneration
             new TundraPass(),
             new VoidPass(), // it also takes the patches, and none of the soils that come next
             new DarkForestPass(), // where the others leave it room. Its patches stay as stone
+            new DarkForestSurfacePass(), // before the caves, which open into it
             new DepositPass("Mixing clay and mud", WorldGenRules.Soils),
 
             // caves, drawn on WorldGenContext.Caves

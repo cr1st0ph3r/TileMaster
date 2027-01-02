@@ -54,7 +54,17 @@ The fungal brute (id 31) is a hulk under a huge mushroom, 3 tiles wide and tall,
 
 The dark forest is a wild version of the forest: giant trees with vines on the surface, and below it a shaft full of mud. Every new world has one, 340 to 460 tiles wide in a medium world and more in larger ones (see [sizes](#sizes)). It goes straight down for half of its depth, then narrows to a tip in the bottom half of the map (`DarkForestPass`, `DarkForest`). It is where the spawn, the desert, the tundra forest and the void leave room for it (`SurfaceRoom`). Small worlds have little, so there it is smaller and doesn't reach as deep, and one with less than 90 tiles left has none. Worlds made before it was added have none.
 
-Everything that would be dirt or stone in it is mud, also in the background, except for some patches of stone, where its ores are. Hills, caves and lakes are the same as elsewhere. Geodes, fungal caves and moss keep out of it. Dungeons do too, unless there is no room for a big one elsewhere: then one can lie in the narrow part (`DungeonSitePass`).
+Everything that would be dirt or stone in it is mud, also in the background, except for some patches of stone, where its ores are. Its caves are the same as elsewhere. Geodes, fungal caves and moss keep out of it. Dungeons do too, unless there is no room for a big one elsewhere: then one can lie in the narrow part (`DungeonSitePass`).
+
+Its surface is wild and full of hollows (`DarkForestSurfacePass`), in worlds made since this was added. On top of rough ground, three landforms take turns:
+
+- **Arches**: steep hills with a chamber inside, open to one side or to both.
+- **Ledges**: plates of ground with open space below, on one or two pillars, or floating.
+- **Hollows**: pits whose edges hang over them, with a way down on one side.
+
+Most can hold a pool, on top or on their floor. They stay dry where a cave drains them. The sky shows through the larger openings, in a ragged frame of background wall. Trees only grow on the top of it all. Mountains are lowered inside the forest, and where there is still no room up to the sky layer, a hollow takes the place of an arch or a ledge.
+
+- **Another landform**: add it to `Landforms` in that pass, with its width. Raise ground with `SetSurface`, open it with `WorldGenContext.Carve`, and add the places for water to `WorldGenContext.Pools`.
 
 Its lime green grass covers all mud that touches the air, also on ceilings. It follows the rules of [fungal grass](plants.md#grass), but it gives off no light, so the caves are dark. Its enemies leave its [seed](plants.md#grass-seeds).
 

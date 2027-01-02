@@ -71,6 +71,8 @@ namespace TileMaster.WorldGeneration
         public IEnumerable<Enclave> Enclaves => Geodes.Concat<Enclave>(Dungeons);
         /// <summary>Middle of each sealed air pocket with moss.</summary>
         public List<(int X, int Y)> MossPockets { get; } = new List<(int X, int Y)>();
+        /// <summary>Hollows made to hold water, before the caves that could drain them: an open tile in each, and the highest row of its water.</summary>
+        public List<(int X, int Y, int Top)> Pools { get; } = new List<(int X, int Y, int Top)>();
         /// <summary>Columns where a cave opens to the surface.</summary>
         public List<int> Entrances { get; } = new List<int>();
         /// <summary>Null if the map is too small to have one.</summary>

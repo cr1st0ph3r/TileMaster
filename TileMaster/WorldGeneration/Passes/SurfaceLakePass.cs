@@ -5,7 +5,7 @@ using TileMaster.Entity.Enums;
 namespace TileMaster.WorldGeneration.Passes
 {
     /// <summary>
-    /// Makes lakes under the open sky: first in the valleys that can hold water, and then in basins dug where the
+    /// Makes lakes under the open sky: first in the hollows made for them, then in the valleys that can hold water, and then in basins dug where the
     /// ground is even and has no caves close below. The only lake in the desert is the oasis.
     /// </summary>
     public class SurfaceLakePass : IWorldGenPass
@@ -20,6 +20,10 @@ namespace TileMaster.WorldGeneration.Passes
         private const int MinValleyLakeSize = 40;
         private const int MaxValleyLakeSize = 1100;
         private const int MaxValleyLakeDepth = 16;
+
+        // hollows
+        private const int MaxPoolSize = 400;
+        private const int MaxPoolDepth = 8;
 
         // dug basins
         private const int TilesPerBasin = 260;
@@ -38,6 +42,8 @@ namespace TileMaster.WorldGeneration.Passes
                 if (context.Desert.HasOasis) DigOasis(context, random, taken);
                 Take(context, taken, context.Desert.Left, context.Desert.Right);
             }
+
+            foreach (var pool in context.Pools) FillPool(context, pool.X, pool.Y, pool.Top, taken);
 
             for (int x = 1; x < context.Width - 1; x++)
             {
@@ -73,6 +79,17 @@ namespace TileMaster.WorldGeneration.Passes
                 if (context.Surface[other] > context.Surface[x] || (other < x && context.Surface[other] == context.Surface[x])) return false;
             }
             return true;
+        }
+
+        /// <summary>Fills a hollow, unless a cave drains it. Other lakes can be close to it, but not in the same columns.</summary>
+        private static void FillPool(WorldGenContext context, int x, int y, int top, bool[] taken)
+        {
+            if (context.Tiles[x, y] != (int)TileType.Air) return;
+            var lake = Lake.FindDeepest(context, x, y, 2 * MaxPoolDepth, MaxPoolSize, top);
+            if (lake == null || lake.Tiles.Max(tile => tile.Y) > top + MaxPoolDepth) return;
+
+            lake.Fill(context);
+            Take(context, taken, lake.Tiles.Min(tile => tile.X), lake.Tiles.Max(tile => tile.X));
         }
 
         private static void FillValley(WorldGenContext context, int x, int maxDepth, bool[] taken)

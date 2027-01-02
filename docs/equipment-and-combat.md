@@ -308,3 +308,10 @@ Status effects help or hinder the player for a while. They are shown above the h
 - **Ores that glow**: those with `"IsOre": true` in `Tiles.json`. `OreGlow` has how bright they are, and the light fades over the last 5 tiles.
 - **Healing cooldown**: no potion that heals can be drunk.
 - **New effect**: add it to `StatusEffect`, and what it does to `StatusEffectRules`: any of the [bonuses](#bonuses), or something that only status effects do, like `DamagePerSecond`. With `Flames`, the name of a texture in `Particles/`, it is a fire: it shows those flames, and goes out when wet. Then give it with a `Potion` in `Items.json`, with `HitDebuff` in `Mobs.json` or on ammunition, tomes and melee weapons in `Items.json`, or with `Entity.AddEffect`.
+
+## Death
+
+When the health of the player runs out, they vanish in a puff of smoke like the mobs, and the world stands still for 3 seconds (`DeathPause`) under the message "You died", and the [experience](progression.md#levels) towards the next level is lost. Then the player appears at the [spawn point](#teleporting) with full health and mana, and without status effects. Nothing that is carried is lost.
+
+- **While dead**: `Game` runs no steps, so nothing moves. The windows close, and only the pause menu can be opened, which also stops the countdown.
+- **Leaving the world**: the experience is taken at the moment of death, and leaving before the 3 seconds are over saves the player at the spawn point, so neither can be avoided. There is no autosave while dead.

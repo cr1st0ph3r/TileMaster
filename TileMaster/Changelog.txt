@@ -472,3 +472,5 @@
 			Ice is now slippery: you slide on for a while before you stop, and turning around takes longer.
 			Ice now cracks when you break it.
 			The game no longer stutters every few seconds while you walk.
+			When you die you now vanish in a puff of smoke, and the world stops for 3 seconds, with the message "You died", before you appear again. It also costs you all the experience towards the next level, but never a level.
+			In new worlds the surface of the dark forest is wild: arches, ledges on pillars or floating in the air, and pits with overhanging edges, many of them with a pool.

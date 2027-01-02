@@ -35,6 +35,7 @@ Enemies have levels too, which the player is not shown. A new one is at most 1 l
 On hard they are 1 to 3 levels higher than that. The values in `Mobs.json` are those of level 1. Each level after it adds 8% of the health and 5% of the attack, but no defense, which would make weak weapons useless. That is more than the player gains, so better gear is what keeps the player ahead. Critters have no levels.
 
 - **Experience**: an enemy gives as much as its health and its attack together, with its level. From more than 2 levels below the player it gives 20% less for each one, down to 10%. The next level takes 100 for each level the player has. Enemies that only lava or cacti hurt give none, and neither do critters.
+- **Dying**: the player loses all the experience towards the next level (`Player.LoseExperience`), but never a level, nor anything of the secondary skills. See [Death](equipment-and-combat.md#death).
 - **Recipes**: some special ones need a level (`Level` in `Recipes.json`): the slime slayer 3, the cactus armor 5, the greater healing potion 8 and the lava ward potion 10. Metals need none, because going down for the ore is what makes them hard to get.
 - **Saves**: the level is saved with the player. In saves from before there were levels, it is 1, 5 or 10 for the Copper, Bronze and Iron [Age](#ages).
 - **Sound**: `Player.LevelReached` plays `level_up`, once even if several levels are gained together.

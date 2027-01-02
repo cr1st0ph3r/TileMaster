@@ -287,6 +287,15 @@ namespace TileMaster.Entity
             if (isHigher) LevelReached?.Invoke();
         }
 
+        /// <summary>Takes the experience towards the next level, as the punishment for dying. The level stays, and so do the secondary skills.</summary>
+        /// <returns>How much was lost.</returns>
+        public int LoseExperience()
+        {
+            int lost = Experience;
+            Experience = 0;
+            return lost;
+        }
+
         private readonly Dictionary<Skill, int> _skills = new Dictionary<Skill, int>();
 
         /// <summary>The points spent on each skill. Those without any are left out.</summary>

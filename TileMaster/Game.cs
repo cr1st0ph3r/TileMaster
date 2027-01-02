@@ -84,6 +84,8 @@ namespace TileMaster
         private TrailManager trails;
         private SmokeManager smoke;
         private readonly ArrivalFade _arrivalFade = new ArrivalFade();
+        /// <summary>While it is active the player is dead, and no step of the game runs.</summary>
+        private readonly DeathPause _deathPause = new DeathPause();
         private PlayerActions actions;
         private CommandManager commands;
         private AchievementManager achievements;
@@ -461,6 +463,7 @@ namespace TileMaster
             soundBiome = null;
             lastPlayerChunk = 0;
             _autosaveTimer = AutosaveTime;
+            _deathPause.End();
             _clock.Reset();
             _stepInput.Clear();
         }
@@ -518,7 +521,10 @@ namespace TileMaster
                 // HasExternalTextInput = true
             };
             _mainPanel = new MainPanel(this);
-            _mainPanel.SlotUsed += (slots, index) => actions.UseFromSlot(slots, index);
+            _mainPanel.SlotUsed += (slots, index) =>
+            {
+                if (!_deathPause.IsActive) actions.UseFromSlot(slots, index);
+            };
             _mainPanel.EnchantingClosed += () => actions.ReturnEnchantingItems();
             _mainPanel.ContainerClosed += chest => PlayAtTile(Sound.ChestClose, chest);
 
@@ -635,8 +641,12 @@ namespace TileMaster
 
             // Before the steps, which leave new particles that wait for their moment
             trails.Update(gameTime);
-            _clock.Add(gameTime.ElapsedGameTime);
-            while (_clock.TryStep(out var step)) Simulate(step);
+            if (_deathPause.Update((float)gameTime.ElapsedGameTime.TotalSeconds)) RespawnPlayer();
+            if (!_deathPause.IsActive)
+            {
+                _clock.Add(gameTime.ElapsedGameTime);
+                while (!_deathPause.IsActive && _clock.TryStep(out var step)) Simulate(step);
+            }
 
             player.SetDrawMoment(_clock.Alpha);
             foreach (var mob in mobManager.Mobs) mob.SetDrawMoment(_clock.Alpha);
@@ -661,7 +671,7 @@ namespace TileMaster
             explosions.Update(gameTime);
             smoke.Update(gameTime);
             flames.Update(gameTime);
-            soundManager.UpdateWalks(gameTime, mobManager.Mobs, player.GetRectangle().Center.ToVector2());
+            if (!_deathPause.IsActive) soundManager.UpdateWalks(gameTime, mobManager.Mobs, player.GetRectangle().Center.ToVector2());
             player.UpdateLook(gameTime);
             //update background
             backgroundManager.Update(gameTime, playerBiome);
@@ -704,7 +714,8 @@ namespace TileMaster
 
             // Between two steps, when nothing is halfway from one place to another
             _autosaveTimer -= elapsed;
-            if (_autosaveTimer <= 0 && _saving.IsCompleted) Autosave();
+            // Not where the player died, or they would be there again after loading the world
+            if (_autosaveTimer <= 0 && _saving.IsCompleted && !_deathPause.IsActive) Autosave();
         }
 
         /// <summary>
@@ -746,7 +757,8 @@ namespace TileMaster
             }
             if (player.Health <= 0)
             {
-                RespawnPlayer();
+                StartDeath();
+                return;
             }
             companions.Update(step, mobManager.Mobs);
             map.wiring.Update(step, mobManager.Mobs.Prepend<Entity.Entity>(player));
@@ -783,10 +795,27 @@ namespace TileMaster
             map.pickups.Update(step, map);
             achievements.Update((float)step.ElapsedGameTime.TotalSeconds);
         }
+
+        /// <summary>Stops the world for a moment. <see cref="RespawnPlayer"/> follows.</summary>
+        private void StartDeath()
+        {
+            // At once, so that leaving the world now doesn't avoid it
+            _deathPause.Start(player.LoseExperience());
+            // Nothing moves until the player appears again, so it must not be drawn between two steps either
+            _clock.Reset();
+            soundManager.PauseWalks();
+            // Like the mobs
+            smoke.Add(player.GetRectangle());
+            fishing.End();
+            _mainPanel.CloseAll();
+            player.InterruptInput = false;
+        }
+
         private void RespawnPlayer()
         {
-            LogMessage("You were slain!", Color.Red, 10f);
-            fishing.End();
+            _deathPause.End();
+            // What was pressed while dead does nothing
+            _stepInput.Clear();
             map.pickups.DropFlying(map);
             player.Respawn(map.SpawnPoint);
             mobManager.Clear();
@@ -873,8 +902,12 @@ namespace TileMaster
                 // Last of the entities, so the player is never hidden behind one
                 if (drawMap)
                 {
-                    player.Draw(spriteBatch, GetLight(player));
-                    flames.Draw(spriteBatch, player);
+                    // A dead one is gone in a puff of smoke
+                    if (!_deathPause.IsActive)
+                    {
+                        player.Draw(spriteBatch, GetLight(player));
+                        flames.Draw(spriteBatch, player);
+                    }
                     // Below the water, which covers the lower half of the float
                     _fishingLine.Draw(spriteBatch, fishing, player, _clock.Alpha, map.GetLightAt);
                 }
@@ -927,6 +960,7 @@ namespace TileMaster
             base.Draw(gameTime);
             _desktop.Render();
             DrawBanner((float)gameTime.ElapsedGameTime.TotalSeconds);
+            DrawDeathMessage();
 
             // Draw Held Item
             if (player.CursorItem != null && _state != GameState.Paused)
@@ -991,9 +1025,9 @@ namespace TileMaster
                 if (current_mouse.LeftButton == ButtonState.Released) _waitForLeftRelease = false;
 
                 // The item is used in the next step of the game
-                bool isUsing = !_waitForLeftRelease && current_mouse.LeftButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false;
+                bool isUsing = !_deathPause.IsActive && !_waitForLeftRelease && current_mouse.LeftButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false;
                 _stepInput.SetUse(isUsing, isUsing && previous_mouse.LeftButton == ButtonState.Released);
-                bool isRightDown = !isUsing && current_mouse.RightButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false;
+                bool isRightDown = !_deathPause.IsActive && !isUsing && current_mouse.RightButton == ButtonState.Pressed && _desktop.IsMouseOverGUI == false;
                 if (isRightDown && !(_state == GameState.Running && actions.CutWire(_cursor, _mainPanel.SelectedItem)) && previous_mouse.RightButton == ButtonState.Released)
                 {
                     if (actions.Interact(_cursor) is Entity.Tiles.Tile tile) OpenWindow(tile);
@@ -1053,6 +1087,10 @@ namespace TileMaster
             {
                 player.InterruptInput = false;
                 if (!_mainPanel.CloseAll()) Pause();
+            }
+            else if (_deathPause.IsActive)
+            {
+                // Only the pause menu opens while the player is dead
             }
             else if (_wasSearchingItems)
             {
@@ -1147,6 +1185,8 @@ namespace TileMaster
 
         private void SaveBeforeLeaving()
         {
+            // The place where the player died is not where they go on
+            if (_deathPause.IsActive) RespawnPlayer();
             // What is on its way to the player is saved too
             fishing.End();
             _saving.Wait();
@@ -1240,22 +1280,37 @@ namespace TileMaster
                 return;
             }
 
-            Vector2 titleSize = _bannerFont.MeasureString(_banner.Title);
-            Vector2 subtitleSize = _debugFont.MeasureString(_banner.Subtitle);
+            DrawTitle(_banner.Title, _banner.Subtitle, 0.15f, Color.Gold, _banner.Opacity);
+        }
+
+        private void DrawDeathMessage()
+        {
+            if (!_deathPause.IsActive || _state != GameState.Running) return;
+
+            string lost = _deathPause.LostExperience > 0 ? $"You lost {_deathPause.LostExperience} experience" : string.Empty;
+            DrawTitle("You died", lost, 0.35f, Color.Red, 1f);
+        }
+
+        /// <summary>Draws large text in the middle of the screen, with a smaller line below.</summary>
+        /// <param name="height">How far down the screen, from 0 to 1.</param>
+        private void DrawTitle(string title, string subtitle, float height, Color titleColor, float opacity)
+        {
+            Vector2 titleSize = _bannerFont.MeasureString(title);
+            Vector2 subtitleSize = _debugFont.MeasureString(subtitle);
             float centerX = GraphicsDevice.Viewport.Width / 2f;
-            float top = GraphicsDevice.Viewport.Height * 0.15f;
+            float top = GraphicsDevice.Viewport.Height * height;
 
             spriteBatch.Begin();
-            DrawText(_bannerFont, _banner.Title, new Vector2(centerX - titleSize.X / 2, top), Color.Gold);
-            DrawText(_debugFont, _banner.Subtitle, new Vector2(centerX - subtitleSize.X / 2, top + titleSize.Y + 4), Color.White);
+            DrawText(_bannerFont, title, new Vector2(centerX - titleSize.X / 2, top), titleColor);
+            DrawText(_debugFont, subtitle, new Vector2(centerX - subtitleSize.X / 2, top + titleSize.Y + 4), Color.White);
             spriteBatch.End();
 
             void DrawText(SpriteFont font, string text, Vector2 position, Color color)
             {
                 // Whole pixels, or the text gets blurry
                 position = Vector2.Floor(position);
-                spriteBatch.DrawString(font, text, position + new Vector2(2), Color.Black * _banner.Opacity);
-                spriteBatch.DrawString(font, text, position, color * _banner.Opacity);
+                spriteBatch.DrawString(font, text, position + new Vector2(2), Color.Black * opacity);
+                spriteBatch.DrawString(font, text, position, color * opacity);
             }
         }
 
