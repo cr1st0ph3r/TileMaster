@@ -405,7 +405,7 @@ namespace TileMaster
             };
             projectiles.Moved += (projectile, from, to) =>
             {
-                if (projectile.AmmunitionItem.Trail is Trail trail) trails.Add(trail, from, to);
+                if (projectile.Trail is Trail trail) trails.Add(trail, from, to);
             };
             mobManager.Thrown += projectiles.Add;
             map.wiring.PlatePressed += plate => PlayAtTile(Sound.MenuClick, plate);

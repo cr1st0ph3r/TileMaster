@@ -3147,6 +3147,30 @@
 /processorParam:TextureFormat=Color
 /build:Items/Stone Bomb/StoneBomb.png
 
+#begin Items/Sticky Dirt Bomb/StickyDirtBomb.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Sticky Dirt Bomb/StickyDirtBomb.png
+
+#begin Items/Sticky Stone Bomb/StickyStoneBomb.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Sticky Stone Bomb/StickyStoneBomb.png
+
 #begin Items/Red Glowstick/RedGlowstick.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -3242,6 +3266,30 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Items/Wooden Bow/WoodenBow.png
+
+#begin Items/Void Bow/VoidBow.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Void Bow/VoidBow.png
+
+#begin Items/Ice Bow/IceArrow.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Items/Ice Bow/IceArrow.png
 
 #begin Items/Wooden Arrow/WoodenArrow.png
 /importer:TextureImporter

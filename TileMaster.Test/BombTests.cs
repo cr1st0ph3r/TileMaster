@@ -303,6 +303,8 @@ namespace TileMaster.Test
         [Theory]
         [InlineData(Items.DirtBomb, TileType.Dirt)]
         [InlineData(Items.StoneBomb, TileType.Stone)]
+        [InlineData(Items.StickyDirtBomb, TileType.Dirt)]
+        [InlineData(Items.StickyStoneBomb, TileType.Stone)]
         public void BlockBomb_FillsTheSpaceAround(Items bomb, TileType type)
         {
             FillGround(TileType.Granite);
@@ -368,13 +370,38 @@ namespace TileMaster.Test
         {
             var recipes = new CraftingManager().Recipes;
             var bombs = Global.ReferenceItems.Where(item => item.Explosive?.Creates != null).ToList();
-            Assert.Equal(3, bombs.Count);
+            Assert.Equal(5, bombs.Count);
             foreach (var bomb in bombs)
             {
                 var recipe = recipes.Single(r => r.OutputItemId == bomb.Id);
+                if (bomb.Explosive.Sticks)
+                {
+                    // Made from the one that doesn't stick, and creates as much
+                    var plain = bombs.Single(b => b.Explosive.Creates == bomb.Explosive.Creates && !b.Explosive.Sticks);
+                    Assert.Equal(new[] { plain.Id, (int)Items.Gel }, recipe.Ingredients.Select(i => i.ItemId));
+                    Assert.Equal(plain.Explosive.Amount, bomb.Explosive.Amount);
+                    continue;
+                }
                 var material = recipe.Ingredients.Single(i => i.ItemId != (int)Items.Bomb);
                 Assert.True(bomb.Explosive.Amount * recipe.OutputQuantity > material.Quantity, bomb.Name);
             }
+        }
+
+        [Theory]
+        [InlineData(Items.StickyDirtBomb, TileType.Dirt)]
+        [InlineData(Items.StickyStoneBomb, TileType.Stone)]
+        public void StickyBlockBomb_BuildsOutFromTheCeiling(Items item, TileType type)
+        {
+            Fill(TileType.Granite, 0, 10, _map.TilesWide - 1, 10);
+            _player.Teleport(new Vector2(24, 15) * Size);
+            _bombs.Throw(Get(item), _player.GetPosition() - new Vector2(0, 200));
+            for (int i = 0; i < 60 * 5; i++) _bombs.Update(Step);
+
+            Assert.InRange(Assert.Single(_explosions).Y, 11 * Size, 12 * Size);
+            Assert.Equal(20, Count(type));
+            // It hangs from the ceiling, and nothing went through it
+            Assert.Contains(Enumerable.Range(0, _map.TilesWide), x => _map.GetTileAt(x, 11).TileId == (int)type);
+            Assert.All(Enumerable.Range(0, _map.TilesWide), x => Assert.True(IsAir(x, 9)));
         }
 
         [Fact]

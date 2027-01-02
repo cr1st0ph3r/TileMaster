@@ -66,13 +66,13 @@ namespace TileMaster.Test
 
         [Theory]
         [MemberData(nameof(EveryWood))]
-        public void AnyWood_MakesEverythingButTheBlocksOfOthers_AndVoidArrows(Items wood)
+        public void AnyWood_MakesEverythingButTheBlocksOfOthers_AndTheVoidBowAndArrows(Items wood)
         {
             var blocks = new[] { Items.WoodenBlock, Items.BorealWoodBlock, Items.PalmWoodBlock, Items.IpeWoodBlock, Items.VoidWoodBlock, Items.QuartzWoodBlock, Items.AshWoodBlock };
             var recipes = _crafting.Recipes.Where(r => r.Ingredients.Any(i => Woods.Any(w => i.Accepts((int)w)))).ToList();
             Assert.True(recipes.Count > 15);
 
-            foreach (var recipe in recipes.Where(r => !blocks.Append(Items.VoidArrow).Contains((Items)r.OutputItemId)))
+            foreach (var recipe in recipes.Where(r => !blocks.Concat(new[] { Items.VoidArrow, Items.VoidBow }).Contains((Items)r.OutputItemId)))
             {
                 var ingredient = Assert.Single(recipe.Ingredients, i => i.Accepts((int)wood));
                 Assert.Equal("Any Wood", ingredient.Name);

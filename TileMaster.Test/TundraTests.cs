@@ -148,5 +148,37 @@ namespace TileMaster.Test
 
             Assert.Equal(appears, Enumerable.Range(0, 20).Any(_ => mobs.TryFindSpawnPosition(reference, screen, persistence, out Vector2 _)));
         }
+
+        [Theory]
+        [InlineData(Mobs.FrozenZombie, TileType.Snow, 20, true)]
+        [InlineData(Mobs.IceSlime, TileType.Ice, 20, true)]
+        [InlineData(Mobs.Zombie, TileType.Snow, 20, true)]  // also those that appear elsewhere too
+        [InlineData(Mobs.CaveBat, TileType.Snow, 5, true)]  // high in the air
+        [InlineData(Mobs.Zombie, TileType.Dirt, 20, false)]
+        [InlineData(Mobs.FrozenZombie, TileType.Sand, 20, false)]
+        [InlineData(Mobs.FrostMoth, TileType.Snow, 20, false)] // a critter
+        public void EnemiesDefeatedInTheTundra_RarelyLeaveTheIceBow(Mobs type, TileType ground, int row, bool leaves)
+        {
+            const int GroundRow = 30;
+            const int Defeats = 6000;
+            TestHelper.Initialize();
+            var reference = DataLoader.LoadMobs(Global.ReferenceItems)[(int)type];
+            var map = TestHelper.CreateTestMap(3, 2, GroundRow);
+            for (int x = 0; x < map.TilesWide; x++)
+                for (int y = 0; y < map.TilesHigh; y++) map.SetTile(map.GetTileAt(x, y), (int)(y < GroundRow ? TileType.Air : ground));
+            var mobs = new MobManager(map, null, null, new Random(1));
+            var everywhere = new Rectangle(-10000, -10000, 30000, 30000);
+            var step = new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1 / 60.0));
+
+            Assert.Equal(Layer.Surface, map.GetLayer(row));
+            int bows = 0;
+            for (int i = 0; i < Defeats; i++)
+            {
+                mobs.Spawn(reference, new Vector2(map.TilesWide / 2, row) * Global.TileSize).TakeDamage(10000, Vector2.Zero);
+                bows += mobs.Update(step, everywhere, everywhere).Count(drop => drop.Item.Id == (int)Items.IceBow);
+            }
+            if (leaves) Assert.InRange(bows / (double)Defeats, 0.002, 0.008);
+            else Assert.Equal(0, bows);
+        }
     }
 }

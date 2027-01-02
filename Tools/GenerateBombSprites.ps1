@@ -66,7 +66,7 @@ $gel = @(
     '..........g.....',
     '................')
 
-# What is over the ball of the others, in their own colors
+# What is over the ball of the others, in their own colors and under the gel
 $waves = @(
     '................',
     '................',
@@ -134,9 +134,9 @@ function Set-Pixel($bitmap, [int]$left, [int]$x, [int]$y, [string]$letter, [int]
     }
 }
 
-function Add-Bomb($bitmap, [int]$left, [int]$wickLength, [int]$scale, $cover) {
+function Add-Bomb($bitmap, [int]$left, [int]$wickLength, [int]$scale, $covers) {
     $layers = @(, $ball)
-    if ($cover) { $layers += , $cover }
+    foreach ($cover in $covers) { $layers += , $cover }
     foreach ($rows in $layers) {
         for ($y = 0; $y -lt $Tile; $y++) {
             if ($rows[$y].Length -ne $Tile) { throw "This row is not $Tile wide: $($rows[$y])" }
@@ -155,8 +155,9 @@ $blue = @((New-Color 24 74 156), (New-Color 44 116 206), (New-Color 104 178 240)
 $brown = @((New-Color 82 52 34), (New-Color 118 78 50), (New-Color 156 110 74), (New-Color 204 164 122))
 $gray = @((New-Color 88 90 98), (New-Color 124 126 134), (New-Color 164 166 174), (New-Color 220 222 228))
 
-foreach ($bomb in @(@('Bomb', 'Bomb', $null, $iron), @('Sticky Bomb', 'StickyBomb', $gel, $iron), @('Water Bomb', 'WaterBomb', $waves, $blue),
-        @('Dirt Bomb', 'DirtBomb', $clods, $brown), @('Stone Bomb', 'StoneBomb', $cracks, $gray))) {
+foreach ($bomb in @(@('Bomb', 'Bomb', @(), $iron), @('Sticky Bomb', 'StickyBomb', @(, $gel), $iron), @('Water Bomb', 'WaterBomb', @(, $waves), $blue),
+        @('Dirt Bomb', 'DirtBomb', @(, $clods), $brown), @('Stone Bomb', 'StoneBomb', @(, $cracks), $gray),
+        @('Sticky Dirt Bomb', 'StickyDirtBomb', @($clods, $gel), $brown), @('Sticky Stone Bomb', 'StickyStoneBomb', @($cracks, $gel), $gray))) {
     $colors['i'], $colors['I'], $colors['L'], $colors['W'] = $bomb[3]
     $folder = (New-Item -ItemType Directory -Force (Join-Path $ContentDir "Items\$($bomb[0])")).FullName
 

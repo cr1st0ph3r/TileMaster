@@ -196,22 +196,23 @@ namespace TileMaster.Manager
         /// <summary>What is heard with each swing of an item, or null for those that are silent. All the swords sound the same.</summary>
         public static Sound? GetSwingSound(Item item) => item.ToolAction == ToolAction.MeleeWeapon ? Sound.SwordSwing : null;
 
-        /// <summary>What is heard with each shot of a weapon, or null for those that are silent. Everything that shoots arrows sounds like a bow, and each tome like its spell. That of the angler is a spell of the arcane one.</summary>
+        /// <summary>What is heard with each shot of a weapon, or null for those that are silent. Everything that shoots arrows sounds like a bow, also the one that makes its own, and each tome like its spell. That of the angler is a spell of the arcane one.</summary>
         public static Sound? GetShotSound(Item weapon) => (Items)weapon.Id switch
         {
             Items.ArcaneTome or Items.AnglerTome => Sound.ArcaneCast,
             Items.FireTome => Sound.FireCast,
             Items.IceTome => Sound.IceCast,
+            Items.IceBow => Sound.BowShot,
             _ => weapon.RequiredAmmoType == AmmoType.Arrow ? Sound.BowShot : null
         };
 
         /// <summary>What is heard when a projectile hits a block or someone, or null for those that are silent.</summary>
-        /// <param name="ammo">What flew. For a spell, its tome.</param>
+        /// <param name="ammo">What flew. For a spell, its tome, and for a weapon that needs no ammunition, the weapon.</param>
         public static Sound? GetImpactSound(Item ammo) => (Items)ammo.Id switch
         {
             Items.ArcaneTome or Items.AnglerTome => Sound.ArcaneHit,
             Items.FireTome => Sound.FireHit,
-            Items.IceTome => Sound.IceHit,
+            Items.IceTome or Items.IceBow => Sound.IceHit,
             _ => ammo.AmmoType == AmmoType.Arrow ? Sound.ArrowHit : null
         };
 

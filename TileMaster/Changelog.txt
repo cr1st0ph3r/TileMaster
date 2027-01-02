@@ -485,3 +485,7 @@
 			The workshop is now a house with two floors. It still has the furnace, the anvil and the chest.
 			Add furniture, found in houses or made at the crafting table: table, chair, bookcase, bed, potted flower, grandfather clock, fence, wall shelf and painting.
 			Add slate tiles, plaster and timber beams, to build houses like those.
+			Until you reach level 3 only blue and green slimes appear. Only the void is as dangerous as ever: its slimes come at any level.
+			Add the void bow, made from void wood. It deals double the damage of the wooden bow, and every arrow it shoots leaves the dark trail of the void arrow and has its 5% chance to set the enemy on void flames.
+			Add the ice bow, which any enemy of the tundra forest leaves with a chance of 0.5%. It needs no arrows, deals 50% more damage than the wooden bow, and has a 5% chance to freeze the enemy.
+			Add sticky dirt and stone bombs, made by hand from a dirt or stone bomb and 1 gel. They stay on walls and ceilings, and build out from there.

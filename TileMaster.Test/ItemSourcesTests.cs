@@ -34,6 +34,7 @@ namespace TileMaster.Test
         [InlineData(Items.CactusHelmet, "Made: at the Crafting Table from 5 Cactus, from level 5 on")]
         [InlineData(Items.IronIngot, "Made: at the Furnace from 2 Iron Ore")]
         [InlineData(Items.KingsGreatsword, "Dropped by: Skeleton King, 50%, from the Iron Age on (asleep on a bone throne)")]
+        [InlineData(Items.IceBow, "Dropped by: any enemy in the tundra forest, 0.5%")]
         [InlineData(Items.NightmareEssence, "Dropped by: any enemy during a nightmare, 10%", "Dropped by: Witch, 30% (on the surface, during a nightmare)")]
         [InlineData(Items.Butterfly, "Caught: Butterfly, with a bug net (in the forest, by day)")]
         [InlineData(Items.SteelSword, "In chests: in the underworld, 8%", "In chests: behind secret doors of the dungeon, 10%")]

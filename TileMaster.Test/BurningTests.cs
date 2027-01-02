@@ -239,6 +239,48 @@ namespace TileMaster.Test
         }
 
         [Theory]
+        [InlineData(Items.WoodenArrow, 0, 0)]
+        [InlineData(Items.FireArrow, 0.45, 0.55)]
+        [InlineData(Items.VoidArrow, 0, 0)]
+        public void VoidBow_AddsVoidFlamesToWhatTheArrowDoes(Items arrow, double minBurning, double maxBurning)
+        {
+            const int Shots = 4000;
+            var random = new Random(1);
+            int burning = 0, voidFlames = 0;
+            for (int i = 0; i < Shots; i++)
+            {
+                var mob = CreateMob(Mobs.Zombie, 20);
+                var start = mob.GetRectangle().Center.ToVector2() - new Vector2(30, 0);
+                var projectile = new Projectile(Get(arrow), start, new Vector2(1200, 0), 2000, 1, 0) { Weapon = Get(Items.VoidBow), Targets = new[] { mob }, Random = random };
+                for (int step = 0; step < 10 && projectile.IsActive; step++) projectile.Update(Frame, _map);
+
+                if (mob.Effects.ContainsKey(StatusEffect.Burning)) burning++;
+                if (mob.Effects.ContainsKey(StatusEffect.VoidFlames)) voidFlames++;
+            }
+            Assert.InRange(burning / (double)Shots, minBurning, maxBurning);
+            // Also with the void arrow, whose chance doesn't add up with that of the bow
+            Assert.InRange(voidFlames / (double)Shots, 0.038, 0.062);
+        }
+
+        [Fact]
+        public void IceBow_FreezesAFewOfTheMobsItHits()
+        {
+            const int Shots = 4000;
+            var random = new Random(1);
+            var bow = Get(Items.IceBow);
+            int frozen = 0;
+            for (int i = 0; i < Shots; i++)
+            {
+                var mob = CreateMob(Mobs.Zombie, 20);
+                var start = mob.GetRectangle().Center.ToVector2() - new Vector2(30, 0);
+                var arrow = new Projectile(bow, start, new Vector2(1200, 0), 2000, 1, 0) { Weapon = bow, Targets = new[] { mob }, Random = random };
+                for (int step = 0; step < 10 && arrow.IsActive; step++) arrow.Update(Frame, _map);
+                if (mob.Effects.ContainsKey(StatusEffect.Frozen)) frozen++;
+            }
+            Assert.InRange(frozen / (double)Shots, 0.038, 0.062);
+        }
+
+        [Theory]
         [InlineData("\"IsAmmo\": true, \"HitDebuff\": { \"Type\": \"Burning\", \"Seconds\": 0 }")]
         [InlineData("\"IsAmmo\": true, \"HitDebuff\": { \"Type\": \"Burning\", \"Seconds\": 3, \"Chance\": 1.5 }")]
         [InlineData("\"IsAmmo\": true, \"HitDebuff\": { \"Type\": \"BrokenArmor\", \"Seconds\": 3 }")]

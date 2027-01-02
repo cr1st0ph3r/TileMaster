@@ -117,6 +117,7 @@ namespace TileMaster.UI
                 .Concat(FromRecipes(items, recipes))
                 .Concat(FromMobs(items, mobs, difficulty))
                 .Concat(FromEvents(difficulty))
+                .Concat(FromBiomes(difficulty))
                 .Concat(FromChests(tiers))
                 .Concat(FromWater(items, catches))
                 .Concat(FromBlocks(items, tiles))
@@ -159,6 +160,10 @@ namespace TileMaster.UI
         private static IEnumerable<(int, ItemSource)> FromEvents(Difficulty difficulty) => WorldEventRules.All.Where(pair => pair.Value.EnemyDrop != null)
             .Select(pair => (pair.Value.EnemyDrop.ItemId, new ItemSource("Dropped by",
                 $"any enemy during a {ItemDetails.ToWords(pair.Key.ToString())}, {ToPercent(System.Math.Min(1, DifficultyRules.Of(difficulty).GetLootChance(pair.Value.EnemyDrop.Chance)))}")));
+
+        private static IEnumerable<(int, ItemSource)> FromBiomes(Difficulty difficulty) => BiomeDropRules.All
+            .Select(pair => (pair.Value.ItemId, new ItemSource("Dropped by",
+                $"any enemy {MobDetails.DescribePlace(new MobSpawnRule { Biome = pair.Key })}, {ToPercent(System.Math.Min(1, DifficultyRules.Of(difficulty).GetLootChance(pair.Value.Chance)))}")));
 
         private static IEnumerable<(int, ItemSource)> FromChests(IReadOnlyList<LootTier> tiers)
         {

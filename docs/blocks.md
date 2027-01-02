@@ -94,7 +94,7 @@ Mining a piece also brings down all that hangs from it, and mining what holds th
 
 ## Wood
 
-Each kind of tree gives its own wood. They are all worth the same: recipes ask for "Any Wood", and take them mixed (see [Recipes](items-and-crafting.md#recipes)). Only the blocks, and the [void arrows](equipment-and-combat.md#ranged-weapons), are made from one of them.
+Each kind of tree gives its own wood. They are all worth the same: recipes ask for "Any Wood", and take them mixed (see [Recipes](items-and-crafting.md#recipes)). Only the blocks, and the [void bow and arrows](equipment-and-combat.md#ranged-weapons), are made from one of them.
 
 | Wood | Tree | Color |
 |---|---|---|

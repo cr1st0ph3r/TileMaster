@@ -90,6 +90,32 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void OnlyBlueAndGreenSlimes_AppearBelowLevel3_ExceptInTheVoid()
+        {
+            var early = new[] { "Slime", "Green Slime", "Void Slime" };
+            var slimes = Global.ReferenceMobs.Where(mob => mob.Name.EndsWith("Slime") && mob.Spawn != null).ToList();
+            Assert.All(slimes, slime => Assert.Equal(early.Contains(slime.Name) ? 0 : 3, slime.Spawn.MinPlayerLevel));
+        }
+
+        [Fact]
+        public void TougherSlimes_Appear_OnceThePlayerReachesLevel3()
+        {
+            var player = PlayerAt(96);
+            var mobs = new MobManager(CreateMap(Color.White), player, null, new Random(1));
+            bool Appears(Mobs slime) => mobs.TryFindSpawnPosition(Reference(slime), Screen, Persistence, out _);
+
+            for (int level = 1; level <= 3; level++)
+            {
+                Assert.Equal(level, player.Level);
+                Assert.True(Appears(Mobs.Slime));
+                Assert.True(Appears(Mobs.GreenSlime));
+                Assert.Equal(level == 3, Appears(Mobs.RedSlime));
+                Assert.Equal(level == 3, Appears(Mobs.PurpleSlime));
+                player.AddExperience(LevelRules.GetExperienceToNext(level));
+            }
+        }
+
+        [Fact]
         public void Slimes_DontAppearBelowTheSurface()
         {
             // Puts the ground in the caverns

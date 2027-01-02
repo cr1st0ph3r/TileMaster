@@ -36,6 +36,8 @@ At night, and while it [snows](weather-and-liquids.md#weather), the frozen zombi
 
 The evil snowman appears at the same times, but only about a third as often. It is stronger than any zombie but those of [the void](#the-void) and [the underworld](#the-underworld): 90 health, 22 attack and 5 defense. From 5 to 22 tiles away it stops to throw snowballs at the player, each doing 12 damage, and in between it keeps coming. Up close it hits on contact, which also freezes. It always leaves 3 to 6 snow, and 15% of the time a frozen core, a material that no recipe uses yet.
 
+Any enemy defeated here, also a normal slime or zombie, has a 0.5% chance to leave the [ice bow](equipment-and-combat.md#ranged-weapons) (`BiomeDropRules`).
+
 - **Sprites**: `Tools/GenerateTundraSprites.ps1` draws the snow, its slope, the ice and their icons, `Tools/GenerateFrozenZombieSprites.ps1` the zombie, and `Tools/GenerateEvilSnowmanSprites.ps1` the snowman, its snowball and the frozen core.
 
 ## Fungal caves

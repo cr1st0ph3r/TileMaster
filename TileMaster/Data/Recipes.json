@@ -152,6 +152,12 @@
     "OutputQuantity": 5
   },
   {
+    "Name": "Void Bow",
+    "Station": "Crafting Table",
+    "Ingredients": { "Void Wood": 10 },
+    "Output": "Void Bow"
+  },
+  {
     "Name": "Cactus Sword",
     "Station": "Crafting Table",
     "Ingredients": { "Cactus": 8 },
@@ -610,6 +616,16 @@
     "Name": "Stone Bomb",
     "Ingredients": { "Bomb": 1, "Stone": 15 },
     "Output": "Stone Bomb"
+  },
+  {
+    "Name": "Sticky Dirt Bomb",
+    "Ingredients": { "Dirt Bomb": 1, "Gel": 1 },
+    "Output": "Sticky Dirt Bomb"
+  },
+  {
+    "Name": "Sticky Stone Bomb",
+    "Ingredients": { "Stone Bomb": 1, "Gel": 1 },
+    "Output": "Sticky Stone Bomb"
   },
   {
     "Name": "Red Glowstick",

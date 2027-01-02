@@ -173,7 +173,7 @@ namespace TileMaster.Data
                 if (item.HitDebuff != null)
                 {
                     if (!item.HitDebuff.IsValid) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": the Seconds of its HitDebuff must be above 0, and its Chance above 0 and up to 1.");
-                    if (!(item.IsAmmo || item.ManaCost > 0 || item.IsWeapon && item.ToolAction == ToolAction.MeleeWeapon) || !StatusEffectRules.For(item.HitDebuff.Type).AffectsMobs) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": its HitDebuff would do nothing, because it is neither ammunition, a spell book nor a melee weapon, or the effect does nothing to mobs.");
+                    if (!(item.IsAmmo || item.ManaCost > 0 || item.IsWeapon && item.ToolAction is ToolAction.MeleeWeapon or ToolAction.RangedWeapon) || !StatusEffectRules.For(item.HitDebuff.Type).AffectsMobs) throw new System.IO.InvalidDataException($"Item \"{item.Name}\": its HitDebuff would do nothing, because it is neither ammunition, a spell book, a melee weapon nor one that shoots, or the effect does nothing to mobs.");
                 }
                 if (item.Explosive?.Creates is TileType created && (item.Explosive.Amount <= 0 || (created != TileType.Water && !Global.ReferenceTiles[(int)created].IsSolid)))
                 {

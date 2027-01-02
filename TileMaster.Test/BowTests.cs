@@ -40,6 +40,33 @@ namespace TileMaster.Test
             Assert.Equal(1.25 * (bow + Get(Items.FireArrow).WeaponDamage), bow + Get(Items.VoidArrow).WeaponDamage);
         }
 
+        [Fact]
+        public void VoidBow_DealsDoubleTheDamageOfTheWoodenOne_AndHasTheEffectOfTheVoidArrow()
+        {
+            var bow = Get(Items.VoidBow);
+            var arrow = Get(Items.VoidArrow);
+            Assert.Equal(2 * Get(Items.WoodenBow).WeaponDamage, bow.WeaponDamage);
+            Assert.Equal((arrow.HitDebuff.Type, arrow.HitDebuff.Seconds, arrow.HitDebuff.Chance), (bow.HitDebuff.Type, bow.HitDebuff.Seconds, bow.HitDebuff.Chance));
+            Assert.Equal((arrow.Trail.Width, arrow.Trail.Seconds, arrow.Trail.Spacing), (bow.Trail.Width, bow.Trail.Seconds, bow.Trail.Spacing));
+            Assert.Equal(arrow.Trail.Colors, bow.Trail.Colors);
+        }
+
+        [Theory]
+        [InlineData(Items.WoodenArrow)]
+        [InlineData(Items.FireArrow)]
+        [InlineData(Items.VoidArrow)]
+        public void VoidBow_GivesItsTrailToAnyArrow_ButNotMoreDamage(Items arrow)
+        {
+            var projectiles = new ProjectileManager(_map, new Player(), new List<Mob>());
+            projectiles.Shoot(Get(Items.VoidBow), Get(arrow), new Vector2(500, 0));
+            projectiles.Shoot(Get(Items.WoodenBow), Get(arrow), new Vector2(500, 0));
+
+            var (fromVoid, fromWood) = (projectiles.Projectiles[0], projectiles.Projectiles[1]);
+            Assert.Same(Get(Items.VoidBow).Trail, fromVoid.Trail);
+            Assert.Same(Get(arrow).Trail, fromWood.Trail);
+            Assert.Equal(Get(Items.VoidBow).WeaponDamage + Get(arrow).WeaponDamage, fromVoid.Damage);
+        }
+
         [Theory]
         [InlineData(Items.WoodenArrow)]
         [InlineData(Items.FireArrow)]
@@ -238,6 +265,7 @@ namespace TileMaster.Test
         [InlineData(Items.WoodenArrow, 5, Items.Wood, 1, Items.Stone, 1)]
         [InlineData(Items.FireArrow, 5, Items.WoodenArrow, 5, Items.Gel, 1)]
         [InlineData(Items.VoidArrow, 5, Items.VoidWood, 1, Items.Stone, 1)]
+        [InlineData(Items.VoidBow, 1, Items.VoidWood, 10)]
         public void BowAndArrows_AreCraftedAtTheCraftingTable(Items output, int quantity, params object[] ingredients)
         {
             var crafting = new CraftingManager();

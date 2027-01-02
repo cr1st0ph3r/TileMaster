@@ -246,14 +246,16 @@ namespace TileMaster.Test
         [InlineData(Items.WoodenBow, Items.WoodenArrow, Sound.BowShot)]
         [InlineData(Items.WoodenBow, Items.FireArrow, Sound.BowShot)]
         [InlineData(Items.WoodenBow, Items.VoidArrow, Sound.BowShot)]
+        [InlineData(Items.VoidBow, Items.WoodenArrow, Sound.BowShot)]
+        [InlineData(Items.IceBow, null, Sound.BowShot)]
         [InlineData(Items.Slingshot, Items.Pebble, null)]
-        public void Bow_SoundsOncePerShot_AndTheSlingshotDoesnt(Items weapon, Items ammo, Sound? expected)
+        public void Bow_SoundsOncePerShot_AndTheSlingshotDoesnt(Items weapon, Items? ammo, Sound? expected)
         {
             var projectiles = new ProjectileManager(CreateMap(), new Player(), new List<Mob>());
             var sounds = new List<Sound?>();
             projectiles.Shot += shot => sounds.Add(SoundManager.GetShotSound(shot));
 
-            projectiles.Shoot(GetItem(weapon), GetItem(ammo), new Vector2(500, 0));
+            projectiles.Shoot(GetItem(weapon), ammo is Items used ? GetItem(used) : null, new Vector2(500, 0));
             Assert.Equal(new[] { expected }, sounds);
         }
 
@@ -291,6 +293,7 @@ namespace TileMaster.Test
         [InlineData(Items.FireArrow, true, Sound.ArrowHit)]
         [InlineData(Items.VoidArrow, false, Sound.ArrowHit)]
         [InlineData(Items.VoidArrow, true, Sound.ArrowHit)]
+        [InlineData(Items.IceBow, true, Sound.IceHit)]
         [InlineData(Items.Pebble, false, null)]
         [InlineData(Items.ArcaneTome, false, Sound.ArcaneHit)]
         [InlineData(Items.ArcaneTome, true, Sound.ArcaneHit)]

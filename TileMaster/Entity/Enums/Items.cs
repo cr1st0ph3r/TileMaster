@@ -271,6 +271,10 @@
         GrandfatherClock = 266,
         WoodenFence = 267,
         WallShelf = 268,
-        Painting = 269
+        Painting = 269,
+        VoidBow = 270,
+        IceBow = 271,
+        StickyDirtBomb = 272,
+        StickyStoneBomb = 273
     }
 }

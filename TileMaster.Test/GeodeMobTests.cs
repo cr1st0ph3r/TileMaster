@@ -69,6 +69,7 @@ namespace TileMaster.Test
                 int Find(int x, int y, Action<Point> check)
                 {
                     var player = new Entity.Player();
+                    while (player.Level < reference.Spawn.MinPlayerLevel) player.AddExperience(LevelRules.GetExperienceToNext(player.Level));
                     player.SetPosition(new Vector2(x, y) * Global.TileSize);
                     var mobs = new MobManager(map, player, null, new Random(1));
                     var screen = new Rectangle(geode.X * Global.TileSize - 960, geode.Y * Global.TileSize - 540, 1920, 1080);

@@ -196,7 +196,7 @@ A grappling hook gets the player back up, or across a pit of lava. It works as l
 
 ## Ranged weapons
 
-The slingshot and the wooden bow shoot at the cursor, and use up one piece of ammunition each time. A weapon takes any ammunition whose `AmmoType` is its `RequiredAmmoType` (1 is pebbles, 2 is arrows). With more than one kind at hand it uses the first one in the action bar, then in the inventory. The damage and knockback of the ammunition are added to those of the weapon:
+The slingshot and the bows shoot at the cursor, and use up one piece of ammunition each time, except the ice bow. A weapon takes any ammunition whose `AmmoType` is its `RequiredAmmoType` (1 is pebbles, 2 is arrows). With more than one kind at hand it uses the first one in the action bar, then in the inventory. The damage and knockback of the ammunition are added to those of the weapon:
 
 | Weapon | Ammunition | Damage |
 |---|---|---|
@@ -204,16 +204,25 @@ The slingshot and the wooden bow shoot at the cursor, and use up one piece of am
 | Wooden Bow | Wooden Arrow | 6 + 2 |
 | Wooden Bow | Fire Arrow | 6 + 6 |
 | Wooden Bow | Void Arrow | 6 + 9 |
+| Void Bow | Wooden Arrow | 12 + 2 |
+| Void Bow | Fire Arrow | 12 + 6 |
+| Void Bow | Void Arrow | 12 + 9 |
+| Ice Bow | none | 9 |
 
 Each fire arrow that hits a mob has a 50% chance to set it on fire for 3 seconds (see [Burning](#status-effects)).
 
-Void arrows are made at the crafting table, 5 from a [void wood](blocks.md#wood) and a stone. A shot with one deals 25% more damage than with a fire arrow, and has a 5% chance to give the mob [void flames](#status-effects) for 3 seconds. They leave a trail of dark particles on their path, and give no light.
+Void arrows are made at the crafting table, 5 from a [void wood](blocks.md#wood) and a stone. A shot of the wooden bow with one deals 25% more damage than with a fire arrow, and has a 5% chance to give the mob [void flames](#status-effects) for 3 seconds. They leave a trail of dark particles on their path, and give no light.
+
+The void bow is made at the crafting table from 10 void wood. It deals double the damage of the wooden one, and every arrow it shoots gets the effect of the void arrow: the trail and the 5% chance of void flames, but not its damage. The arrow keeps its own effect, so a fire arrow can give both fires. With void arrows the chance stays at 5%.
+
+The ice bow makes its own arrows of ice, so it needs none and leaves those of the player alone. It deals 50% more damage than the wooden bow without its arrow, and each hit has a 5% chance to [freeze](#status-effects) the mob for 3 seconds. Its arrows break on blocks. It can't be made: any enemy defeated in the [tundra forest](biomes.md#tundra-forest) leaves it with a chance of 0.5%.
 
 Ammunition with `SticksToBlocks`, like the arrows, stays in the block it hits for 30 seconds (`Projectile.StuckTime`). The player takes it back by coming near it (see [Picking up items](items-and-crafting.md#picking-up-items)); if the block is removed, it falls to the ground as an item. Stuck ammunition isn't saved. Ammunition that is also a light source, like the fire arrow, lights its surroundings in flight, while stuck, and in the hand (see [Light sources](items-and-crafting.md#light-sources)).
 
 - **New ammunition**: add an item with `"IsAmmo": true`, its `AmmoType` and its `WeaponDamage` to `Items.json`. Its texture must point right; the game turns it to where it flies. `HitDebuff` gives a status effect to the mobs it hits, like `{ "Type": "Burning", "Seconds": 3, "Chance": 0.5 }`. `Chance` is 1 when left out, and only effects with `DamagePerSecond` or a `SpeedFactor` do something to mobs.
+- **New weapon**: give it a `RequiredAmmoType` like the bows in `Items.json`. With a `HitDebuff` or a `Trail` of its own, every piece of ammunition it shoots gets them (`Projectile.Weapon`): the debuff on top of that of the ammunition, unless it is the same, and the trail instead of it. Without `RequiresAmmo` it shoots for free, and its own `TextureName` is what flies, like that of the spells.
 - **Trails**: anything that flies as a `Projectile`, also spells and what mobs throw, leaves particles on its path if its item has a `Trail`, like `{ "Colors": [ "Black", "Indigo" ], "Width": 8, "Seconds": 0.7, "Spacing": 1.5 }`: names of colors, how thick it is in pixels, how long the particles last, and the pixels of the path for each of them. They are as bright as the light where they are. `ProjectileManager.Moved` tells the path, and `TrailManager` shows the particles.
-- **Sprites**: `Tools/GenerateBowSprites.ps1` draws the bow, the arrows and their icons.
+- **Sprites**: `Tools/GenerateBowSprites.ps1` draws the bows, the arrows and their icons.
 - **Sounds**: `ProjectileManager.Shot` is raised by every shot of the player, and `Hit` when a projectile hits a block, a mob or the player. `SoundManager.GetShotSound` and `GetImpactSound` say what is heard. Everything that shoots arrows sounds like a bow, arrows are heard where they hit, and each [spell](#magic) has a sound of its own for both; the other weapons and projectiles have no sound of their own yet.
 
 ## Magic
@@ -266,6 +275,8 @@ Each gives more than it costs, and is made by hand from a bomb:
 | Water | 1 water bucket, which comes back empty | 20 tiles of water |
 | Dirt | 15 dirt | 20 dirt |
 | Stone | 15 stone | 20 stone |
+
+One more gel makes a dirt or a stone bomb sticky, by hand. Those stay on walls and ceilings like the sticky bomb, and build out from there.
 
 - **New bomb that creates**: write what and how much in its `Explosive`, like `{ "Power": 110, "Creates": "Dirt", "Amount": 20 }`, with the name of a solid block of `TileType` or `Water`. `Power` is then only how big the explosion looks. It needs its own `Particles/Explosion<block>.png`, a line in `$ramps` in the script.
 - **New bomb**: add an item with an `Explosive` to `Items.json`, like `{ "Power": 150, "Damage": 60, "MiningPower": 40, "Fuse": 3, "Sticks": true }`, and its id to `Items.cs`. Its texture has the 6 frames that the script draws, with the sparks in a second row. `LightColorName` and `LightIntensity` are those of the burning wick; without `IsLightSource`, or it would also shine in the hand.
@@ -324,10 +335,10 @@ The wanderlust potion and the potion of return can be brewed, and are also in th
 
 Status effects help or hinder the player for a while. They are shown above the health bar as icons with the time left: green boxes for the good ones and red for the harmful ones, the debuffs. Getting one again starts its time over, but doesn't make it stronger. Different ones add up. They are not saved, and end when the player respawns. Mobs can have them too (`Entity.AddEffect`), but only their light, their `Tint`, their `SpeedFactor` and their `DamagePerSecond` do something to them.
 
-- **Frozen**: the player turns blue, walks at half speed and jumps half as high, which is still enough to get onto a block. The hits of the ice slime give it for 4 seconds, and those of the frozen zombie for 3. The spells of the ice tome give it to mobs, which also turn blue and move at half speed, but jump as high as always.
+- **Frozen**: the player turns blue, walks at half speed and jumps half as high, which is still enough to get onto a block. The hits of the ice slime give it for 4 seconds, and those of the frozen zombie for 3. The spells of the ice tome, and sometimes the arrows of the ice bow, give it to mobs, which also turn blue and move at half speed, but jump as high as always.
 - **Broken armor**: the player has half the defense, rounded down, also of that from sets and potions. The hits of the sand slime and the quartz guardian give it for 8 seconds, and those of the fungal brute for 4. The hit that gives it still counts the whole defense. `Tools/GenerateBrokenArmorSprites.ps1` draws its icon.
 - **Burning**: who has it, the player or a mob, is covered in flames that give light, and loses 4 health per second. Armor doesn't help, but unlike a hit it doesn't stop other hits from hurting. [Lava](weather-and-liquids.md#lava) always gives it, for as long as it is touched and 3 seconds more; while in it, only the lava itself hurts. Fire arrows and the fire tome give it to mobs. It goes out, and can't start, when the middle of the body is under water or while rain falls on the body: a roof or a wall behind keeps the rain off, and snow doesn't count. Lava still hurts in the rain, and the lava ward potion keeps lava from giving it. `FlameManager` draws the flames, which fade in and out at random places of the body, more of them on larger ones, and `Tools/GenerateBurningSprites.ps1` their sprites and the icon.
-- **Void flames**: the same as burning, but purple, and they take 8 health per second. Water and rain put them out too. Void arrows give them to mobs. Who also burns loses health to both.
+- **Void flames**: the same as burning, but purple, and they take 8 health per second. Water and rain put them out too. Void arrows, and any arrow from the void bow, give them to mobs. Who also burns loses health to both.
 - **Poisoned**: loses 2 health per second, whatever the armor, but never the last point of health (`LeavesAlive`), and turns green. Water doesn't help. The [hornets and the vine spiders](biomes.md#dark-forest) give it to the player for 5 seconds with each hit. `Tools/GenerateDarkForestMobSprites.ps1` draws its icon.
 - **Shocked**: walks at 40% of the speed, jumps half as high and turns pale blue. The [stitched monster](events.md#stitched-monster) gives it. Who is wet, in water or in the rain, always gets it, whatever the chance (`IsElectric`).
 - **Dreamless**: no enemies appear. From being near a [dreamcatcher](events.md#nightmare-essence).

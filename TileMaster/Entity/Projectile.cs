@@ -21,6 +21,10 @@ namespace TileMaster.Entity
         private const float BuriedFraction = 0.25f;
 
         public Item AmmunitionItem { get; private set; }
+        /// <summary>What shot it, or null if it was not a weapon that takes ammunition. Its <see cref="Item.HitDebuff"/> and <see cref="Item.Trail"/> also count, whatever the ammunition is.</summary>
+        public Item Weapon { get; init; }
+        /// <summary>The particles it leaves on its path, or null for none. Those of the weapon replace those of the ammunition.</summary>
+        public Trail Trail => Weapon?.Trail ?? AmmunitionItem.Trail;
         public bool IsActive { get; set; } = true;
         /// <summary>Whether it hit a block and stays there. It doesn't move or hurt anymore.</summary>
         public bool IsStuck { get; private set; }
@@ -35,7 +39,7 @@ namespace TileMaster.Entity
         /// <summary>Those of who shot it at that moment, of the weapon and of the ammunition.</summary>
         public Bonuses Bonuses { get; init; } = new Bonuses();
         public float Knockback { get; set; }
-        /// <summary>Decides whether a hit gives the <see cref="Item.HitDebuff"/> of its item.</summary>
+        /// <summary>Decides whether a hit gives the <see cref="Item.HitDebuff"/> of its item and of its <see cref="Weapon"/>.</summary>
         public Random Random { get; init; } = Random.Shared;
         /// <summary>The mobs it can hit. The list can change while it flies.</summary>
         public IReadOnlyList<Mob> Targets { get; init; } = Array.Empty<Mob>();
@@ -193,8 +197,15 @@ namespace TileMaster.Entity
             // While nothing can hurt the player, it gives no debuff either
             bool hurts = !TargetPlayer.IsImmune;
             TargetPlayer.TakeDamage(PlayerDamage ?? Damage, GetKnockback(TargetPlayer));
-            if (hurts) AmmunitionItem.HitDebuff?.Apply(TargetPlayer, map, Random);
+            if (hurts) ApplyDebuffs(TargetPlayer, map);
             return true;
+        }
+
+        /// <summary>Gives the debuffs of the ammunition and of the weapon. If both have the same one, only that of the ammunition, so its chance doesn't grow.</summary>
+        private void ApplyDebuffs(Entity target, Map.Map map)
+        {
+            AmmunitionItem.HitDebuff?.Apply(target, map, Random);
+            if (Weapon?.HitDebuff is HitDebuff debuff && debuff.Type != AmmunitionItem.HitDebuff?.Type) debuff.Apply(target, map, Random);
         }
 
         /// <summary>Repelled horizontally with a slight upward pop.</summary>
@@ -219,7 +230,7 @@ namespace TileMaster.Entity
                     if (IsFromTrap) mob.TakeTrapDamage(damage, GetKnockback(mob));
                     else mob.TakeDamage(damage, GetKnockback(mob));
                     Shooter?.FinishHit(mob, wasAlive, Bonuses, map, Random);
-                    AmmunitionItem.HitDebuff?.Apply(mob, map, Random);
+                    ApplyDebuffs(mob, map);
                     return true;
                 }
             }

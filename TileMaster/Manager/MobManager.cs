@@ -474,7 +474,7 @@ namespace TileMaster.Manager
             map.Notify($"{mob.Name} calls for help!", Color.OrangeRed, 1.7f);
         }
 
-        /// <summary>Adds the item the mob carries, and those of its <see cref="Mob.Drops"/> and of the event of the world that chance and the age of the player allow.</summary>
+        /// <summary>Adds the item the mob carries, and those of its <see cref="Mob.Drops"/> and of the event of the world and the biome that chance and the age of the player allow.</summary>
         private void AddDrops(Mob mob, List<(Item Item, int Quantity, Vector2 Position)> drops)
         {
             Vector2 position = mob.GetRectangle().Center.ToVector2();
@@ -483,6 +483,7 @@ namespace TileMaster.Manager
             var all = new List<MobDrop>(mob.Drops);
             if (mob.MobType == MobType.Enemy && WorldEventRules.All.GetValueOrDefault(map.events.Current)?.EnemyDrop is MobDrop extra
                 && !all.Exists(own => own.ItemId == extra.ItemId)) all.Add(extra);
+            if (mob.MobType == MobType.Enemy && GetGroundBiome(mob) is Biome biome && BiomeDropRules.All.TryGetValue(biome, out var ofBiome)) all.Add(ofBiome);
             foreach (var drop in all)
             {
                 var item = Global.ReferenceItems[drop.ItemId];
@@ -494,6 +495,15 @@ namespace TileMaster.Manager
                     drops.Add((item, random.Next(drop.Min, drop.Max + 1), position));
                 }
             }
+        }
+
+        /// <summary>The biome of the ground below a mob, which may be flying high above it, or null.</summary>
+        private Biome? GetGroundBiome(Mob mob)
+        {
+            var center = mob.GetRectangle().Center;
+            int x = center.X / Global.TileSize, y = center.Y / Global.TileSize;
+            while (map.GetLayer(y + 1) is Layer.Sky or Layer.Surface && map.GetTileAt(x, y + 1) is { IsOccupied: false }) y++;
+            return Map.BiomeFinder.GetBiome(map, x, y);
         }
 
         /// <summary>Leaves a heart or a mana star, or both, if the player is running low and is lucky. Critters leave none.</summary>

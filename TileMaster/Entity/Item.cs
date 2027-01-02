@@ -87,9 +87,9 @@ namespace TileMaster.Entity
         /// For ammunition: whether it stays for a while in the block it hits (e.g., arrows), instead of disappearing.
         /// </summary>
         public bool SticksToBlocks { get; set; }
-        /// <summary>For ammunition and spell books: the status effect its hits give to mobs, or null. See <see cref="StatusEffectRules.AffectsMobs"/>.</summary>
+        /// <summary>For ammunition, spell books, melee weapons, and weapons that shoot, which give it with any ammunition: the status effect their hits give to mobs, or null. See <see cref="StatusEffectRules.AffectsMobs"/>.</summary>
         public HitDebuff HitDebuff { get; set; }
-        /// <summary>For what flies as a <see cref="Projectile"/>: the particles it leaves on its path, or null for none.</summary>
+        /// <summary>For what flies as a <see cref="Projectile"/>, and for weapons that take ammunition, which give it to any: the particles left on the path, or null for none.</summary>
         public Trail Trail { get; set; }
         /// <summary>
         /// Defines the type of ammunition this item is (if IsAmmo is true).

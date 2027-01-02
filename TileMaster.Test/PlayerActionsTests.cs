@@ -405,6 +405,29 @@ namespace TileMaster.Test
         }
 
         [Fact]
+        public void IceBow_ShootsWithoutArrows_AndLeavesThoseOfThePlayer()
+        {
+            var bow = Global.ReferenceItems.Single(i => i.Id == (int)Items.IceBow);
+            var wooden = Global.ReferenceItems.Single(i => i.Id == (int)Items.WoodenBow);
+            _player.ActionBar[0] = new InventoryItem(bow, 1);
+            _player.Inventory[0] = new InventoryItem(Global.ReferenceItems.Single(i => i.Id == (int)Items.WoodenArrow), 2);
+
+            Use(5, Floor - 2);
+
+            var arrow = Assert.Single(_projectiles.Projectiles);
+            Assert.Equal(1.5 * wooden.WeaponDamage, arrow.Damage);
+            Assert.Equal((float)bow.WeaponKnockback, arrow.Knockback);
+            Assert.Equal(2, _player.Inventory[0].Quantity);
+            Assert.Equal(1, _player.ActionBar[0].Quantity);
+            Assert.Empty(_messages);
+
+            // It breaks on the wall: if it stayed there, the player could pick up another bow
+            for (int i = 0; i < 300; i++) _projectiles.Update(new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1 / 60.0)));
+            Assert.Empty(_projectiles.Projectiles);
+            Assert.Equal(0, CountOnGround(bow));
+        }
+
+        [Fact]
         public void Projectile_ThatHits_IsRemoved()
         {
             var bow = Global.ReferenceItems.First(i => i.ToolAction == ToolAction.RangedWeapon && i.RequiresAmmo);

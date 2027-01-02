@@ -495,7 +495,7 @@ namespace TileMaster.Manager
             int useTime = item.UseTime;
             if (item.ToolAction == ToolAction.RangedWeapon)
             {
-                Item ammo = item; // those that need none throw themselves
+                Item ammo = null;
                 if (item.RequiresAmmo)
                 {
                     if (!_player.HasAmmo(item.RequiredAmmoType, out var ammoStack))
