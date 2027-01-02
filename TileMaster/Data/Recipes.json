@@ -1063,5 +1063,80 @@
     "Experience": 120,
     "Ingredients": { "Void Ingot": 8 },
     "Output": "Void Grappling Hook"
+  },
+  {
+    "Name": "Slate Tiles",
+    "Station": "Crafting Table",
+    "Ingredients": { "Stone": 1 },
+    "Output": "Slate Tiles"
+  },
+  {
+    "Name": "Plaster",
+    "Station": "Crafting Table",
+    "Ingredients": { "Clay": 1, "Sand": 1 },
+    "Output": "Plaster",
+    "OutputQuantity": 4
+  },
+  {
+    "Name": "Timber Beam",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 1 },
+    "Output": "Timber Beam",
+    "OutputQuantity": 3
+  },
+  {
+    "Name": "Wooden Table",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 8 },
+    "Output": "Wooden Table"
+  },
+  {
+    "Name": "Wooden Chair",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 4 },
+    "Output": "Wooden Chair"
+  },
+  {
+    "Name": "Bookcase",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 12, "Leaves": 6 },
+    "Output": "Bookcase"
+  },
+  {
+    "Name": "Bed",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 10, "Leaves": 10 },
+    "Output": "Bed"
+  },
+  {
+    "Name": "Potted Flower",
+    "Station": "Crafting Table",
+    "Ingredients": { "Clay": 3, "Sunpetal": 1 },
+    "Output": "Potted Flower"
+  },
+  {
+    "Name": "Grandfather Clock",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 10, "Glass": 2, "Copper Ingot": 2 },
+    "Output": "Grandfather Clock"
+  },
+  {
+    "Name": "Wooden Fence",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 1 },
+    "Output": "Wooden Fence",
+    "OutputQuantity": 2
+  },
+  {
+    "Name": "Wall Shelf",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 4, "Glass Bottle": 1 },
+    "Output": "Wall Shelf"
+  },
+  {
+    "Name": "Painting",
+    "Station": "Crafting Table",
+    "Ingredients": { "Any Wood": 4, "Leaves": 2, "Sunpetal": 1 },
+    "Output": "Painting"
   }
 ]

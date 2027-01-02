@@ -481,3 +481,7 @@
 			Add the nightmare potion, made with essence, which brings a nightmare at the next dusk.
 			Add the dreamcatcher, made with essence. Hang it at home, and no enemies appear while you are near it.
 			Add grappling hooks, made at the anvil from copper, bronze, iron or void ingots. Carry one and press Q to shoot it at the cursor. Swing from it and press Q again to let go at the right moment, to cross a pit of lava for example. W pulls you up to the hook. Jumping also lets go, and once you are up at the hook you jump off it. Better metals reach further, from 15 to 30 blocks.
+			New worlds have real houses on the surface instead of boxes. No two are alike: cottages, houses of up to three floors and towers, with porches, balconies, side rooms, chimneys and rooms under the roof. Most are in good shape, some are half ruined, and each biome builds with its own materials.
+			The workshop is now a house with two floors. It still has the furnace, the anvil and the chest.
+			Add furniture, found in houses or made at the crafting table: table, chair, bookcase, bed, potted flower, grandfather clock, fence, wall shelf and painting.
+			Add slate tiles, plaster and timber beams, to build houses like those.

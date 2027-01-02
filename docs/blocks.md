@@ -19,7 +19,7 @@ Each blow of a tool adds its `ToolPower` (`Items.json`) to the block, which brea
 | Blows | Hardness | Blocks |
 | --- | --- | --- |
 | 1 | up to 20 | Leaves, plants, torches and lanterns |
-| 2 | up to 40 | Dirt, clay, mud, sand, snow, glass, wooden blocks and platforms, cactus, roof tiles, mud bricks, fungal stems |
+| 2 | up to 40 | Dirt, clay, mud, sand, snow, glass, wooden blocks and platforms, timber beams, plaster, cactus, roof and slate tiles, mud bricks, fungal stems |
 | 3 | up to 60 | Stone, ice, sandstone, clay bricks, copper ore, tree trunks, stations and chests, void dirt, ash |
 | 4 | up to 80 | Granite, stone and sandstone bricks, ipe trunks, quartz of any color, stone with gemstones |
 | 5 | up to 100 | Void stone, basalt bricks, leaves of the void and ash trees |
@@ -138,7 +138,15 @@ The [secret door](wiring.md#secret-doors) of the dungeon only opens with a signa
 
 A block of red clay tiles for decoration, baked from [clay](#clay-and-mud) in the furnace: one clay gives one, in half a second. It can also be placed in the background, and the hammer turns it into slopes whose tiles stay in line with the blocks around.
 
-- **Sprites**: `Tools/GenerateRoofTilesSprites.ps1` draws the block, its slopes and its icon.
+Slate tiles are the same in blue-gray, split from stone at the crafting table: one for each.
+
+- **Sprites**: `Tools/GenerateRoofTilesSprites.ps1` draws both blocks, their slopes and their icons.
+
+## Plaster and timber beams
+
+What [houses](world-generation.md#houses) are made of, both from the crafting table. Plaster is a bright wall: one clay and one sand give four. Timber beams are dark, squared trunks with upright grain, for posts and corners: one of any wood gives three. Both can be placed in the background, and the hammer turns them into slopes.
+
+- **Sprites**: `Tools/GenerateHouseBlockSprites.ps1` draws both blocks and their icons. Run `Tools/GenerateSlopeSprites.ps1` after it for their slopes.
 
 ## Clay and mud
 

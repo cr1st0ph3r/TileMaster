@@ -260,5 +260,17 @@
         BronzeGrapplingHook = 255,
         IronGrapplingHook = 256,
         VoidGrapplingHook = 257,
+        SlateTiles = 258,
+        Plaster = 259,
+        TimberBeam = 260,
+        WoodenTable = 261,
+        WoodenChair = 262,
+        Bookcase = 263,
+        Bed = 264,
+        PottedFlower = 265,
+        GrandfatherClock = 266,
+        WoodenFence = 267,
+        WallShelf = 268,
+        Painting = 269
     }
 }

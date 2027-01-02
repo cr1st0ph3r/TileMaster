@@ -58,7 +58,7 @@ namespace TileMaster.Test
             player.AddItem(Get(Items.Stone), 100);
             var crafting = new CraftingManager();
 
-            Assert.Equal(new[] { "Anvil", "Furnace" }, crafting.GetAvailableRecipes(player, "Crafting Table").Select(r => r.Name).Order());
+            Assert.Equal(new[] { "Anvil", "Furnace", "Slate Tiles" }, crafting.GetAvailableRecipes(player, "Crafting Table").Select(r => r.Name).Order());
             Assert.Empty(crafting.GetAvailableRecipes(player, "Anvil"));
         }
 

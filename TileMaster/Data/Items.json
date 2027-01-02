@@ -2831,5 +2831,141 @@
     "Description": "Carry it and press Q to shoot it at the cursor, and again to let go. W pulls you up. The chain seems to end before it starts.",
     "StackSize": 1,
     "HookReach": 30
+  },
+  {
+    "Id": 258,
+    "Name": "Slate Tiles",
+    "TextureName": "UISlateTiles",
+    "UIIcon": "UISlateTiles",
+    "Description": "Thin tiles split from stone, for decoration. The hammer turns them into the slopes of a roof.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 113,
+    "UseTime": 200
+  },
+  {
+    "Id": 259,
+    "Name": "Plaster",
+    "TextureName": "UIPlaster",
+    "UIIcon": "UIPlaster",
+    "Description": "A bright wall for a house. Looks best between timber beams.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 114,
+    "UseTime": 200
+  },
+  {
+    "Id": 260,
+    "Name": "Timber Beam",
+    "TextureName": "UITimberBeam",
+    "UIIcon": "UITimberBeam",
+    "Description": "A dark, squared trunk. Stack it into the posts of a house, or put it in the background.",
+    "IsPlaceable": true,
+    "IsTile": true,
+    "TileId": 115,
+    "UseTime": 200
+  },
+  {
+    "Id": 261,
+    "Name": "Wooden Table",
+    "TextureName": "WoodenTable",
+    "UIIcon": "UIWoodenTable",
+    "Description": "Somebody left a book on it, open at the best part.",
+    "IsPlaceable": true,
+    "Width": 3,
+    "Height": 2,
+    "Hardness": 30
+  },
+  {
+    "Id": 262,
+    "Name": "Wooden Chair",
+    "TextureName": "WoodenChair",
+    "UIIcon": "UIWoodenChair",
+    "Description": "For the left side of a table.",
+    "IsPlaceable": true,
+    "Width": 1,
+    "Height": 2,
+    "Hardness": 20
+  },
+  {
+    "Id": 263,
+    "Name": "Bookcase",
+    "TextureName": "Bookcase",
+    "UIIcon": "UIBookcase",
+    "Description": "Full of books that nobody has the time to read.",
+    "IsPlaceable": true,
+    "Width": 2,
+    "Height": 3,
+    "Hardness": 40
+  },
+  {
+    "Id": 264,
+    "Name": "Bed",
+    "TextureName": "Bed",
+    "UIIcon": "UIBed",
+    "Description": "It looks comfortable. The night is too short for it.",
+    "IsPlaceable": true,
+    "Width": 3,
+    "Height": 2,
+    "Hardness": 40
+  },
+  {
+    "Id": 265,
+    "Name": "Potted Flower",
+    "TextureName": "PottedFlower",
+    "UIIcon": "UIPottedFlower",
+    "Description": "It needs no water, and no soil but its own.",
+    "IsPlaceable": true,
+    "Width": 1,
+    "Height": 2,
+    "Hardness": 10
+  },
+  {
+    "Id": 266,
+    "Name": "Grandfather Clock",
+    "TextureName": "GrandfatherClock",
+    "UIIcon": "UIGrandfatherClock",
+    "Description": "It has been the same time for years.",
+    "IsPlaceable": true,
+    "Width": 1,
+    "Height": 3,
+    "Hardness": 40
+  },
+  {
+    "Id": 267,
+    "Name": "Wooden Fence",
+    "TextureName": "WoodenFence",
+    "UIIcon": "UIWoodenFence",
+    "Description": "Marks where the garden ends. It stops nobody.",
+    "IsPlaceable": true,
+    "Width": 1,
+    "Height": 1,
+    "Hardness": 20
+  },
+  {
+    "Id": 268,
+    "Name": "Wall Shelf",
+    "TextureName": "WallShelf",
+    "UIIcon": "UIWallShelf",
+    "Description": "Hang it on a wall, for what fits nowhere else.",
+    "IsPlaceable": true,
+    "PlaceableOnBackground": true,
+    "AttachesToBlocks": true,
+    "Width": 2,
+    "Height": 1,
+    "Hardness": 20
+  },
+  {
+    "Id": 269,
+    "Name": "Painting",
+    "TextureName": "Painting",
+    "UIIcon": "UIPainting",
+    "Description": "A lake at dusk. Nobody knows where it is.",
+    "IsPlaceable": true,
+    "PlaceableOnBackground": true,
+    "AttachesToBlocks": true,
+    "Width": 2,
+    "Height": 2,
+    "Hardness": 20
   }
 ]

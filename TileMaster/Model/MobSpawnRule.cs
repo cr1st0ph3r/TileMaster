@@ -24,6 +24,9 @@ namespace TileMaster.Model
         /// Mobs without one don't appear in the void, nor in the underworld.</summary>
         public Biome? Biome { get; set; }
 
+        /// <summary>The level the player needs before it appears on its own, or 0 for any. Those that a boss or a command calls come anyway.</summary>
+        public int MinPlayerLevel { get; set; }
+
         /// <summary>Whether it only appears while it rains where the player is, with or without fog. Snow doesn't count.</summary>
         public bool NeedsRain { get; set; }
 

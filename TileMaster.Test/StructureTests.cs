@@ -34,7 +34,7 @@ namespace TileMaster.Test
         [Fact]
         public void Plans_AreRectangular_AndStandOnAFullFloor()
         {
-            foreach (var structure in Structure.Common.Append(Structure.Workshop))
+            foreach (var structure in Structure.Ruins)
             {
                 Assert.All(structure.Rows, row => Assert.Equal(structure.Width, row.Length));
                 Assert.All(structure.Rows[^1].Trim(), symbol => Assert.Equal('#', symbol));
@@ -52,9 +52,10 @@ namespace TileMaster.Test
             var built = StructureGenerator.Generate(map, new Random(seed));
 
             Assert.Equal(4, built.Count);
-            var workshop = Assert.Single(built, b => b.Structure == Structure.Workshop).Area;
-            Assert.Equal(new[] { "Anvil", "Chest", "Furnace" }, FindItems(map, workshop));
-            Assert.All(built.Where(b => b.Area != workshop), b => Assert.Empty(FindItems(map, b.Area)));
+            var workshop = Assert.Single(built, b => b.Structure.IsWorkshop).Area;
+            var stations = new[] { "Anvil", "Chest", "Furnace" };
+            Assert.Equal(stations, FindItems(map, workshop).Intersect(stations));
+            Assert.All(built.Where(b => b.Area != workshop), b => Assert.Empty(FindItems(map, b.Area).Intersect(stations)));
 
             int spawn = map.TilesWide / 2;
             Assert.All(built, b => Assert.True(b.Area.Right <= spawn - 40 || b.Area.Left >= spawn + 40));
@@ -66,7 +67,7 @@ namespace TileMaster.Test
         public void Chest_HasItems_AndTheStationsWork()
         {
             var map = CreateMap(_ => Ground);
-            var area = StructureGenerator.Generate(map, new Random(5)).Single(b => b.Structure == Structure.Workshop).Area;
+            var area = StructureGenerator.Generate(map, new Random(5)).Single(b => b.Structure.IsWorkshop).Area;
             var tiles = Enumerable.Range(area.Left, area.Width)
                 .SelectMany(x => Enumerable.Range(area.Top, area.Height).Select(y => map.GetTileAt(x, y))).ToList();
 
@@ -79,44 +80,77 @@ namespace TileMaster.Test
         }
 
         [Fact]
-        public void Structures_AreWornDown_ButKeepTheirFloor()
+        public void Houses_AreWornDown_ButKeepTheirFloor()
         {
-            var map = CreateMap(_ => Ground);
-            var plan = Structure.Workshop;
-            int top = Ground - plan.Height + 1;
-            StructureGenerator.Build(map, plan, 100, top, new Random(1));
+            for (int seed = 0; seed < 20; seed++)
+            {
+                var map = CreateMap(_ => Ground);
+                var plan = HousePlanner.PlanWorkshop(new Random(seed));
+                int top = Ground - plan.Height + 1;
+                StructureGenerator.Build(map, plan, 100, top, new Random(1));
 
-            int planned = plan.Rows.Sum(row => row.Count(symbol => symbol is '#' or 'R'));
-            int standing = 0;
-            for (int x = 100; x < 100 + plan.Width; x++)
-                for (int y = top; y <= Ground; y++)
-                    if ((TileType)map.GetTileAt(x, y).TileId is TileType.WoodenBlock or TileType.RoofTiles) standing++;
-            Assert.InRange(standing, planned / 2, planned - 1);
-            for (int x = 102; x <= 114; x++) Assert.Equal((int)TileType.WoodenBlock, map.GetTileAt(x, Ground).TileId);
+                int planned = 0, standing = 0;
+                for (int x = 0; x < plan.Width; x++)
+                {
+                    for (int y = 0; y < plan.Height - 1; y++)
+                    {
+                        if (plan.Rows[y][x] == ' ') continue;
+                        planned++;
+                        if (map.GetTileAt(100 + x, top + y).TileId != (int)TileType.Air) standing++;
+                    }
+                    if (plan.Rows[^1][x] != ' ') Assert.Equal((int)TileType.StoneBrick, map.GetTileAt(100 + x, Ground).TileId);
+                }
+                Assert.InRange(standing, planned * 3 / 4, planned - 1);
+            }
         }
 
         [Fact]
-        public void LowerGround_IsFilledUpToTheFloor()
+        public void LowerGround_IsFilledUpToTheFloor_WithStepsToTheEntrance()
         {
-            var map = CreateMap(x => x < 108 ? Ground : Ground + 2);
-            StructureGenerator.Build(map, Structure.Workshop, 100, Ground - Structure.Workshop.Height + 1, new Random(1));
+            var map = CreateMap(_ => Ground + 3);
+            for (int seed = 0; seed < 10; seed++)
+            {
+                var plan = HousePlanner.Plan(new Random(seed));
+                int left = 100 + seed * 60;
+                StructureGenerator.Build(map, plan, left, Ground - plan.Height + 1, new Random(1));
 
-            for (int x = 108; x <= 114; x++)
-                for (int y = Ground; y < Ground + 2; y++) Assert.True(map.GetTileAt(x, y).IsSolid, $"({x}, {y}) is open");
+                for (int x = 0; x < plan.Width; x++)
+                    for (int y = Ground; plan.Rows[^1][x] != ' ' && y < Ground + 3; y++) Assert.True(map.GetTileAt(left + x, y).IsSolid, $"({x}, {y}) is open");
+
+                int side = plan.IsEntranceOnTheRight ? 1 : -1;
+                for (int step = 0; step < 3; step++)
+                {
+                    var tile = map.GetTileAt(left + plan.Entrance + side * (step + 1), Ground + step);
+                    Assert.True(tile.IsSlope && tile.SlopeRotation == (side > 0 ? 1 : 0), $"seed {seed}, step {step}");
+                }
+            }
         }
 
         [Fact]
         public void RoughWorlds_StillHaveAWorkshop()
         {
-            var map = CreateMap(x => Ground + x % 10 / 2);
-            Assert.Equal(Structure.Workshop, Assert.Single(StructureGenerator.Generate(map, new Random(1))).Structure);
+            var map = CreateMap(x => Ground + x % 10);
+            Assert.True(Assert.Single(StructureGenerator.Generate(map, new Random(1))).Structure.IsWorkshop);
+        }
+
+        [Theory]
+        [InlineData(TileType.Sand, TileType.SandstoneBrick)]
+        [InlineData(TileType.Snow, TileType.StoneBrick)]
+        [InlineData(TileType.DirtWithGrass, TileType.StoneBrick)]
+        public void Houses_AreMadeOfWhatSuitsTheGround(TileType ground, TileType foundation)
+        {
+            var map = CreateMap(_ => Ground, ground);
+            var plan = HousePlanner.PlanWorkshop(new Random(1));
+            StructureGenerator.Build(map, plan, 100, Ground - plan.Height + 1, new Random(1));
+            Assert.Equal((int)foundation, map.GetTileAt(100 + plan.Entrance, Ground).TileId);
         }
 
         [Fact]
-        public void OnSand_TheyAreMadeOfSandstone()
+        public void OnSand_RuinsAreMadeOfSandstone()
         {
             var map = CreateMap(_ => Ground, TileType.Sand);
-            StructureGenerator.Build(map, Structure.Workshop, 100, Ground - Structure.Workshop.Height + 1, new Random(1));
+            var ruin = Structure.Ruins[0];
+            StructureGenerator.Build(map, ruin, 100, Ground - ruin.Height + 1, new Random(1));
             Assert.Equal((int)TileType.SandstoneBrick, map.GetTileAt(105, Ground).TileId);
         }
 
@@ -135,7 +169,9 @@ namespace TileMaster.Test
                     for (int y = 0; y <= area.Bottom; y++)
                     {
                         var tile = map.GetTileAt(x, y);
-                        Assert.False(tile.IsSlope || TreeSpecies.IsTrunk(tile.TileId) || TreeSpecies.IsLeaf(tile.TileId), $"({x}, {y})");
+                        // Houses have slopes of their own, but not of soil
+                        bool isSlopeOfTheGround = tile.IsSlope && ((TileType)tile.TileId is TileType.Dirt or TileType.DirtWithGrass);
+                        Assert.False(isSlopeOfTheGround || TreeSpecies.IsTrunk(tile.TileId) || TreeSpecies.IsLeaf(tile.TileId), $"({x}, {y})");
                     }
         }
     }

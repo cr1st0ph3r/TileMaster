@@ -62,7 +62,7 @@ namespace TileMaster.Test
         public void BlocksThatAreOnlyCrafted_AreNotMined()
         {
             // They would only give back the one that was placed
-            Assert.DoesNotContain(GetSources(Items.Glass), source => source.StartsWith("Mined"));
+            Assert.DoesNotContain(GetSources(Items.IpeWoodBlock), source => source.StartsWith("Mined"));
         }
 
         [Fact]

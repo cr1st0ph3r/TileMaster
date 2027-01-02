@@ -801,6 +801,7 @@ namespace TileMaster.Manager
         public bool TryFindSpawnPosition(ReferenceMob reference, Rectangle visibleArea, Rectangle persistenceArea, out Vector2 position, bool roosts = false)
         {
             position = Vector2.Zero;
+            if (player?.Level < reference.Spawn.MinPlayerLevel) return false;
             if (reference.Spawn.NeedsRain && !map.weather.IsRaining || !IsTimeFor(reference.Spawn)) return false;
             if (reference.Spawn.Event is WorldEvent worldEvent && map.events.Current != worldEvent) return false;
 

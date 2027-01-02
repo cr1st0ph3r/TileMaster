@@ -1,6 +1,6 @@
 # Items and crafting
 
-Recipes, stations, dropped items, light sources, the campfire, books and the list of all items.
+Recipes, stations, dropped items, light sources, the campfire, furniture, books and the list of all items.
 
 ## Recipes
 
@@ -127,6 +127,27 @@ A right click on it opens the crafting window, to cook [fish](fishing.md#what-fi
 
 - **New fire that warms**: add a placeable item with `"GivesWarmth": true` to `Items.json`. `ActiveTextureName` is its flames, drawn while it burns, and `LightsOnlyWhenActive` ties its light to them and keeps it from shining in the hand.
 - **Sprites**: `Tools/GenerateCampfireSprites.ps1` draws the campfire, its flames and the icon.
+
+## Furniture
+
+Furniture is only there to be looked at. It is found in the [houses](world-generation.md#houses) of the surface, can be picked up with the pickaxe, and is made at the crafting table. Nobody bumps into it.
+
+| Piece | Size | Made from |
+|---|---|---|
+| Wooden table | 3 x 2 | 8 wood |
+| Wooden chair | 1 x 2 | 4 wood |
+| Bookcase | 2 x 3 | 12 wood, 6 leaves |
+| Bed | 3 x 2 | 10 wood, 10 leaves |
+| Potted flower | 1 x 2 | 3 clay, 1 sunpetal |
+| Grandfather clock | 1 x 3 | 10 wood, 2 glass, 2 copper ingots |
+| Wooden fence | 1 x 1 | 1 wood for two |
+| Wall shelf | 2 x 1 | 4 wood, 1 glass bottle |
+| Painting | 2 x 2 | 4 wood, 2 leaves, 1 sunpetal |
+
+Wall shelves and paintings hang on a wall in the background or at the side of a block. The rest stands on the floor.
+
+- **New piece**: add a placeable item with its `Width` and `Height` to `Items.json`, with `PlaceableOnBackground` and `AttachesToBlocks` if it hangs, and a recipe. To find it in houses too, see [Houses](world-generation.md#houses).
+- **Sprites**: `Tools/GenerateFurnitureSprites.ps1` draws all of them and their icons.
 
 ## Books
 

@@ -2180,5 +2180,118 @@
     "Name": "VineEnd1",
     "X": 5,
     "Y": 72
+  },
+  {
+    "Id": 346,
+    "Name": "SlateTiles1",
+    "X": 0,
+    "Y": 74
+  },
+  {
+    "Id": 347,
+    "Name": "SlateTilesSlope",
+    "X": 1,
+    "Y": 74,
+    "Alt": [ 347, 348, 349, 350 ]
+  },
+  {
+    "Id": 348,
+    "Name": "SlateTilesSlope1",
+    "X": 2,
+    "Y": 74
+  },
+  {
+    "Id": 349,
+    "Name": "SlateTilesSlope2",
+    "X": 3,
+    "Y": 74
+  },
+  {
+    "Id": 350,
+    "Name": "SlateTilesSlope3",
+    "X": 4,
+    "Y": 74
+  },
+  {
+    "Id": 351,
+    "Name": "Plaster1",
+    "X": 0,
+    "Y": 75,
+    "Alt": [ 351, 352, 353 ]
+  },
+  {
+    "Id": 352,
+    "Name": "Plaster2",
+    "X": 1,
+    "Y": 75
+  },
+  {
+    "Id": 353,
+    "Name": "Plaster3",
+    "X": 2,
+    "Y": 75
+  },
+  {
+    "Id": 354,
+    "Name": "PlasterSlope",
+    "X": 0,
+    "Y": 61,
+    "Alt": [ 354, 355, 356, 357 ]
+  },
+  {
+    "Id": 355,
+    "Name": "PlasterSlope1",
+    "X": 1,
+    "Y": 61
+  },
+  {
+    "Id": 356,
+    "Name": "PlasterSlope2",
+    "X": 2,
+    "Y": 61
+  },
+  {
+    "Id": 357,
+    "Name": "PlasterSlope3",
+    "X": 3,
+    "Y": 61
+  },
+  {
+    "Id": 358,
+    "Name": "TimberBeam1",
+    "X": 3,
+    "Y": 75,
+    "Alt": [ 358, 359 ]
+  },
+  {
+    "Id": 359,
+    "Name": "TimberBeam2",
+    "X": 4,
+    "Y": 75
+  },
+  {
+    "Id": 360,
+    "Name": "TimberBeamSlope",
+    "X": 4,
+    "Y": 61,
+    "Alt": [ 360, 361, 362, 363 ]
+  },
+  {
+    "Id": 361,
+    "Name": "TimberBeamSlope1",
+    "X": 5,
+    "Y": 61
+  },
+  {
+    "Id": 362,
+    "Name": "TimberBeamSlope2",
+    "X": 0,
+    "Y": 62
+  },
+  {
+    "Id": 363,
+    "Name": "TimberBeamSlope3",
+    "X": 1,
+    "Y": 62
   }
 ]

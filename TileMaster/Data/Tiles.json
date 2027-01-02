@@ -1251,5 +1251,35 @@
     "IsSolid": false,
     "Color": "White",
     "Hardness": 5
+  },
+  {
+    "Id": 113,
+    "Name": "SlateTiles",
+    "TextureName": "SlateTiles",
+    "TileId": 113,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 40
+  },
+  {
+    "Id": 114,
+    "Name": "Plaster",
+    "TextureName": "Plaster",
+    "TileId": 114,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 30
+  },
+  {
+    "Id": 115,
+    "Name": "TimberBeam",
+    "TextureName": "TimberBeam",
+    "TileId": 115,
+    "IsOccupied": true,
+    "IsSolid": true,
+    "Color": "White",
+    "Hardness": 40
   }
 ]

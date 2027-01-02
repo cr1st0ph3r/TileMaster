@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using TileMaster.Entity.Enums;
 
 namespace TileMaster.Map
@@ -13,6 +15,12 @@ namespace TileMaster.Map
     /// J  jewelcrafting station
     /// </code>
     /// Items are marked at their top left tile, and need the last row, the floor, under them. The floor never wears down.
+    /// Houses are designed by <see cref="HousePlanner"/> instead. They have more characters, whose blocks depend on the <see cref="HouseStyle"/>:
+    /// <code>
+    /// #  panel of a wall    B  post                 S  stone of the base
+    /// -  floor              R  / \  roof, slopes    &lt; &gt;  brackets under an overhang
+    /// G  glass              =  wooden platform
+    /// </code>
     /// Those of the caves have their entrance on the left, three tiles high and at the level of the floor. They can also be built mirrored.
     /// </summary>
     /// <param name="Layers">The layers of the caves where it appears, or null if it is a building of the surface.</param>
@@ -32,46 +40,25 @@ namespace TileMaster.Map
             ['C'] = Items.Chest
         };
 
-        /// <summary>Every world has exactly one.</summary>
-        public static readonly Structure Workshop = new Structure("Workshop", TileType.WoodenBlock, TileType.RoofTiles, new[]
-        {
-            "    RRRRRRRRR    ",
-            "  RRRRRRRRRRRRR  ",
-            " RR...........RR ",
-            "  #...........#  ",
-            "  ...F........#  ",
-            "  .........C..#  ",
-            "  ......A.....#  ",
-            "  #############  "
-        });
+        /// <summary>For houses: what is behind <see cref="Rows"/>, row by row. Null for all other buildings.</summary>
+        public string[] Walls { get; init; }
 
-        /// <summary>Those that can appear any number of times.</summary>
-        public static readonly Structure[] Common =
+        /// <summary>For houses: what stands and hangs in it. The tile is the top left one of the item, counted from the top left corner of the plan.</summary>
+        public IReadOnlyList<(Items Item, Point Tile)> Furniture { get; init; } = Array.Empty<(Items, Point)>();
+
+        /// <summary>For houses: how much of it is missing, from 0 to 1.</summary>
+        public double Wear { get; init; }
+
+        /// <summary>Whether it is the house that every world has exactly one of.</summary>
+        public bool IsWorkshop { get; init; }
+
+        /// <summary>For houses: the last column of the floor in front of the door, and the side it is on.</summary>
+        public int Entrance { get; init; }
+        public bool IsEntranceOnTheRight { get; init; }
+
+        /// <summary>What is left of older buildings of the surface. The houses there have no fixed plans, see <see cref="HousePlanner"/>.</summary>
+        public static readonly Structure[] Ruins =
         {
-            new Structure("Cabin", TileType.WoodenBlock, TileType.WoodenBlock, new[]
-            {
-                "   RRRRRRR   ",
-                " RRRRRRRRRRR ",
-                "  #.......#  ",
-                "  ........#  ",
-                "  ........#  ",
-                "  ........#  ",
-                "  #########  "
-            }),
-            new Structure("Tower", TileType.StoneBrick, TileType.StoneBrick, new[]
-            {
-                "# # # #",
-                "#=====#",
-                "#.....#",
-                "#.....#",
-                "#.....#",
-                "#=====#",
-                "#.....#",
-                "......#",
-                "......#",
-                "......#",
-                "#######"
-            }),
             new Structure("Hall", TileType.StoneBrick, TileType.StoneBrick, new[]
             {
                 "#            #",

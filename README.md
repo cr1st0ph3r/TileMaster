@@ -146,7 +146,7 @@ How each part of the game works, and how to add to it:
 - [Plants](docs/plants.md): everything that grows: grass, trees, moss and wild plants.
 - [Blocks](docs/blocks.md): mining, the background layer, building blocks and ores.
 - [Wiring and traps](docs/wiring.md): wires, pliers, pressure plates, levers, wired doors, and the traps of the caves and the dungeon.
-- [Items and crafting](docs/items-and-crafting.md): recipes, stations, dropped items, light sources, the campfire, books and the item list.
+- [Items and crafting](docs/items-and-crafting.md): recipes, stations, dropped items, light sources, the campfire, furniture, books and the item list.
 - [Equipment and combat](docs/equipment-and-combat.md): what the player wears, enchants, shoots, casts and drinks, the bonuses it gives, and grappling hooks.
 - [Mobs](docs/mobs.md): enemies, critters and companions: spawning, behavior, drops and difficulty.
 - [Events](docs/events.md): what now and then happens to the whole world for a night, like the nightmare.

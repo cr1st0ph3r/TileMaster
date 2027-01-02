@@ -182,7 +182,7 @@ namespace TileMaster.Manager
                 or TileType.RubyOre or TileType.EmeraldOre or TileType.SapphireOre
                 or TileType.Quartz or TileType.Amethyst or TileType.Citrine
                 or TileType.CrystalTrunk or TileType.QuartzCrystal or TileType.AmethystCrystal or TileType.CitrineCrystal or TileType.CrystalSapling
-                or TileType.StoneBrick or TileType.SandstoneBrick or TileType.ClayBrick or TileType.MudBrick or TileType.RoofTiles
+                or TileType.StoneBrick or TileType.SandstoneBrick or TileType.ClayBrick or TileType.MudBrick or TileType.RoofTiles or TileType.SlateTiles or TileType.Plaster
                 or TileType.MossyRocks or TileType.Rubble or TileType.GraniteRubble or TileType.SandstoneRocks or TileType.IceRocks
                 or TileType.Crystals or TileType.FungalRocks or TileType.PressurePlate or TileType.DartTrap or TileType.PiercingDartTrap or TileType.BoulderTrap or TileType.ExplosiveTrap
                 // Moss is a thin cover on stone

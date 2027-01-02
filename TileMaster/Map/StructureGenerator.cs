@@ -10,7 +10,10 @@ using TileMaster.Model;
 
 namespace TileMaster.Map
 {
-    /// <summary>Builds a few abandoned buildings on the surface and in the caves of new worlds. See <see cref="Structure"/> for their plans.</summary>
+    /// <summary>
+    /// Builds a few abandoned buildings on the surface and in the caves of new worlds. See <see cref="Structure"/> for their plans,
+    /// and <see cref="HousePlanner"/> for those of the houses.
+    /// </summary>
     public static class StructureGenerator
     {
         /// <summary>Columns of the map for each building, on average.</summary>
@@ -33,6 +36,18 @@ namespace TileMaster.Map
         /// <summary>The ground under a building may not vary more than this. It is only exceeded to get a workshop into the world.</summary>
         private const int MaxUnevenness = 2;
         private const int MaxWorkshopUnevenness = 12;
+
+        /// <summary>The same for houses, which are wider and stand on a base of stone.</summary>
+        private const int MaxHouseUnevenness = 4;
+
+        /// <summary>Tiles on each side of a house where the ground may not be higher than its floor, except for a step. It would block the door.</summary>
+        private const int HouseClearing = 4;
+
+        /// <summary>How many of the buildings of the surface are ruins instead of houses, from 0 to 1.</summary>
+        private const double RuinChance = 0.15;
+
+        /// <summary>Houses designed for each place before settling for a cottage.</summary>
+        private const int HouseAttempts = 4;
 
         /// <summary>How many of the blocks, and of the walls behind them, are missing, from 0 to 1.</summary>
         private const double BlockDecay = 0.2;
@@ -96,18 +111,28 @@ namespace TileMaster.Map
             for (int x = 0; x < surface.Length; x++) surface[x] = WorldDecorator.FindSurface(map, x);
 
             var built = new List<(Structure Structure, Rectangle Area)>();
+            var workshop = HousePlanner.PlanWorkshop(random);
             for (int unevenness = MaxUnevenness; built.Count == 0 && unevenness <= MaxWorkshopUnevenness; unevenness += 2)
             {
-                if (!TryBuild(map, random, Structure.Workshop, surface, built, unevenness, WorkshopReach))
+                if (!TryBuild(map, random, workshop, surface, built, unevenness, WorkshopReach))
                 {
-                    TryBuild(map, random, Structure.Workshop, surface, built, unevenness, map.TilesWide);
+                    TryBuild(map, random, workshop, surface, built, unevenness, map.TilesWide);
                 }
             }
 
             for (int count = map.TilesWide / ColumnsPerStructure; count > 1; count--)
             {
-                var structure = Structure.Common[random.Next(Structure.Common.Length)];
-                TryBuild(map, random, structure, surface, built, MaxUnevenness, map.TilesWide);
+                if (random.NextDouble() < RuinChance)
+                {
+                    TryBuild(map, random, Structure.Ruins[random.Next(Structure.Ruins.Length)], surface, built, MaxUnevenness, map.TilesWide);
+                    continue;
+                }
+                bool isBuilt = false;
+                for (int attempt = 0; attempt <= HouseAttempts && !isBuilt; attempt++)
+                {
+                    var house = HousePlanner.Plan(random, isSmall: attempt == HouseAttempts);
+                    isBuilt = TryBuild(map, random, house, surface, built, MaxHouseUnevenness, map.TilesWide);
+                }
             }
             return built;
         }
@@ -148,6 +173,7 @@ namespace TileMaster.Map
                 if (right < spawn - reach || left > spawn + reach) continue;
                 if (built.Exists(other => left < other.Area.Right + MinDistance && right > other.Area.Left - MinDistance)) continue;
                 if (FindFloor(map, surface, left, right, unevenness) is not int floor || floor < structure.Height) continue;
+                if (structure.Walls != null && !IsClearOfHills(surface, left, right, floor)) continue;
                 places.Add(new Rectangle(left, floor - structure.Height + 1, structure.Width, structure.Height));
             }
             if (places.Count == 0) return false;
@@ -155,6 +181,16 @@ namespace TileMaster.Map
             var area = places[random.Next(places.Count)];
             Build(map, structure, area.X, area.Y, random);
             built.Add((structure, area));
+            return true;
+        }
+
+        /// <summary>Whether the ground next to a house is not in the way of its door.</summary>
+        private static bool IsClearOfHills(int[] surface, int left, int right, int floor)
+        {
+            for (int distance = 1; distance <= HouseClearing; distance++)
+            {
+                if (surface[left - distance] < floor - 1 || surface[right - 1 + distance] < floor - 1) return false;
+            }
             return true;
         }
 
@@ -333,9 +369,16 @@ namespace TileMaster.Map
         }
 
         /// <summary>Builds a worn down structure with its top left corner at a tile.</summary>
-        /// <param name="mirrored">Whether it faces the other side, or null for any of them.</param>
+        /// <param name="mirrored">Whether it faces the other side, or null for any of them. Houses are always built as they were designed.</param>
         public static void Build(Map map, Structure structure, int left, int top, Random random, bool? mirrored = null)
         {
+            if (structure.Walls != null)
+            {
+                var chest = HouseBuilder.Build(map, structure, left, top, random);
+                if (chest != null) FillChest(map.containers.GetContainer(chest.ContainerId.Value), map.GetLayer(chest.Y), random);
+                return;
+            }
+
             int floor = top + structure.Height - 1;
             bool isMirrored = mirrored ?? random.Next(2) == 0;
             int middle = left + structure.Width / 2;
@@ -374,7 +417,7 @@ namespace TileMaster.Map
                 }
             }
 
-            var standing = FindStanding(blocks, walls, floor);
+            var standing = FindStanding(blocks.Keys, walls, floor);
             foreach (var (tile, type) in blocks)
             {
                 if (standing.Contains(tile)) map.SetTile(map.GetTileAt(tile.X, tile.Y), (int)type);
@@ -409,16 +452,17 @@ namespace TileMaster.Map
         }
 
         /// <summary>The blocks and walls that are still joined to the floor, so nothing is left in the air.</summary>
-        private static HashSet<Point> FindStanding(Dictionary<Point, TileType> blocks, HashSet<Point> walls, int floor)
+        internal static HashSet<Point> FindStanding(IReadOnlyCollection<Point> blocks, IEnumerable<Point> walls, int floor)
         {
+            var all = new HashSet<Point>(blocks.Concat(walls));
             var standing = new HashSet<Point>();
             var pending = new Queue<Point>();
             void Visit(Point tile)
             {
-                if ((blocks.ContainsKey(tile) || walls.Contains(tile)) && standing.Add(tile)) pending.Enqueue(tile);
+                if (all.Contains(tile) && standing.Add(tile)) pending.Enqueue(tile);
             }
 
-            foreach (var tile in blocks.Keys)
+            foreach (var tile in blocks)
             {
                 if (tile.Y == floor) Visit(tile);
             }

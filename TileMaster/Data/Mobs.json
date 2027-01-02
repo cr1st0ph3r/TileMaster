@@ -153,6 +153,7 @@
     "Defense": 4,
     "Spawn": {
       "Chance": 0.02,
+      "MinPlayerLevel": 3,
       "Layer": "Surface",
       "MaxEnemies": 3
     },
@@ -188,6 +189,7 @@
     "Defense": 6,
     "Spawn": {
       "Chance": 0.01,
+      "MinPlayerLevel": 3,
       "Layer": "Surface",
       "MaxEnemies": 3
     },
@@ -226,6 +228,7 @@
     "ImmuneToContactDamage": true,
     "Spawn": {
       "Chance": 0.12,
+      "MinPlayerLevel": 3,
       "Layer": "Surface",
       "Biome": "Desert",
       "MaxEnemies": 3
@@ -264,6 +267,7 @@
     "HitDebuff": { "Type": "Frozen", "Seconds": 4 },
     "Spawn": {
       "Chance": 0.12,
+      "MinPlayerLevel": 3,
       "Layer": "Surface",
       "Biome": "TundraForest",
       "MaxEnemies": 3
@@ -375,6 +379,7 @@
     "Defense": 3,
     "Spawn": {
       "Chance": 0.12,
+      "MinPlayerLevel": 3,
       "MaxLight": 0.8,
       "TopLayer": "Caverns",
       "Biome": "Fungal",
@@ -690,6 +695,7 @@
     "Defense": 8,
     "Spawn": {
       "Chance": 0.12,
+      "MinPlayerLevel": 3,
       "MaxLight": 0.8,
       "TopLayer": "Caverns",
       "Biome": "Geode",
@@ -869,6 +875,7 @@
     "ImmuneToLava": true,
     "Spawn": {
       "Chance": 0.15,
+      "MinPlayerLevel": 3,
       "Biome": "Underworld",
       "MaxEnemies": 3
     },
@@ -1456,6 +1463,7 @@
     "Defense": 3,
     "Spawn": {
       "Chance": 0.12,
+      "MinPlayerLevel": 3,
       "Biome": "DarkForest",
       "MaxEnemies": 3
     },

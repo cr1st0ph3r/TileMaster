@@ -117,6 +117,9 @@
         DarkForestGrass = 110,
         TallDarkForestGrass = 111,
         /// <summary>Hangs from the leaves of the dark forest, see <see cref="Manager.VineManager"/>.</summary>
-        Vine = 112
+        Vine = 112,
+        SlateTiles = 113,
+        Plaster = 114,
+        TimberBeam = 115
     }
 }

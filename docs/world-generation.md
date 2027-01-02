@@ -16,7 +16,7 @@ Many steps of one tile in the ground of new worlds are [slopes](blocks.md#slopes
 
 ## Structures
 
-A few abandoned buildings stand on the surface of every new world, one for each 384 tiles of its width on average: 4 in a small world, 6 in a medium one, 8 in a big one and 16 in a huge one, or fewer if there are not enough flat places. They are worn down, with blocks and walls missing, and can be mined for their materials or repaired. One of them is always the workshop, not far from the spawn if the ground allows it. It has a furnace, an anvil and a chest with a hammer, a slingshot with pebbles, torches, blocks for repairs, some copper ingots and sometimes [potions that teleport](equipment-and-combat.md#teleporting). The others are cabins, towers and halls, all empty. In the desert they are made of sandstone brick. Worlds made before they were added have none.
+A few abandoned buildings stand on the surface of every new world, one for each 384 tiles of its width on average: 4 in a small world, 6 in a medium one, 8 in a big one and 16 in a huge one, or fewer if there are not enough flat places. Most of them are [houses](#houses); about one in seven is a ruin of stone brick, empty and with more holes in it than walls. All can be mined for their materials, or repaired and lived in. One of the houses is always the workshop, not far from the spawn if the ground allows it. It has a furnace, an anvil and a chest with a hammer, a slingshot with pebbles, torches, blocks for repairs, some copper ingots and sometimes [potions that teleport](equipment-and-combat.md#teleporting). The chest of the workshop is the only one on the surface. Worlds made before they were added have none, and those made before the houses have simple cabins and towers instead.
 
 New players start with only a copper pickaxe and the [basic survival book](items-and-crafting.md#books): nothing can be mined without one, and all the recipes for pickaxes need metal. The better ones, made at the anvil, are the upgrades, and each is needed to mine the ore of the next (see [Mining](blocks.md#mining)). The hammer and the slingshot can't be made, only found in the workshop.
 
@@ -34,7 +34,24 @@ The caves of new worlds have buildings too, in every layer from the caverns down
 Worlds made before a building or its furniture was added don't get it.
 
 - **New furniture**: give the item a letter in `Structure.PlacedItems`, and write it in the plans where its top left tile goes.
-- **New structure**: draw its plan in `Structure` and add it to `Structure.Common`, to `Structure.Underground` with its layers, or to `Structure.Underworld`. `StructureGenerator` chooses the places, wears the buildings down and fills the chest (`_loot`).
+- **New structure**: draw its plan in `Structure` and add it to `Structure.Ruins`, to `Structure.Underground` with its layers, or to `Structure.Underworld`. `StructureGenerator` chooses the places, wears the buildings down and fills the chest (`_loot`).
+
+## Houses
+
+No two houses are alike. `HousePlanner` designs each one on its own, and `HouseBuilder` puts it into the world:
+
+- **Size**: cottages and houses of one to three floors, and narrow towers of three or four. Most have a room under the roof as well. Each floor is reached by jumping up two platforms.
+- **Shape**: upper floors can stick out over the ground floor. The roof is steep or flat, and towers can have battlements instead. There can be a porch in front of the door, a side room under a lower roof or a balcony at the back, and a chimney, often with a [campfire](items-and-crafting.md#campfire) at its foot.
+- **Inside**: windows, torches and [furniture](items-and-crafting.md#furniture), all of which can be taken home.
+- **Wear**: nearly half are well kept, with hardly a hole in them. Others miss a few blocks, and one in five is half ruined, with less furniture and no lights.
+
+What they are made of depends on the ground (`HouseStyle`): plaster, wood or clay brick between timber beams in the forest, sandstone brick and palm wood in the desert, boreal wood in the tundra forest, mud brick in the dark forest and void wood in the void. The roof has red or slate tiles.
+
+The ground under a house can be uneven by up to 4 tiles. It stands on a base of stone that goes down to the ground, with steps in front of the door where that is lower. Where no house fits after some attempts, a cottage is tried.
+
+- **New style**: add a `HouseStyle` to those of its ground. All its blocks but the ones of the walls need slopes.
+- **New furniture**: add the item (see [Furniture](items-and-crafting.md#furniture)) to `HousePlanner.Furnish`, and to `Placed` in `ItemSources`.
+- **New part**: draw it in `HousePlanner` like `DrawWing`, with the entrance of the house on the left; mirroring comes at the end. The tests in `HousePlannerTests` check hundreds of houses: that every floor can be reached, the door is free and nothing overlaps.
 
 ## Stalactites and stalagmites
 
