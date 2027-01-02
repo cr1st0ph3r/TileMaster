@@ -1,6 +1,6 @@
 # Equipment and combat
 
-What the player wears, enchants, shoots, casts, throws and drinks, and the bonuses it gives.
+What the player wears, enchants, shoots, casts, throws and drinks, the bonuses it gives, and grappling hooks.
 
 ## Equipment
 
@@ -169,6 +169,30 @@ What is worn gives its bonuses while it is worn, a set while it is complete, and
 ## Walking
 
 The player gains speed little by little, so a short press of a key is a small step, and slides a little after letting go. Turning around brakes at the same time. Full speed (`Player.WalkSpeed`) is almost 14 tiles per second, and takes a third of a second to reach (`Player.SecondsToFullSpeed`). It is kept low on purpose, to leave room for items that make the player faster, with the bonuses `Speed` and `SpeedFactor`. These also raise how fast speed is gained, so the time to full speed stays the same.
+
+## Grappling hooks
+
+A grappling hook gets the player back up, or across a pit of lava. It works as long as it is carried, in any slot, and the one with the longest reach is used (`Item.HookReach`). Each is made at the anvil from 8 ingots:
+
+| Hook | Reach in tiles |
+|---|---|
+| Copper | 15 |
+| Bronze | 20 |
+| Iron | 25 |
+| Void | 30 |
+
+- **Q** shoots it at the cursor. It holds on to the first block or platform in its way, and comes back if there is none within its reach. Q again lets go. While the cursor carries an item and the hook isn't out, Q puts that item back instead (`PlayerActions.UseHookKey`).
+- **Swinging**: in the air the player swings from the hook like a pendulum. The chain only pulls, so it hangs loose when the player is closer. A and D push a little, which adds up when done in time with the swing. After letting go the speed stays until landing, so the right moment carries the player across, and too late means swinging back.
+- **W** pulls the player to the hook, and stops when it is let go. At the hook the player hangs still.
+- **Spacebar** lets go too. In the middle of a swing that is all it does, and the speed stays like with Q. At the hook the player also jumps off it, high enough for a ledge up to two blocks over the hook.
+- **On the ground** the chain follows the player, up to its reach, where it stops them. A jump lets go of it. To swing, jump first and then shoot, or jump while the hook is still on its way.
+- While the chain is tight it breaks falls, and gives back the jump of [Cloudstep](#enchanting).
+- It lets go when its block is mined, and is gone after a teleport or a death. The chain itself goes through blocks. It is not saved.
+
+`GrapplingHook` has the flight and the pull of the chain, and `Player` the keys and the movement.
+
+- **New hook**: add an item to `Items.json` with its `HookReach`, a `TextureName` that points to the right and a `ChainTextureName`, and its id to `Items.cs`, and give it a recipe.
+- **Sprites**: `Tools/GenerateGrapplingHookSprites.ps1` draws the hooks, their chains and the icons. A new metal needs a line in `$metals`.
 
 ## Ranged weapons
 

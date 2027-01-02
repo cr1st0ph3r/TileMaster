@@ -256,5 +256,9 @@
         NightmareEssence = 251,
         NightmarePotion = 252,
         Dreamcatcher = 253,
+        CopperGrapplingHook = 254,
+        BronzeGrapplingHook = 255,
+        IronGrapplingHook = 256,
+        VoidGrapplingHook = 257,
     }
 }

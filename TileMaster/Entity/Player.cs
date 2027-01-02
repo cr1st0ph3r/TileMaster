@@ -1114,6 +1114,47 @@ namespace TileMaster.Entity
             velocity.Y = up ? -ClimbSpeed : down && !isAtEnd ? ClimbSpeed : 0f;
         }
 
+        /// <summary>The grappling hook that the player shoots, whichever of them it is.</summary>
+        public GrapplingHook Hook { get; } = new GrapplingHook();
+
+        /// <summary>The grappling hook with the longest reach that the player carries, or null. It needs no slot of its own.</summary>
+        private Item BestHook => OwnedItems.Where(item => item.HookReach > 0).MaxBy(item => item.HookReach);
+
+        /// <summary>The middle of the hitbox, in world pixels. The chain of the hook ends there.</summary>
+        public Vector2 BodyCenter => position + new Vector2(HitboxWidth, HitboxHeight) / 2f;
+
+        /// <summary>Whether the player hangs from the hook in the air.</summary>
+        private bool IsSwinging => Hook.IsTaut && !IsOnSolidBlock;
+
+        /// <summary>How much the left and right keys push while swinging, in px/s^2. Little, but in time with the swing it gets higher.</summary>
+        private const float SwingAcceleration = 250f;
+
+        /// <summary>The keys don't make the player swing faster than this, in pixels per second.</summary>
+        private const float MaxSwingSpeed = 500f;
+
+        /// <summary>The jump off the hook is this much faster than one off the ground, to get onto a ledge up to two blocks over the hook.</summary>
+        private const float HookJumpFactor = 1.2f;
+
+        // From the hook until the player lands: the speed of the swing stays in the air, instead of slowing down to walking speed
+        private bool _keepsMomentum;
+
+        /// <summary>Shoots the best grappling hook that the player carries.</summary>
+        /// <returns>False without one.</returns>
+        public bool ShootHook(Vector2 target)
+        {
+            if (Health <= 0 || BestHook is not Item hook) return false;
+
+            Hook.Shoot(hook, BodyCenter, target);
+            return true;
+        }
+
+        public override void Teleport(Vector2 newPosition)
+        {
+            base.Teleport(newPosition);
+            Hook.Cancel();
+            _keepsMomentum = false;
+        }
+
         /// <summary>Whether the middle of the player is under water, or under lava, where it swims the same way.</summary>
         public bool IsInWater { get; private set; }
 
@@ -1175,13 +1216,26 @@ namespace TileMaster.Entity
             // We use a slightly more generous threshold for "stationary" to account for floating point jitter
             isMoving = Math.Abs(velocity.X) > 0.1f || Math.Abs(velocity.Y) > 0.5f;
 
-            UpdateClimbing(map, keyboardState, dt);
+            Hook.Update(dt, BodyCenter, map);
+            bool isReeling = Hook.IsHolding && !InterruptInput && keyboardState.IsKeyDown(Keys.W);
+            if (Hook.IsHolding)
+            {
+                // The keys of ropes are those of the chain
+                IsClimbing = false;
+                IgnorePlatformsAbove = 0f;
+                _keepsMomentum = true;
+            }
+            else
+            {
+                UpdateClimbing(map, keyboardState, dt);
+                if (IsOnSolidBlock || IsInWater || IsClimbing) _keepsMomentum = false;
+            }
 
             // Check if we can skip physics (Stationary check)
             // Skip physics if: Not moving, No movement keys pressed, and already on solid block
             bool moveKeyPressed = keyboardState.IsKeyDown(Keys.A) || keyboardState.IsKeyDown(Keys.D) || keyboardState.IsKeyDown(Keys.Space);
 
-            if (!isMoving && !moveKeyPressed && IsOnSolidBlock && !InterruptInput && !IsInWater && !IsClimbing)
+            if (!isMoving && !moveKeyPressed && IsOnSolidBlock && !InterruptInput && !IsInWater && !IsClimbing && !Hook.IsHolding)
             {
                 // We are stationary. We still need a minimal check to see if the block under us was removed.
                 if (InputHelper.HandleMovingDown(this, map))
@@ -1265,6 +1319,13 @@ namespace TileMaster.Entity
                 }
             }
 
+
+            if (Hook.IsHolding)
+            {
+                velocity = Hook.Pull(BodyCenter, velocity, dt, IsOnSolidBlock, isReeling);
+                // Or the ground would hold the feet
+                if (isReeling && velocity.Y < 0f) IsOnSolidBlock = false;
+            }
 
             // per-axis integration with collision resolution to avoid tunneling
             // Horizontal movement
@@ -1474,11 +1535,13 @@ namespace TileMaster.Entity
                 }
             }
 
+            if (isReeling) Hook.StopReeling(BodyCenter);
+
             // update grid indices to reflect new position
             UpdateGridPosition(map);
             // At the lower end of a rope that reaches the ground
             if (IsOnSolidBlock) IsClimbing = false;
-            TrackFall(map, IsClimbing);
+            TrackFall(map, IsClimbing || IsSwinging);
 
             // set layers
             UpdateLayer(map);
@@ -1549,7 +1612,8 @@ namespace TileMaster.Entity
 
         private void UpdateAnimation(GameTime gameTime)
         {
-            if (velocity.X != 0)
+            // Hanging from the hook never gets completely still
+            if (Math.Abs(velocity.X) > (IsSwinging ? 20f : 0f))
                 _facingLeft = velocity.X < 0;
 
             // While swinging, the player faces the target even when walking away from it
@@ -1559,7 +1623,7 @@ namespace TileMaster.Entity
             else if (LineEnd is Vector2 line)
                 _facingLeft = line.X < position.X + HitboxWidth / 2f;
 
-            if (IsClimbing || (!IsOnSolidBlock && velocity.Y < -AirPoseSpeed))
+            if (IsClimbing || IsSwinging || (!IsOnSolidBlock && velocity.Y < -AirPoseSpeed))
                 _animationManager.Play(_animations["Jump"]);
             else if (!IsOnSolidBlock && velocity.Y > AirPoseSpeed)
                 _animationManager.Play(_animations["Fall"]);
@@ -1589,7 +1653,7 @@ namespace TileMaster.Entity
             if (!IsOnSolidBlock && _pushedWallSide == direction && speed >= 0f) speed = Math.Max(speed, Math.Min(topSpeed, 1f / dt));
 
             // Faster than it can walk, like after a hit or when entering a cobweb
-            if (speed > topSpeed) speed = Math.Max(topSpeed, speed - Friction * _grip * dt);
+            if (speed > topSpeed) speed = _keepsMomentum && !IsOnSolidBlock ? speed : Math.Max(topSpeed, speed - Friction * _grip * dt);
             else
             {
                 if (speed < 0f) speed = Math.Min(0f, speed + Friction * _grip * dt);
@@ -1601,6 +1665,8 @@ namespace TileMaster.Entity
         // linear momentum left/right (friction)
         private void ApplyFriction(float dt)
         {
+            if (_keepsMomentum && !IsOnSolidBlock) return;
+
             if (velocity.X > 0.4F)
             {
                 velocity.X -= Friction * _grip * dt;
@@ -1620,8 +1686,15 @@ namespace TileMaster.Entity
 
             int wallSide = 0;
 
+            if (IsSwinging)
+            {
+                int push = (keyboardState.IsKeyDown(Keys.D) ? 1 : 0) - (keyboardState.IsKeyDown(Keys.A) ? 1 : 0);
+                if (velocity.X * push < MaxSwingSpeed) velocity.X += push * SwingAcceleration * dt;
+                _canCutJump = false;
+            }
+
             // move right
-            if (InputHelper.HandleMovingRight(player, map, keyboardState))
+            else if (InputHelper.HandleMovingRight(player, map, keyboardState))
             {
                 Walk(1, dt);
             }
@@ -1647,7 +1720,20 @@ namespace TileMaster.Entity
                 _canCutJump = false;
             }
 
-            if (IsOnSolidBlock || IsInWater || IsClimbing) _airJumpsUsed = 0;
+            if (Hook.IsHolding && !IsOnSolidBlock && _isJumpPressed && !_waitForJumpRelease)
+            {
+                // On the way it only lets go, with the speed of the swing. At the hook it jumps, to get onto the ledge over it
+                if (Hook.HasArrived)
+                {
+                    velocity.Y = -CurrentJumpVelocity * HookJumpFactor;
+                    hasJumped = true;
+                    _canCutJump = true;
+                    _airJumpsUsed = 0;
+                    BreakFall();
+                }
+                Hook.Release();
+            }
+            else if (IsOnSolidBlock || IsInWater || IsClimbing || IsSwinging) _airJumpsUsed = 0;
             else if (_isJumpPressed && !_waitForJumpRelease && _airJumpsUsed < ActiveBonuses.AirJumps)
             {
                 _airJumpsUsed++;
@@ -1695,6 +1781,8 @@ namespace TileMaster.Entity
                     IsClimbing = wasClimbing;
                     _jumpedOffRope = false;
                 }
+                // One that is still on its way can hold on during the jump
+                else if (Hook.IsHolding) Hook.Release();
             }
             // Reset jump flag if space is released while in water to allow repeated swim strokes
             if (IsInWater && keyboardState.IsKeyUp(Keys.Space))

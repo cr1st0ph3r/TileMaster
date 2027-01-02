@@ -37,6 +37,7 @@ namespace TileMaster.UI
             {
                 stats.Add($"Mining power: {item.ToolPower}");
             }
+            if (item.HookReach > 0) stats.Add($"Reach: {item.HookReach} blocks");
             if (item.IsFishingRod) AddNames(stats, "Bait", items.Where(i => i.BaitPower > 0).Select(i => i.Name));
             if (item.BaitPower > 0) stats.Add($"Bait power: {item.BaitPower}");
             if (isUsedAsTool) stats.Add($"Use time: {Number(item.UseTime / 1000.0)} s");
@@ -120,6 +121,7 @@ namespace TileMaster.UI
             if (item.Potion != null) return item.Potion.IsMeal ? "Food" : "Potion";
             if (item.SummonsBoss != null) return "Boss lure";
             if (item.Companion != null) return "Companion";
+            if (item.HookReach > 0) return "Grappling hook";
             if (item.IsFish) return "Fish";
             if (item.BaitPower > 0) return "Bait";
             if (item.Book != null) return "Book";

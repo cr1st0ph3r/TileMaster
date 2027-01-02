@@ -86,7 +86,7 @@ public int Health { get; protected set; }
         public virtual void SetDrawMoment(float alpha) => DrawOffset = (_previousPosition - position) * (1f - alpha);
 
         /// <summary>Puts it somewhere else at once. After <see cref="SetPosition"/> it is drawn moving there instead.</summary>
-        public void Teleport(Vector2 newPosition)
+        public virtual void Teleport(Vector2 newPosition)
         {
             SetPosition(newPosition);
             RememberPosition();

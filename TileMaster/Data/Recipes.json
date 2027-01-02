@@ -1035,5 +1035,33 @@
     "Station": "Crafting Table",
     "Ingredients": { "Nightmare Essence": 8, "Any Wood": 5, "Rope": 3 },
     "Output": "Dreamcatcher"
+  },
+  {
+    "Name": "Copper Grappling Hook",
+    "Station": "Anvil",
+    "Experience": 40,
+    "Ingredients": { "Copper Ingot": 8 },
+    "Output": "Copper Grappling Hook"
+  },
+  {
+    "Name": "Bronze Grappling Hook",
+    "Station": "Anvil",
+    "Experience": 64,
+    "Ingredients": { "Bronze Ingot": 8 },
+    "Output": "Bronze Grappling Hook"
+  },
+  {
+    "Name": "Iron Grappling Hook",
+    "Station": "Anvil",
+    "Experience": 80,
+    "Ingredients": { "Iron Ingot": 8 },
+    "Output": "Iron Grappling Hook"
+  },
+  {
+    "Name": "Void Grappling Hook",
+    "Station": "Anvil",
+    "Experience": 120,
+    "Ingredients": { "Void Ingot": 8 },
+    "Output": "Void Grappling Hook"
   }
 ]

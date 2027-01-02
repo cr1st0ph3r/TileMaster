@@ -1258,6 +1258,7 @@
       "METAL\nLook for copper ore in the rocks among the dirt, not far below the surface. The furnace, made from 20 stone, smelts 2 ore into an ingot. The anvil, also from 20 stone, turns ingots into weapons, armor and pickaxes. Put those that you no longer need in the furnace to get half of the ingots back.",
       "Deeper down there is tin, to make bronze with copper, and then iron. The deeper you go the stronger the enemies are, so get better gear first.",
       "THE WAY BACK UP\nBefore you go down, make shears at the anvil and carry them while you take down some trees, which then leave their leaves too: 2 make a rope. Hang it from a ceiling or a platform, and use more on it to make it longer.",
+      "The anvil also makes grappling hooks. Carry one and press Q to shoot it at the cursor. Once it holds, you swing from it: press Q again to let go at the right moment. W pulls you up to the hook. Jumping also lets go, and once you are up at the hook you jump off it.",
       "MAGIC\nThe crafting table also makes tomes, which cast a spell at the cursor when you use them. Spells need no ammunition, but use up mana, the blue bar. It comes back with time, or at once with a potion.",
       "SKILLS\nEach level gives you a skill point. From level 3, press K to spend them on melee, ranged or magic.",
       "ENCHANTING\nThe crystals of geodes make an enchanting table. Write scrolls there and use them on your chestpiece, boots, gloves, rings or weapon. Each piece holds one enchantment, and a new one replaces it.",
@@ -2787,5 +2788,48 @@
     "AttachesToBlocks": true,
     "StopsEnemies": true,
     "Hardness": 10
+  },
+  {
+    "Id": 254,
+    "Name": "Copper Grappling Hook",
+    "TextureName": "CopperGrapplingHook",
+    "ChainTextureName": "CopperChain",
+    "UIIcon": "UICopperGrapplingHook",
+    "Description": "Carry it and press Q to shoot it at the cursor, and again to let go. W pulls you up. A simple hook on a copper chain.",
+    "StackSize": 1,
+    "HookReach": 15
+  },
+  {
+    "Id": 255,
+    "Name": "Bronze Grappling Hook",
+    "Age": "Bronze",
+    "TextureName": "BronzeGrapplingHook",
+    "ChainTextureName": "BronzeChain",
+    "UIIcon": "UIBronzeGrapplingHook",
+    "Description": "Carry it and press Q to shoot it at the cursor, and again to let go. W pulls you up. A longer chain for deeper holes.",
+    "StackSize": 1,
+    "HookReach": 20
+  },
+  {
+    "Id": 256,
+    "Name": "Iron Grappling Hook",
+    "Age": "Iron",
+    "TextureName": "IronGrapplingHook",
+    "ChainTextureName": "IronChain",
+    "UIIcon": "UIIronGrapplingHook",
+    "Description": "Carry it and press Q to shoot it at the cursor, and again to let go. W pulls you up. Strong links that can be thinner, so there are more of them.",
+    "StackSize": 1,
+    "HookReach": 25
+  },
+  {
+    "Id": 257,
+    "Name": "Void Grappling Hook",
+    "Age": "Iron",
+    "TextureName": "VoidGrapplingHook",
+    "ChainTextureName": "VoidChain",
+    "UIIcon": "UIVoidGrapplingHook",
+    "Description": "Carry it and press Q to shoot it at the cursor, and again to let go. W pulls you up. The chain seems to end before it starts.",
+    "StackSize": 1,
+    "HookReach": 30
   }
 ]

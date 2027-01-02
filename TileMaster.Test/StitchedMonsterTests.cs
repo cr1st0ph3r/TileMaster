@@ -10,7 +10,7 @@ using Xunit;
 namespace TileMaster.Test
 {
     /// <summary>The stitched monster of the nightmares and his shock, the essence that nightmares leave, and what is made of it.</summary>
-    public class StitchedMonsterTests
+    public class StitchedMonsterTests : IDisposable
     {
         private const int Tile = 16;
         private const int GroundRow = 60;
@@ -25,18 +25,23 @@ namespace TileMaster.Test
         private readonly MobManager _mobs;
         private readonly List<ReferenceMob> _all = DataLoader.LoadMobs(Global.ReferenceItems);
         private readonly List<string> _messages = new List<string>();
+        private readonly List<ReferenceMob> _previousMobs = Global.ReferenceMobs;
 
         public StitchedMonsterTests()
         {
             for (int x = 0; x < _map.TilesWide; x++)
                 for (int y = GroundRow; y < _map.TilesHigh; y++) _map.SetTile(_map.GetTileAt(x, y), (int)(y == GroundRow ? TileType.DirtWithGrass : TileType.Dirt));
             foreach (var chunk in _map.Chunks) foreach (var tile in chunk.Tiles) tile.SetColor(98, 98, 98);
+            // Those that appear on their own are picked from here
+            Global.ReferenceMobs = _all;
             _map.dayNight.TimeOfDay = 0.9f;
             _map.Notified += (message, _, _) => _messages.Add(message);
             _mobs = new MobManager(_map, _player, null, new Random(1));
             _player.SetPosition(Vector2.Zero); // it has no size before
             _player.SetPosition(new Vector2(PlayerX * Tile, GroundRow * Tile - _player.GetRectangle().Height));
         }
+
+        public void Dispose() => Global.ReferenceMobs = _previousMobs;
 
         // Without graphics there is no texture to tell that it has one
         private class TestPlayer : Player

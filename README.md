@@ -111,7 +111,8 @@ The game features standard platformer controls:
 - **Close all windows**: Esc key. With none open it pauses the game, from where you can save and exit to the main menu. In a menu it goes one step back
 - **Move a stack to or from a chest**: Shift + left click on it, in the chest, the inventory or the action bar, while the chest is open
 - **Items in slots**: Left click selects or moves the item, right click uses it: reads a book, drinks a potion or puts on armor, in the inventory, the action bar or a chest. In the window of a station, right click moves a part of the stack
-- **Put back the item at the cursor**: Q key. It returns to the action bar or the inventory, and what doesn't fit is dropped on the ground
+- **Grappling hook**: Q key, with one in the inventory. Shoots it at the cursor, and lets go of it. W pulls you up to it, A and D swing, and a jump also lets go (see [Grappling hooks](docs/equipment-and-combat.md#grappling-hooks))
+- **Put back the item at the cursor**: Q key, before it shoots the grappling hook. It returns to the action bar or the inventory, and what doesn't fit is dropped on the ground
 - **Crafting**: C key, for recipes that need no station
 - **Background mode**: B key, or the button next to the action bar
 - **Wires**: with pliers in the hand, left click lays wire and right click cuts it. The button at the left of the action bar chooses the color (see [Wiring](docs/wiring.md#pliers))
@@ -146,7 +147,7 @@ How each part of the game works, and how to add to it:
 - [Blocks](docs/blocks.md): mining, the background layer, building blocks and ores.
 - [Wiring and traps](docs/wiring.md): wires, pliers, pressure plates, levers, wired doors, and the traps of the caves and the dungeon.
 - [Items and crafting](docs/items-and-crafting.md): recipes, stations, dropped items, light sources, the campfire, books and the item list.
-- [Equipment and combat](docs/equipment-and-combat.md): what the player wears, enchants, shoots, casts and drinks, and the bonuses it gives.
+- [Equipment and combat](docs/equipment-and-combat.md): what the player wears, enchants, shoots, casts and drinks, the bonuses it gives, and grappling hooks.
 - [Mobs](docs/mobs.md): enemies, critters and companions: spawning, behavior, drops and difficulty.
 - [Events](docs/events.md): what now and then happens to the whole world for a night, like the nightmare.
 - [Fishing](docs/fishing.md): the rod, bait, what lives in which water, what fish are good for, and the bug net.

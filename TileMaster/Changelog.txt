@@ -480,3 +480,4 @@
 			Enemies defeated during a nightmare sometimes leave a nightmare essence. Witches do so more often, and the stitched monster always.
 			Add the nightmare potion, made with essence, which brings a nightmare at the next dusk.
 			Add the dreamcatcher, made with essence. Hang it at home, and no enemies appear while you are near it.
+			Add grappling hooks, made at the anvil from copper, bronze, iron or void ingots. Carry one and press Q to shoot it at the cursor. Swing from it and press Q again to let go at the right moment, to cross a pit of lava for example. W pulls you up to the hook. Jumping also lets go, and once you are up at the hook you jump off it. Better metals reach further, from 15 to 30 blocks.

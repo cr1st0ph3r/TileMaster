@@ -245,6 +245,17 @@ namespace TileMaster.Manager
             }
         }
 
+        /// <summary>
+        /// What the key of the grappling hook does: lets go of the hook if it is out, or else puts back the item at the cursor,
+        /// or else shoots the hook at a place.
+        /// </summary>
+        public void UseHookKey(MapCursor cursor)
+        {
+            if (_player.Hook.IsFlying || _player.Hook.IsHolding) _player.Hook.Release();
+            else if (_player.CursorItem != null) ReturnCursorItem();
+            else _player.ShootHook(cursor.Position);
+        }
+
         /// <summary>Puts the item at the cursor back in the inventory, or on the ground if it is full.</summary>
         public void ReturnCursorItem()
         {

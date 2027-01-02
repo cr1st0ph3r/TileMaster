@@ -272,6 +272,15 @@ namespace TileMaster.Entity
 
         public bool IsFishingRod => IsTool && ToolAction == ToolAction.Fish;
 
+        /// <summary>For grappling hooks: how far the chain reaches, in tiles. It works as long as the player carries it. 0 for everything else.</summary>
+        public int HookReach { get; set; }
+
+        /// <summary>For grappling hooks: the texture of some links of the chain, which is repeated along it. <see cref="TextureName"/> is the hook itself, pointing to the right.</summary>
+        public string ChainTextureName { get; set; }
+
+        [NonSerialized]
+        public Texture2D ChainTexture;
+
         // Lighting properties
         public bool IsLightSource { get; set; }
         /// <summary>

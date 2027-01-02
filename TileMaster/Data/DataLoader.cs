@@ -102,6 +102,10 @@ namespace TileMaster.Data
                         {
                             item.ActiveTexture = content.Load<Texture2D>($"{tilePath}/{folder}/{item.ActiveTextureName}");
                         }
+                        if (!string.IsNullOrEmpty(item.ChainTextureName))
+                        {
+                            item.ChainTexture = content.Load<Texture2D>($"{tilePath}/{folder}/{item.ChainTextureName}");
+                        }
                         if (!string.IsNullOrEmpty(item.OpenTextureName))
                         {
                             item.OpenTexture = content.Load<Texture2D>($"{tilePath}/{folder}/{item.OpenTextureName}");

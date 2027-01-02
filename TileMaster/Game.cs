@@ -350,6 +350,8 @@ namespace TileMaster
             {
                 if (SoundManager.GetSwingSound(item) is Sound sound) soundManager.Play(sound);
             };
+            player.Hook.Shot += () => soundManager.Play(Sound.SwordSwing);
+            player.Hook.Attached += () => soundManager.PlayAt(Sound.ArrowHit, player.Hook.Position, player.GetRectangle().Center.ToVector2());
             player.AgeReached += AnnounceAge;
             player.ExperienceGained += amount => DamageNumberManager.Add(GetPlaceOverPlayer(), $"+{amount} experience", Color.Gold);
             player.LevelReached += () =>
@@ -916,6 +918,7 @@ namespace TileMaster
                     // A dead one is gone in a puff of smoke
                     if (!_deathPause.IsActive)
                     {
+                        Misc.GrapplingHookRenderer.Draw(spriteBatch, player, _clock.Alpha, map.GetLightAt);
                         player.Draw(spriteBatch, GetLight(player));
                         flames.Draw(spriteBatch, player);
                     }
@@ -1145,7 +1148,7 @@ namespace TileMaster
             }
             else if (IsActive && _state == GameState.Running && !player.InterruptInput && currentKeyboardState.IsKeyDown(Keys.Q) && _lastKeyboardState.IsKeyUp(Keys.Q))
             {
-                actions.ReturnCursorItem();
+                actions.UseHookKey(_cursor);
             }
             else if (IsActive && _state == GameState.Running && !player.InterruptInput && InputHelper.GetPressedActionBarSlot(currentKeyboardState, _lastKeyboardState) is int slot)
             {
