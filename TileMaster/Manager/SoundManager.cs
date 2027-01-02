@@ -68,7 +68,8 @@ namespace TileMaster.Manager
             // Quiet too, because it never stops while a hornet is around
             [Sound.BeeFly] = new Definition(new[] { "bee_fly" }, 0.3f, 0.1f),
             [Sound.ChestOpen] = new Definition(new[] { "latch_open" }, 0.4f, 0.05f),
-            [Sound.ChestClose] = new Definition(new[] { "latch_close" }, 0.4f, 0.05f)
+            [Sound.ChestClose] = new Definition(new[] { "latch_close" }, 0.4f, 0.05f),
+            [Sound.IceBreak] = new Definition(new[] { "ice_block_crack_1", "ice_block_crack_2", "ice_block_crack_3", "ice_block_crack_4" }, 0.35f, 0.12f)
         };
 
         /// <summary>Seconds the background of a place takes to fade in or out.</summary>
@@ -188,6 +189,9 @@ namespace TileMaster.Manager
                 or TileType.RedMoss or TileType.GreenMoss or TileType.PurpleMoss or TileType.TealMoss or TileType.BlueMoss or TileType.LavaMoss => Sound.MineRock,
             _ => null
         };
+
+        /// <summary>What is heard when a block breaks, besides its <see cref="GetHitSound"/>, or null for those that have no sound for it.</summary>
+        public static Sound? GetBreakSound(int tileId) => (TileType)tileId == TileType.Ice ? Sound.IceBreak : null;
 
         /// <summary>What is heard with each swing of an item, or null for those that are silent. All the swords sound the same.</summary>
         public static Sound? GetSwingSound(Item item) => item.ToolAction == ToolAction.MeleeWeapon ? Sound.SwordSwing : null;

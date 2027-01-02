@@ -469,3 +469,6 @@
 			After a teleport or a death, the new place fades in with all its blocks, instead of staying empty until you move.
 			Chests now sound when you open and close them.
 			Hornets now buzz while they fly, louder the closer they are.
+			Ice is now slippery: you slide on for a while before you stop, and turning around takes longer.
+			Ice now cracks when you break it.
+			The game no longer stutters every few seconds while you walk.

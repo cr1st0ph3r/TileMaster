@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -88,7 +89,16 @@ namespace TileMaster.Manager
         private const string WorldExtension = ".tlm";
 
         /// <summary>The world that is saved and loaded, see <see cref="SavedWorld.FileName"/>. Only change it while none is loaded.</summary>
-        public static string CurrentWorld { get; set; } = FirstWorld;
+        public static string CurrentWorld
+        {
+            get => _currentWorld;
+            set
+            {
+                _currentWorld = value;
+                CloseChunkArchive();
+            }
+        }
+        private static string _currentWorld = FirstWorld;
 
         private static string WorldPath => GetWorldPath(CurrentWorld);
 
@@ -166,6 +176,27 @@ namespace TileMaster.Manager
             {
                 if (_write) _archiveLock.ExitWriteLock();
                 else _archiveLock.ExitReadLock();
+            }
+        }
+
+        /// <summary>
+        /// The world file that chunks are loaded from. It stays open between them: opening it reads the list of all the chunks
+        /// of the world, which takes many times more memory than a chunk. Doing it for each one while the player walked made the
+        /// garbage collector stop the game. Closed by <see cref="CloseChunkArchive"/>.
+        /// </summary>
+        private static ZipArchive _chunkArchive;
+        private static string _chunkArchivePath;
+        /// <summary>Held while <see cref="_chunkArchive"/> is used, which only one thread can do at a time. Taken after <see cref="ArchiveAccess"/>.</summary>
+        private static readonly object _chunkArchiveLock = new object();
+
+        /// <summary>Lets go of the file chunks are loaded from. The next one that is loaded opens it again.</summary>
+        private static void CloseChunkArchive()
+        {
+            lock (_chunkArchiveLock)
+            {
+                _chunkArchive?.Dispose();
+                _chunkArchive = null;
+                _chunkArchivePath = null;
             }
         }
 
@@ -269,7 +300,12 @@ namespace TileMaster.Manager
 
                 WaitWhileBusy(() =>
                 {
-                    using (new ArchiveAccess(write: true)) File.Move(unfinishedPath, path, overwrite: true);
+                    using (new ArchiveAccess(write: true))
+                    {
+                        // Windows doesn't replace a file that is open, and its list of chunks is about to be outdated
+                        CloseChunkArchive();
+                        File.Move(unfinishedPath, path, overwrite: true);
+                    }
                 });
             }
         }
@@ -313,9 +349,11 @@ namespace TileMaster.Manager
 
         /// <param name="chunkId">1-based</param>
         /// <param name="chunksPerRow">See <see cref="Map.Map.ChunksPerRow"/>.</param>
-        public static Chunk DeserializeChunk(byte[] bytes, int chunkId, int chunksPerRow)
+        public static Chunk DeserializeChunk(byte[] bytes, int chunkId, int chunksPerRow) => DeserializeChunk(bytes, bytes.Length, chunkId, chunksPerRow);
+
+        private static Chunk DeserializeChunk(byte[] bytes, int length, int chunkId, int chunksPerRow)
         {
-            using (var reader = new BinaryReader(new MemoryStream(bytes))) return ReadChunkEntry(reader, chunkId, chunksPerRow);
+            using (var reader = new BinaryReader(new MemoryStream(bytes, 0, length))) return ReadChunkEntry(reader, chunkId, chunksPerRow);
         }
 
         private static void WriteChunkEntry(BinaryWriter writer, Chunk chunk)
@@ -645,22 +683,53 @@ namespace TileMaster.Manager
         /// </summary>
         public static Chunk LoadChunk(int chunkId, int chunksPerRow)
         {
-            var archivePath = WorldPath;
-            if (!File.Exists(archivePath)) return null;
-
-            using (new ArchiveAccess(write: false))
-            using (var fs = File.OpenRead(archivePath))
-            using (var archive = new ZipArchive(fs, ZipArchiveMode.Read, leaveOpen: false))
+            byte[] buffer = null;
+            try
             {
-                var entryName = $"chunks/{chunkId}.bin";
-                var entry = archive.GetEntry(entryName);
-                if (entry == null) return null;
+                int length = ReadChunkBytes(chunkId, ref buffer);
+                // Out of the lock, so that several chunks can be turned into tiles at once
+                return length < 0 ? null : DeserializeChunk(buffer, length, chunkId, chunksPerRow);
+            }
+            finally
+            {
+                if (buffer != null) ArrayPool<byte>.Shared.Return(buffer);
+            }
+        }
 
-                using (var stream = entry.Open())
-                using (var reader = new BinaryReader(stream))
+        /// <summary>Reads the bytes of a chunk from the file of the current world.</summary>
+        /// <param name="buffer">Rented from the shared pool, and longer than the chunk. Stays null if there is no such chunk.</param>
+        /// <returns>How many bytes the chunk has, or -1 if it is not in the file.</returns>
+        private static int ReadChunkBytes(int chunkId, ref byte[] buffer)
+        {
+            using (new ArchiveAccess(write: false))
+            lock (_chunkArchiveLock)
+            {
+                var path = WorldPath;
+                if (_chunkArchivePath != path)
                 {
-                    return ReadChunkEntry(reader, chunkId, chunksPerRow);
+                    CloseChunkArchive();
+                    if (!File.Exists(path)) return -1;
+                    // Others can still read and delete it
+                    var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+                    try
+                    {
+                        _chunkArchive = new ZipArchive(file, ZipArchiveMode.Read, leaveOpen: false);
+                    }
+                    catch
+                    {
+                        file.Dispose();
+                        throw;
+                    }
+                    _chunkArchivePath = path;
                 }
+
+                var entry = _chunkArchive.GetEntry($"chunks/{chunkId}.bin");
+                if (entry == null) return -1;
+
+                int length = (int)entry.Length;
+                buffer = ArrayPool<byte>.Shared.Rent(length);
+                using (var stream = entry.Open()) stream.ReadExactly(buffer, 0, length);
+                return length;
             }
         }
 

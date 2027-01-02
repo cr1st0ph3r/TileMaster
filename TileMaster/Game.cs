@@ -444,6 +444,10 @@ namespace TileMaster
             {
                 if (SoundManager.GetHitSound(tileId) is Sound sound) PlayAtTile(sound, position);
             };
+            map.BlockBroken += (tileId, position) =>
+            {
+                if (SoundManager.GetBreakSound(tileId) is Sound sound) PlayAtTile(sound, position);
+            };
             rainManager = new RainManager(map);
             snowManager = new SnowManager(map);
             leafManager = new LeafManager(map);

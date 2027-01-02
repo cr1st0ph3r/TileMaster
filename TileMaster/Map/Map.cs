@@ -894,6 +894,12 @@ namespace TileMaster.Map
         public event Action<int, Point> BlockHit;
 
         /// <summary>
+        /// Raised when the player breaks a block, after the <see cref="BlockHit"/> of the last blow, also in the background.
+        /// Has the same as that one. Neither placed items nor what a bomb destroys raise it.
+        /// </summary>
+        public event Action<int, Point> BlockBroken;
+
+        /// <summary>
         /// Lets the grass and the moss grow, see <see cref="GrowthManager"/>.
         /// Texture and lighting updates follow through the modified-tile tracker.
         /// </summary>
@@ -1086,7 +1092,9 @@ namespace TileMaster.Map
                     masterTile.MiningProgress = 0;
                 }
 
+                int? brokenId = masterTile != null && masterTile.PlacedItem == null && masterTile.TileId != (int)TileType.Air ? masterTile.TileId : null;
                 RemoveBlock(targetTile, masterTile, droppedItems, spilled, keepsLeaves);
+                if (brokenId != null) BlockBroken?.Invoke(brokenId.Value, new Point(masterTile.X, masterTile.Y));
             }
             else if (action == ToolAction.CutLeaves)
             {
@@ -1111,7 +1119,9 @@ namespace TileMaster.Map
             tile.MiningProgress += tool?.ToolPower ?? 100;
             if (tile.MiningProgress < GetHardness(tile)) return;
 
+            int brokenId = tile.TileId;
             RemoveBlock(tile, tile, droppedItems, null);
+            BlockBroken?.Invoke(brokenId, new Point(tile.X, tile.Y));
             droppedItems.Add(Global.ReferenceItems[(int)Items.Leaves]);
         }
 
@@ -1450,6 +1460,7 @@ namespace TileMaster.Map
             int hitId = wall.TileId;
             SetBackgroundTile(wall, (int)TileType.Air);
             BlockHit?.Invoke(hitId, new Point(wall.X, wall.Y));
+            BlockBroken?.Invoke(hitId, new Point(wall.X, wall.Y));
 
             var fallen = TakeUnsupportedItem(front);
             if (fallen != null) _fallen.Add(new FallenItem(fallen, 1, new Point(wall.X, wall.Y)));

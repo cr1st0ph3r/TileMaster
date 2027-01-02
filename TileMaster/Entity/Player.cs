@@ -591,6 +591,9 @@ namespace TileMaster.Entity
         // From the tiles the player is in, like cobwebs
         private float _tileSpeedFactor = 1f;
 
+        // From the ground under the feet, see ReferenceTile.Grip
+        private float _grip = 1f;
+
         /// <summary>How fast the player walks compared to normal, with the bonuses and what slows it down, like cobwebs.</summary>
         public float SpeedFactor
         {
@@ -1191,6 +1194,7 @@ namespace TileMaster.Entity
             UpdateGridPosition(map);
 
             _isWalking = false;
+            _grip = GetGrip(map);
 
             // process input first (decides velocity / intent)
             if (!InterruptInput)
@@ -1498,6 +1502,27 @@ namespace TileMaster.Entity
             return found;
         }
 
+        /// <summary>The <see cref="ReferenceTile.Grip"/> of the ground. One foot on a normal block is enough to brake normally, and so is being in the air.</summary>
+        private float GetGrip(Map.Map map)
+        {
+            // The feet can be a little above the ground. IsOnSolidBlock doesn't tell, as it is off in many of the steps on a slope
+            const int reach = 3;
+            float grip = 0f;
+            bool found = false;
+            for (int x = rectangle.Left / Global.TileSize; x <= (rectangle.Right - 1) / Global.TileSize; x++)
+            {
+                // On a slope the feet are inside its tile
+                var tile = map.GetTileAt(x, (rectangle.Bottom - 1) / Global.TileSize);
+                if (tile?.IsSlope != true) tile = map.GetTileAt(x, (rectangle.Bottom + reach) / Global.TileSize);
+                if (tile == null || !tile.IsOccupied && !PlatformHelper.Supports(tile, this)) continue;
+                if (tile.IsSlope && SlopeCollisionHelper.GetSlopeRestPosition(tile, rectangle.Bottom, rectangle.Left, rectangle.Right) > rectangle.Bottom + reach) continue;
+
+                found = true;
+                grip = Math.Max(grip, Global.ReferenceTiles[tile.TileId].Grip);
+            }
+            return found ? grip : 1f;
+        }
+
         private void UpdateStationaryState(GameTime gameTime, Map.Map map)
         {
             TrackFall(map);
@@ -1553,10 +1578,10 @@ namespace TileMaster.Entity
             if (!IsOnSolidBlock && _pushedWallSide == direction && speed >= 0f) speed = Math.Max(speed, Math.Min(topSpeed, 1f / dt));
 
             // Faster than it can walk, like after a hit or when entering a cobweb
-            if (speed > topSpeed) speed = Math.Max(topSpeed, speed - Friction * dt);
+            if (speed > topSpeed) speed = Math.Max(topSpeed, speed - Friction * _grip * dt);
             else
             {
-                if (speed < 0f) speed = Math.Min(0f, speed + Friction * dt);
+                if (speed < 0f) speed = Math.Min(0f, speed + Friction * _grip * dt);
                 speed = Math.Min(topSpeed, speed + topSpeed / SecondsToFullSpeed * dt);
             }
             velocity.X = speed * direction;
@@ -1567,12 +1592,12 @@ namespace TileMaster.Entity
         {
             if (velocity.X > 0.4F)
             {
-                velocity.X -= Friction * dt;
+                velocity.X -= Friction * _grip * dt;
                 if (velocity.X < 0f) velocity.X = 0f;
             }
             else if (velocity.X < -0.4F)
             {
-                velocity.X += Friction * dt;
+                velocity.X += Friction * _grip * dt;
                 if (velocity.X > 0f) velocity.X = 0f;
             }
             else { velocity.X = 0; }

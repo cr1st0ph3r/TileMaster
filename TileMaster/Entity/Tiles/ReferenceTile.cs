@@ -28,6 +28,9 @@ namespace TileMaster.Entity.Tiles
         /// </summary>
         public float PlayerSpeedFactor { get; set; } = 1f;
 
+        /// <summary>How well the player brakes while standing on it: 1 is normal, and less is slippery, like ice.</summary>
+        public float Grip { get; set; } = 1f;
+
         /// <summary>
         /// Whether it falls when there is nothing under it, like sand. See <see cref="Manager.FallingBlockManager"/>.
         /// </summary>
